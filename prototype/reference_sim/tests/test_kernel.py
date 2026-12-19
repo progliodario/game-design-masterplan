@@ -203,7 +203,9 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(self.world.people["npc-1"].location_id,"schedule-work")
         self.assertEqual(task.status,"in_progress")
     def test_scheduled_arrival_without_route_is_recorded_as_missed(self):
+        self.world.add_route_node(RouteNode("schedule-origin","Origin"))
         self.world.add_route_node(RouteNode("schedule-destination","Destination"))
+        self.world.people["npc-1"].location_id="schedule-origin"
         self.world.people["npc-1"].schedule=[{"arrival_time":"08:02","destination_id":"schedule-destination","activity":"visit"}]
         self.world.advance(2)
         missed=[e for e in self.world.events if e.kind=="npc.schedule_missed"]
