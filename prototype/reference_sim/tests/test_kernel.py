@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -262,5 +262,35 @@ class KernelTests(unittest.TestCase):
     def test_invalid_weather_values_are_rejected(self):
         with self.assertRaises(ValueError): WeatherState("bad","volcanic",20,0,0,1000)
         with self.assertRaises(ValueError): WeatherState("bad","rain",20,500,0,1000)
+
+    def test_weather_forecast_applies_at_exact_simulated_time(self):
+        self.world.add_route_node(RouteNode("forecast-a","A",region_id="forecast"))
+        self.world.add_route_node(RouteNode("forecast-b","B",region_id="forecast"))
+        self.world.add_route_edge(RouteEdge("forecast-road","forecast-a","forecast-b",500,10,["walk"]))
+        self.world.schedule_weather_change("forecast",self.world.clock+__import__("datetime").timedelta(minutes=2),WeatherState("forecast","rain",10,20,25,4000))
+        self.assertEqual(self.world.find_route("forecast-a","forecast-b")["minutes"],10)
+        self.world.advance(1)
+        self.assertNotIn("forecast",self.world.weather)
+        self.world.advance(1)
+        self.assertEqual(self.world.weather["forecast"].condition,"rain")
+        self.assertGreater(self.world.find_route("forecast-a","forecast-b")["minutes"],10)
+    def test_weather_forecast_survives_snapshot_round_trip(self):
+        from datetime import timedelta
+        self.world.schedule_weather_change("default",self.world.clock+timedelta(minutes=5),WeatherState("default","fog",5,0,15,300))
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(len(restored.weather_forecasts),1)
+        restored.advance(5)
+        self.assertEqual(restored.weather["default"].condition,"fog")
+        self.assertEqual(restored.weather_forecasts,[])
+    def test_weather_forecast_rejects_past_naive_and_duplicate_times(self):
+        from datetime import timedelta
+        with self.assertRaises(ValueError):
+            self.world.schedule_weather_change("default",self.world.clock,WeatherState("default","rain"))
+        with self.assertRaises(ValueError):
+            self.world.schedule_weather_change("default",self.world.clock.replace(tzinfo=None)+timedelta(hours=1),WeatherState("default","rain"))
+        at=self.world.clock+timedelta(minutes=10)
+        self.world.schedule_weather_change("default",at,WeatherState("default","rain"))
+        with self.assertRaises(ValueError):
+            self.world.schedule_weather_change("default",at,WeatherState("default","snow"))
 
 if __name__=="__main__": unittest.main()

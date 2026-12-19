@@ -116,6 +116,16 @@ class WeatherState:
             raise ValueError("weather wind or visibility outside supported range")
 
 @dataclass
+class WeatherForecast:
+    region_id:str
+    effective_at:str
+    state:WeatherState
+    def __post_init__(self):
+        instant=datetime.fromisoformat(self.effective_at)
+        if instant.tzinfo is None or not self.region_id.strip() or self.state.region_id!=self.region_id:
+            raise ValueError("invalid weather forecast region or timestamp")
+
+@dataclass
 class WorkTask:
     task_id:str
     person_id:str
@@ -147,11 +157,11 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=5
+    SCHEMA_VERSION=6
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
         self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0
@@ -227,6 +237,25 @@ class World:
             "precipitation_mm_per_hour":state.precipitation_mm_per_hour,
             "wind_kph":state.wind_kph,"visibility_m":state.visibility_m})
         return state
+    def schedule_weather_change(self,region_id,effective_at,state):
+        if not isinstance(state,WeatherState) or state.region_id!=region_id:
+            raise ValueError("forecast state must match its region")
+        instant=datetime.fromisoformat(effective_at) if isinstance(effective_at,str) else effective_at
+        if not isinstance(instant,datetime) or instant.tzinfo is None or instant<=self.clock:
+            raise ValueError("weather change must have a future timezone-aware timestamp")
+        forecast=WeatherForecast(region_id,instant.isoformat(),state)
+        if any(x.region_id==region_id and x.effective_at==forecast.effective_at for x in self.weather_forecasts):
+            raise ValueError("duplicate weather forecast for region and time")
+        self.weather_forecasts.append(forecast)
+        self.weather_forecasts.sort(key=lambda x:(x.effective_at,x.region_id))
+        self.emit("environment.weather_forecast_added","weather_forecast",( ),{"region_id":region_id,"effective_at":forecast.effective_at,"condition":state.condition})
+        return forecast
+    def _process_weather_forecasts(self):
+        due=[]
+        while self.weather_forecasts and datetime.fromisoformat(self.weather_forecasts[0].effective_at)<=self.clock:
+            due.append(self.weather_forecasts.pop(0))
+        for forecast in due: self.set_weather(forecast.state)
+        return due
     def _weather_factor(self,edge,mode):
         factors=[]
         for node_id in (edge.start_id,edge.end_id):
@@ -525,6 +554,7 @@ class World:
         if minutes<0: raise ValueError("world time cannot move backwards")
         for _ in range(minutes):
             self.clock+=timedelta(minutes=1)
+            self._process_weather_forecasts()
             if self.clock.minute==0: self._hourly_needs_update()
             self.run_due_schedule()
         if minutes: self.emit("world.time_advanced","clock_tick",(),{"minutes":minutes})
@@ -534,6 +564,7 @@ class World:
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},
           "weather":{k:asdict(v) for k,v in sorted(self.weather.items())},
+          "weather_forecasts":[asdict(v) for v in self.weather_forecasts],
           "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
@@ -546,11 +577,12 @@ class World:
             d["schema_version"]=3; d["work_tasks"]={}; d.setdefault("counters",{})["work_task"]=0
         if d.get("schema_version")==3: d["schema_version"]=4
         if d.get("schema_version")==4: d["schema_version"]=5
+        if d.get("schema_version")==5: d["schema_version"]=6
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
-        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
+        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
