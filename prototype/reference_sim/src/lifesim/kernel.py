@@ -36,6 +36,7 @@ class Person:
     active_journey:dict[str,Any]|None=None
     inventory:dict[str,int]=field(default_factory=dict)
     carry_capacity_grams:int=20000
+    household_id:str|None=None
     def __post_init__(self):
         if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
         for key in NEEDS: self.needs.setdefault(key,0)
