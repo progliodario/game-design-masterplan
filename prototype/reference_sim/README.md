@@ -1,25 +1,33 @@
 # Reference Simulation Kernel
 
-This is an engine-independent, executable reference prototype for validating core simulation rules before committing to an engine-specific implementation.
+Engine-independent Python reference prototype for validating core simulation rules. It is not the playable game, has no graphics and does not select the final engine.
 
-It is **not** the playable game, not a graphics prototype and not a final architecture decision. It currently demonstrates stable person IDs, a world clock, causal event records, directed relationship dimensions, a transaction ledger, simple scheduled actions and JSON snapshots.
+## Included systems
+- Stable person, building and job identifiers.
+- World clock, daily schedule recurrence and hourly need updates.
+- Hunger, thirst, hygiene, fatigue, stress and social-contact pressure.
+- Home assignment with capacity and occupancy consistency.
+- Skill-gated hiring and work-shift wage payments.
+- Directed relationship dimensions and causal event history.
+- JSON snapshot round-trip with schema and reference validation.
+- Deterministic sample district scenario.
 
-## Run
-
-From this directory:
-
+## Run tests
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
-
 Python 3.10+ recommended. No third-party dependencies.
 
+## Run sample scenario
+```bash
+PYTHONPATH=src python run_demo.py
+```
+
 ## Current limitations
-
-- In-memory prototype; JSON snapshot export only, no production save recovery.
-- Simple time-of-day schedule matching; no pathfinding or autonomous planner.
+- In-memory simulation; JSON round-trip is not a production crash-safe save system.
+- Simple schedule matching; no pathfinding, route planning or autonomous utility planner.
+- Need rates are scaffolding values, not final balance or scientific physiology.
+- Employer accounts are synthetic prototype entities with a large test balance.
 - No UI, rendering, networking, engine integration or packaged game.
-- Transaction rollback is not yet a full persistent database transaction.
-- Event IDs are sequential within one runtime and need a production-grade persistence strategy.
 
-The prototype exists to test invariants and expose design gaps, not to imply production readiness.
+This prototype validates data rules and exposes design gaps. It must not be mistaken for a playable vertical slice.

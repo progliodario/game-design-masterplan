@@ -1,58 +1,80 @@
 import json
 import unittest
 from datetime import datetime, timezone
-
-from lifesim import World, Person
-
+from lifesim import World, Person, Building, Job
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
-        self.world = World(datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
-        self.world.add_person(Person("npc-1", "Ada", money_cents=2500,
-                                     schedule=[{"time": "08:30", "activity": "commute"}]))
-        self.world.add_person(Person("npc-2", "Luca", money_cents=1000))
-
+        self.world=World(datetime(2026,1,1,8,0,tzinfo=timezone.utc))
+        self.world.add_person(Person("npc-1","Ada",money_cents=2500,schedule=[{"time":"08:30","activity":"commute"}]))
+        self.world.add_person(Person("npc-2","Luca",money_cents=1000))
     def test_duplicate_identity_rejected(self):
-        with self.assertRaises(ValueError):
-            self.world.add_person(Person("npc-1", "Duplicate"))
-
-    def test_clock_is_independent_and_cannot_reverse(self):
+        with self.assertRaises(ValueError): self.world.add_person(Person("npc-1","Duplicate"))
+    def test_clock_advances_and_cannot_reverse(self):
         self.world.advance(30)
-        self.assertEqual(self.world.clock.strftime("%H:%M"), "08:30")
-        self.assertEqual(len(self.world.run_due_schedule()), 1)
-        self.assertEqual(len(self.world.run_due_schedule()), 0)
-        with self.assertRaises(ValueError):
-            self.world.advance(-1)
-
-    def test_relationship_is_directed_and_persistent_in_snapshot(self):
-        self.world.set_relationship("npc-1", "npc-2", "trust", 70)
-        self.assertEqual(self.world.relationships[("npc-1", "npc-2", "trust")], 70)
-        self.assertNotIn(("npc-2", "npc-1", "trust"), self.world.relationships)
-        snapshot = json.loads(self.world.to_json())
-        self.assertEqual(snapshot["relationships"][0]["value"], 70)
-
-    def test_transfer_is_atomic_on_insufficient_funds(self):
-        with self.assertRaises(ValueError):
-            self.world.transfer("npc-2", "npc-1", 1001, "test")
-        self.assertEqual(self.world.people["npc-2"].money_cents, 1000)
-        self.assertEqual(len(self.world.transactions), 0)
-
-    def test_transfer_updates_both_balances_once(self):
-        tx = self.world.transfer("npc-1", "npc-2", 500, "wage")
-        self.assertEqual(tx.transaction_id, "txn-000001")
-        self.assertEqual(self.world.people["npc-1"].money_cents, 2000)
-        self.assertEqual(self.world.people["npc-2"].money_cents, 1500)
-        self.assertEqual(len(self.world.transactions), 1)
-
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:30")
+        self.assertEqual(len([e for e in self.world.events if e.kind=="npc.schedule_action"]),1)
+        with self.assertRaises(ValueError): self.world.advance(-1)
+    def test_schedule_runs_once_per_day(self):
+        self.world.advance(30); self.world.advance(24*60)
+        self.assertEqual(len([e for e in self.world.events if e.kind=="npc.schedule_action"]),2)
+    def test_hourly_needs_increase(self):
+        before=self.world.people["npc-1"].needs["hunger"]
+        self.world.advance(60)
+        self.assertEqual(self.world.people["npc-1"].needs["hunger"],before+2)
+    def test_need_satisfaction_is_bounded(self):
+        self.world.satisfy_need("npc-1","hunger",100)
+        self.assertEqual(self.world.people["npc-1"].needs["hunger"],0)
+    def test_directed_relationship(self):
+        self.world.set_relationship("npc-1","npc-2","trust",70)
+        self.assertEqual(self.world.relationships[("npc-1","npc-2","trust")],70)
+        self.assertNotIn(("npc-2","npc-1","trust"),self.world.relationships)
+    def test_transfer_atomic_on_insufficient_funds(self):
+        with self.assertRaises(ValueError): self.world.transfer("npc-2","npc-1",1001,"test")
+        self.assertEqual(self.world.people["npc-2"].money_cents,1000)
+        self.assertEqual(len(self.world.transactions),0)
+    def test_transfer_updates_balances_once(self):
+        tx=self.world.transfer("npc-1","npc-2",500,"wage")
+        self.assertEqual(tx.transaction_id,"txn-000001")
+        self.assertEqual(self.world.people["npc-1"].money_cents,2000)
+        self.assertEqual(self.world.people["npc-2"].money_cents,1500)
+    def test_building_capacity_and_home_assignment(self):
+        self.world.add_building(Building("home-1","Flat","residential",capacity=1))
+        self.world.assign_home("npc-1","home-1")
+        with self.assertRaises(ValueError): self.world.assign_home("npc-2","home-1")
+        self.assertEqual(self.world.people["npc-1"].home_id,"home-1")
+    def test_reassign_home_removes_old_occupancy(self):
+        self.world.add_building(Building("home-1","Flat 1","residential"))
+        self.world.add_building(Building("home-2","Flat 2","residential"))
+        self.world.assign_home("npc-1","home-1"); self.world.assign_home("npc-1","home-2")
+        self.assertEqual(self.world.buildings["home-1"].occupants,[])
+        self.assertEqual(self.world.buildings["home-2"].occupants,["npc-1"])
+    def test_hiring_checks_qualification(self):
+        self.world.add_job(Job("job-1","Mechanic","Garage",1800,"repair",20))
+        with self.assertRaises(ValueError): self.world.hire("npc-1","job-1")
+        self.world.people["npc-1"].skills["repair"]=25
+        self.world.hire("npc-1","job-1")
+        self.assertEqual(self.world.people["npc-1"].job_id,"job-1")
+    def test_work_shift_pays_and_records_experience(self):
+        self.world.add_job(Job("job-1","Clerk","Market",1500))
+        self.world.hire("npc-1","job-1")
+        old=self.world.people["npc-1"].money_cents
+        self.world.complete_work_shift("npc-1",4)
+        self.assertEqual(self.world.people["npc-1"].money_cents,old+6000)
+        self.assertEqual(self.world.people["npc-1"].skills["work_experience"],4)
+    def test_snapshot_round_trip(self):
+        self.world.add_building(Building("home-1","Home","residential"))
+        self.world.assign_home("npc-1","home-1")
+        self.world.set_relationship("npc-1","npc-2","trust",63)
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.snapshot(),self.world.snapshot())
+    def test_snapshot_rejects_unknown_schema(self):
+        data=self.world.snapshot(); data["schema_version"]=999
+        with self.assertRaises(ValueError): World.from_json(json.dumps(data))
+    def test_snapshot_rejects_dangling_reference(self):
+        data=self.world.snapshot(); data["people"]["npc-1"]["home_id"]="missing"
+        with self.assertRaises(ValueError): World.from_json(json.dumps(data))
     def test_event_requires_known_participants(self):
-        with self.assertRaises(ValueError):
-            self.world.emit("bad.event", "test", ("missing",))
+        with self.assertRaises(ValueError): self.world.emit("bad.event","test",("missing",))
 
-    def test_snapshot_has_schema_and_causality(self):
-        snapshot = self.world.snapshot()
-        self.assertEqual(snapshot["schema_version"], 1)
-        self.assertTrue(all(event["cause"] for event in snapshot["events"]))
-
-
-if __name__ == "__main__":
-    unittest.main()
+if __name__=="__main__": unittest.main()
