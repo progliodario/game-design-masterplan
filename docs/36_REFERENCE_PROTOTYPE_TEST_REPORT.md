@@ -7,7 +7,7 @@
 
 The GitHub Actions reference simulation test suite completed successfully:
 
-- **96 tests passed**
+- **104 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
 - CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50554592770
@@ -34,6 +34,7 @@ Coverage includes:
 - service catalogues, prepaid customer bookings, worker qualification and employer checks, material consumption, timed completion, queued cancellation/refunds and mid-service snapshot restoration;
 - FIFO service dispatch, bounded order queues, concurrent service capacity and one-active-order-per-worker constraints;
 - inventory reorder thresholds, paid supplier orders, delayed deliveries, duplicate-order suppression, insufficient-capital handling and in-transit snapshot restoration;
+- personal product inventory, consumption quantities, need relief, inventory persistence and product-effect validation;
 - snapshot round-trip and schema/reference rejection;
 - contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;
 - sample district population and cross-system scenario continuity.
@@ -46,7 +47,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The expected result is 96 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
+The expected result is 104 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
 
 ## 3. What this does not verify
 

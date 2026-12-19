@@ -34,11 +34,13 @@ class Person:
     permissions:list[str]=field(default_factory=list)
     location_id:str|None=None
     active_journey:dict[str,Any]|None=None
+    inventory:dict[str,int]=field(default_factory=dict)
     def __post_init__(self):
         if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
         for key in NEEDS: self.needs.setdefault(key,0)
         if self.needs["energy"]==0 and self.energy!=100: self.needs["energy"]=100-self.energy
         if any(not 0<=int(v)<=100 for v in self.needs.values()): raise ValueError("needs must be in range 0..100")
+        if any(not isinstance(q,int) or isinstance(q,bool) or q<0 for q in self.inventory.values()): raise ValueError("person inventory quantities must be non-negative integers")
         self.energy=100-self.needs["energy"]
 
 @dataclass
@@ -72,9 +74,12 @@ class Product:
     category:str
     unit:str="unit"
     base_price_cents:int=0
+    need_relief:dict[str,int]=field(default_factory=dict)
     def __post_init__(self):
         if not self.product_id.strip() or not self.name.strip() or not self.category.strip() or not self.unit.strip() or self.base_price_cents<0:
             raise ValueError("invalid product definition")
+        if any(need not in NEEDS or not isinstance(amount,int) or isinstance(amount,bool) or not 0<=amount<=100 for need,amount in self.need_relief.items()):
+            raise ValueError("product need relief must use known needs and values in range 0..100")
 
 @dataclass
 class Business:
@@ -267,7 +272,7 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=10
+    SCHEMA_VERSION=11
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
@@ -538,7 +543,7 @@ class World:
         self.emit("business.stock_received","supplier_delivery",(),{"business_id":business_id,"product_id":product_id,"quantity":quantity,"unit_cost_cents":unit_cost_cents,"transaction_id":tx.transaction_id})
         return tx
     def sell_product(self,business_id,customer_id,product_id,quantity=1):
-        business=self._business(business_id); self._person(customer_id)
+        business=self._business(business_id); customer=self._person(customer_id)
         if not self.is_business_open(business_id): raise ValueError("business is closed")
         if product_id not in self.products: raise ValueError("unknown product")
         if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0: raise ValueError("sale quantity must be a positive integer")
@@ -548,9 +553,24 @@ class World:
         total=business.prices[product_id]*quantity
         tx=self.transfer(customer_id,f"business:{business_id}",total,f"retail-sale:{business_id}:{product_id}:{quantity}")
         business.inventory[product_id]=available-quantity
+        customer.inventory[product_id]=customer.inventory.get(product_id,0)+quantity
         self.emit("business.sale_completed","customer_purchase",(customer_id,),{"business_id":business_id,"product_id":product_id,"quantity":quantity,"total_cents":total,"transaction_id":tx.transaction_id})
         self._maybe_auto_restock(business,product_id)
         return tx
+    def consume_product(self,person_id,product_id,quantity=1):
+        person=self._person(person_id)
+        if product_id not in self.products: raise ValueError("unknown product")
+        if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0: raise ValueError("consumption quantity must be a positive integer")
+        available=person.inventory.get(product_id,0)
+        if available<quantity: raise ValueError("person does not have enough of this product")
+        person.inventory[product_id]=available-quantity
+        product=self.products[product_id]
+        for need,relief in product.need_relief.items():
+            if relief: self.satisfy_need(person_id,need,relief*quantity,"product_consumed")
+        self.emit("inventory.product_consumed","item_consumption",(person_id,),
+                  {"product_id":product_id,"quantity":quantity,"remaining":person.inventory[product_id],
+                   "need_relief":product.need_relief})
+        return person.inventory[product_id]
     def set_business_status(self,business_id,status,reason="owner_or_management_decision"):
         business=self._business(business_id)
         if status not in ("active","suspended","insolvent","closed"): raise ValueError("invalid business status")
@@ -976,6 +996,7 @@ class World:
         if d.get("schema_version")==8: d["schema_version"]=9
         if d.get("schema_version")==9:
             d["schema_version"]=10; d.setdefault("restock_orders",{}); d.setdefault("counters",{}).setdefault("restock_order",0)
+        if d.get("schema_version")==10: d["schema_version"]=11
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -988,6 +1009,8 @@ class World:
         w._validate_references(); return w
     def _validate_references(self):
         for pid,p in self.people.items():
+            if any(product_id not in self.products for product_id in p.inventory): raise ValueError("person inventory references unknown product")
+            if any(q<0 for q in p.inventory.values()): raise ValueError("negative person inventory")
             if p.home_id and p.home_id not in self.buildings: raise ValueError(f"dangling home: {pid}")
             if p.job_id and p.job_id not in self.jobs: raise ValueError(f"dangling job: {pid}")
         for bid,b in self.buildings.items():

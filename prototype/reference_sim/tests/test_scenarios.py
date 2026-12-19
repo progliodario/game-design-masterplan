@@ -41,6 +41,11 @@ class DistrictScenarioTests(unittest.TestCase):
         self.assertEqual(tx.amount_cents,900)
         self.assertEqual(world.people["resident-marta"].money_cents,before-900)
         self.assertEqual(world.businesses["business-market"].inventory["product-groceries"],77)
+        self.assertEqual(world.people["resident-marta"].inventory["product-groceries"],3)
+        hunger_before=world.people["resident-marta"].needs["hunger"]
+        world.consume_product("resident-marta","product-groceries",2)
+        self.assertEqual(world.people["resident-marta"].inventory["product-groceries"],1)
+        self.assertEqual(world.people["resident-marta"].needs["hunger"],max(0,hunger_before-40))
 
     def test_demo_businesses_pay_operating_costs_at_midnight(self):
         world=build_demo_world()

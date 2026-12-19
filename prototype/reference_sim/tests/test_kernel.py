@@ -601,4 +601,47 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(restored.restock_orders,{})
         self.assertEqual(restored._restock_order_counter,0)
 
+    def test_retail_purchase_adds_items_to_customer_inventory(self):
+        self._market_business()
+        self.world.sell_product("market-1","npc-2","product-bread",2)
+        self.assertEqual(self.world.people["npc-2"].inventory["product-bread"],2)
+    def test_consuming_food_reduces_hunger_and_inventory(self):
+        self.world.add_product(Product("food-meal","Meal","food","portion",500,{"hunger":25}))
+        person=self.world.people["npc-1"]; person.inventory["food-meal"]=2
+        before=person.needs["hunger"]
+        remaining=self.world.consume_product("npc-1","food-meal")
+        self.assertEqual(remaining,1)
+        self.assertEqual(person.needs["hunger"],max(0,before-25))
+    def test_consuming_multiple_items_scales_need_relief(self):
+        self.world.add_product(Product("water-bottle","Water","drink","bottle",100,{"thirst":15}))
+        person=self.world.people["npc-1"]; person.inventory["water-bottle"]=3
+        before=person.needs["thirst"]
+        self.world.consume_product("npc-1","water-bottle",2)
+        self.assertEqual(person.needs["thirst"],max(0,before-30))
+        self.assertEqual(person.inventory["water-bottle"],1)
+    def test_consumption_rejects_missing_inventory_without_changing_needs(self):
+        self.world.add_product(Product("food-meal","Meal","food","portion",500,{"hunger":25}))
+        before=self.world.people["npc-1"].needs["hunger"]
+        with self.assertRaises(ValueError): self.world.consume_product("npc-1","food-meal")
+        self.assertEqual(self.world.people["npc-1"].needs["hunger"],before)
+    def test_person_inventory_survives_snapshot_round_trip(self):
+        self._market_business()
+        self.world.sell_product("market-1","npc-2","product-bread",2)
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.people["npc-2"].inventory["product-bread"],2)
+        self.assertEqual(restored.snapshot(),self.world.snapshot())
+    def test_product_rejects_invalid_need_relief(self):
+        with self.assertRaises(ValueError): Product("bad","Bad","food","unit",100,{"unknown_need":20})
+        with self.assertRaises(ValueError): Product("bad","Bad","food","unit",100,{"hunger":-1})
+    def test_consuming_non_food_product_does_not_change_needs(self):
+        self.world.add_product(Product("tool-kit","Tool kit","tools","kit",1000))
+        person=self.world.people["npc-1"]; person.inventory["tool-kit"]=1
+        before=dict(person.needs)
+        self.world.consume_product("npc-1","tool-kit")
+        self.assertEqual(person.needs,before)
+    def test_inventory_schema_v10_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=10
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.people["npc-1"].inventory,{})
+
 if __name__=="__main__": unittest.main()
