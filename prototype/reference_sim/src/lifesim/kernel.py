@@ -346,7 +346,8 @@ class World:
         if task.status in ("completed","failed","cancelled"): raise ValueError("terminal task cannot be cancelled")
         self._set_work_task_status(task,"cancelled",reason)
         return task
-\n    def run_due_schedule(self):
+
+    def run_due_schedule(self):
         due=[]; now=self.clock.strftime("%H:%M"); day=self.clock.date().isoformat()
         for p in sorted(self.people.values(),key=lambda x:x.person_id):
             for i,item in enumerate(p.schedule):
@@ -377,7 +378,9 @@ class World:
         return {"schema_version":self.SCHEMA_VERSION,"clock":self.clock.isoformat(),
           "people":{k:asdict(v) for k,v in sorted(self.people.items())},
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
-          "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},\n          "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
+          "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},
+          "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
+          "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
           "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter}}
@@ -385,7 +388,9 @@ class World:
     @classmethod
     def from_json(cls,source):
         d=json.loads(source)
-        if d.get("schema_version")==2:\n            d["schema_version"]=3; d["work_tasks"]={}; d.setdefault("counters",{})["work_task"]=0\n        if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
+        if d.get("schema_version")==2:
+            d["schema_version"]=3; d["work_tasks"]={}; d.setdefault("counters",{})["work_task"]=0
+        if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
@@ -417,3 +422,7 @@ class World:
             if any(t not in self.interactables for t in p.permissions): raise ValueError("dangling access permission")
         for a,b,_ in self.relationships:
             if a not in self.people or b not in self.people: raise ValueError("dangling relationship")
+        for task_id,task in self.work_tasks.items():
+            if task_id!=task.task_id or task.person_id not in self.people or task.job_id not in self.jobs: raise ValueError("invalid work task reference")
+            if task.payment_transaction_id and not any(tx.transaction_id==task.payment_transaction_id for tx in self.transactions): raise ValueError("dangling work task payment")
+            if task.status=="completed" and not task.payment_transaction_id: raise ValueError("completed work task has no payment")

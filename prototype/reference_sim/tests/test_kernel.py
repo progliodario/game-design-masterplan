@@ -162,10 +162,7 @@ class KernelTests(unittest.TestCase):
     def test_work_task_cancel_and_fail_are_terminal(self):
         task=self._hired_task(30); self.world.cancel_work_task(task.task_id)
         with self.assertRaises(ValueError): self.world.accept_work_task(task.task_id)
-        other=self._hired_task(30) if False else None
-        self.world._work_task_counter+=1
-        task2=WorkTask("work-manual","npc-1","job-task",30,1800,created_at=self.world.clock.isoformat(),updated_at=self.world.clock.isoformat())
-        self.world.work_tasks[task2.task_id]=task2
+        task2=self.world.create_work_task("npc-1","job-task",30)
         self.world.fail_work_task(task2.task_id,"quality issue")
         with self.assertRaises(ValueError): self.world.cancel_work_task(task2.task_id)
     def test_work_task_snapshot_round_trip_and_v2_migration(self):
@@ -175,4 +172,5 @@ class KernelTests(unittest.TestCase):
         old=self.world.snapshot(); old["schema_version"]=2; old.pop("work_tasks",None); old["counters"].pop("work_task",None)
         migrated=World.from_json(json.dumps(old))
         self.assertEqual(migrated.work_tasks,{})
-\nif __name__=="__main__": unittest.main()
+
+if __name__=="__main__": unittest.main()
