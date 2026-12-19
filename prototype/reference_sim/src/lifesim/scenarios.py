@@ -1,9 +1,12 @@
 """Deterministic sample district scenario used by integration tests and demos."""
 from datetime import datetime, timezone
-from .kernel import World, Person, Building, Job, RouteNode, RouteEdge
+from .kernel import World, Person, Building, Job, RouteNode, RouteEdge, WeatherState
 
 def build_demo_world() -> World:
     world = World(datetime(2026, 5, 4, 7, 0, tzinfo=timezone.utc))
+    world.set_weather(WeatherState("default","clear",18.0,0.0,8.0,15000))
+    world.schedule_weather_change("default",datetime(2026,5,4,13,0,tzinfo=timezone.utc),
+        WeatherState("default","rain",16.0,4.0,22.0,8000))
     world.add_person(Person("resident-ada", "Ada", money_cents=125000,
         schedule=[{"time":"08:00","activity":"commute"},{"time":"22:00","activity":"sleep"}],
         skills={"customer_service":35,"work_experience":4}))

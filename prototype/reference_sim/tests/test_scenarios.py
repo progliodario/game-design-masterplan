@@ -32,4 +32,12 @@ class DistrictScenarioTests(unittest.TestCase):
         restored=World.from_json(world.to_json())
         self.assertEqual(restored.snapshot(),world.snapshot())
 
+    def test_demo_weather_forecast_changes_region_during_the_day(self):
+        world=build_demo_world()
+        self.assertEqual(world.weather["default"].condition,"clear")
+        world.advance(6*60)
+        self.assertEqual(world.clock.strftime("%H:%M"),"13:00")
+        self.assertEqual(world.weather["default"].condition,"rain")
+        self.assertEqual(world.weather_forecasts,[])
+
 if __name__=="__main__": unittest.main()
