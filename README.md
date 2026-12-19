@@ -47,6 +47,11 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 27. [World regions and generation](docs/27_WORLD_REGIONS_AND_GENERATION.md)
 28. [Implementation backlog](docs/28_IMPLEMENTATION_BACKLOG.md)
 29. [Validation matrix](docs/29_VALIDATION_MATRIX.md)
+30. [Needs and daily life balancing](docs/30_NEEDS_AND_DAILY_LIFE_BALANCING.md)
+31. [Daily schedules and autonomy](docs/31_DAILY_SCHEDULES_AND_AUTONOMY.md)
+32. [Social interaction and dialogue](docs/32_SOCIAL_INTERACTION_AND_DIALOGUE.md)
+33. [Animation, audio and presentation](docs/33_ANIMATION_AUDIO_AND_PRESENTATION.md)
+34. [Engine evaluation and technical spikes](docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md)
 
 ## Status vocabulary
 
@@ -72,6 +77,8 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 ## Executable reference prototype / Prototipo di simulazione eseguibile
 
 An engine-independent Python reference kernel is available in [prototype/reference_sim](prototype/reference_sim/README.md). It is a logic-validation tool only: it is not the playable game, does not select the engine and contains no graphics. Its current seven unit tests cover identity, time, event causality, directed relationships, transactions and snapshot export.
+
+The reference kernel now includes a deterministic sample district scenario with residents, homes, workplaces, jobs, schedules and asymmetric social links. Run it and the test suite using the instructions in the prototype README.
 
 ## First implementation milestone
 
