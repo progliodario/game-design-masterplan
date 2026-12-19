@@ -1,0 +1,56 @@
+# LIFE SIMULATION WORLD — Masterplan
+
+> Working title only. Il nome definitivo non è stato scelto.
+
+A large-scale, modern, realistic, single-player open-world life simulator. The player chooses their own life, goals, relationships, work, home, travel, risks and priorities. The world continues to exist and react through systemic rules and autonomous inhabitants.
+
+Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il giocatore sceglie la propria vita, i propri obiettivi, relazioni, lavoro, casa, spostamenti, rischi e priorità. Il mondo continua a esistere e reagire attraverso regole sistemiche e abitanti autonomi.
+
+## Current status / Stato attuale
+
+- **Vision / Visione:** initial direction captured from the creator's answers on 2026-12-19.
+- **Design maturity / Maturità:** discovery and requirements definition. Not production-ready.
+- **Game engine / Motore:** Unreal Engine 5.9 is the leading proposal, not yet locked. A benchmark prototype must validate Android and Windows performance.
+- **Primary platforms / Piattaforme principali:** Windows and Android.
+- **Mode / Modalità:** single-player first; multiplayer is a future possibility, not part of the initial release scope.
+- **Cost policy / Politica dei costi:** €0 spending target. Prefer free tools, original or permissively licensed assets, local builds and no mandatory paid online services.
+- **Owner approval / Approvazione:** creative direction belongs to the project owner. Recommendations are not approvals until explicitly accepted.
+
+## Read first / Da leggere prima
+
+1. [Italian masterplan](docs/01_MASTERPLAN_IT.md)
+2. [English masterplan](docs/02_MASTERPLAN_EN.md)
+3. [Questionnaire progress and recorded answers](docs/03_QUESTIONNAIRE_PROGRESS.md)
+4. [Next questionnaire — Italian](docs/04_NEXT_QUESTIONNAIRE_IT.md)
+5. [Requirements](docs/05_REQUIREMENTS.md)
+6. [Decision log](docs/06_DECISION_LOG.md)
+7. [Technical architecture proposal](docs/07_TECHNICAL_ARCHITECTURE.md)
+8. [Roadmap](docs/08_ROADMAP.md)
+9. [Quality and test strategy](docs/09_QUALITY_AND_TEST_STRATEGY.md)
+10. [Content and simulation principles](docs/10_CONTENT_AND_SIMULATION_PRINCIPLES.md)
+11. [References](docs/11_TECHNICAL_REFERENCES.md)
+
+## Status vocabulary
+
+- **OPEN:** not decided.
+- **PROPOSED:** recommended, awaiting owner approval or prototype evidence.
+- **APPROVED:** explicitly accepted by the owner.
+- **IN PROGRESS:** currently being worked on.
+- **IMPLEMENTED:** present in the project.
+- **VERIFIED:** tested against stated acceptance criteria.
+- **DEFERRED:** intentionally postponed.
+- **REJECTED:** explicitly ruled out.
+
+## Non-negotiable project rules
+
+1. Never silently turn a proposal into an approved creative decision.
+2. Keep the Italian and English documentation aligned.
+3. Every important feature must have a requirement ID, a measurable acceptance criterion, and a test.
+4. No paid asset, subscription, plugin, cloud API or external service without explicit approval.
+5. Protect performance and save integrity from the beginning; do not bolt them on at the end.
+6. Build a playable vertical slice before scaling the world.
+7. Be precise about limits: no finite game can literally contain every possible real-world action or model every detail of Earth. The design target is an extensible simulation with many interacting systems and emergent outcomes.
+
+## First implementation milestone
+
+A small but dense, original test district in which the player can move, enter public and private spaces, meet persistent NPCs, work or earn money, form relationships, use transport, experience a day/night and weather cycle, save and reload, and observe consequences. This is a technical and systemic proof, not a reduction of the intended final world.
