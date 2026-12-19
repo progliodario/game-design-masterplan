@@ -421,6 +421,7 @@ class KernelTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.world.hire("npc-2","market-job")
 
     def _bookable_service(self,stock=3,price=4000):
+        self.world.people["npc-2"].money_cents=10000
         self.world.add_product(Product("material-filter","Filter","parts","unit",500))
         business=Business("service-shop","Repair Shop","repair",cash_cents=5000,
                           inventory={"material-filter":stock})
