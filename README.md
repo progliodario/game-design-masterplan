@@ -22,13 +22,14 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 2. [English masterplan](docs/02_MASTERPLAN_EN.md)
 3. [Questionnaire progress and recorded answers](docs/03_QUESTIONNAIRE_PROGRESS.md)
 4. [Next questionnaire — Italian](docs/04_NEXT_QUESTIONNAIRE_IT.md)
-5. [Requirements](docs/05_REQUIREMENTS.md)
-6. [Decision log](docs/06_DECISION_LOG.md)
-7. [Technical architecture proposal](docs/07_TECHNICAL_ARCHITECTURE.md)
-8. [Roadmap](docs/08_ROADMAP.md)
-9. [Quality and test strategy](docs/09_QUALITY_AND_TEST_STRATEGY.md)
-10. [Content and simulation principles](docs/10_CONTENT_AND_SIMULATION_PRINCIPLES.md)
-11. [References](docs/11_TECHNICAL_REFERENCES.md)
+5. [Accepted questionnaire baseline Q01–Q40](docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md)
+6. [Requirements](docs/05_REQUIREMENTS.md)
+7. [Decision log](docs/06_DECISION_LOG.md)
+8. [Technical architecture proposal](docs/07_TECHNICAL_ARCHITECTURE.md)
+9. [Roadmap](docs/08_ROADMAP.md)
+10. [Quality and test strategy](docs/09_QUALITY_AND_TEST_STRATEGY.md)
+11. [Content and simulation principles](docs/10_CONTENT_AND_SIMULATION_PRINCIPLES.md)
+12. [References](docs/11_TECHNICAL_REFERENCES.md)
 
 ## Status vocabulary
 
