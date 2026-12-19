@@ -54,6 +54,12 @@ class DistrictScenarioTests(unittest.TestCase):
         world.advance(17*60)
         self.assertEqual(world.businesses["business-market"].cash_cents,market_before-2500)
 
+    def test_demo_refrigerator_increases_metered_electricity_usage(self):
+        world=build_demo_world()
+        before=world.utility_accounts["meter-marta-electricity"].usage_milliunits
+        world.advance(60)
+        self.assertEqual(world.utility_accounts["meter-marta-electricity"].usage_milliunits,before+1200)
+
     def test_demo_marta_pays_monthly_electricity_bill(self):
         world=build_demo_world()
         provider_before=world.businesses["business-utilities"].cash_cents

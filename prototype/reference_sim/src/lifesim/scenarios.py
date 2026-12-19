@@ -1,6 +1,6 @@
 """Deterministic sample district scenario used by integration tests and demos."""
 from datetime import datetime, timezone
-from .kernel import World, Person, Building, Job, RouteNode, RouteEdge, WeatherState, Product, Business, Service, StorageContainer, UtilityAccount
+from .kernel import World, Person, Building, Job, RouteNode, RouteEdge, WeatherState, Product, Business, Service, StorageContainer, UtilityAccount, Appliance
 
 def build_demo_world() -> World:
     world = World(datetime(2026, 5, 4, 7, 0, tzinfo=timezone.utc))
@@ -27,6 +27,7 @@ def build_demo_world() -> World:
     world.add_business(Business("business-utilities","City Utilities","utilities",cash_cents=100000))
     world.add_utility_account(UtilityAccount("meter-marta-electricity","building-residence-b","electricity","business:business-utilities","resident-marta",30))
     world.record_utility_usage("meter-marta-electricity",8000)
+    world.add_appliance(Appliance("appliance-marta-fridge","Refrigerator","building-residence-b","resident-marta",{"electricity":1200},True))
     world.add_route_node(RouteNode("node-residence-a", "Residence A", "residential"))
     world.add_route_node(RouteNode("node-residence-b", "Residence B", "residential"))
     world.add_route_node(RouteNode("node-market", "Market", "commercial"))

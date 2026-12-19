@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -924,5 +924,54 @@ class KernelTests(unittest.TestCase):
         with self.assertRaises(ValueError): UtilityAccount("bad","home","power","npc-1","npc-2",0)
         self.world.add_building(Building("utility-home","Utility Flat","residential",capacity=2))
         with self.assertRaises(ValueError): self.world.add_utility_account(UtilityAccount("bad","utility-home","power","missing","npc-2",100))
+
+    def _appliance_fixture(self,rate=1200,is_on=False):
+        self.world.add_building(Building("appliance-home","Appliance Flat","residential",capacity=2))
+        account=UtilityAccount("power-meter","appliance-home","electricity","npc-1","npc-2",30)
+        self.world.add_utility_account(account)
+        appliance=Appliance("fridge-1","Refrigerator","appliance-home","npc-2",{"electricity":rate},is_on)
+        self.world.add_appliance(appliance)
+        return account,appliance
+    def test_running_appliance_adds_meter_usage_each_hour(self):
+        account,appliance=self._appliance_fixture(1200,True)
+        self.world.advance(60)
+        self.assertEqual(account.usage_milliunits,1200)
+    def test_switched_off_appliance_consumes_nothing(self):
+        account,appliance=self._appliance_fixture(1200,False)
+        self.world.advance(60)
+        self.assertEqual(account.usage_milliunits,0)
+    def test_appliance_consumption_remainders_are_deterministic(self):
+        account,appliance=self._appliance_fixture(1000,True)
+        self.world.advance(30)
+        self.assertEqual(account.usage_milliunits,500)
+        self.assertEqual(appliance.usage_remainders["electricity"],0)
+    def test_appliance_requires_matching_utility_meter(self):
+        self.world.add_building(Building("appliance-home","Appliance Flat","residential",capacity=2))
+        with self.assertRaises(ValueError):
+            self.world.add_appliance(Appliance("fridge-1","Refrigerator","appliance-home","npc-1",{"electricity":1000}))
+    def test_disconnected_utility_prevents_appliance_activation(self):
+        account,appliance=self._appliance_fixture(1200,False)
+        account.status="disconnected"
+        with self.assertRaises(ValueError): self.world.set_appliance_state("fridge-1",True)
+    def test_running_appliance_stops_metering_when_utility_disconnects(self):
+        account,appliance=self._appliance_fixture(1200,True)
+        self.world.advance(30); before=account.usage_milliunits
+        account.status="disconnected"; self.world.advance(30)
+        self.assertEqual(account.usage_milliunits,before)
+    def test_appliance_remainders_and_state_survive_snapshot(self):
+        account,appliance=self._appliance_fixture(1000,True)
+        self.world.advance(1)
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.appliances["fridge-1"].usage_remainders["electricity"],40)
+        restored.advance(2)
+        self.assertEqual(restored.utility_accounts["power-meter"].usage_milliunits,50)
+    def test_appliance_rejects_invalid_consumption_rates(self):
+        with self.assertRaises(ValueError): Appliance("bad","Bad","home","npc-1",{"electricity":0})
+        with self.assertRaises(ValueError): Appliance("bad","Bad","home","npc-1",{"electricity":-1})
+    def test_appliance_schema_v15_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=15
+        data.pop("appliances",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.appliances,{})
 
 if __name__=="__main__": unittest.main()

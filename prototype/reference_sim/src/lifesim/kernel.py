@@ -126,6 +126,24 @@ class UtilityAccount:
             raise ValueError("invalid utility account status")
 
 @dataclass
+class Appliance:
+    appliance_id:str
+    name:str
+    building_id:str
+    owner_id:str
+    utility_usage_milliunits_per_hour:dict[str,int]
+    is_on:bool=False
+    usage_remainders:dict[str,int]=field(default_factory=dict)
+    def __post_init__(self):
+        if not self.appliance_id.strip() or not self.name.strip() or not self.building_id.strip() or not self.owner_id.strip():
+            raise ValueError("appliance identifiers are required")
+        if not isinstance(self.is_on,bool): raise ValueError("appliance state must be boolean")
+        if not self.utility_usage_milliunits_per_hour or any(not utility.strip() or not isinstance(rate,int) or isinstance(rate,bool) or rate<=0 for utility,rate in self.utility_usage_milliunits_per_hour.items()):
+            raise ValueError("appliance utility consumption rates must be positive integers")
+        if any(utility not in self.utility_usage_milliunits_per_hour or not isinstance(value,int) or isinstance(value,bool) or not 0<=value<60 for utility,value in self.usage_remainders.items()):
+            raise ValueError("invalid appliance consumption remainder")
+
+@dataclass
 class Job:
     job_id:str
     title:str
@@ -345,11 +363,11 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=15
+    SCHEMA_VERSION=16
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
         self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0
@@ -737,6 +755,43 @@ class World:
         old=business.status; business.status=status
         self.emit("business.status_changed","business_status_decision",(),{"business_id":business_id,"from":old,"to":status,"reason":reason})
         return business
+    def _utility_account_for(self,building_id,utility_type):
+        matches=[x for x in self.utility_accounts.values() if x.building_id==building_id and x.utility_type==utility_type]
+        if len(matches)!=1: raise ValueError("building needs exactly one matching utility meter")
+        return matches[0]
+    def add_appliance(self,appliance):
+        if not isinstance(appliance,Appliance) or appliance.appliance_id in self.appliances:
+            raise ValueError("invalid or duplicate appliance")
+        if appliance.building_id not in self.buildings or appliance.owner_id not in self.people:
+            raise ValueError("appliance requires an existing building and owner")
+        for utility_type in appliance.utility_usage_milliunits_per_hour:
+            account=self._utility_account_for(appliance.building_id,utility_type)
+            if appliance.is_on and account.status=="disconnected": raise ValueError("appliance utility is disconnected")
+        self.appliances[appliance.appliance_id]=appliance
+        self.emit("household.appliance_added","appliance_placement",(appliance.owner_id,),
+                  {"appliance_id":appliance.appliance_id,"building_id":appliance.building_id,"is_on":appliance.is_on})
+        return appliance
+    def set_appliance_state(self,appliance_id,is_on):
+        if appliance_id not in self.appliances: raise ValueError("unknown appliance")
+        if not isinstance(is_on,bool): raise ValueError("appliance state must be boolean")
+        appliance=self.appliances[appliance_id]
+        if is_on:
+            for utility_type in appliance.utility_usage_milliunits_per_hour:
+                if self._utility_account_for(appliance.building_id,utility_type).status=="disconnected":
+                    raise ValueError("appliance utility is disconnected")
+        old=appliance.is_on; appliance.is_on=is_on
+        self.emit("household.appliance_state_changed","appliance_control",(appliance.owner_id,),
+                  {"appliance_id":appliance_id,"from":old,"to":is_on})
+    def _tick_appliances(self):
+        for appliance in sorted(self.appliances.values(),key=lambda x:x.appliance_id):
+            if not appliance.is_on: continue
+            for utility_type,rate in appliance.utility_usage_milliunits_per_hour.items():
+                account=self._utility_account_for(appliance.building_id,utility_type)
+                if account.status=="disconnected": continue
+                accumulated=appliance.usage_remainders.get(utility_type,0)+rate
+                consumed,remainder=divmod(accumulated,60)
+                appliance.usage_remainders[utility_type]=remainder
+                account.usage_milliunits+=consumed
     def add_utility_account(self,account):
         if not isinstance(account,UtilityAccount) or account.account_id in self.utility_accounts:
             raise ValueError("invalid or duplicate utility account")
@@ -1228,6 +1283,7 @@ class World:
         if minutes<0: raise ValueError("world time cannot move backwards")
         for _ in range(minutes):
             self.clock+=timedelta(minutes=1)
+            self._tick_appliances()
             self._process_weather_forecasts()
             self._process_restock_deliveries()
             if self.clock.minute==0: self._hourly_needs_update()
@@ -1244,6 +1300,7 @@ class World:
           "containers":{k:asdict(v) for k,v in sorted(self.containers.items())},
           "leases":{k:asdict(v) for k,v in sorted(self.leases.items())},
           "utility_accounts":{k:asdict(v) for k,v in sorted(self.utility_accounts.items())},
+          "appliances":{k:asdict(v) for k,v in sorted(self.appliances.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
           "products":{k:asdict(v) for k,v in sorted(self.products.items())},
           "businesses":{k:asdict(v) for k,v in sorted(self.businesses.items())},
@@ -1281,6 +1338,8 @@ class World:
             d["schema_version"]=14; d.setdefault("leases",{}); d.setdefault("counters",{}).setdefault("lease",0)
         if d.get("schema_version")==14:
             d["schema_version"]=15; d.setdefault("utility_accounts",{})
+        if d.get("schema_version")==15:
+            d["schema_version"]=16; d.setdefault("appliances",{})
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -1288,6 +1347,7 @@ class World:
         w.containers={k:StorageContainer(**v) for k,v in d.get("containers",{}).items()}
         w.leases={k:Lease(**v) for k,v in d.get("leases",{}).items()}
         w.utility_accounts={k:UtilityAccount(**v) for k,v in d.get("utility_accounts",{}).items()}
+        w.appliances={k:Appliance(**v) for k,v in d.get("appliances",{}).items()}
         w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
@@ -1295,6 +1355,9 @@ class World:
         w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0); w._lease_counter=d["counters"].get("lease",0)
         w._validate_references(); return w
     def _validate_references(self):
+        for appliance_id,appliance in self.appliances.items():
+            if appliance_id!=appliance.appliance_id or appliance.building_id not in self.buildings or appliance.owner_id not in self.people: raise ValueError("invalid appliance reference")
+            for utility_type in appliance.utility_usage_milliunits_per_hour: self._utility_account_for(appliance.building_id,utility_type)
         for account_id,account in self.utility_accounts.items():
             if account_id!=account.account_id or account.building_id not in self.buildings: raise ValueError("invalid utility account reference")
             self._account_balance(account.provider_account); self._account_balance(account.responsible_account)
