@@ -10,7 +10,7 @@ The GitHub Actions reference simulation test suite completed successfully:
 - **73 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50553703521
+- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50553954794
 
 Coverage includes:
 - duplicate identity rejection;
