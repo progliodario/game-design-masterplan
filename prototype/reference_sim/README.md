@@ -9,6 +9,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 - Home assignment with capacity and occupancy consistency.
 - Skill-gated hiring and work-shift wage payments.
 - Directed relationship dimensions and causal event history.
+- Contextual object interactions with public/private/restricted access, ownership and granted permissions.
 - JSON snapshot round-trip with schema and reference validation.
 - Deterministic sample district scenario.
 

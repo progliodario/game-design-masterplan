@@ -52,6 +52,8 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 32. [Social interaction and dialogue](docs/32_SOCIAL_INTERACTION_AND_DIALOGUE.md)
 33. [Animation, audio and presentation](docs/33_ANIMATION_AUDIO_AND_PRESENTATION.md)
 34. [Engine evaluation and technical spikes](docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md)
+35. [Access permissions and object interactions](docs/35_ACCESS_PERMISSIONS_AND_OBJECT_INTERACTIONS.md)
+36. [Reference prototype test report](docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md)
 
 ## Status vocabulary
 
