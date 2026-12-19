@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -973,5 +973,65 @@ class KernelTests(unittest.TestCase):
         data.pop("appliances",None)
         restored=World.from_json(json.dumps(data))
         self.assertEqual(restored.appliances,{})
+
+    def _household_fixture(self):
+        self.world.add_building(Building("shared-home","Shared Home","residential",capacity=3))
+        return self.world.create_household("house-1","Shared household","shared-home",["npc-1","npc-2"],"npc-1")
+    def test_create_household_assigns_members_to_residence(self):
+        household=self._household_fixture()
+        self.assertEqual(household.member_ids,["npc-1","npc-2"])
+        self.assertEqual(self.world.people["npc-1"].household_id,"house-1")
+        self.assertEqual(self.world.people["npc-2"].home_id,"shared-home")
+    def test_members_can_contribute_and_household_can_pay_expenses(self):
+        self._household_fixture()
+        self.world.contribute_to_household("npc-1","house-1",500)
+        self.world.contribute_to_household("npc-2","house-1",700)
+        self.world.pay_household_expense("npc-2","house-1","npc-3",1000,"shared_bill")
+        self.assertEqual(self.world.households["house-1"].shared_money_cents,200)
+        self.assertEqual(self.world.people["npc-3"].money_cents,2000)
+    def test_only_organizer_can_withdraw_shared_funds(self):
+        self._household_fixture(); self.world.contribute_to_household("npc-2","house-1",500)
+        with self.assertRaises(ValueError): self.world.withdraw_from_household("npc-2","house-1",100)
+        self.world.withdraw_from_household("npc-1","house-1",100)
+        self.assertEqual(self.world.households["house-1"].shared_money_cents,400)
+    def test_household_can_be_responsible_for_utility_bill(self):
+        self._household_fixture()
+        self.world.add_utility_account(UtilityAccount("house-power","shared-home","electricity","npc-3","household:house-1",100))
+        self.world.contribute_to_household("npc-2","house-1",1000)
+        self.world.record_utility_usage("house-power",1000)
+        self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc); self.world.advance(1)
+        self.assertEqual(self.world.households["house-1"].shared_money_cents,900)
+        self.assertEqual(self.world.people["npc-3"].money_cents,1100)
+    def test_household_organizer_can_add_and_remove_members(self):
+        household=self._household_fixture()
+        self.world.add_household_member("npc-1","house-1","npc-3")
+        self.assertEqual(self.world.people["npc-3"].household_id,"house-1")
+        self.world.remove_household_member("npc-1","house-1","npc-3")
+        self.assertIsNone(self.world.people["npc-3"].household_id)
+        self.assertEqual(self.world.people["npc-3"].home_id,"shared-home")
+    def test_person_cannot_join_multiple_households(self):
+        self._household_fixture()
+        self.world.add_building(Building("other-home","Other Home","residential",capacity=2))
+        with self.assertRaises(ValueError): self.world.create_household("house-2","Other","other-home",["npc-2"],"npc-2")
+    def test_household_creation_respects_building_capacity(self):
+        self.world.add_building(Building("tiny-home","Tiny Home","residential",capacity=1))
+        with self.assertRaises(ValueError): self.world.create_household("house-1","Too many","tiny-home",["npc-1","npc-2"],"npc-1")
+    def test_household_can_transfer_organizer_role(self):
+        household=self._household_fixture()
+        self.world.set_household_organizer("npc-1","house-1","npc-2")
+        self.assertEqual(household.organizer_id,"npc-2")
+        with self.assertRaises(ValueError): self.world.withdraw_from_household("npc-1","house-1",1)
+    def test_household_survives_snapshot_round_trip(self):
+        household=self._household_fixture()
+        self.world.contribute_to_household("npc-1","house-1",500)
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.households["house-1"],household)
+        self.assertEqual(restored.people["npc-2"].household_id,"house-1")
+        self.assertEqual(restored.snapshot(),self.world.snapshot())
+    def test_household_schema_v16_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=16
+        data.pop("households",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.households,{})
 
 if __name__=="__main__": unittest.main()

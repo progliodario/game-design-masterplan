@@ -72,6 +72,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 52. [Housing leases and recurring rent](docs/52_HOUSING_LEASES_AND_RECURRING_RENT.md)
 53. [Utility metering and monthly bills](docs/53_UTILITY_METERING_AND_MONTHLY_BILLS.md)
 54. [Household appliances and utility consumption](docs/54_HOUSEHOLD_APPLIANCES_AND_UTILITY_CONSUMPTION.md)
+55. [Households and shared finances](docs/55_HOUSEHOLDS_AND_SHARED_FINANCES.md)
 
 ## Status vocabulary
 
@@ -102,7 +103,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-The reference prototype now validates a data-level district with residents, homes, daily schedules, needs, asymmetric relationships, access-controlled interactions, persistent storage containers, personal inventory and carrying capacity, business commerce and automatic replenishment, prepaid services and FIFO dispatch, residential leases, deposits, monthly rent, metered utility bills, regional weather and scheduled transitions, NPC commutes and JSON snapshot round-trips. **160 automated tests passed** in GitHub Actions, including the demo district's cross-system economy, housing, storage and utility workflows ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50555887239)). This is not a packaged game and does not establish Windows/Android performance.
+The reference prototype now validates a data-level district with residents, homes, daily schedules, needs, asymmetric relationships, access-controlled interactions, persistent storage containers, personal inventory and carrying capacity, business commerce and automatic replenishment, prepaid services and FIFO dispatch, residential leases, deposits, monthly rent, metered utility bills, regional weather and scheduled transitions, NPC commutes and JSON snapshot round-trips. **171 automated tests passed** in GitHub Actions, including the demo district's cross-system economy, housing, storage and utility workflows ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50555887239)). This is not a packaged game and does not establish Windows/Android performance.
 
 ## First implementation milestone
 

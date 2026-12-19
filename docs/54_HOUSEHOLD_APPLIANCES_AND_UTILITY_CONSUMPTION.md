@@ -1,7 +1,7 @@
 # Household Appliances and Utility Consumption / Elettrodomestici e consumo delle utenze
 
 ## Scope
-A household appliance is a persistent object located in a building and owned by a person. It has an on/off state and a data-driven consumption rate for one or more utility types, expressed in milliunits per simulated hour.
+A household appliance is a persistent object located in a building and owned by a person. Utility accounts can be billed to a person, business or shared household account, allowing roommates or family members to pool funds for common expenses. It has an on/off state and a data-driven consumption rate for one or more utility types, expressed in milliunits per simulated hour.
 
 ## Simulation
 - Every simulated minute, each running appliance contributes one sixtieth of its hourly rate to the matching building utility meter.

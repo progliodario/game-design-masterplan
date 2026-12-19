@@ -144,6 +144,23 @@ class Appliance:
             raise ValueError("invalid appliance consumption remainder")
 
 @dataclass
+class Household:
+    household_id:str
+    name:str
+    building_id:str
+    organizer_id:str
+    member_ids:list[str]
+    shared_money_cents:int=0
+    created_at:str=""
+    def __post_init__(self):
+        if not self.household_id.strip() or not self.name.strip() or not self.building_id.strip() or not self.organizer_id.strip():
+            raise ValueError("household identifiers are required")
+        if not self.member_ids or len(set(self.member_ids))!=len(self.member_ids) or self.organizer_id not in self.member_ids:
+            raise ValueError("household requires unique members and an organizer who is a member")
+        if not isinstance(self.shared_money_cents,int) or isinstance(self.shared_money_cents,bool) or self.shared_money_cents<0:
+            raise ValueError("household shared funds must be non-negative integer cents")
+
+@dataclass
 class Job:
     job_id:str
     title:str
@@ -363,11 +380,11 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=16
+    SCHEMA_VERSION=17
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.households:dict[str,Household]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
         self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0
@@ -792,6 +809,65 @@ class World:
                 consumed,remainder=divmod(accumulated,60)
                 appliance.usage_remainders[utility_type]=remainder
                 account.usage_milliunits+=consumed
+    def create_household(self,household_id,name,building_id,member_ids,organizer_id):
+        if household_id in self.households: raise ValueError("duplicate household ID")
+        if building_id not in self.buildings or self.buildings[building_id].building_type!="residential":
+            raise ValueError("households require an existing residential building")
+        if not member_ids or len(set(member_ids))!=len(member_ids) or organizer_id not in member_ids:
+            raise ValueError("household membership or organizer is invalid")
+        for person_id in member_ids:
+            person=self._person(person_id)
+            if person.household_id: raise ValueError("person already belongs to a household")
+            if person.home_id and person.home_id!=building_id: raise ValueError("household member lives in a different building")
+        building=self.buildings[building_id]
+        new_occupants=sum(1 for pid in member_ids if self.people[pid].home_id is None)
+        if len(building.occupants)+new_occupants>building.capacity: raise ValueError("residential capacity exceeded")
+        for person_id in member_ids:
+            if self.people[person_id].home_id is None: self.assign_home(person_id,building_id)
+        household=Household(household_id,name,building_id,organizer_id,list(member_ids),created_at=self.clock.isoformat())
+        self.households[household_id]=household
+        for person_id in member_ids: self.people[person_id].household_id=household_id
+        self.emit("household.created","household_formation",tuple(member_ids),{"household_id":household_id,"building_id":building_id,"organizer_id":organizer_id})
+        return household
+    def add_household_member(self,actor_id,household_id,person_id):
+        if household_id not in self.households: raise ValueError("unknown household")
+        household=self.households[household_id]
+        if household.organizer_id!=actor_id: raise ValueError("only the household organizer can add members")
+        person=self._person(person_id)
+        if person.household_id: raise ValueError("person already belongs to a household")
+        if person.home_id and person.home_id!=household.building_id: raise ValueError("person lives in a different building")
+        building=self.buildings[household.building_id]
+        if person.home_id is None and len(building.occupants)>=building.capacity: raise ValueError("residential capacity exceeded")
+        if person.home_id is None: self.assign_home(person_id,household.building_id)
+        household.member_ids.append(person_id); person.household_id=household_id
+        self.emit("household.member_added","household_membership_change",(actor_id,person_id),{"household_id":household_id})
+    def remove_household_member(self,actor_id,household_id,person_id):
+        if household_id not in self.households: raise ValueError("unknown household")
+        household=self.households[household_id]
+        if household.organizer_id!=actor_id: raise ValueError("only the household organizer can remove members")
+        if person_id==household.organizer_id: raise ValueError("transfer organizer role before removing the organizer")
+        if person_id not in household.member_ids: raise ValueError("person is not a household member")
+        household.member_ids.remove(person_id); self.people[person_id].household_id=None
+        self.emit("household.member_removed","household_membership_change",(actor_id,person_id),{"household_id":household_id})
+    def set_household_organizer(self,actor_id,household_id,new_organizer_id):
+        if household_id not in self.households: raise ValueError("unknown household")
+        household=self.households[household_id]
+        if household.organizer_id!=actor_id or new_organizer_id not in household.member_ids:
+            raise ValueError("only the current organizer can transfer the role to a member")
+        old=household.organizer_id; household.organizer_id=new_organizer_id
+        self.emit("household.organizer_changed","household_governance",(old,new_organizer_id),{"household_id":household_id})
+    def contribute_to_household(self,person_id,household_id,amount_cents):
+        if household_id not in self.households or person_id not in self.households[household_id].member_ids:
+            raise ValueError("only household members can contribute")
+        return self.transfer(person_id,f"household:{household_id}",amount_cents,f"household-contribution:{household_id}")
+    def withdraw_from_household(self,actor_id,household_id,amount_cents):
+        if household_id not in self.households or self.households[household_id].organizer_id!=actor_id:
+            raise ValueError("only the household organizer can withdraw shared funds")
+        return self.transfer(f"household:{household_id}",actor_id,amount_cents,f"household-withdrawal:{household_id}")
+    def pay_household_expense(self,member_id,household_id,payee_account,amount_cents,reason="shared_household_expense"):
+        if household_id not in self.households or member_id not in self.households[household_id].member_ids:
+            raise ValueError("only household members can authorize shared expenses")
+        return self.transfer(f"household:{household_id}",payee_account,amount_cents,reason)
     def add_utility_account(self,account):
         if not isinstance(account,UtilityAccount) or account.account_id in self.utility_accounts:
             raise ValueError("invalid or duplicate utility account")
@@ -1052,6 +1128,10 @@ class World:
     def _account_balance(self,account_id):
         if account_id in self.people: return self.people[account_id].money_cents
         if account_id.startswith("business:"): return self._business(account_id.split(":",1)[1]).cash_cents
+        if account_id.startswith("household:"):
+            household_id=account_id.split(":",1)[1]
+            if household_id not in self.households: raise ValueError(f"unknown household: {household_id}")
+            return self.households[household_id].shared_money_cents
         if account_id=="treasury": return self.treasury_cents
         raise ValueError(f"unknown financial account: {account_id}")
     def _change_account_balance(self,account_id,delta):
@@ -1059,6 +1139,7 @@ class World:
         if current+delta<0: raise ValueError("insufficient funds")
         if account_id in self.people: self.people[account_id].money_cents=current+delta
         elif account_id.startswith("business:"): self._business(account_id.split(":",1)[1]).cash_cents=current+delta
+        elif account_id.startswith("household:"): self.households[account_id.split(":",1)[1]].shared_money_cents=current+delta
         else: self.treasury_cents=current+delta
     def transfer(self,payer,payee,amount,reason):
         if payer==payee or not isinstance(amount,int) or isinstance(amount,bool) or amount<=0 or not isinstance(reason,str) or not reason.strip():
@@ -1299,6 +1380,7 @@ class World:
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
           "containers":{k:asdict(v) for k,v in sorted(self.containers.items())},
           "leases":{k:asdict(v) for k,v in sorted(self.leases.items())},
+          "households":{k:asdict(v) for k,v in sorted(self.households.items())},
           "utility_accounts":{k:asdict(v) for k,v in sorted(self.utility_accounts.items())},
           "appliances":{k:asdict(v) for k,v in sorted(self.appliances.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
@@ -1340,12 +1422,15 @@ class World:
             d["schema_version"]=15; d.setdefault("utility_accounts",{})
         if d.get("schema_version")==15:
             d["schema_version"]=16; d.setdefault("appliances",{})
+        if d.get("schema_version")==16:
+            d["schema_version"]=17; d.setdefault("households",{})
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
         w.containers={k:StorageContainer(**v) for k,v in d.get("containers",{}).items()}
         w.leases={k:Lease(**v) for k,v in d.get("leases",{}).items()}
+        w.households={k:Household(**v) for k,v in d.get("households",{}).items()}
         w.utility_accounts={k:UtilityAccount(**v) for k,v in d.get("utility_accounts",{}).items()}
         w.appliances={k:Appliance(**v) for k,v in d.get("appliances",{}).items()}
         w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
@@ -1358,6 +1443,12 @@ class World:
         for appliance_id,appliance in self.appliances.items():
             if appliance_id!=appliance.appliance_id or appliance.building_id not in self.buildings or appliance.owner_id not in self.people: raise ValueError("invalid appliance reference")
             for utility_type in appliance.utility_usage_milliunits_per_hour: self._utility_account_for(appliance.building_id,utility_type)
+        for household_id,household in self.households.items():
+            if household_id!=household.household_id or household.building_id not in self.buildings or household.organizer_id not in household.member_ids: raise ValueError("invalid household reference")
+            for person_id in household.member_ids:
+                if person_id not in self.people or self.people[person_id].household_id!=household_id or self.people[person_id].home_id!=household.building_id: raise ValueError("household member reference mismatch")
+        for pid,person in self.people.items():
+            if person.household_id and (person.household_id not in self.households or pid not in self.households[person.household_id].member_ids): raise ValueError("person household reference mismatch")
         for account_id,account in self.utility_accounts.items():
             if account_id!=account.account_id or account.building_id not in self.buildings: raise ValueError("invalid utility account reference")
             self._account_balance(account.provider_account); self._account_balance(account.responsible_account)

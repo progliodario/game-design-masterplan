@@ -67,6 +67,13 @@ class DistrictScenarioTests(unittest.TestCase):
         world.advance(1)
         self.assertEqual(world.businesses["business-utilities"].cash_cents,provider_before+240)
         self.assertEqual(world.utility_accounts["meter-marta-electricity"].arrears_cents,0)
+        self.assertEqual(world.households["household-marta"].shared_money_cents,49760)
+
+    def test_demo_households_support_single_and_shared_living_arrangements(self):
+        world=build_demo_world()
+        self.assertEqual(world.households["household-ada-luca"].member_ids,["resident-ada","resident-luca"])
+        self.assertEqual(world.households["household-marta"].member_ids,["resident-marta"])
+        self.assertEqual(world.people["resident-marta"].household_id,"household-marta")
 
     def test_demo_marta_has_a_monthly_rental_lease(self):
         world=build_demo_world()
