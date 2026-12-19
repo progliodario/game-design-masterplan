@@ -62,6 +62,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 42. [Work task lifecycle](docs/42_WORK_TASK_LIFECYCLE.md)
 43. [NPC commutes and arrival-time schedules](docs/43_NPC_COMMUTE_AND_ARRIVAL_SCHEDULES.md)
 44. [Weather and route conditions](docs/44_WEATHER_AND_ROUTE_CONDITIONS.md)
+45. [Weather forecasts and scheduled transitions](docs/45_WEATHER_FORECASTS_AND_TRANSITIONS.md)
 
 ## Status vocabulary
 
@@ -92,7 +93,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-The reference prototype now validates a data-level district with residents, homes, jobs, needs, access-controlled objects, route graph travel, arrival-aware NPC commutes, regional weather and weather-aware route costs, asymmetric relationships, work income and JSON snapshot round-trips. **44 automated tests passed** in GitHub Actions, including work-task lifecycle, NPC commutes and weather-aware routing ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553033811)). The earlier 28-test baseline had also passed locally. This is not a packaged game and does not establish Windows/Android performance. This is not a packaged game and does not establish Windows/Android performance.
+The reference prototype now validates a data-level district with residents, homes, jobs, needs, access-controlled objects, route graph travel, arrival-aware NPC commutes, regional weather, scheduled weather transitions and weather-aware route costs, asymmetric relationships, work income and JSON snapshot round-trips. **44 automated tests passed** in GitHub Actions, including work-task lifecycle, NPC commutes and weather-aware routing ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553033811)). The earlier 28-test baseline had also passed locally. This is not a packaged game and does not establish Windows/Android performance. This is not a packaged game and does not establish Windows/Android performance.
 
 ## First implementation milestone
 

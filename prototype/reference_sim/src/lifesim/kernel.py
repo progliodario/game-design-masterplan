@@ -247,7 +247,7 @@ class World:
         if any(x.region_id==region_id and x.effective_at==forecast.effective_at for x in self.weather_forecasts):
             raise ValueError("duplicate weather forecast for region and time")
         self.weather_forecasts.append(forecast)
-        self.weather_forecasts.sort(key=lambda x:(x.effective_at,x.region_id))
+        self.weather_forecasts.sort(key=lambda x:(datetime.fromisoformat(x.effective_at),x.region_id))
         self.emit("environment.weather_forecast_added","weather_forecast",( ),{"region_id":region_id,"effective_at":forecast.effective_at,"condition":state.condition})
         return forecast
     def _process_weather_forecasts(self):
