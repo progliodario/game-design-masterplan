@@ -60,6 +60,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 40. [Business operations and local services](docs/40_BUSINESS_OPERATIONS_AND_LOCAL_SERVICES.md)
 41. [Simulation observability and debug tools](docs/41_SIMULATION_OBSERVABILITY_AND_DEBUG_TOOLS.md)
 42. [Work task lifecycle](docs/42_WORK_TASK_LIFECYCLE.md)
+43. [NPC commutes and arrival-time schedules](docs/43_NPC_COMMUTE_AND_ARRIVAL_SCHEDULES.md)
 
 ## Status vocabulary
 
@@ -90,7 +91,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-The reference prototype now validates a data-level district with residents, homes, jobs, needs, schedules, access-controlled objects, route graph travel, asymmetric relationships, work income and JSON snapshot round-trips. **34 automated tests passed** in GitHub Actions, including six new work-task lifecycle cases ([CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50552543499)). The 28-test baseline had also passed locally. This is not a packaged game and does not establish Windows/Android performance. This is not a packaged game and does not establish Windows/Android performance.
+The reference prototype now validates a data-level district with residents, homes, jobs, needs, access-controlled objects, route graph travel, arrival-aware NPC commutes, asymmetric relationships, work income and JSON snapshot round-trips. **34 automated tests passed** in GitHub Actions, including six new work-task lifecycle cases ([CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50552543499)). The 28-test baseline had also passed locally. This is not a packaged game and does not establish Windows/Android performance. This is not a packaged game and does not establish Windows/Android performance.
 
 ## First implementation milestone
 
