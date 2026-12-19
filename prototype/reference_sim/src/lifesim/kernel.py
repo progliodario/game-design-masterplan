@@ -4,6 +4,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
 import json
+import heapq
 
 NEEDS=("hunger","thirst","hygiene","energy","stress","social")
 
@@ -30,6 +31,7 @@ class Person:
     skills:dict[str,int]=field(default_factory=dict)
     completed_schedule_keys:list[str]=field(default_factory=list)
     permissions:list[str]=field(default_factory=list)
+    location_id:str|None=None
     def __post_init__(self):
         if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
         for key in NEEDS: self.needs.setdefault(key,0)
@@ -72,6 +74,27 @@ class Interactable:
         if not self.target_id.strip() or self.access_level not in ("public","private","restricted"):
             raise ValueError("invalid interactable identity or access level")
 
+@dataclass
+class RouteNode:
+    node_id:str
+    name:str
+    node_type:str="waypoint"
+    def __post_init__(self):
+        if not self.node_id.strip(): raise ValueError("route node ID is required")
+
+@dataclass
+class RouteEdge:
+    edge_id:str
+    start_id:str
+    end_id:str
+    distance_m:int
+    travel_minutes:int
+    modes:list[str]=field(default_factory=lambda:["walk"])
+    bidirectional:bool=True
+    def __post_init__(self):
+        if not self.edge_id.strip() or self.distance_m<0 or self.travel_minutes<0 or not self.modes:
+            raise ValueError("invalid route edge")
+
 @dataclass(frozen=True)
 class Transaction:
     transaction_id:str
@@ -86,7 +109,7 @@ class World:
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.interactables:dict[str,Interactable]={}
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]
         self.relationships:dict[tuple[str,str,str],int]={}
         self._event_counter=0; self._transaction_counter=0
@@ -144,6 +167,47 @@ class World:
         target.state["last_actor"]=pid
         self.emit("interaction.completed","contextual_interaction",(pid,),{"target_id":target_id,"action":action})
         return True
+    def add_route_node(self,node):
+        if node.node_id in self.route_nodes: raise ValueError("duplicate route node")
+        self.route_nodes[node.node_id]=node
+        self.emit("transport.node_added","world_initialization",(),{"node_id":node.node_id})
+    def add_route_edge(self,edge):
+        if edge.edge_id in self.route_edges: raise ValueError("duplicate route edge")
+        if edge.start_id not in self.route_nodes or edge.end_id not in self.route_nodes: raise ValueError("route edge endpoint missing")
+        self.route_edges[edge.edge_id]=edge
+        self.emit("transport.edge_added","world_initialization",(),{"edge_id":edge.edge_id})
+    def find_route(self,start_id,end_id,mode="walk"):
+        if start_id not in self.route_nodes or end_id not in self.route_nodes: raise ValueError("unknown route endpoint")
+        if start_id==end_id: return {"nodes":[start_id],"distance_m":0,"minutes":0}
+        graph={node:[] for node in self.route_nodes}
+        for edge in self.route_edges.values():
+            if mode in edge.modes:
+                graph[edge.start_id].append((edge.end_id,edge))
+                if edge.bidirectional: graph[edge.end_id].append((edge.start_id,edge))
+        queue=[(0,start_id,0)]; best={start_id:0}; previous={}
+        while queue:
+            cost,node,_=heapq.heappop(queue)
+            if cost!=best.get(node): continue
+            if node==end_id: break
+            for neighbour,edge in sorted(graph[node],key=lambda item:item[0]):
+                new_cost=cost+edge.travel_minutes
+                if new_cost<best.get(neighbour,float("inf")):
+                    best[neighbour]=new_cost; previous[neighbour]=(node,edge)
+                    heapq.heappush(queue,(new_cost,neighbour,len(previous)))
+        if end_id not in best: raise ValueError(f"no route for mode {mode}")
+        nodes=[end_id]; distance=0; cursor=end_id
+        while cursor!=start_id:
+            prior,edge=previous[cursor]; distance+=edge.distance_m; cursor=prior; nodes.append(cursor)
+        nodes.reverse()
+        return {"nodes":nodes,"distance_m":distance,"minutes":best[end_id]}
+    def travel(self,pid,destination_id,mode="walk"):
+        p=self._person(pid)
+        if p.location_id is None: raise ValueError("person has no starting location")
+        route=self.find_route(p.location_id,destination_id,mode)
+        origin=p.location_id
+        self.advance(route["minutes"]); p.location_id=destination_id
+        self.emit("transport.journey_completed","route_travel",(pid,),{"from":origin,"to":destination_id,"mode":mode,"minutes":route["minutes"],"distance_m":route["distance_m"]})
+        return route
     def add_job(self,j):
         if j.job_id in self.jobs: raise ValueError("duplicate job ID")
         self.jobs[j.job_id]=j; self.emit("employment.position_created","business_staffing",(),{"job_id":j.job_id})
@@ -221,7 +285,7 @@ class World:
         return {"schema_version":self.SCHEMA_VERSION,"clock":self.clock.isoformat(),
           "people":{k:asdict(v) for k,v in sorted(self.people.items())},
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
-          "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},
+          "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
           "counters":{"event":self._event_counter,"transaction":self._transaction_counter}}
@@ -233,7 +297,7 @@ class World:
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
-        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}
+        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
@@ -251,6 +315,10 @@ class World:
             if p.home_id and pid not in self.buildings[p.home_id].occupants: raise ValueError(f"missing occupancy: {pid}")
         for jid,j in self.jobs.items():
             if any(pid not in self.people or self.people[pid].job_id!=jid for pid in j.active_workers): raise ValueError(f"invalid worker: {jid}")
+        for p in self.people.values():
+            if p.location_id and p.location_id not in self.route_nodes: raise ValueError("dangling person location")
+        for edge in self.route_edges.values():
+            if edge.start_id not in self.route_nodes or edge.end_id not in self.route_nodes: raise ValueError("dangling route edge")
         for target in self.interactables.values():
             if target.owner_id and target.owner_id not in self.people: raise ValueError("dangling interactable owner")
         for p in self.people.values():

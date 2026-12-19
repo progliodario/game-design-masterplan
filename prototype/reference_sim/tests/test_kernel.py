@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -97,5 +97,36 @@ class KernelTests(unittest.TestCase):
         self.world.interact("npc-1","lamp-1","activate")
         restored=World.from_json(self.world.to_json())
         self.assertTrue(restored.interactables["lamp-1"].state["active"])
+
+
+    def test_route_finds_fastest_path_for_mode(self):
+        for node in ("a","b","c","d"): self.world.add_route_node(RouteNode(node,node))
+        self.world.add_route_edge(RouteEdge("ab","a","b",100,5,["walk"]))
+        self.world.add_route_edge(RouteEdge("bd","b","d",100,5,["walk"]))
+        self.world.add_route_edge(RouteEdge("ac","a","c",250,2,["walk"]))
+        self.world.add_route_edge(RouteEdge("cd","c","d",250,2,["walk"]))
+        route=self.world.find_route("a","d","walk")
+        self.assertEqual(route["nodes"],["a","c","d"])
+        self.assertEqual(route["minutes"],4)
+    def test_travel_updates_location_and_world_time(self):
+        self.world.add_route_node(RouteNode("home","Home"))
+        self.world.add_route_node(RouteNode("shop","Shop"))
+        self.world.add_route_edge(RouteEdge("road","home","shop",500,7,["walk"]))
+        self.world.people["npc-1"].location_id="home"
+        route=self.world.travel("npc-1","shop")
+        self.assertEqual(route["minutes"],7)
+        self.assertEqual(self.world.people["npc-1"].location_id,"shop")
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:07")
+    def test_route_respects_transport_mode(self):
+        self.world.add_route_node(RouteNode("a","A"))
+        self.world.add_route_node(RouteNode("b","B"))
+        self.world.add_route_edge(RouteEdge("car-only","a","b",1000,2,["car"]))
+        with self.assertRaises(ValueError): self.world.find_route("a","b","walk")
+    def test_route_graph_survives_snapshot(self):
+        self.world.add_route_node(RouteNode("a","A"))
+        self.world.add_route_node(RouteNode("b","B"))
+        self.world.add_route_edge(RouteEdge("ab","a","b",100,3,["walk"]))
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.find_route("a","b")["minutes"],3)
 
 if __name__=="__main__": unittest.main()
