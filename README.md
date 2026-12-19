@@ -94,7 +94,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-The reference prototype now validates a data-level district with residents, homes, jobs, needs, access-controlled objects, route graph travel, arrival-aware NPC commutes, regional weather, scheduled weather transitions and weather-aware route costs, asymmetric relationships, work income and JSON snapshot round-trips. **47 automated tests passed** in GitHub Actions, including work-task lifecycle, NPC commutes, weather-aware routing and scheduled weather transitions ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553204155)). This is not a packaged game and does not establish Windows/Android performance. This is not a packaged game and does not establish Windows/Android performance.
+The reference prototype now validates a data-level district with residents, homes, jobs, needs, access-controlled objects, route graph travel, arrival-aware NPC commutes, regional weather, scheduled weather transitions and weather-aware route costs, asymmetric relationships, work income and JSON snapshot round-trips. **48 automated tests passed** in GitHub Actions, including work-task lifecycle, NPC commutes, weather-aware routing, scheduled weather transitions and a daily weather change in the demo district ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553300881)). This is not a packaged game and does not establish Windows/Android performance. This is not a packaged game and does not establish Windows/Android performance.
 
 ## First implementation milestone
 

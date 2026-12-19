@@ -22,3 +22,6 @@ Lo schema v6 salva la coda delle previsioni e migra i vecchi snapshot v2-v5.
 
 
 Implementation note: the weather forecast queue is now persisted in schema v6 and is advanced by the simulation clock. The current automated suite verifies exact-time activation and snapshot restoration.
+
+
+The sample district includes an authored demonstration forecast: clear conditions at world initialization transition to rain at the scheduled afternoon time. This demonstrates the system's lifecycle; it is not an autonomous climate simulation.
