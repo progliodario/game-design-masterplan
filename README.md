@@ -54,6 +54,8 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 34. [Engine evaluation and technical spikes](docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md)
 35. [Access permissions and object interactions](docs/35_ACCESS_PERMISSIONS_AND_OBJECT_INTERACTIONS.md)
 36. [Reference prototype test report](docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md)
+37. [Route graph and travel simulation](docs/37_ROUTE_GRAPH_AND_TRAVEL_SIMULATION.md)
+38. [District scenario implementation](docs/38_DISTRICT_SCENARIO_IMPLEMENTATION.md)
 
 ## Status vocabulary
 

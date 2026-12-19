@@ -1,6 +1,6 @@
 """Deterministic sample district scenario used by integration tests and demos."""
 from datetime import datetime, timezone
-from .kernel import World, Person, Building, Job
+from .kernel import World, Person, Building, Job, RouteNode, RouteEdge
 
 def build_demo_world() -> World:
     world = World(datetime(2026, 5, 4, 7, 0, tzinfo=timezone.utc))
@@ -19,6 +19,16 @@ def build_demo_world() -> World:
     world.assign_home("resident-ada","building-residence-a")
     world.assign_home("resident-luca","building-residence-a")
     world.assign_home("resident-marta","building-residence-b")
+    world.add_route_node(RouteNode("node-residence-a", "Residence A", "residential"))
+    world.add_route_node(RouteNode("node-residence-b", "Residence B", "residential"))
+    world.add_route_node(RouteNode("node-market", "Market", "commercial"))
+    world.add_route_node(RouteNode("node-workshop", "Workshop", "workplace"))
+    world.add_route_edge(RouteEdge("route-a-market", "node-residence-a", "node-market", 420, 6, ["walk", "bike"]))
+    world.add_route_edge(RouteEdge("route-market-workshop", "node-market", "node-workshop", 680, 9, ["walk", "bike"]))
+    world.add_route_edge(RouteEdge("route-b-market", "node-residence-b", "node-market", 350, 5, ["walk"]))
+    world.people["resident-ada"].location_id = "node-residence-a"
+    world.people["resident-luca"].location_id = "node-residence-a"
+    world.people["resident-marta"].location_id = "node-residence-b"
     world.add_job(Job("job-market-clerk","Market assistant","Market",1250,"customer_service",20))
     world.add_job(Job("job-workshop-technician","Workshop technician","Workshop",1850,"repair",35))
     world.hire("resident-ada","job-market-clerk")

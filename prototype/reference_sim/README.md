@@ -11,6 +11,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 - Directed relationship dimensions and causal event history.
 - Contextual object interactions with public/private/restricted access, ownership and granted permissions.
 - JSON snapshot round-trip with schema and reference validation.
+- Route graph with mode-aware shortest-time pathfinding and travel-time advancement.
 - Deterministic sample district scenario.
 
 ## Run tests
@@ -26,7 +27,7 @@ PYTHONPATH=src python run_demo.py
 
 ## Current limitations
 - In-memory simulation; JSON round-trip is not a production crash-safe save system.
-- Simple schedule matching; no pathfinding, route planning or autonomous utility planner.
+- Simple schedule matching; route graph is still a small authored prototype with no traffic, timetables, dynamic closures or full navigation.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Employer accounts are synthetic prototype entities with a large test balance.
 - No UI, rendering, networking, engine integration or packaged game.

@@ -16,6 +16,11 @@ class DistrictScenarioTests(unittest.TestCase):
         self.assertTrue(any(e.kind=="npc.schedule_action" for e in world.events))
         world.complete_work_shift("resident-ada",6)
         self.assertEqual(world.people["resident-ada"].money_cents,before+7500)
+    def test_resident_can_travel_through_district_network(self):
+        world=build_demo_world()
+        route=world.travel("resident-ada","node-market","walk")
+        self.assertEqual(route["minutes"],6)
+        self.assertEqual(world.people["resident-ada"].location_id,"node-market")
     def test_relationships_are_asymmetric(self):
         world=build_demo_world()
         self.assertEqual(world.relationships[("resident-ada","resident-luca","trust")],62)
