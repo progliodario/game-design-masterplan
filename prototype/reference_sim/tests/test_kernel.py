@@ -129,4 +129,50 @@ class KernelTests(unittest.TestCase):
         restored=World.from_json(self.world.to_json())
         self.assertEqual(restored.find_route("a","b")["minutes"],3)
 
-if __name__=="__main__": unittest.main()
+
+    def _hired_task(self,minutes=120):
+        self.world.add_job(Job("job-task","Technician","Garage",1800,"repair",10))
+        self.world.people["npc-1"].skills["repair"]=20
+        self.world.hire("npc-1","job-task")
+        return self.world.create_work_task("npc-1","job-task",minutes)
+    def test_work_task_full_lifecycle_and_exactly_once_payment(self):
+        task=self._hired_task(120)
+        self.assertEqual(task.status,"offered")
+        self.world.accept_work_task(task.task_id); self.world.prepare_work_task(task.task_id)
+        self.world.start_work_task(task.task_id); self.world.advance_work_task(task.task_id,60)
+        self.world.pause_work_task(task.task_id); self.world.resume_work_task(task.task_id)
+        self.world.advance_work_task(task.task_id,60); self.world.submit_work_task(task.task_id)
+        before=self.world.people["npc-1"].money_cents
+        tx=self.world.complete_work_task(task.task_id)
+        self.assertEqual(tx.amount_cents,3600)
+        self.assertEqual(self.world.people["npc-1"].money_cents,before+3600)
+        self.assertEqual(self.world.complete_work_task(task.task_id).transaction_id,tx.transaction_id)
+        self.assertEqual(len([x for x in self.world.transactions if x.reason==f"work-task:{task.task_id}"]),1)
+        self.assertEqual(task.status,"completed")
+        self.assertEqual(self.world.people["npc-1"].skills["repair"],22)
+    def test_work_task_cannot_be_submitted_before_full_progress(self):
+        task=self._hired_task(30); self.world.accept_work_task(task.task_id); self.world.start_work_task(task.task_id)
+        self.world.advance_work_task(task.task_id,10)
+        with self.assertRaises(ValueError): self.world.submit_work_task(task.task_id)
+    def test_work_task_rejects_progress_overrun_and_wrong_state(self):
+        task=self._hired_task(30)
+        with self.assertRaises(ValueError): self.world.advance_work_task(task.task_id,1)
+        self.world.accept_work_task(task.task_id); self.world.start_work_task(task.task_id)
+        with self.assertRaises(ValueError): self.world.advance_work_task(task.task_id,31)
+    def test_work_task_cancel_and_fail_are_terminal(self):
+        task=self._hired_task(30); self.world.cancel_work_task(task.task_id)
+        with self.assertRaises(ValueError): self.world.accept_work_task(task.task_id)
+        other=self._hired_task(30) if False else None
+        self.world._work_task_counter+=1
+        task2=WorkTask("work-manual","npc-1","job-task",30,1800,created_at=self.world.clock.isoformat(),updated_at=self.world.clock.isoformat())
+        self.world.work_tasks[task2.task_id]=task2
+        self.world.fail_work_task(task2.task_id,"quality issue")
+        with self.assertRaises(ValueError): self.world.cancel_work_task(task2.task_id)
+    def test_work_task_snapshot_round_trip_and_v2_migration(self):
+        task=self._hired_task(60); self.world.accept_work_task(task.task_id)
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.work_tasks[task.task_id].status,"accepted")
+        old=self.world.snapshot(); old["schema_version"]=2; old.pop("work_tasks",None); old["counters"].pop("work_task",None)
+        migrated=World.from_json(json.dumps(old))
+        self.assertEqual(migrated.work_tasks,{})
+\nif __name__=="__main__": unittest.main()

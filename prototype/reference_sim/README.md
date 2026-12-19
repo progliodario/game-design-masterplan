@@ -7,7 +7,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 - World clock, daily schedule recurrence and hourly need updates.
 - Hunger, thirst, hygiene, fatigue, stress and social-contact pressure.
 - Home assignment with capacity and occupancy consistency.
-- Skill-gated hiring and work-shift wage payments.
+- Skill-gated hiring and structured work-task lifecycle (offer, acceptance, preparation, active work, pause/resume, submission, approval, failure/cancellation, exactly-once payment and skill growth).
 - Directed relationship dimensions and causal event history.
 - Contextual object interactions with public/private/restricted access, ownership and granted permissions.
 - JSON snapshot round-trip with schema and reference validation.
@@ -26,7 +26,7 @@ PYTHONPATH=src python run_demo.py
 ```
 
 ## Current limitations
-- In-memory simulation; JSON round-trip is not a production crash-safe save system.
+- In-memory simulation; JSON round-trip is not a production crash-safe save system. Schema v2 snapshots are migrated to v3.
 - Simple schedule matching; route graph is still a small authored prototype with no traffic, timetables, dynamic closures or full navigation.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Employer accounts are synthetic prototype entities with a large test balance.

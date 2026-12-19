@@ -105,14 +105,14 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=2
+    SCHEMA_VERSION=3
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
         self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}
-        self.events:list[Event]=[]; self.transactions:list[Transaction]=[]
+        self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
-        self._event_counter=0; self._transaction_counter=0
+        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0
     def _person(self,pid):
         if pid not in self.people: raise ValueError(f"unknown person: {pid}")
         return self.people[pid]
@@ -254,7 +254,99 @@ class World:
         self.emit("employment.shift_completed","work_performed",(pid,),{"job_id":j.job_id,"hours":hours,"wage_cents":tx.amount_cents})
         p.skills["work_experience"]=min(100,p.skills.get("work_experience",0)+hours)
         return tx
-    def run_due_schedule(self):
+
+    def create_work_task(self,pid,jid,planned_minutes):
+        p=self._person(pid)
+        if jid not in self.jobs: raise ValueError("unknown job")
+        if p.job_id!=jid: raise ValueError("person is not employed in this job")
+        if planned_minutes<=0: raise ValueError("planned duration must be positive")
+        job=self.jobs[jid]
+        if job.required_skill and p.skills.get(job.required_skill,0)<job.minimum_skill:
+            raise ValueError("qualification not met")
+        self._work_task_counter+=1
+        task=WorkTask(f"work-{self._work_task_counter:06d}",pid,jid,planned_minutes,job.wage_cents_per_hour,
+                      created_at=self.clock.isoformat(),updated_at=self.clock.isoformat())
+        self.work_tasks[task.task_id]=task
+        self.emit("employment.task_offered","employer_offer",(pid,),{"task_id":task.task_id,"job_id":jid,"planned_minutes":planned_minutes})
+        return task
+    def _work_task(self,task_id):
+        if task_id not in self.work_tasks: raise ValueError(f"unknown work task: {task_id}")
+        return self.work_tasks[task_id]
+    def _set_work_task_status(self,task,status,cause):
+        old=task.status; task.status=status; task.updated_at=self.clock.isoformat()
+        self.emit("employment.task_status_changed",cause,(task.person_id,),
+                  {"task_id":task.task_id,"from":old,"to":status,"elapsed_minutes":task.elapsed_minutes})
+        return task
+    def accept_work_task(self,task_id):
+        task=self._work_task(task_id)
+        if task.status!="offered": raise ValueError("only offered tasks can be accepted")
+        return self._set_work_task_status(task,"accepted","worker_acceptance")
+    def prepare_work_task(self,task_id):
+        task=self._work_task(task_id)
+        if task.status!="accepted": raise ValueError("only accepted tasks can enter preparation")
+        return self._set_work_task_status(task,"preparing","work_preparation")
+    def start_work_task(self,task_id):
+        task=self._work_task(task_id)
+        if task.status not in ("accepted","preparing"): raise ValueError("task is not ready to start")
+        return self._set_work_task_status(task,"in_progress","work_started")
+    def advance_work_task(self,task_id,minutes):
+        task=self._work_task(task_id)
+        if task.status!="in_progress": raise ValueError("only active tasks can progress")
+        if minutes<=0 or task.elapsed_minutes+minutes>task.planned_minutes:
+            raise ValueError("progress must be positive and cannot exceed planned duration")
+        task.elapsed_minutes+=minutes; task.updated_at=self.clock.isoformat()
+        self.advance(minutes)
+        self.emit("employment.task_progressed","work_performed",(task.person_id,),
+                  {"task_id":task.task_id,"minutes":minutes,"elapsed_minutes":task.elapsed_minutes,
+                   "planned_minutes":task.planned_minutes})
+        return task
+    def pause_work_task(self,task_id):
+        task=self._work_task(task_id)
+        if task.status!="in_progress": raise ValueError("only active tasks can be paused")
+        return self._set_work_task_status(task,"paused","worker_pause")
+    def resume_work_task(self,task_id):
+        task=self._work_task(task_id)
+        if task.status!="paused": raise ValueError("only paused tasks can be resumed")
+        return self._set_work_task_status(task,"in_progress","worker_resume")
+    def submit_work_task(self,task_id):
+        task=self._work_task(task_id)
+        if task.status!="in_progress" or task.elapsed_minutes!=task.planned_minutes:
+            raise ValueError("task must be active and its planned work completed before submission")
+        return self._set_work_task_status(task,"submitted","work_submission")
+    def complete_work_task(self,task_id):
+        task=self._work_task(task_id)
+        if task.status=="completed":
+            for tx in self.transactions:
+                if tx.transaction_id==task.payment_transaction_id: return tx
+            raise ValueError("completed task is missing its payment record")
+        if task.status!="submitted": raise ValueError("only submitted tasks can be completed")
+        job=self.jobs[task.job_id]
+        employer=f"employer:{job.job_id}"
+        if employer not in self.people: self.add_person(Person(employer,job.employer,money_cents=10**12))
+        amount=max(1,task.wage_cents_per_hour*task.elapsed_minutes//60)
+        tx=self.transfer(employer,task.person_id,amount,f"work-task:{task.task_id}")
+        task.payment_transaction_id=tx.transaction_id
+        p=self.people[task.person_id]
+        p.skills["work_experience"]=min(100,p.skills.get("work_experience",0)+max(1,task.elapsed_minutes//60))
+        if job.required_skill:
+            p.skills[job.required_skill]=min(100,p.skills.get(job.required_skill,0)+max(1,task.elapsed_minutes//60))
+        self._set_work_task_status(task,"completed","work_approved")
+        self.emit("employment.task_paid","work_task_payment",(task.person_id,),
+                  {"task_id":task.task_id,"transaction_id":tx.transaction_id,"amount_cents":amount})
+        return tx
+    def fail_work_task(self,task_id,reason):
+        task=self._work_task(task_id)
+        if task.status in ("completed","failed","cancelled") or not reason.strip():
+            raise ValueError("task cannot fail from its current state or failure reason is empty")
+        self._set_work_task_status(task,"failed","work_failure")
+        self.emit("employment.task_failed","work_failure",(task.person_id,),{"task_id":task.task_id,"reason":reason})
+        return task
+    def cancel_work_task(self,task_id,reason="worker_or_employer_cancellation"):
+        task=self._work_task(task_id)
+        if task.status in ("completed","failed","cancelled"): raise ValueError("terminal task cannot be cancelled")
+        self._set_work_task_status(task,"cancelled",reason)
+        return task
+\n    def run_due_schedule(self):
         due=[]; now=self.clock.strftime("%H:%M"); day=self.clock.date().isoformat()
         for p in sorted(self.people.values(),key=lambda x:x.person_id):
             for i,item in enumerate(p.schedule):
@@ -285,23 +377,23 @@ class World:
         return {"schema_version":self.SCHEMA_VERSION,"clock":self.clock.isoformat(),
           "people":{k:asdict(v) for k,v in sorted(self.people.items())},
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
-          "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},
+          "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},\n          "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
-          "counters":{"event":self._event_counter,"transaction":self._transaction_counter}}
+          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter}}
     def to_json(self): return json.dumps(self.snapshot(),ensure_ascii=False,sort_keys=True,indent=2)
     @classmethod
     def from_json(cls,source):
         d=json.loads(source)
-        if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
+        if d.get("schema_version")==2:\n            d["schema_version"]=3; d["work_tasks"]={}; d.setdefault("counters",{})["work_task"]=0\n        if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
-        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}
+        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
-        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]
+        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0)
         w._validate_references(); return w
     def _validate_references(self):
         for pid,p in self.people.items():
