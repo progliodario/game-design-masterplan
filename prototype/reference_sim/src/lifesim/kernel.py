@@ -1,159 +1,214 @@
-"""Small deterministic simulation kernel used to test design assumptions."""
+"""Engine-independent reference kernel; not a playable game."""
 from __future__ import annotations
-
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
 import json
 
+NEEDS=("hunger","thirst","hygiene","energy","stress","social")
 
 @dataclass(frozen=True)
 class Event:
-    event_id: str
-    kind: str
-    timestamp: str
-    cause: str
-    participants: tuple[str, ...]
-    payload: dict[str, Any] = field(default_factory=dict)
-
+    event_id:str
+    kind:str
+    timestamp:str
+    cause:str
+    participants:tuple[str,...]
+    payload:dict[str,Any]=field(default_factory=dict)
 
 @dataclass
 class Person:
-    person_id: str
-    name: str
-    money_cents: int = 0
-    energy: int = 100
-    schedule: list[dict[str, str]] = field(default_factory=list)
-    memories: list[str] = field(default_factory=list)
+    person_id:str
+    name:str
+    money_cents:int=0
+    energy:int=100
+    schedule:list[dict[str,Any]]=field(default_factory=list)
+    memories:list[str]=field(default_factory=list)
+    needs:dict[str,int]=field(default_factory=lambda:{"hunger":10,"thirst":10,"hygiene":10,"energy":0,"stress":10,"social":20})
+    home_id:str|None=None
+    job_id:str|None=None
+    skills:dict[str,int]=field(default_factory=dict)
+    completed_schedule_keys:list[str]=field(default_factory=list)
+    def __post_init__(self):
+        if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
+        for key in NEEDS: self.needs.setdefault(key,0)
+        if self.needs["energy"]==0 and self.energy!=100: self.needs["energy"]=100-self.energy
+        if any(not 0<=int(v)<=100 for v in self.needs.values()): raise ValueError("needs must be in range 0..100")
+        self.energy=100-self.needs["energy"]
 
-    def __post_init__(self) -> None:
-        if not self.person_id.strip():
-            raise ValueError("person_id must be non-empty")
-        if self.money_cents < 0:
-            raise ValueError("money_cents cannot be negative in this prototype")
-        if not 0 <= self.energy <= 100:
-            raise ValueError("energy must be between 0 and 100")
+@dataclass
+class Building:
+    building_id:str
+    name:str
+    building_type:str
+    capacity:int=1
+    occupants:list[str]=field(default_factory=list)
+    condition:int=100
+    def __post_init__(self):
+        if not self.building_id.strip() or self.capacity<1 or not 0<=self.condition<=100: raise ValueError("invalid building")
 
+@dataclass
+class Job:
+    job_id:str
+    title:str
+    employer:str
+    wage_cents_per_hour:int
+    required_skill:str|None=None
+    minimum_skill:int=0
+    active_workers:list[str]=field(default_factory=list)
+    def __post_init__(self):
+        if not self.job_id.strip() or self.wage_cents_per_hour<0 or not 0<=self.minimum_skill<=100: raise ValueError("invalid job")
 
 @dataclass(frozen=True)
 class Transaction:
-    transaction_id: str
-    payer_id: str
-    payee_id: str
-    amount_cents: int
-    reason: str
-    timestamp: str
-
+    transaction_id:str
+    payer_id:str
+    payee_id:str
+    amount_cents:int
+    reason:str
+    timestamp:str
 
 class World:
-    """Deterministic world state with stable IDs and an auditable event ledger."""
-
-    def __init__(self, start: datetime | None = None) -> None:
-        start = start or datetime(2026, 1, 1, tzinfo=timezone.utc)
-        if start.tzinfo is None:
-            raise ValueError("world clock must be timezone-aware")
-        self.clock = start
-        self.people: dict[str, Person] = {}
-        self.events: list[Event] = []
-        self.transactions: list[Transaction] = []
-        self.relationships: dict[tuple[str, str, str], int] = {}
-        self._event_counter = 0
-        self._transaction_counter = 0
-
-    def add_person(self, person: Person) -> None:
-        if person.person_id in self.people:
-            raise ValueError(f"duplicate person ID: {person.person_id}")
-        self.people[person.person_id] = person
-        self.emit("person.created", "character_creation", (person.person_id,), {"name": person.name})
-
-    def emit(self, kind: str, cause: str, participants: tuple[str, ...], payload: dict[str, Any] | None = None) -> Event:
-        missing = [pid for pid in participants if pid not in self.people]
-        if missing:
-            raise ValueError(f"unknown participants: {missing}")
-        self._event_counter += 1
-        event = Event(
-            event_id=f"evt-{self._event_counter:06d}",
-            kind=kind,
-            timestamp=self.clock.isoformat(),
-            cause=cause,
-            participants=participants,
-            payload=payload or {},
-        )
-        self.events.append(event)
-        for pid in participants:
-            self.people[pid].memories.append(event.event_id)
-        return event
-
-    def advance(self, minutes: int) -> None:
-        if minutes < 0:
-            raise ValueError("world time cannot move backwards")
-        self.clock += timedelta(minutes=minutes)
-        self.emit("world.time_advanced", "clock_tick", tuple(), {"minutes": minutes})
-
-    def set_relationship(self, from_id: str, to_id: str, dimension: str, value: int) -> None:
-        if from_id == to_id:
-            raise ValueError("self relationship edges are not supported")
-        if from_id not in self.people or to_id not in self.people:
-            raise ValueError("both relationship participants must exist")
-        if not 0 <= value <= 100:
-            raise ValueError("relationship values must be between 0 and 100")
-        self.relationships[(from_id, to_id, dimension)] = value
-        self.emit("relationship.changed", "social_interaction", (from_id, to_id),
-                  {"from": from_id, "to": to_id, "dimension": dimension, "value": value})
-
-    def transfer(self, payer_id: str, payee_id: str, amount_cents: int, reason: str) -> Transaction:
-        if payer_id not in self.people or payee_id not in self.people:
-            raise ValueError("payer and payee must exist")
-        if payer_id == payee_id:
-            raise ValueError("self-transfer is not supported")
-        if amount_cents <= 0:
-            raise ValueError("amount must be positive")
-        payer = self.people[payer_id]
-        payee = self.people[payee_id]
-        if payer.money_cents < amount_cents:
-            raise ValueError("insufficient funds")
-        self._transaction_counter += 1
-        transaction = Transaction(
-            transaction_id=f"txn-{self._transaction_counter:06d}",
-            payer_id=payer_id,
-            payee_id=payee_id,
-            amount_cents=amount_cents,
-            reason=reason,
-            timestamp=self.clock.isoformat(),
-        )
-        # Validate all conditions before mutating either balance.
-        payer.money_cents -= amount_cents
-        payee.money_cents += amount_cents
-        self.transactions.append(transaction)
-        self.emit("economy.transfer", "ledger_transaction", (payer_id, payee_id),
-                  {"transaction_id": transaction.transaction_id, "amount_cents": amount_cents, "reason": reason})
-        return transaction
-
-    def run_due_schedule(self) -> list[Event]:
-        """Execute simple schedule entries matching the current HH:MM clock."""
-        due: list[Event] = []
-        current = self.clock.strftime("%H:%M")
-        for person in sorted(self.people.values(), key=lambda p: p.person_id):
-            for item in person.schedule:
-                if item.get("time") == current and item.get("completed", "false") != "true":
-                    item["completed"] = "true"
-                    due.append(self.emit("npc.schedule_action", "scheduled_commitment", (person.person_id,),
-                                         {"activity": item.get("activity", "unspecified"), "time": current}))
+    SCHEMA_VERSION=2
+    def __init__(self,start:datetime|None=None):
+        self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
+        if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}
+        self.events:list[Event]=[]; self.transactions:list[Transaction]=[]
+        self.relationships:dict[tuple[str,str,str],int]={}
+        self._event_counter=0; self._transaction_counter=0
+    def _person(self,pid):
+        if pid not in self.people: raise ValueError(f"unknown person: {pid}")
+        return self.people[pid]
+    def emit(self,kind,cause,participants=(),payload=None):
+        missing=[pid for pid in participants if pid not in self.people]
+        if missing: raise ValueError(f"unknown participants: {missing}")
+        self._event_counter+=1
+        e=Event(f"evt-{self._event_counter:06d}",kind,self.clock.isoformat(),cause,tuple(participants),payload or {})
+        self.events.append(e)
+        for pid in participants: self.people[pid].memories.append(e.event_id)
+        return e
+    def add_person(self,p):
+        if p.person_id in self.people: raise ValueError(f"duplicate person ID: {p.person_id}")
+        self.people[p.person_id]=p; self.emit("person.created","character_creation",(p.person_id,),{"name":p.name})
+    def add_building(self,b):
+        if b.building_id in self.buildings: raise ValueError("duplicate building ID")
+        self.buildings[b.building_id]=b; self.emit("building.created","world_initialization",(),{"building_id":b.building_id})
+    def assign_home(self,pid,bid):
+        p=self._person(pid)
+        if bid not in self.buildings: raise ValueError("unknown building")
+        b=self.buildings[bid]
+        if p.home_id==bid: return
+        if len(b.occupants)>=b.capacity: raise ValueError("no residential capacity")
+        if p.home_id and pid in self.buildings[p.home_id].occupants: self.buildings[p.home_id].occupants.remove(pid)
+        b.occupants.append(pid); p.home_id=bid
+        self.emit("housing.home_assigned","residential_agreement",(pid,),{"building_id":bid})
+    def add_job(self,j):
+        if j.job_id in self.jobs: raise ValueError("duplicate job ID")
+        self.jobs[j.job_id]=j; self.emit("employment.position_created","business_staffing",(),{"job_id":j.job_id})
+    def hire(self,pid,jid):
+        p=self._person(pid)
+        if jid not in self.jobs: raise ValueError("unknown job")
+        j=self.jobs[jid]
+        if j.required_skill and p.skills.get(j.required_skill,0)<j.minimum_skill: raise ValueError("qualification not met")
+        if p.job_id and p.job_id in self.jobs and pid in self.jobs[p.job_id].active_workers: self.jobs[p.job_id].active_workers.remove(pid)
+        p.job_id=jid
+        if pid not in j.active_workers: j.active_workers.append(pid)
+        self.emit("employment.hired","employment_agreement",(pid,),{"job_id":jid})
+    def set_need(self,pid,need,value,cause="player_or_npc_action"):
+        p=self._person(pid)
+        if need not in NEEDS or not 0<=value<=100: raise ValueError("invalid need or value")
+        old=p.needs[need]; p.needs[need]=value
+        if need=="energy": p.energy=100-value
+        if old!=value: self.emit("needs.changed",cause,(pid,),{"need":need,"from":old,"to":value})
+    def satisfy_need(self,pid,need,amount,cause="need_satisfied"):
+        if amount<0: raise ValueError("amount must be non-negative")
+        p=self._person(pid)
+        if need not in NEEDS: raise ValueError("unknown need")
+        self.set_need(pid,need,max(0,p.needs[need]-amount),cause)
+    def set_relationship(self,a,b,dimension,value):
+        self._person(a); self._person(b)
+        if a==b or not dimension.strip() or not 0<=value<=100: raise ValueError("invalid relationship")
+        self.relationships[(a,b,dimension)]=value
+        self.emit("relationship.changed","social_interaction",(a,b),{"from":a,"to":b,"dimension":dimension,"value":value})
+    def transfer(self,payer,payee,amount,reason):
+        a=self._person(payer); b=self._person(payee)
+        if payer==payee or amount<=0 or not reason.strip(): raise ValueError("invalid transaction")
+        if a.money_cents<amount: raise ValueError("insufficient funds")
+        self._transaction_counter+=1
+        tx=Transaction(f"txn-{self._transaction_counter:06d}",payer,payee,amount,reason,self.clock.isoformat())
+        a.money_cents-=amount; b.money_cents+=amount; self.transactions.append(tx)
+        self.emit("economy.transfer","ledger_transaction",(payer,payee),{"transaction_id":tx.transaction_id,"amount_cents":amount,"reason":reason})
+        return tx
+    def complete_work_shift(self,pid,hours=1):
+        p=self._person(pid)
+        if hours<=0 or not p.job_id or p.job_id not in self.jobs: raise ValueError("active job and positive hours required")
+        j=self.jobs[p.job_id]; employer=f"employer:{j.job_id}"
+        if employer not in self.people: self.add_person(Person(employer,j.employer,money_cents=10**12))
+        tx=self.transfer(employer,pid,j.wage_cents_per_hour*hours,f"wages:{j.job_id}:{hours}h")
+        self.emit("employment.shift_completed","work_performed",(pid,),{"job_id":j.job_id,"hours":hours,"wage_cents":tx.amount_cents})
+        p.skills["work_experience"]=min(100,p.skills.get("work_experience",0)+hours)
+        return tx
+    def run_due_schedule(self):
+        due=[]; now=self.clock.strftime("%H:%M"); day=self.clock.date().isoformat()
+        for p in sorted(self.people.values(),key=lambda x:x.person_id):
+            for i,item in enumerate(p.schedule):
+                key=f"{day}:{i}"
+                if item.get("time")==now and key not in p.completed_schedule_keys:
+                    p.completed_schedule_keys.append(key)
+                    due.append(self.emit("npc.schedule_action","scheduled_commitment",(p.person_id,),{"activity":item.get("activity","unspecified"),"time":now,"schedule_index":i}))
         return due
-
-    def snapshot(self) -> dict[str, Any]:
-        return {
-            "schema_version": 1,
-            "clock": self.clock.isoformat(),
-            "people": {pid: asdict(person) for pid, person in sorted(self.people.items())},
-            "events": [asdict(event) for event in self.events],
-            "transactions": [asdict(txn) for txn in self.transactions],
-            "relationships": [
-                {"from": a, "to": b, "dimension": d, "value": v}
-                for (a, b, d), v in sorted(self.relationships.items())
-            ],
-            "counters": {"event": self._event_counter, "transaction": self._transaction_counter},
-        }
-
-    def to_json(self) -> str:
-        return json.dumps(self.snapshot(), ensure_ascii=False, sort_keys=True, indent=2)
+    def _hourly_needs_update(self):
+        for p in sorted(self.people.values(),key=lambda x:x.person_id):
+            delta={"hunger":2,"thirst":3,"hygiene":1,"energy":2,"stress":1,"social":1}
+            activity=next((x.get("activity","") for x in p.schedule if x.get("time")==self.clock.strftime("%H:%M")),"")
+            if activity in ("sleep","rest"): delta["energy"]=-12; delta["stress"]=-4
+            for need,d in delta.items():
+                value=max(0,min(100,p.needs[need]+d))
+                if value!=p.needs[need]:
+                    old=p.needs[need]; p.needs[need]=value
+                    if need=="energy": p.energy=100-value
+                    self.emit("needs.changed","hourly_world_simulation",(p.person_id,),{"need":need,"from":old,"to":value})
+    def advance(self,minutes):
+        if minutes<0: raise ValueError("world time cannot move backwards")
+        for _ in range(minutes):
+            self.clock+=timedelta(minutes=1)
+            if self.clock.minute==0: self._hourly_needs_update()
+            self.run_due_schedule()
+        if minutes: self.emit("world.time_advanced","clock_tick",(),{"minutes":minutes})
+    def snapshot(self):
+        return {"schema_version":self.SCHEMA_VERSION,"clock":self.clock.isoformat(),
+          "people":{k:asdict(v) for k,v in sorted(self.people.items())},
+          "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
+          "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
+          "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
+          "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
+          "counters":{"event":self._event_counter,"transaction":self._transaction_counter}}
+    def to_json(self): return json.dumps(self.snapshot(),ensure_ascii=False,sort_keys=True,indent=2)
+    @classmethod
+    def from_json(cls,source):
+        d=json.loads(source)
+        if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
+        w=cls(datetime.fromisoformat(d["clock"]))
+        w.people={k:Person(**v) for k,v in d["people"].items()}
+        w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
+        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}
+        w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
+        w.transactions=[Transaction(**x) for x in d["transactions"]]
+        w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
+        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]
+        w._validate_references(); return w
+    def _validate_references(self):
+        for pid,p in self.people.items():
+            if p.home_id and p.home_id not in self.buildings: raise ValueError(f"dangling home: {pid}")
+            if p.job_id and p.job_id not in self.jobs: raise ValueError(f"dangling job: {pid}")
+        for bid,b in self.buildings.items():
+            if len(b.occupants)>b.capacity or len(set(b.occupants))!=len(b.occupants): raise ValueError(f"invalid occupants: {bid}")
+            for pid in b.occupants:
+                if pid not in self.people or self.people[pid].home_id!=bid: raise ValueError(f"occupancy mismatch: {pid}")
+        for pid,p in self.people.items():
+            if p.home_id and pid not in self.buildings[p.home_id].occupants: raise ValueError(f"missing occupancy: {pid}")
+        for jid,j in self.jobs.items():
+            if any(pid not in self.people or self.people[pid].job_id!=jid for pid in j.active_workers): raise ValueError(f"invalid worker: {jid}")
+        for a,b,_ in self.relationships:
+            if a not in self.people or b not in self.people: raise ValueError("dangling relationship")
