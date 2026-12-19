@@ -19,3 +19,6 @@ La coda delle previsioni viene salvata negli snapshot JSON. Se il mondo viene sa
 È un sistema deterministico di transizioni programmate, non un motore meteorologico. Non ricava il meteo dalla fisica atmosferica, dalla geografia, dalle stagioni, dalla pressione o da previsioni reali. Le transizioni vengono predisposte dai sistemi di simulazione o dai dati dello scenario.
 
 Lo schema v6 salva la coda delle previsioni e migra i vecchi snapshot v2-v5.
+
+
+Implementation note: the weather forecast queue is now persisted in schema v6 and is advanced by the simulation clock. The current automated suite verifies exact-time activation and snapshot restoration.
