@@ -37,6 +37,7 @@ class Person:
     inventory:dict[str,int]=field(default_factory=dict)
     carry_capacity_grams:int=20000
     household_id:str|None=None
+    current_activity:dict[str,Any]|None=None
     def __post_init__(self):
         if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
         for key in NEEDS: self.needs.setdefault(key,0)
@@ -285,6 +286,7 @@ class RouteNode:
     name:str
     node_type:str="waypoint"
     region_id:str="default"
+    building_id:str|None=None
     def __post_init__(self):
         if not self.node_id.strip(): raise ValueError("route node ID is required")
 
@@ -381,7 +383,7 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=17
+    SCHEMA_VERSION=18
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
@@ -1361,11 +1363,91 @@ class World:
                     old=p.needs[need]; p.needs[need]=value
                     if need=="energy": p.energy=100-value
                     self.emit("needs.changed","hourly_world_simulation",(p.person_id,),{"need":need,"from":old,"to":value})
+    def _person_is_at_home(self,person):
+        if not person.home_id: return False
+        if person.location_id is None: return True
+        node=self.route_nodes.get(person.location_id)
+        return bool(node and node.building_id==person.home_id)
+    def start_activity(self,person_id,activity_id,duration_minutes,need_relief=None,product_id=None,target_person_id=None):
+        person=self._person(person_id)
+        if person.current_activity is not None or person.active_journey is not None:
+            raise ValueError("person is already occupied or travelling")
+        if any(task.person_id==person_id and task.status=="in_progress" for task in self.work_tasks.values()):
+            raise ValueError("person cannot start a personal activity during active work")
+        if not isinstance(activity_id,str) or not activity_id.strip() or not isinstance(duration_minutes,int) or isinstance(duration_minutes,bool) or duration_minutes<=0:
+            raise ValueError("invalid activity definition")
+        relief=need_relief or {}
+        if any(need not in NEEDS or not isinstance(value,int) or isinstance(value,bool) or value<0 for need,value in relief.items()):
+            raise ValueError("invalid activity need relief")
+        if activity_id in ("sleep","shower","rest") and not self._person_is_at_home(person):
+            raise ValueError("activity requires the person to be at home")
+        if product_id is not None and (product_id not in self.products or person.inventory.get(product_id,0)<1):
+            raise ValueError("activity requires an owned product")
+        if target_person_id is not None: self._person(target_person_id)
+        person.current_activity={"activity_id":activity_id,"duration_minutes":duration_minutes,
+            "remaining_minutes":duration_minutes,"started_at":self.clock.isoformat(),
+            "need_relief":dict(relief),"product_id":product_id,"target_person_id":target_person_id}
+        self.emit("npc.activity_started","autonomous_activity",(person_id,)+( (target_person_id,) if target_person_id else ()),
+                  {"activity_id":activity_id,"duration_minutes":duration_minutes,"product_id":product_id})
+        return person.current_activity
+    def _tick_autonomous_activities(self):
+        for person in sorted(self.people.values(),key=lambda x:x.person_id):
+            activity=person.current_activity
+            if activity is None: continue
+            activity["remaining_minutes"]-=1
+            if activity["remaining_minutes"]>0: continue
+            activity_id=activity["activity_id"]; product_id=activity.get("product_id")
+            if product_id:
+                self.consume_product(person.person_id,product_id,1)
+            else:
+                for need,relief in activity.get("need_relief",{}).items():
+                    if relief: self.satisfy_need(person.person_id,need,relief,"autonomous_activity")
+            target=activity.get("target_person_id")
+            person.current_activity=None
+            self.emit("npc.activity_completed","autonomous_activity",(person.person_id,)+((target,) if target else ()),
+                      {"activity_id":activity_id,"product_id":product_id})
+    def plan_autonomous_activity(self,person_id):
+        person=self._person(person_id)
+        if person.current_activity is not None or person.active_journey is not None: return None
+        if any(task.person_id==person_id and task.status=="in_progress" for task in self.work_tasks.values()): return None
+        if person.needs["hunger"]>=70:
+            options=[(product.need_relief.get("hunger",0),pid) for pid,product in self.products.items() if person.inventory.get(pid,0)>0 and product.need_relief.get("hunger",0)>0]
+            if options:
+                _,pid=max(options,key=lambda x:(x[0],x[1]))
+                return self.start_activity(person_id,"eat",5,product_id=pid)
+        if person.needs["thirst"]>=70:
+            options=[(product.need_relief.get("thirst",0),pid) for pid,product in self.products.items() if person.inventory.get(pid,0)>0 and product.need_relief.get("thirst",0)>0]
+            if options:
+                _,pid=max(options,key=lambda x:(x[0],x[1]))
+                return self.start_activity(person_id,"drink",3,product_id=pid)
+        if self._person_is_at_home(person):
+            if person.needs["hygiene"]>=70:
+                return self.start_activity(person_id,"shower",10,{"hygiene":50})
+            if person.needs["energy"]>=80:
+                return self.start_activity(person_id,"sleep",120,{"energy":60,"stress":10})
+        if person.needs["social"]>=80:
+            for other in sorted(self.people.values(),key=lambda x:x.person_id):
+                if other.person_id==person_id: continue
+                same_household=person.household_id and person.household_id==other.household_id
+                same_location=person.location_id is not None and person.location_id==other.location_id
+                if same_household and same_location:
+                    return self.start_activity(person_id,"socialize",15,{"social":25,"stress":5},target_person_id=other.person_id)
+        if self._person_is_at_home(person) and person.needs["energy"]>=60:
+            return self.start_activity(person_id,"rest",30,{"energy":20,"stress":5})
+        return None
+    def plan_autonomous_activities(self):
+        started=[]
+        for person in sorted(self.people.values(),key=lambda x:x.person_id):
+            activity=self.plan_autonomous_activity(person.person_id)
+            if activity is not None: started.append(person.person_id)
+        return started
     def advance(self,minutes):
         if minutes<0: raise ValueError("world time cannot move backwards")
         for _ in range(minutes):
             self.clock+=timedelta(minutes=1)
             self._tick_appliances()
+            self._tick_autonomous_activities()
+            if self.clock.minute%15==0: self.plan_autonomous_activities()
             self._process_weather_forecasts()
             self._process_restock_deliveries()
             if self.clock.minute==0: self._hourly_needs_update()
@@ -1425,6 +1507,7 @@ class World:
             d["schema_version"]=16; d.setdefault("appliances",{})
         if d.get("schema_version")==16:
             d["schema_version"]=17; d.setdefault("households",{})
+        if d.get("schema_version")==17: d["schema_version"]=18
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -1441,6 +1524,8 @@ class World:
         w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0); w._lease_counter=d["counters"].get("lease",0)
         w._validate_references(); return w
     def _validate_references(self):
+        for node_id,node in self.route_nodes.items():
+            if node_id!=node.node_id or (node.building_id is not None and node.building_id not in self.buildings): raise ValueError("invalid route node building reference")
         for appliance_id,appliance in self.appliances.items():
             if appliance_id!=appliance.appliance_id or appliance.building_id not in self.buildings or appliance.owner_id not in self.people: raise ValueError("invalid appliance reference")
             for utility_type in appliance.utility_usage_milliunits_per_hour: self._utility_account_for(appliance.building_id,utility_type)
@@ -1463,6 +1548,11 @@ class World:
             if any(pid not in self.products for pid in container.inventory): raise ValueError("storage inventory references unknown product")
             if sum(q*self.products[pid].weight_grams for pid,q in container.inventory.items())>container.capacity_grams: raise ValueError("storage inventory exceeds capacity")
         for pid,p in self.people.items():
+            if p.current_activity:
+                activity=p.current_activity
+                if activity.get("remaining_minutes",0)<=0 or activity.get("duration_minutes",0)<=0: raise ValueError("invalid current activity progress")
+                if activity.get("product_id") and (activity["product_id"] not in self.products or p.inventory.get(activity["product_id"],0)<1): raise ValueError("current activity references unavailable product")
+                if activity.get("target_person_id") and activity["target_person_id"] not in self.people: raise ValueError("current activity references unknown person")
             if any(product_id not in self.products for product_id in p.inventory): raise ValueError("person inventory references unknown product")
             if any(q<0 for q in p.inventory.values()): raise ValueError("negative person inventory")
             if sum(q*self.products[product_id].weight_grams for product_id,q in p.inventory.items())>p.carry_capacity_grams: raise ValueError("person inventory exceeds carry capacity")

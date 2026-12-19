@@ -69,6 +69,12 @@ class DistrictScenarioTests(unittest.TestCase):
         self.assertEqual(world.utility_accounts["meter-marta-electricity"].arrears_cents,0)
         self.assertEqual(world.households["household-marta"].shared_money_cents,49760)
 
+    def test_demo_npc_autonomy_starts_sleep_at_home(self):
+        world=build_demo_world()
+        world.people["resident-ada"].needs["energy"]=80
+        world.advance(15)
+        self.assertEqual(world.people["resident-ada"].current_activity["activity_id"],"sleep")
+
     def test_demo_households_support_single_and_shared_living_arrangements(self):
         world=build_demo_world()
         self.assertEqual(world.households["household-ada-luca"].member_ids,["resident-ada","resident-luca"])

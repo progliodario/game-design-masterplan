@@ -1035,4 +1035,82 @@ class KernelTests(unittest.TestCase):
         restored=World.from_json(json.dumps(data))
         self.assertEqual(restored.households,{})
 
+    def test_autonomous_planner_starts_eating_when_hungry(self):
+        self.world.add_product(Product("meal","Meal","food","portion",300,{"hunger":25}))
+        person=self.world.people["npc-1"]; person.needs["hunger"]=80; person.inventory["meal"]=1
+        activity=self.world.plan_autonomous_activity("npc-1")
+        self.assertEqual(activity["activity_id"],"eat")
+        self.world.advance(5)
+        self.assertIsNone(person.current_activity)
+        self.assertEqual(person.inventory["meal"],0)
+        self.assertEqual(person.needs["hunger"],55)
+    def test_autonomous_planner_chooses_drink_for_thirst(self):
+        self.world.add_product(Product("water","Water","drink","bottle",100,{"thirst":30}))
+        person=self.world.people["npc-1"]; person.needs["hunger"]=10; person.needs["thirst"]=80; person.inventory["water"]=1
+        activity=self.world.plan_autonomous_activity("npc-1")
+        self.assertEqual(activity["activity_id"],"drink")
+        self.world.advance(3)
+        self.assertEqual(person.needs["thirst"],50)
+    def test_autonomous_planner_starts_shower_at_home(self):
+        self.world.add_building(Building("home","Home","residential",capacity=1))
+        self.world.assign_home("npc-1","home")
+        self.world.add_route_node(RouteNode("home-node","Home","residential",building_id="home"))
+        person=self.world.people["npc-1"]; person.location_id="home-node"; person.needs["hygiene"]=80
+        activity=self.world.plan_autonomous_activity("npc-1")
+        self.assertEqual(activity["activity_id"],"shower")
+        self.world.advance(10)
+        self.assertEqual(person.needs["hygiene"],30)
+    def test_autonomous_planner_starts_sleep_when_energy_is_low(self):
+        self.world.add_building(Building("home","Home","residential",capacity=1))
+        self.world.assign_home("npc-1","home")
+        self.world.people["npc-1"].needs["energy"]=90
+        activity=self.world.plan_autonomous_activity("npc-1")
+        self.assertEqual(activity["activity_id"],"sleep")
+        self.world.advance(120)
+        self.assertEqual(self.world.people["npc-1"].needs["energy"],34)
+    def test_autonomous_planner_does_not_interrupt_travel(self):
+        self.world.people["npc-1"].active_journey={"remaining_minutes":2}
+        self.world.people["npc-1"].needs["hunger"]=90
+        self.world.add_product(Product("meal","Meal","food","portion",300,{"hunger":25}))
+        self.world.people["npc-1"].inventory["meal"]=1
+        self.assertIsNone(self.world.plan_autonomous_activity("npc-1"))
+    def test_autonomous_planner_does_not_interrupt_active_work(self):
+        self.world.add_job(Job("job-1","Worker","Shop",1000))
+        self.world.hire("npc-1","job-1")
+        task=self.world.create_work_task("npc-1","job-1",60); self.world.accept_work_task(task.task_id); self.world.start_work_task(task.task_id)
+        self.world.people["npc-1"].needs["hunger"]=90
+        self.world.add_product(Product("meal","Meal","food","portion",300,{"hunger":25}))
+        self.world.people["npc-1"].inventory["meal"]=1
+        self.assertIsNone(self.world.plan_autonomous_activity("npc-1"))
+    def test_current_activity_survives_snapshot_and_completes(self):
+        self.world.add_building(Building("home","Home","residential",capacity=1))
+        self.world.assign_home("npc-1","home")
+        self.world.start_activity("npc-1","rest",5,{"energy":20})
+        self.world.advance(2)
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.people["npc-1"].current_activity["remaining_minutes"],3)
+        restored.advance(3)
+        self.assertIsNone(restored.people["npc-1"].current_activity)
+        self.assertEqual(restored.people["npc-1"].needs["energy"],0)
+    def test_social_activity_uses_co_located_household_member(self):
+        self.world.add_building(Building("home","Home","residential",capacity=2))
+        self.world.create_household("house","Household","home",["npc-1","npc-2"],"npc-1")
+        self.world.add_route_node(RouteNode("home-node","Home","residential",building_id="home"))
+        self.world.people["npc-1"].location_id="home-node"; self.world.people["npc-2"].location_id="home-node"
+        self.world.people["npc-1"].needs["social"]=90
+        activity=self.world.plan_autonomous_activity("npc-1")
+        self.assertEqual(activity["activity_id"],"socialize")
+        self.assertEqual(activity["target_person_id"],"npc-2")
+        self.world.advance(15)
+        self.assertEqual(self.world.people["npc-1"].needs["social"],65)
+    def test_autonomous_planner_does_not_eat_without_owned_food(self):
+        person=self.world.people["npc-1"]; person.needs["hunger"]=90
+        self.assertIsNone(self.world.plan_autonomous_activity("npc-1"))
+    def test_person_cannot_shower_away_from_home(self):
+        with self.assertRaises(ValueError): self.world.start_activity("npc-1","shower",10,{"hygiene":50})
+    def test_autonomous_activity_schema_v17_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=17
+        restored=World.from_json(json.dumps(data))
+        self.assertIsNone(restored.people["npc-1"].current_activity)
+
 if __name__=="__main__": unittest.main()

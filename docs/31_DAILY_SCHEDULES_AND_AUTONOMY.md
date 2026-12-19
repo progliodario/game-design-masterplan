@@ -29,3 +29,8 @@ Nearby agents run detailed plans and movement. Distant agents resolve commitment
 - Interruptions create traceable replanning decisions.
 - Schedules survive save/load and time-zone policy is explicit.
 - Low-detail simulation does not create impossible instant travel.
+
+
+## Need-driven autonomous activities (reference prototype)
+
+The prototype now has a deterministic priority planner for idle NPCs. It can start eating or drinking when the person owns a suitable consumable, showering or sleeping/resting at home, and socializing with a co-located member of the same household. Activities take simulated time and apply their need effects only on completion. Active work and travel prevent personal activity starts. This is a first priority-based planner, not a long-horizon goal planner or full behavioral AI.

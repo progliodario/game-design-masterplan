@@ -4,7 +4,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Included systems
 - Stable person, building, product, business and job identifiers, with purchased goods carried in personal inventory, weight-based carry limits, person-to-person transfers and consumable effects on daily needs.
-- World clock, daily schedule recurrence, hourly need updates and arrival-time-aware NPC commutes.
+- World clock, daily schedule recurrence, hourly need updates, need-driven NPC activities (eat, drink, shower, sleep, rest and household socializing) and arrival-time-aware NPC commutes.
 - Hunger, thirst, hygiene, fatigue, stress and social-contact pressure.
 - Home assignment with capacity and occupancy consistency, flexible households, shared finances, residential leases, deposits, monthly rent, arrears, landlord accounts, metered utility bills and appliance-driven electricity consumption.
 - Business accounts, product catalogues, stock purchases, customer sales, opening hours, automatic reorder policies, paid supplier orders, scheduled deliveries, daily operating costs, insolvency recovery and business-funded payroll.
@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**183 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50556434485).
+**195 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50556434485).
 
 ## Run tests
 ```bash
@@ -40,6 +40,6 @@ PYTHONPATH=src python run_demo.py
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Jobs not linked to a business still use synthetic employer accounts with a large test balance. Business-linked payroll uses actual business cash.
 - Automatic eviction/legal procedures, property purchase/mortgages, lease negotiation, shared co-tenancy, appliance-driven utility consumption, physical utility networks, deposits held in escrow, taxes and landlord maintenance obligations are not implemented yet.
-- No UI, rendering, networking, engine integration or packaged game.
+- Autonomous activity selection is a first deterministic priority planner, not a full long-horizon NPC AI. No UI, rendering, networking, engine integration or packaged game.
 
 This prototype validates data rules and exposes design gaps. It must not be mistaken for a playable vertical slice.
