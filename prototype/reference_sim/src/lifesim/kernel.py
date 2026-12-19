@@ -95,6 +95,28 @@ class RouteEdge:
         if not self.edge_id.strip() or self.distance_m<0 or self.travel_minutes<0 or not self.modes:
             raise ValueError("invalid route edge")
 
+@dataclass
+class WorkTask:
+    task_id:str
+    person_id:str
+    job_id:str
+    planned_minutes:int
+    wage_cents_per_hour:int
+    status:str="offered"
+    elapsed_minutes:int=0
+    created_at:str=""
+    updated_at:str=""
+    payment_transaction_id:str|None=None
+    def __post_init__(self):
+        if not self.task_id.strip() or not self.person_id.strip() or not self.job_id.strip():
+            raise ValueError("work task identifiers are required")
+        if self.planned_minutes<=0 or self.wage_cents_per_hour<0:
+            raise ValueError("invalid work task duration or wage")
+        if not 0<=self.elapsed_minutes<=self.planned_minutes:
+            raise ValueError("work task progress is outside its planned duration")
+        if self.status not in ("offered","accepted","preparing","in_progress","paused","submitted","completed","failed","cancelled"):
+            raise ValueError("invalid work task status")
+
 @dataclass(frozen=True)
 class Transaction:
     transaction_id:str
@@ -379,7 +401,6 @@ class World:
           "people":{k:asdict(v) for k,v in sorted(self.people.items())},
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},
-          "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
