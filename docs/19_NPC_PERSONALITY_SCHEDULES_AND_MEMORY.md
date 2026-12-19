@@ -1,0 +1,128 @@
+# NPC Personality, Schedules and Memory / Personalità, routine e memoria degli NPC
+
+**Status:** PROPOSED — behavioural model for persistent inhabitants.
+
+## 1. Core promise
+
+Named NPCs must feel like people with independent lives, not props waiting for the player. They should have understandable priorities, incomplete knowledge, changing plans and continuity across sessions. Background population can be more abstract while still contributing to a coherent society.
+
+## 2. NPC identity profile
+
+A persistent profile may contain:
+- stable ID and appearance reference;
+- age/life stage as defined by the project;
+- languages and communication preferences;
+- personality dimensions represented as continuous or categorical data;
+- interests, habits and preferred activities;
+- needs and constraints;
+- skills, education and occupation;
+- household, home and regular locations;
+- relationships and caregiving responsibilities;
+- financial and property state;
+- goals, commitments and schedule;
+- memories and knowledge;
+- current simulation tier and last update time.
+
+Do not encode personality as a single stereotype label. Traits influence tendencies but do not dictate every action.
+
+## 3. Behaviour dimensions
+
+Candidate dimensions include sociability, patience, conscientiousness, curiosity, risk tolerance, adaptability, assertiveness and preference for routine. They should be tested for interaction effects and should not be used as deterministic proxies for sensitive identity attributes.
+
+Behaviour is also shaped by:
+- current needs;
+- time pressure;
+- resources and skills;
+- relationships;
+- local environment;
+- learned information;
+- obligations and prior outcomes.
+
+## 4. Daily schedules
+
+Schedules are plans with flexibility, not rigid teleport scripts. They include:
+- recurring anchors such as work, study, care and sleep;
+- travel time and route feasibility;
+- optional activities;
+- contingency windows;
+- priority and cancellation rules;
+- social appointments and commitments.
+
+If an NPC misses an activity, the system should record why and decide whether to resume, reschedule or abandon it. Schedules must account for distance, opening hours, weather and transport availability.
+
+## 5. Goals and planning
+
+Each NPC can hold:
+- long-term goals;
+- medium-term projects;
+- short-term tasks;
+- immediate needs.
+
+A plan has preconditions, expected time, cost, destination, risk and fallback. Plans are interrupted by events and replanned when the world changes. NPCs should not possess omniscient information about the player or the world.
+
+## 6. Memory and social knowledge
+
+Store salient events, not a frame-by-frame diary. A memory includes:
+- what happened;
+- who was involved;
+- where and when;
+- direct observation, communication or inference source;
+- confidence;
+- importance and retention;
+- emotional/salience tags;
+- links to future decisions.
+
+Knowledge spreads through plausible communication channels. Rumours can be distorted, delayed or rejected. A character should not react to information they could not have obtained.
+
+## 7. Conversation and social interaction
+
+Conversation content should be contextual and state-aware:
+- relationship history;
+- current mood/needs;
+- topic knowledge;
+- location and social norms;
+- available time;
+- privacy/visibility;
+- language and communication ability.
+
+The initial prototype can use authored dialogue fragments with structured variables. Avoid depending on online generative services or paid APIs; the project must remain playable offline and within the zero-spend target.
+
+## 8. Relationship state
+
+Represent each person's view separately. A relationship edge can contain familiarity, trust, affinity, respect, tension, attraction where relevant, boundaries, expectations, shared commitments and significant memories. These are not one combined score.
+
+Consent is explicit, current and revocable. Adult intimate content requires adult characters and consent. A prior relationship or prior consent does not imply consent to a new interaction.
+
+## 9. Population tiers
+
+Named and nearby NPCs receive deeper simulation. Background residents can be represented through schedules, statistical state and event summaries. Promotion to a higher tier reconstructs the agent from persistent state and should not create a new person.
+
+## 10. Diversity and fairness
+
+- Avoid identical schedules and copied personality bundles.
+- Avoid deterministic caricatures.
+- Use history and context to explain behaviour.
+- Ensure NPCs can disagree, change their mind and surprise the player within plausible limits.
+- Do not assume every NPC wants romance, children, career advancement or high income.
+- Include meaningful solitary, family, friendship, caregiving and professional life paths.
+
+## 11. Debugging and authoring tools
+
+Developer view should expose:
+- current need/goal/plan;
+- schedule and missed commitments;
+- memory provenance;
+- relationship edges from both perspectives;
+- knowledge and confidence;
+- last update and simulation tier;
+- event causes for recent decisions.
+
+## 12. Acceptance tests
+
+- NPC identity and key state survive save/load and streaming.
+- Schedules respect travel time and opening hours.
+- Interruptions generate coherent replanning.
+- NPC knowledge has provenance and does not become omniscient.
+- Similar NPCs still show meaningful behavioural variation.
+- Relationship changes are explainable and asymmetric where appropriate.
+- Long-running simulations do not produce impossible needs or infinite loops.

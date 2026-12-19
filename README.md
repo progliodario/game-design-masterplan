@@ -33,6 +33,11 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 13. [Vertical slice specification / Specifica della vertical slice](docs/13_VERTICAL_SLICE_SPEC.md)
 14. [Simulation systems design / Progettazione dei sistemi di simulazione](docs/14_SIMULATION_SYSTEMS.md)
 15. [Hardware tiers and performance budgets / Fasce hardware e budget prestazionali](docs/15_HARDWARE_AND_PERFORMANCE_TIERS.md)
+16. [Character creation and progression](docs/16_CHARACTER_CREATION_AND_PROGRESSION.md)
+17. [Occupations and careers](docs/17_OCCUPATIONS_AND_CAREERS.md)
+18. [Buildings, interiors and interactions](docs/18_BUILDINGS_INTERIORS_AND_INTERACTIONS.md)
+19. [NPC personality, schedules and memory](docs/19_NPC_PERSONALITY_SCHEDULES_AND_MEMORY.md)
+20. [Content production pipeline](docs/20_CONTENT_PRODUCTION_PIPELINE.md)
 
 ## Status vocabulary
 
