@@ -10,7 +10,7 @@ The GitHub Actions reference simulation test suite completed successfully:
 - **84 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50553954794
+- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50554215081
 
 Coverage includes:
 - duplicate identity rejection;
@@ -61,7 +61,7 @@ The expected result is 84 passing tests. The test report should be regenerated a
 - The world is in-memory; JSON snapshot round-trip is a logic test, not atomic disk persistence.
 - Schedule entries are simple time-of-day triggers without route feasibility.
 - Needs rates are provisional scaffolding values.
-- Employer accounts are synthetic prototype entities.
+- Jobs not linked to a business still use synthetic employer accounts; business-linked payroll uses actual business balances.
 - Interactable access uses a small fixed verb set.
 - No concurrency, multiplayer or network persistence is implemented.
 
@@ -69,7 +69,7 @@ The expected result is 84 passing tests. The test report should be regenerated a
 
 1. Integrate task lifecycle with location-aware schedules, commute feasibility and workplace presence.
 2. Add object/building room relationships and occupancy.
-3. Add business-owned budgets, shift rosters and task quality outcomes.
+3. Expand business service capacity, shift rosters, customer demand, supplier delivery and task quality outcomes.
 4. Add event-driven NPC replanning and knowledge provenance.
 5. Add durable file-save tests with corruption and interruption simulations.
 6. Only then integrate the simulation layer into the selected 3D engine.
