@@ -38,6 +38,11 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 18. [Buildings, interiors and interactions](docs/18_BUILDINGS_INTERIORS_AND_INTERACTIONS.md)
 19. [NPC personality, schedules and memory](docs/19_NPC_PERSONALITY_SCHEDULES_AND_MEMORY.md)
 20. [Content production pipeline](docs/20_CONTENT_PRODUCTION_PIPELINE.md)
+21. [Relationships, family and life stages](docs/21_RELATIONSHIPS_FAMILY_AND_LIFE_STAGES.md)
+22. [Economy, money and property](docs/22_ECONOMY_MONEY_AND_PROPERTY.md)
+23. [Transport, weather and environment](docs/23_TRANSPORT_WEATHER_AND_ENVIRONMENT.md)
+24. [UI, input and accessibility](docs/24_UI_INPUT_AND_ACCESSIBILITY.md)
+25. [Save data and world persistence](docs/25_SAVE_DATA_AND_WORLD_PERSISTENCE.md)
 
 ## Status vocabulary
 
