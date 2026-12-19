@@ -1,0 +1,186 @@
+"""Atomic, checksummed save slots with backup recovery and rotating autosaves."""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import re
+import shutil
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .kernel import World
+
+
+class SaveIntegrityError(ValueError):
+    """Raised when a save slot and its backup cannot be validated."""
+
+
+class SaveStore:
+    FORMAT_VERSION = 1
+
+    def __init__(self, root_dir: str | os.PathLike[str]):
+        self.root_dir = Path(root_dir)
+        self.root_dir.mkdir(parents=True, exist_ok=True)
+        self.last_recovery: str | None = None
+
+    @staticmethod
+    def _validate_slot_id(slot_id: str) -> str:
+        if not isinstance(slot_id, str) or re.fullmatch(r"[A-Za-z0-9_-]{1,48}", slot_id) is None:
+            raise ValueError("slot ID must contain 1-48 letters, digits, underscores or hyphens")
+        return slot_id
+
+    def _paths(self, slot_id: str) -> tuple[Path, Path]:
+        slot_id = self._validate_slot_id(slot_id)
+        primary = self.root_dir / f"{slot_id}.json"
+        return primary, self.root_dir / f"{slot_id}.json.bak"
+
+    @staticmethod
+    def _canonical_world(world_data: dict) -> str:
+        return json.dumps(world_data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+    @classmethod
+    def _checksum(cls, world_data: dict) -> str:
+        return hashlib.sha256(cls._canonical_world(world_data).encode("utf-8")).hexdigest()
+
+    @classmethod
+    def _read_envelope(cls, path: Path) -> tuple[dict, World]:
+        try:
+            envelope = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise SaveIntegrityError(f"cannot read save file {path.name}") from exc
+        if not isinstance(envelope, dict) or envelope.get("format_version") != cls.FORMAT_VERSION:
+            raise SaveIntegrityError("unsupported save envelope")
+        world_data = envelope.get("world")
+        checksum = envelope.get("checksum")
+        if not isinstance(world_data, dict) or not isinstance(checksum, str):
+            raise SaveIntegrityError("save envelope is incomplete")
+        expected = cls._checksum(world_data)
+        if not hmac.compare_digest(checksum, expected):
+            raise SaveIntegrityError("save checksum mismatch")
+        try:
+            world = World.from_json(cls._canonical_world(world_data))
+        except Exception as exc:
+            raise SaveIntegrityError("saved world data failed validation") from exc
+        generation = envelope.get("generation")
+        if not isinstance(generation, int) or isinstance(generation, bool) or generation < 1:
+            raise SaveIntegrityError("invalid save generation")
+        return envelope, world
+
+    def _atomic_write(self, target: Path, content: str) -> None:
+        fd, temp_name = tempfile.mkstemp(prefix=f".{target.stem}.", suffix=".tmp", dir=self.root_dir)
+        temp_path = Path(temp_name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(content)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temp_path, target)
+        finally:
+            try:
+                temp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+    def save_slot(self, slot_id: str, world: World) -> dict:
+        primary, backup = self._paths(slot_id)
+        valid_generations = []
+        primary_valid = False
+        if primary.exists():
+            try:
+                old_envelope, _ = self._read_envelope(primary)
+                valid_generations.append(old_envelope["generation"])
+                primary_valid = True
+            except SaveIntegrityError:
+                pass
+        if backup.exists():
+            try:
+                backup_envelope, _ = self._read_envelope(backup)
+                valid_generations.append(backup_envelope["generation"])
+            except SaveIntegrityError:
+                pass
+        generation = max(valid_generations, default=0) + 1
+        if primary_valid:
+            backup_temp = backup.with_name(backup.name + ".tmp")
+            try:
+                shutil.copy2(primary, backup_temp)
+                os.replace(backup_temp, backup)
+            finally:
+                backup_temp.unlink(missing_ok=True)
+        world_data = world.snapshot()
+        envelope = {
+            "format_version": self.FORMAT_VERSION,
+            "generation": generation,
+            "saved_at": datetime.now(timezone.utc).isoformat(),
+            "checksum": self._checksum(world_data),
+            "world": world_data,
+        }
+        self._atomic_write(primary, json.dumps(envelope, ensure_ascii=False, sort_keys=True, indent=2))
+        self.last_recovery = None
+        return {"slot_id": slot_id, "generation": generation, "checksum": envelope["checksum"]}
+
+    def load_slot(self, slot_id: str) -> World:
+        primary, backup = self._paths(slot_id)
+        primary_error: Exception | None = None
+        if primary.exists():
+            try:
+                _, world = self._read_envelope(primary)
+                self.last_recovery = "primary"
+                return world
+            except SaveIntegrityError as exc:
+                primary_error = exc
+        if backup.exists():
+            try:
+                _, world = self._read_envelope(backup)
+                self.last_recovery = "backup"
+                return world
+            except SaveIntegrityError as backup_error:
+                raise SaveIntegrityError(f"primary and backup are invalid for slot {slot_id}") from backup_error
+        if primary_error:
+            raise SaveIntegrityError(f"save slot {slot_id} is corrupt and has no valid backup") from primary_error
+        raise FileNotFoundError(f"save slot not found: {slot_id}")
+
+    def list_slots(self) -> list[dict]:
+        slots = []
+        for path in sorted(self.root_dir.glob("*.json")):
+            slot_id = path.stem
+            if re.fullmatch(r"[A-Za-z0-9_-]{1,48}", slot_id) is None:
+                continue
+            try:
+                envelope, _ = self._read_envelope(path)
+                slots.append({
+                    "slot_id": slot_id,
+                    "generation": envelope["generation"],
+                    "saved_at": envelope.get("saved_at"),
+                    "status": "valid",
+                    "has_backup": path.with_name(path.name + ".bak").exists(),
+                })
+            except SaveIntegrityError:
+                slots.append({"slot_id": slot_id, "generation": None, "saved_at": None, "status": "corrupt", "has_backup": path.with_name(path.name + ".bak").exists()})
+        return slots
+
+    def delete_slot(self, slot_id: str) -> bool:
+        primary, backup = self._paths(slot_id)
+        existed = primary.exists() or backup.exists()
+        primary.unlink(missing_ok=True)
+        backup.unlink(missing_ok=True)
+        return existed
+
+    def autosave(self, world: World, keep: int = 3) -> dict:
+        if not isinstance(keep, int) or isinstance(keep, bool) or not 1 <= keep <= 10:
+            raise ValueError("autosave retention must be between 1 and 10")
+        for index in range(keep, 1, -1):
+            source, source_backup = self._paths(f"autosave-{index - 1}")
+            target, target_backup = self._paths(f"autosave-{index}")
+            target.unlink(missing_ok=True)
+            target_backup.unlink(missing_ok=True)
+            if source.exists():
+                os.replace(source, target)
+            if source_backup.exists():
+                os.replace(source_backup, target_backup)
+        if keep == 1:
+            _, backup = self._paths("autosave-1")
+            backup.unlink(missing_ok=True)
+        return self.save_slot("autosave-1", world)

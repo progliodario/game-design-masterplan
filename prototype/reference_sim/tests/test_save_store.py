@@ -1,0 +1,121 @@
+import json
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+from lifesim import World, SaveStore, SaveIntegrityError
+
+
+def make_world():
+    return World(datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+
+
+class SaveStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.store = SaveStore(self.temp.name)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_save_and_load_round_trip(self):
+        world = make_world()
+        result = self.store.save_slot("manual-1", world)
+        restored = self.store.load_slot("manual-1")
+        self.assertEqual(restored.snapshot(), world.snapshot())
+        self.assertEqual(result["generation"], 1)
+        self.assertEqual(self.store.last_recovery, "primary")
+
+    def test_overwrite_increments_generation_and_creates_backup(self):
+        world = make_world()
+        self.store.save_slot("manual-1", world)
+        world.advance(5)
+        result = self.store.save_slot("manual-1", world)
+        self.assertEqual(result["generation"], 2)
+        self.assertTrue(Path(self.temp.name, "manual-1.json.bak").exists())
+        self.assertEqual(self.store.load_slot("manual-1").clock, world.clock)
+
+    def test_corrupt_primary_recovers_previous_backup(self):
+        world = make_world()
+        self.store.save_slot("manual-1", world)
+        world.advance(5)
+        self.store.save_slot("manual-1", world)
+        Path(self.temp.name, "manual-1.json").write_text("{broken", encoding="utf-8")
+        restored = self.store.load_slot("manual-1")
+        self.assertEqual(restored.clock, datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+        self.assertEqual(self.store.last_recovery, "backup")
+
+    def test_corrupt_primary_without_backup_raises_integrity_error(self):
+        self.store.save_slot("manual-1", make_world())
+        Path(self.temp.name, "manual-1.json").write_text("not-json", encoding="utf-8")
+        with self.assertRaises(SaveIntegrityError):
+            self.store.load_slot("manual-1")
+
+    def test_checksum_detects_modified_world_data(self):
+        self.store.save_slot("manual-1", make_world())
+        path = Path(self.temp.name, "manual-1.json")
+        envelope = json.loads(path.read_text(encoding="utf-8"))
+        envelope["world"]["treasury_cents"] += 1
+        path.write_text(json.dumps(envelope), encoding="utf-8")
+        with self.assertRaises(SaveIntegrityError):
+            self.store.load_slot("manual-1")
+
+    def test_autosave_rotation_keeps_newest_configured_slots(self):
+        world = make_world()
+        self.store.autosave(world, keep=3)
+        world.advance(1)
+        self.store.autosave(world, keep=3)
+        world.advance(1)
+        self.store.autosave(world, keep=3)
+        self.assertEqual(self.store.load_slot("autosave-1").clock, world.clock)
+        self.assertEqual(self.store.load_slot("autosave-3").clock, datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+        self.assertEqual(len([x for x in self.store.list_slots() if x["slot_id"].startswith("autosave-")]), 3)
+
+    def test_manual_slots_are_independent(self):
+        world = make_world()
+        self.store.save_slot("manual-1", world)
+        world.advance(10)
+        self.store.save_slot("manual-2", world)
+        self.assertNotEqual(self.store.load_slot("manual-1").clock, self.store.load_slot("manual-2").clock)
+
+    def test_slot_ids_reject_path_traversal(self):
+        with self.assertRaises(ValueError):
+            self.store.save_slot("../outside", make_world())
+        with self.assertRaises(ValueError):
+            self.store.load_slot("")
+
+    def test_list_slots_reports_valid_metadata(self):
+        self.store.save_slot("manual-1", make_world())
+        slots = self.store.list_slots()
+        self.assertEqual(len(slots), 1)
+        self.assertEqual(slots[0]["slot_id"], "manual-1")
+        self.assertEqual(slots[0]["status"], "valid")
+
+    def test_delete_slot_removes_primary_and_backup(self):
+        world = make_world()
+        self.store.save_slot("manual-1", world)
+        self.store.save_slot("manual-1", world)
+        self.assertTrue(self.store.delete_slot("manual-1"))
+        self.assertFalse(self.store.delete_slot("manual-1"))
+        self.assertEqual(self.store.list_slots(), [])
+
+    def test_load_uses_backup_when_primary_is_missing(self):
+        world = make_world()
+        self.store.save_slot("manual-1", world)
+        world.advance(1)
+        self.store.save_slot("manual-1", world)
+        Path(self.temp.name, "manual-1.json").unlink()
+        restored = self.store.load_slot("manual-1")
+        self.assertEqual(restored.clock, datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+        self.assertEqual(self.store.last_recovery, "backup")
+
+    def test_autosave_retention_must_be_bounded(self):
+        with self.assertRaises(ValueError):
+            self.store.autosave(make_world(), keep=0)
+        with self.assertRaises(ValueError):
+            self.store.autosave(make_world(), keep=11)
+
+
+if __name__ == "__main__":
+    unittest.main()
