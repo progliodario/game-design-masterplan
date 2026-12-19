@@ -9,7 +9,7 @@ Work is a persistent simulation process, not an instant button that grants wages
 A task may also move to `failed` or `cancelled` before completion. Terminal states cannot be reopened. Starting directly from `accepted` is supported when preparation is unnecessary.
 
 ## Rules
-- Task creation requires an existing employee-job relationship and rechecks the job's qualification gate.
+- Task creation requires an existing employee-job relationship, a positive hourly wage and a passing qualification gate. Unpaid/volunteer tasks are not yet modeled.
 - Progress is only accepted while active, must be positive and cannot exceed the planned duration.
 - World time advances as work progresses, so schedules and needs continue to evolve.
 - Submission requires all planned minutes to be recorded.

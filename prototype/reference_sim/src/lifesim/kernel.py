@@ -110,7 +110,7 @@ class WorkTask:
     def __post_init__(self):
         if not self.task_id.strip() or not self.person_id.strip() or not self.job_id.strip():
             raise ValueError("work task identifiers are required")
-        if self.planned_minutes<=0 or self.wage_cents_per_hour<0:
+        if self.planned_minutes<=0 or self.wage_cents_per_hour<=0:
             raise ValueError("invalid work task duration or wage")
         if not 0<=self.elapsed_minutes<=self.planned_minutes:
             raise ValueError("work task progress is outside its planned duration")
@@ -282,6 +282,7 @@ class World:
         if jid not in self.jobs: raise ValueError("unknown job")
         if p.job_id!=jid: raise ValueError("person is not employed in this job")
         if planned_minutes<=0: raise ValueError("planned duration must be positive")
+        if self.jobs[jid].wage_cents_per_hour<=0: raise ValueError("paid work tasks require a positive hourly wage")
         job=self.jobs[jid]
         if job.required_skill and p.skills.get(job.required_skill,0)<job.minimum_skill:
             raise ValueError("qualification not met")
@@ -318,6 +319,7 @@ class World:
             raise ValueError("progress must be positive and cannot exceed planned duration")
         task.elapsed_minutes+=minutes; task.updated_at=self.clock.isoformat()
         self.advance(minutes)
+        task.updated_at=self.clock.isoformat()
         self.emit("employment.task_progressed","work_performed",(task.person_id,),
                   {"task_id":task.task_id,"minutes":minutes,"elapsed_minutes":task.elapsed_minutes,
                    "planned_minutes":task.planned_minutes})

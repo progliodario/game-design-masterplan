@@ -150,6 +150,10 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(len([x for x in self.world.transactions if x.reason==f"work-task:{task.task_id}"]),1)
         self.assertEqual(task.status,"completed")
         self.assertEqual(self.world.people["npc-1"].skills["repair"],22)
+    def test_work_task_rejects_unpaid_job(self):
+        self.world.add_job(Job("job-volunteer","Volunteer","Community",0))
+        self.world.hire("npc-1","job-volunteer")
+        with self.assertRaises(ValueError): self.world.create_work_task("npc-1","job-volunteer",60)
     def test_work_task_cannot_be_submitted_before_full_progress(self):
         task=self._hired_task(30); self.world.accept_work_task(task.task_id); self.world.start_work_task(task.task_id)
         self.world.advance_work_task(task.task_id,10)
