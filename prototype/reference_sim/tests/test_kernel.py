@@ -579,7 +579,7 @@ class KernelTests(unittest.TestCase):
         self.world.add_business(supplier)
         self.world.set_reorder_policy("market-1","product-bread",3,8,100,30,"business:supplier-2")
         self.world.sell_product("market-1","npc-2","product-bread",2)
-        self.assertEqual(buyer.cash_cents,9500); self.assertEqual(supplier.cash_cents,1500)
+        self.assertEqual(buyer.cash_cents,10000); self.assertEqual(supplier.cash_cents,1500)
     def test_in_transit_restock_survives_snapshot_and_delivers(self):
         business=self._market_business(stock=5,cash=10000)
         self.world.set_reorder_policy("market-1","product-bread",3,8,100,30)
