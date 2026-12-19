@@ -369,4 +369,55 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(restored.products,{}); self.assertEqual(restored.businesses,{})
         self.assertEqual(restored.treasury_cents,0)
 
+    def test_business_opening_hours_gate_customer_sales(self):
+        self._market_business(); self.world.set_business_hours("market-1",3,[("09:00","17:00")])
+        with self.assertRaises(ValueError): self.world.sell_product("market-1","npc-2","product-bread")
+        self.world.advance(60); self.assertTrue(self.world.is_business_open("market-1"))
+        self.world.sell_product("market-1","npc-2","product-bread")
+        self.world.advance(8*60); self.assertFalse(self.world.is_business_open("market-1"))
+    def test_business_overnight_opening_hours_cross_midnight(self):
+        self._market_business(); self.world.set_business_hours("market-1",3,[("22:00","02:00")])
+        self.world.advance(14*60); self.assertTrue(self.world.is_business_open("market-1"))
+        self.world.advance(4*60); self.assertEqual(self.world.clock.strftime("%H:%M"),"02:00")
+        self.assertFalse(self.world.is_business_open("market-1"))
+    def test_business_rejects_invalid_opening_hours(self):
+        self._market_business()
+        with self.assertRaises(ValueError): self.world.set_business_hours("market-1",7,[("09:00","17:00")])
+        with self.assertRaises(ValueError): self.world.set_business_hours("market-1",2,[("9am","17:00")])
+    def test_owner_can_invest_and_withdraw_business_capital(self):
+        business=self._market_business(cash=1000); before=self.world.people["npc-1"].money_cents
+        self.world.invest_in_business("npc-1","market-1",500); self.assertEqual(business.cash_cents,1500)
+        self.world.withdraw_business_funds("npc-1","market-1",200)
+        self.assertEqual(business.cash_cents,1300); self.assertEqual(self.world.people["npc-1"].money_cents,before-300)
+        with self.assertRaises(ValueError): self.world.invest_in_business("npc-2","market-1",100)
+    def test_business_to_business_supplier_restock(self):
+        buyer=self._market_business(cash=3000,stock=0)
+        supplier=Business("supplier-1","Wholesale Foods","wholesale",cash_cents=500); self.world.add_business(supplier)
+        tx=self.world.restock_business("market-1","product-bread",4,300,"business:supplier-1")
+        self.assertEqual(tx.payee_id,"business:supplier-1"); self.assertEqual(buyer.cash_cents,1800)
+        self.assertEqual(supplier.cash_cents,1700); self.assertEqual(buyer.inventory["product-bread"],4)
+    def test_business_opening_hours_survive_snapshot_round_trip(self):
+        self._market_business(); self.world.set_business_hours("market-1",3,[("07:00","09:00")])
+        restored=World.from_json(self.world.to_json())
+        self.assertTrue(restored.is_business_open("market-1"))
+        self.assertEqual(restored.businesses["market-1"].opening_hours["3"],[["07:00","09:00"]])
+    def test_business_constructor_rejects_invalid_persisted_hours(self):
+        with self.assertRaises(ValueError): Business("bad","Bad Shop","retail",opening_hours={"9":[["09:00","17:00"]]})
+        with self.assertRaises(ValueError): Business("bad","Bad Shop","retail",opening_hours={"1":[["09:00","09:00"]]})
+    def test_insolvent_business_can_be_recapitalized_and_reopened(self):
+        business=self._market_business(cash=500,daily_cost=1000); self.world.advance(16*60)
+        self.assertEqual(business.status,"insolvent")
+        self.world.invest_in_business("npc-1","market-1",1000)
+        self.world.set_business_status("market-1","active","capital_recovery")
+        self.assertEqual(business.status,"active"); self.world.sell_product("market-1","npc-2","product-bread")
+    def test_closed_business_cannot_be_reopened_in_place(self):
+        self._market_business(); self.world.set_business_status("market-1","closed","permanent_closure")
+        with self.assertRaises(ValueError): self.world.set_business_status("market-1","active")
+    def test_business_job_requires_existing_business(self):
+        with self.assertRaises(ValueError): self.world.add_job(Job("bad-job","Clerk","Missing",100,business_id="missing-business"))
+    def test_suspended_business_cannot_hire_new_staff(self):
+        self._market_business(); self.world.add_job(Job("market-job","Clerk","Market",100,business_id="market-1"))
+        self.world.set_business_status("market-1","suspended")
+        with self.assertRaises(ValueError): self.world.hire("npc-2","market-job")
+
 if __name__=="__main__": unittest.main()

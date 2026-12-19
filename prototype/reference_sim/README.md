@@ -7,7 +7,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 - World clock, daily schedule recurrence, hourly need updates and arrival-time-aware NPC commutes.
 - Hunger, thirst, hygiene, fatigue, stress and social-contact pressure.
 - Home assignment with capacity and occupancy consistency.
-- Business accounts, product catalogues, stock purchases, customer sales, daily operating costs, insolvency and business-funded payroll.
+- Business accounts, product catalogues, stock purchases, customer sales, opening hours, daily operating costs, insolvency recovery and business-funded payroll.
 - Skill-gated hiring and structured work-task lifecycle (offer, acceptance, preparation, active work, pause/resume, submission, approval, failure/cancellation, exactly-once payment and skill growth).
 - Directed relationship dimensions and causal event history.
 - Contextual object interactions with public/private/restricted access, ownership and granted permissions.
@@ -19,7 +19,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**62 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553703521).
+**73 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553703521).
 
 ## Run tests
 ```bash
@@ -37,7 +37,7 @@ PYTHONPATH=src python run_demo.py
 - NPC commute planning uses authored route minutes and fixed modes; there is no traffic, congestion, timetable service, dynamic closure, rerouting or full navigation. Cross-midnight arrival windows are not yet modeled. Weather forecasts can now schedule deterministic regional state changes on the simulation clock. A physical climate/front generator and seasonal forecast model remain future work.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Jobs not linked to a business still use synthetic employer accounts with a large test balance. Business-linked payroll uses actual business cash.
-- Business opening hours, customer queues, supplier delivery times, credit, taxation, detailed services and demand simulation are not implemented yet.
+- Customer queues, supplier delivery times, credit, taxation, detailed services, dynamic demand and price elasticity are not implemented yet.
 - No UI, rendering, networking, engine integration or packaged game.
 
 This prototype validates data rules and exposes design gaps. It must not be mistaken for a playable vertical slice.

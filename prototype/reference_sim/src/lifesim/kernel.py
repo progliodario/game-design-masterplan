@@ -89,6 +89,7 @@ class Business:
     reputation:int=50
     status:str="active"
     last_settlement_date:str|None=None
+    opening_hours:dict[str,list[list[str]]]=field(default_factory=dict)
     def __post_init__(self):
         if not self.business_id.strip() or not self.name.strip() or not self.sector.strip() or self.cash_cents<0:
             raise ValueError("invalid business identity or capital")
@@ -100,6 +101,14 @@ class Business:
             raise ValueError("inventory quantities must be non-negative integers")
         if any(not isinstance(v,int) or isinstance(v,bool) or v<=0 for v in self.prices.values()):
             raise ValueError("business prices must be positive integer cents")
+        for weekday,intervals in self.opening_hours.items():
+            if str(weekday) not in ("0","1","2","3","4","5","6") or not isinstance(intervals,list): raise ValueError("invalid business opening-hours weekday")
+            for interval in intervals:
+                if not isinstance(interval,list) or len(interval)!=2: raise ValueError("invalid business opening interval")
+                try:
+                    datetime.strptime(interval[0],"%H:%M"); datetime.strptime(interval[1],"%H:%M")
+                except (TypeError,ValueError): raise ValueError("business opening hours must use HH:MM")
+                if interval[0]==interval[1]: raise ValueError("business opening interval cannot have zero duration")
 
 @dataclass
 class Interactable:
@@ -350,6 +359,7 @@ class World:
         return route
     def add_job(self,j):
         if j.job_id in self.jobs: raise ValueError("duplicate job ID")
+        if j.business_id and j.business_id not in self.businesses: raise ValueError("unknown employer business")
         self.jobs[j.job_id]=j; self.emit("employment.position_created","business_staffing",(),{"job_id":j.job_id})
     def add_product(self,product):
         if not isinstance(product,Product) or product.product_id in self.products: raise ValueError("invalid or duplicate product")
@@ -375,6 +385,41 @@ class World:
             raise ValueError("invalid product or price")
         old=business.prices.get(product_id); business.prices[product_id]=price_cents
         self.emit("business.price_changed","pricing_decision",(),{"business_id":business_id,"product_id":product_id,"from":old,"to":price_cents})
+    def set_business_hours(self,business_id,weekday,intervals):
+        business=self._business(business_id)
+        if not isinstance(weekday,int) or isinstance(weekday,bool) or not 0<=weekday<=6: raise ValueError("weekday must be in range 0..6")
+        normalized=[]
+        for interval in intervals:
+            if not isinstance(interval,(list,tuple)) or len(interval)!=2: raise ValueError("each opening interval needs a start and end")
+            start,end=interval
+            try:
+                datetime.strptime(start,"%H:%M"); datetime.strptime(end,"%H:%M")
+            except (TypeError,ValueError): raise ValueError("opening times must use HH:MM")
+            if start==end: raise ValueError("opening interval cannot have zero duration")
+            normalized.append([start,end])
+        business.opening_hours[str(weekday)]=normalized
+        self.emit("business.opening_hours_changed","business_schedule_update",(),{"business_id":business_id,"weekday":weekday,"intervals":normalized})
+    def is_business_open(self,business_id,at=None):
+        business=self._business(business_id); instant=at or self.clock
+        if business.status!="active": return False
+        if not business.opening_hours: return True
+        day=instant.weekday(); current=instant.strftime("%H:%M")
+        today=business.opening_hours.get(str(day),business.opening_hours.get(day,[]))
+        previous=business.opening_hours.get(str((day-1)%7),business.opening_hours.get((day-1)%7,[]))
+        for start,end in today:
+            if start<end and start<=current<end: return True
+            if start>end and current>=start: return True
+        for start,end in previous:
+            if start>end and current<end: return True
+        return False
+    def invest_in_business(self,owner_id,business_id,amount_cents):
+        business=self._business(business_id)
+        if business.owner_id!=owner_id: raise ValueError("only the registered owner can invest through this action")
+        return self.transfer(owner_id,f"business:{business_id}",amount_cents,f"owner-investment:{business_id}")
+    def withdraw_business_funds(self,owner_id,business_id,amount_cents):
+        business=self._business(business_id)
+        if business.owner_id!=owner_id: raise ValueError("only the registered owner can withdraw through this action")
+        return self.transfer(f"business:{business_id}",owner_id,amount_cents,f"owner-withdrawal:{business_id}")
     def restock_business(self,business_id,product_id,quantity,unit_cost_cents,supplier_account="treasury"):
         business=self._business(business_id)
         if business.status!="active": raise ValueError("business is not active")
@@ -387,7 +432,7 @@ class World:
         return tx
     def sell_product(self,business_id,customer_id,product_id,quantity=1):
         business=self._business(business_id); self._person(customer_id)
-        if business.status!="active": raise ValueError("business is not active")
+        if not self.is_business_open(business_id): raise ValueError("business is closed")
         if product_id not in self.products: raise ValueError("unknown product")
         if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0: raise ValueError("sale quantity must be a positive integer")
         available=business.inventory.get(product_id,0)
@@ -425,6 +470,7 @@ class World:
         p=self._person(pid)
         if jid not in self.jobs: raise ValueError("unknown job")
         j=self.jobs[jid]
+        if j.business_id and self.businesses[j.business_id].status!="active": raise ValueError("employer business is unavailable")
         if j.required_skill and p.skills.get(j.required_skill,0)<j.minimum_skill: raise ValueError("qualification not met")
         if p.job_id and p.job_id in self.jobs and pid in self.jobs[p.job_id].active_workers: self.jobs[p.job_id].active_workers.remove(pid)
         p.job_id=jid

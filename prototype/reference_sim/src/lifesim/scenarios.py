@@ -38,6 +38,9 @@ def build_demo_world() -> World:
         inventory={"product-groceries":80},prices={"product-groceries":300},daily_operating_cost_cents=2500))
     world.add_business(Business("business-workshop","Workshop","repair",cash_cents=750000,
         inventory={"product-repair-kit":20},prices={"product-repair-kit":1500},daily_operating_cost_cents=4000))
+    for weekday in range(7):
+        world.set_business_hours("business-market",weekday,[("07:00","20:00")])
+        world.set_business_hours("business-workshop",weekday,[("08:00","18:00")])
     world.add_job(Job("job-market-clerk","Market assistant","Market",1250,"customer_service",20,business_id="business-market"))
     world.add_job(Job("job-workshop-technician","Workshop technician","Workshop",1850,"repair",35,business_id="business-workshop"))
     world.hire("resident-ada","job-market-clerk")
