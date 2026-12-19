@@ -17,7 +17,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**40 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration and NPC commute coverage. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50552543499).
+**44 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes and weather-aware routing. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553033811).
 
 ## Run tests
 ```bash
@@ -31,7 +31,7 @@ PYTHONPATH=src python run_demo.py
 ```
 
 ## Current limitations
-- In-memory simulation; JSON round-trip is not a production crash-safe save system. Schema v2 and v3 snapshots are migrated to v4.
+- In-memory simulation; JSON round-trip is not a production crash-safe save system. Schema v2, v3 and v4 snapshots are migrated to v5.
 - NPC commute planning uses authored route minutes and fixed modes; there is no traffic, congestion, timetable service, dynamic closure, rerouting or full navigation. Cross-midnight arrival windows are not yet modeled. Weather is set through explicit regional updates; no autonomous climate forecast generator exists yet.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Employer accounts are synthetic prototype entities with a large test balance.

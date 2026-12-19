@@ -7,7 +7,7 @@
 
 A local run of the reference simulation test suite completed successfully:
 
-- **40 tests passed**
+- **44 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
 - CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50552543499
@@ -26,6 +26,7 @@ Coverage includes:
 - work-task snapshot round-trip and schema v2 to v3 migration;
 - NPC scheduled departures, persistent travel progress, arrival and workplace task start;
 - missed departure windows, unreachable destinations and world-clock consistency;
+- regional weather persistence, validation and mode-specific travel-time penalties for rain, snow, wind and low visibility;
 - snapshot round-trip and schema/reference rejection;
 - contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;
 - sample district population and cross-system scenario continuity.
@@ -38,7 +39,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The expected result is 40 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
+The expected result is 44 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
 
 ## 3. What this does not verify
 
