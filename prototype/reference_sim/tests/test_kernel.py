@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -838,5 +838,91 @@ class KernelTests(unittest.TestCase):
         self.world.clock=datetime(2026,2,28,23,59,tzinfo=timezone.utc); self.world.advance(1)
         self.assertEqual(lease.arrears_cents,10000)
         self.assertEqual(lease.status,"arrears")
+
+    def _utility_fixture(self,balance=50000,provider="npc-1",rate=25):
+        self.world.add_building(Building("utility-home","Utility Flat","residential",capacity=2))
+        self.world.people["npc-2"].money_cents=balance
+        account=UtilityAccount("electricity-1","utility-home","electricity",provider,"npc-2",rate)
+        self.world.add_utility_account(account)
+        return account
+    def test_monthly_utility_bill_uses_milliunit_rate(self):
+        account=self._utility_fixture(rate=25)
+        before=self.world.people["npc-1"].money_cents
+        self.world.record_utility_usage("electricity-1",2000)
+        self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc); self.world.advance(1)
+        self.assertEqual(self.world.people["npc-1"].money_cents,before+50)
+        self.assertEqual(account.usage_milliunits,0)
+        self.assertEqual(account.arrears_cents,0)
+    def test_utility_bill_insufficient_funds_creates_arrears(self):
+        account=self._utility_fixture(balance=100,rate=500)
+        self.world.people["npc-2"].money_cents=0
+        self.world.record_utility_usage("electricity-1",1000)
+        self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc); self.world.advance(1)
+        self.assertEqual(account.arrears_cents,500); self.assertEqual(account.status,"arrears")
+    def test_utility_arrears_can_be_paid_partially_and_cleared(self):
+        account=self._utility_fixture(balance=100,rate=500)
+        self.world.people["npc-2"].money_cents=0
+        self.world.record_utility_usage("electricity-1",1000)
+        self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc); self.world.advance(1)
+        self.world.people["npc-2"].money_cents=500
+        self.world.pay_utility_arrears("electricity-1",200)
+        self.assertEqual(account.arrears_cents,300)
+        self.world.pay_utility_arrears("electricity-1",300)
+        self.assertEqual(account.arrears_cents,0); self.assertEqual(account.status,"active")
+    def test_utility_disconnects_after_three_unpaid_bills(self):
+        account=self._utility_fixture(balance=100,rate=500)
+        self.world.people["npc-2"].money_cents=0
+        self.world.record_utility_usage("electricity-1",1000)
+        for month in (2,3,4):
+            self.world.clock=datetime(2026,month,1,0,0,tzinfo=timezone.utc)
+            self.world.settle_utility_bills()
+        self.assertEqual(account.status,"disconnected")
+        self.assertEqual(account.unpaid_periods,3)
+        self.assertEqual(account.arrears_cents,500)
+    def test_disconnected_utility_rejects_new_usage(self):
+        account=self._utility_fixture(balance=100,rate=500)
+        self.world.people["npc-2"].money_cents=0
+        self.world.record_utility_usage("electricity-1",1000)
+        for month in (2,3,4):
+            self.world.clock=datetime(2026,month,1,0,0,tzinfo=timezone.utc); self.world.settle_utility_bills()
+        with self.assertRaises(ValueError): self.world.record_utility_usage("electricity-1",1000)
+    def test_full_utility_arrears_payment_reconnects_service(self):
+        account=self._utility_fixture(balance=100,rate=500)
+        self.world.people["npc-2"].money_cents=0; self.world.record_utility_usage("electricity-1",1000)
+        for month in (2,3,4):
+            self.world.clock=datetime(2026,month,1,0,0,tzinfo=timezone.utc); self.world.settle_utility_bills()
+        self.world.people["npc-2"].money_cents=500
+        self.world.pay_utility_arrears("electricity-1",500)
+        self.assertEqual(account.status,"active")
+        self.world.record_utility_usage("electricity-1",1000)
+    def test_business_utility_provider_receives_payment(self):
+        self.world.add_building(Building("utility-home","Utility Flat","residential",capacity=2))
+        self.world.add_business(Business("utility-co","Utility Company","utilities",cash_cents=1000))
+        account=UtilityAccount("water-1","utility-home","water","business:utility-co","npc-2",250,last_billed_month="2026-01")
+        self.world.add_utility_account(account); self.world.record_utility_usage("water-1",1000)
+        self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc); self.world.advance(1)
+        self.assertEqual(self.world.businesses["utility-co"].cash_cents,1250)
+    def test_utility_bill_settlement_is_idempotent_per_month(self):
+        account=self._utility_fixture(rate=100)
+        self.world.record_utility_usage("electricity-1",1000)
+        self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc); self.world.advance(1)
+        before=self.world.people["npc-1"].money_cents
+        self.world.settle_utility_bills()
+        self.assertEqual(self.world.people["npc-1"].money_cents,before)
+        self.assertEqual(account.last_billed_month,"2026-02")
+    def test_utility_account_survives_snapshot_round_trip(self):
+        account=self._utility_fixture(rate=25); self.world.record_utility_usage("electricity-1",3000)
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.utility_accounts["electricity-1"].usage_milliunits,3000)
+        self.assertEqual(restored.utility_accounts["electricity-1"].last_billed_month,account.last_billed_month)
+    def test_utility_schema_v14_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=14
+        data.pop("utility_accounts",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.utility_accounts,{})
+    def test_utility_account_rejects_invalid_rate_and_unknown_provider(self):
+        with self.assertRaises(ValueError): UtilityAccount("bad","home","power","npc-1","npc-2",0)
+        self.world.add_building(Building("utility-home","Utility Flat","residential",capacity=2))
+        with self.assertRaises(ValueError): self.world.add_utility_account(UtilityAccount("bad","utility-home","power","missing","npc-2",100))
 
 if __name__=="__main__": unittest.main()

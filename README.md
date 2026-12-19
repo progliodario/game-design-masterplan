@@ -70,6 +70,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 50. [Carrying capacity and person-to-person item transfers](docs/50_CARRYING_CAPACITY_AND_ITEM_TRANSFERS.md)
 51. [Storage containers and access permissions](docs/51_STORAGE_CONTAINERS_AND_ACCESS.md)
 52. [Housing leases and recurring rent](docs/52_HOUSING_LEASES_AND_RECURRING_RENT.md)
+53. [Utility metering and monthly bills](docs/53_UTILITY_METERING_AND_MONTHLY_BILLS.md)
 
 ## Status vocabulary
 
@@ -100,7 +101,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-The reference prototype now validates a data-level district with residents, homes, jobs, needs, access-controlled objects, route graph travel, arrival-aware NPC commutes, regional weather and scheduled weather transitions, weather-aware route costs, business inventory and commerce, opening hours, business-funded payroll, prepaid service bookings, FIFO dispatch, qualified service work, queue and worker capacity controls, material consumption, refunds, asymmetric relationships and JSON snapshot round-trips. **138 automated tests passed** in GitHub Actions, covering the reference systems and the demo district's cross-system service workflow ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50555463468)). This is not a packaged game and does not establish Windows/Android performance.
+The reference prototype now validates a data-level district with residents, homes, jobs, needs, access-controlled objects, route graph travel, arrival-aware NPC commutes, regional weather and scheduled weather transitions, weather-aware route costs, business inventory and commerce, opening hours, business-funded payroll, prepaid service bookings, FIFO dispatch, qualified service work, queue and worker capacity controls, material consumption, refunds, asymmetric relationships and JSON snapshot round-trips. **150 automated tests passed** in GitHub Actions, covering the reference systems and the demo district's cross-system service workflow ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50555463468)). This is not a packaged game and does not establish Windows/Android performance.
 
 ## First implementation milestone
 

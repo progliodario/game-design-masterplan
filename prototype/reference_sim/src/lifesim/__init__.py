@@ -1,3 +1,3 @@
 """Engine-independent reference simulation package."""
-from .kernel import World, Person, Event, Transaction, Building, Job, Interactable, RouteNode, RouteEdge, WorkTask, WeatherState, WeatherForecast, Product, Business, Service, ServiceOrder, RestockOrder, StorageContainer, Lease
-__all__ = ["World", "Person", "Event", "Transaction", "Building", "Job", "Interactable", "RouteNode", "RouteEdge", "WorkTask", "WeatherState", "WeatherForecast", "Product", "Business", "Service", "ServiceOrder", "RestockOrder", "StorageContainer", "Lease"]
+from .kernel import World, Person, Event, Transaction, Building, Job, Interactable, RouteNode, RouteEdge, WorkTask, WeatherState, WeatherForecast, Product, Business, Service, ServiceOrder, RestockOrder, StorageContainer, Lease, UtilityAccount
+__all__ = ["World", "Person", "Event", "Transaction", "Building", "Job", "Interactable", "RouteNode", "RouteEdge", "WorkTask", "WeatherState", "WeatherForecast", "Product", "Business", "Service", "ServiceOrder", "RestockOrder", "StorageContainer", "Lease", "UtilityAccount"]

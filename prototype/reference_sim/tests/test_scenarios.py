@@ -53,6 +53,14 @@ class DistrictScenarioTests(unittest.TestCase):
         world.advance(17*60)
         self.assertEqual(world.businesses["business-market"].cash_cents,market_before-2500)
 
+    def test_demo_marta_pays_monthly_electricity_bill(self):
+        world=build_demo_world()
+        provider_before=world.businesses["business-utilities"].cash_cents
+        world.clock=datetime(2026,5,31,23,59,tzinfo=timezone.utc)
+        world.advance(1)
+        self.assertEqual(world.businesses["business-utilities"].cash_cents,provider_before+240)
+        self.assertEqual(world.utility_accounts["meter-marta-electricity"].arrears_cents,0)
+
     def test_demo_marta_has_a_monthly_rental_lease(self):
         world=build_demo_world()
         leases=list(world.leases.values())

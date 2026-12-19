@@ -6,7 +6,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 - Stable person, building, product, business and job identifiers, with purchased goods carried in personal inventory, weight-based carry limits, person-to-person transfers and consumable effects on daily needs.
 - World clock, daily schedule recurrence, hourly need updates and arrival-time-aware NPC commutes.
 - Hunger, thirst, hygiene, fatigue, stress and social-contact pressure.
-- Home assignment with capacity and occupancy consistency, residential leases, deposits, monthly rent, arrears and landlord accounts.
+- Home assignment with capacity and occupancy consistency, residential leases, deposits, monthly rent, arrears, landlord accounts and metered utility bills with disconnection/reconnection.
 - Business accounts, product catalogues, stock purchases, customer sales, opening hours, automatic reorder policies, paid supplier orders, scheduled deliveries, daily operating costs, insolvency recovery and business-funded payroll.
 - Business service catalogues, prepaid bookings, FIFO queue dispatch, business/worker capacity limits, qualified worker assignment, material consumption, timed delivery, cancellation refunds and persistent service orders.
 - Skill-gated hiring and structured work-task lifecycle (offer, acceptance, preparation, active work, pause/resume, submission, approval, failure/cancellation, exactly-once payment and skill growth).
@@ -20,7 +20,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**137 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50555463468).
+**150 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50555463468).
 
 ## Run tests
 ```bash
@@ -34,11 +34,11 @@ PYTHONPATH=src python run_demo.py
 ```
 
 ## Current limitations
-- In-memory simulation; JSON round-trip is not a production crash-safe save system. Schema v2-v6 snapshots are migrated to v7; schema v7 to v8; schema v8 to v9; schema v9 to v10; schema v10 to v11; schema v11 to v12; schema v12 to v13.
+- In-memory simulation; JSON round-trip is not a production crash-safe save system. Schema v2-v6 snapshots are migrated to v7; schema v7 to v8; schema v8 to v9; schema v9 to v10; schema v10 to v11; schema v11 to v12; schema v12 to v13; schema v13 to v14; schema v14 to v15.
 - NPC commute planning uses authored route minutes and fixed modes; there is no traffic, congestion, timetable service, dynamic closure, rerouting or full navigation. Cross-midnight arrival windows are not yet modeled. Weather forecasts can now schedule deterministic regional state changes on the simulation clock. A physical climate/front generator and seasonal forecast model remain future work.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Jobs not linked to a business still use synthetic employer accounts with a large test balance. Business-linked payroll uses actual business cash.
-- Automatic eviction/legal procedures, property purchase/mortgages, lease negotiation, shared co-tenancy, utilities, deposits held in escrow, taxes and landlord maintenance obligations are not implemented yet.
+- Automatic eviction/legal procedures, property purchase/mortgages, lease negotiation, shared co-tenancy, appliance-driven utility consumption, physical utility networks, deposits held in escrow, taxes and landlord maintenance obligations are not implemented yet.
 - No UI, rendering, networking, engine integration or packaged game.
 
 This prototype validates data rules and exposes design gaps. It must not be mistaken for a playable vertical slice.

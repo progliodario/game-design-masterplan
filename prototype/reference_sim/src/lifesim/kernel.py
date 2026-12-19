@@ -103,6 +103,29 @@ class Lease:
             raise ValueError("invalid lease settlement month")
 
 @dataclass
+class UtilityAccount:
+    account_id:str
+    building_id:str
+    utility_type:str
+    provider_account:str
+    responsible_account:str
+    rate_cents_per_unit:int
+    usage_milliunits:int=0
+    arrears_cents:int=0
+    unpaid_periods:int=0
+    status:str="active"
+    last_billed_month:str|None=None
+    def __post_init__(self):
+        if not self.account_id.strip() or not self.building_id.strip() or not self.utility_type.strip() or not self.provider_account.strip() or not self.responsible_account.strip():
+            raise ValueError("utility account identifiers are required")
+        if not isinstance(self.rate_cents_per_unit,int) or isinstance(self.rate_cents_per_unit,bool) or self.rate_cents_per_unit<=0:
+            raise ValueError("utility rate must be positive integer cents per unit")
+        if any(not isinstance(x,int) or isinstance(x,bool) or x<0 for x in (self.usage_milliunits,self.arrears_cents,self.unpaid_periods)):
+            raise ValueError("utility usage, arrears and missed periods must be non-negative integers")
+        if self.status not in ("active","arrears","disconnected"):
+            raise ValueError("invalid utility account status")
+
+@dataclass
 class Job:
     job_id:str
     title:str
@@ -322,11 +345,11 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=14
+    SCHEMA_VERSION=15
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
         self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0
@@ -714,6 +737,59 @@ class World:
         old=business.status; business.status=status
         self.emit("business.status_changed","business_status_decision",(),{"business_id":business_id,"from":old,"to":status,"reason":reason})
         return business
+    def add_utility_account(self,account):
+        if not isinstance(account,UtilityAccount) or account.account_id in self.utility_accounts:
+            raise ValueError("invalid or duplicate utility account")
+        if account.building_id not in self.buildings: raise ValueError("utility account requires an existing building")
+        self._account_balance(account.provider_account); self._account_balance(account.responsible_account)
+        if account.last_billed_month is None: account.last_billed_month=self.clock.strftime("%Y-%m")
+        self.utility_accounts[account.account_id]=account
+        self.emit("housing.utility_account_created","utility_service_activation",(),{"account_id":account.account_id,"building_id":account.building_id,"utility_type":account.utility_type})
+        return account
+    def record_utility_usage(self,account_id,usage_milliunits):
+        if account_id not in self.utility_accounts: raise ValueError("unknown utility account")
+        account=self.utility_accounts[account_id]
+        if account.status=="disconnected": raise ValueError("utility service is disconnected")
+        if not isinstance(usage_milliunits,int) or isinstance(usage_milliunits,bool) or usage_milliunits<=0:
+            raise ValueError("utility usage must be a positive integer in milliunits")
+        account.usage_milliunits+=usage_milliunits
+        self.emit("housing.utility_usage_recorded","meter_reading",(),{"account_id":account_id,"usage_milliunits":usage_milliunits,"total_usage_milliunits":account.usage_milliunits})
+        return account.usage_milliunits
+    def settle_utility_bills(self):
+        settled=[]; month=self.clock.strftime("%Y-%m")
+        for account in sorted(self.utility_accounts.values(),key=lambda x:x.account_id):
+            if account.status=="disconnected" or account.last_billed_month==month: continue
+            account.last_billed_month=month
+            current_bill=account.usage_milliunits*account.rate_cents_per_unit//1000
+            account.usage_milliunits=0
+            due=account.arrears_cents+current_bill
+            if due==0:
+                account.status="active"
+                continue
+            if self._account_balance(account.responsible_account)>=due:
+                tx=self.transfer(account.responsible_account,account.provider_account,due,f"utility-bill:{account.account_id}:{month}")
+                account.arrears_cents=0; account.unpaid_periods=0; account.status="active"
+                self.emit("housing.utility_bill_paid","monthly_utility_settlement",(),{"account_id":account.account_id,"month":month,"amount_cents":due,"transaction_id":tx.transaction_id})
+                settled.append(tx)
+            else:
+                account.arrears_cents=due; account.unpaid_periods+=1
+                account.status="disconnected" if account.unpaid_periods>=3 else "arrears"
+                self.emit("housing.utility_bill_missed","utility_payment_default",(),{"account_id":account.account_id,"month":month,"amount_due_cents":due,"arrears_cents":account.arrears_cents,"unpaid_periods":account.unpaid_periods,"status":account.status})
+        return settled
+    def pay_utility_arrears(self,account_id,amount_cents,payer_account=None):
+        if account_id not in self.utility_accounts: raise ValueError("unknown utility account")
+        account=self.utility_accounts[account_id]; payer=payer_account or account.responsible_account
+        if not isinstance(amount_cents,int) or isinstance(amount_cents,bool) or amount_cents<=0 or amount_cents>account.arrears_cents:
+            raise ValueError("invalid utility arrears payment")
+        tx=self.transfer(payer,account.provider_account,amount_cents,f"utility-arrears:{account_id}")
+        account.arrears_cents-=amount_cents
+        if account.arrears_cents==0:
+            account.status="active"; account.unpaid_periods=0
+            self.emit("housing.utility_reconnected","utility_arrears_cleared",(),{"account_id":account_id})
+        else:
+            account.status="arrears"
+            self.emit("housing.utility_arrears_reduced","utility_arrears_payment",(),{"account_id":account_id,"remaining_cents":account.arrears_cents})
+        return tx
     def create_lease(self,building_id,tenant_id,landlord_account,monthly_rent_cents,deposit_cents=0):
         tenant=self._person(tenant_id)
         if building_id not in self.buildings: raise ValueError("unknown rental building")
@@ -1156,7 +1232,9 @@ class World:
             self._process_restock_deliveries()
             if self.clock.minute==0: self._hourly_needs_update()
             if self.clock.hour==0 and self.clock.minute==0: self.settle_business_day()
-            if self.clock.day==1 and self.clock.hour==0 and self.clock.minute==0: self.settle_monthly_rent()
+            if self.clock.day==1 and self.clock.hour==0 and self.clock.minute==0:
+                self.settle_monthly_rent()
+                self.settle_utility_bills()
             self.run_due_schedule()
         if minutes: self.emit("world.time_advanced","clock_tick",(),{"minutes":minutes})
     def snapshot(self):
@@ -1165,6 +1243,7 @@ class World:
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
           "containers":{k:asdict(v) for k,v in sorted(self.containers.items())},
           "leases":{k:asdict(v) for k,v in sorted(self.leases.items())},
+          "utility_accounts":{k:asdict(v) for k,v in sorted(self.utility_accounts.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
           "products":{k:asdict(v) for k,v in sorted(self.products.items())},
           "businesses":{k:asdict(v) for k,v in sorted(self.businesses.items())},
@@ -1200,12 +1279,15 @@ class World:
             d["schema_version"]=13; d.setdefault("containers",{})
         if d.get("schema_version")==13:
             d["schema_version"]=14; d.setdefault("leases",{}); d.setdefault("counters",{}).setdefault("lease",0)
+        if d.get("schema_version")==14:
+            d["schema_version"]=15; d.setdefault("utility_accounts",{})
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
         w.containers={k:StorageContainer(**v) for k,v in d.get("containers",{}).items()}
         w.leases={k:Lease(**v) for k,v in d.get("leases",{}).items()}
+        w.utility_accounts={k:UtilityAccount(**v) for k,v in d.get("utility_accounts",{}).items()}
         w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
@@ -1213,6 +1295,9 @@ class World:
         w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0); w._lease_counter=d["counters"].get("lease",0)
         w._validate_references(); return w
     def _validate_references(self):
+        for account_id,account in self.utility_accounts.items():
+            if account_id!=account.account_id or account.building_id not in self.buildings: raise ValueError("invalid utility account reference")
+            self._account_balance(account.provider_account); self._account_balance(account.responsible_account)
         for lease_id,lease in self.leases.items():
             if lease_id!=lease.lease_id or lease.building_id not in self.buildings or lease.tenant_id not in self.people: raise ValueError("invalid lease references")
             if self.people[lease.tenant_id].home_id!=lease.building_id: raise ValueError("leased tenant is not assigned to rental building")

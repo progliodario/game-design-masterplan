@@ -18,7 +18,7 @@ Landlords can be people, businesses or the aggregate treasury account. Monthly s
 Leases, deposits, landlord accounts, status, arrears, settlement month and lease counter are saved in schema v14. Schema v13 snapshots migrate to v14.
 
 ## Limits
-The current kernel does not automatically evict tenants or run legal proceedings. It does not yet support property purchase, mortgages, rent negotiation, shared co-tenancy, lease renewal, fixed-term expiry, deposit escrow/refunds, landlord maintenance, utility bills, taxes, insurance or rental market pricing. A defaulted lease leaves the tenant assigned to the building until a future housing-resolution system handles the outcome.
+The current kernel does not automatically evict tenants or run legal proceedings. Utility meters can bill the tenant or landlord separately according to a configured responsible account. It does not yet support property purchase, mortgages, rent negotiation, shared co-tenancy, lease renewal, fixed-term expiry, deposit escrow/refunds, landlord maintenance, utility bills, taxes, insurance or rental market pricing. A defaulted lease leaves the tenant assigned to the building until a future housing-resolution system handles the outcome.
 
 ## Acceptance criteria
 - Deposit is transferred before a lease is created; failed deposit payment leaves the tenant without a new lease/home assignment.
