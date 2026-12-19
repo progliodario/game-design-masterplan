@@ -91,9 +91,12 @@ class Business:
     last_settlement_date:str|None=None
     opening_hours:dict[str,list[list[str]]]=field(default_factory=dict)
     service_prices:dict[str,int]=field(default_factory=dict)
+    service_capacity:int=1
+    service_queue_capacity:int=20
     def __post_init__(self):
         if not self.business_id.strip() or not self.name.strip() or not self.sector.strip() or self.cash_cents<0:
             raise ValueError("invalid business identity or capital")
+        if self.service_capacity<1 or self.service_queue_capacity<1: raise ValueError("business service capacities must be positive")
         if self.daily_operating_cost_cents<0 or not 0<=self.reputation<=100:
             raise ValueError("invalid business operating cost or reputation")
         if self.status not in ("active","suspended","insolvent","closed"):
@@ -242,7 +245,7 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=8
+    SCHEMA_VERSION=9
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
@@ -525,6 +528,8 @@ class World:
         if not self.is_business_open(business_id): raise ValueError("business is closed")
         if service_id not in business.service_prices or service_id not in self.services:
             raise ValueError("service is not offered by this business")
+        queued=sum(1 for order in self.service_orders.values() if order.business_id==business_id and order.status in ("queued","in_progress"))
+        if queued>=business.service_queue_capacity: raise ValueError("business service queue is full")
         price=business.service_prices[service_id]
         tx=self.transfer(customer_id,f"business:{business_id}",price,f"service-booking:{business_id}:{service_id}")
         self._service_order_counter+=1
@@ -543,6 +548,9 @@ class World:
         business=self._business(order.business_id); service=self.services[order.service_id]
         if business.status!="active": raise ValueError("service provider is not active")
         if not self.is_business_open(order.business_id): raise ValueError("business is closed")
+        active_orders=[x for x in self.service_orders.values() if x.business_id==business.business_id and x.status=="in_progress"]
+        if len(active_orders)>=business.service_capacity: raise ValueError("business has no free service capacity")
+        if any(x.assigned_worker_id==worker_id for x in active_orders): raise ValueError("worker is already assigned to an active service")
         job=self.jobs.get(worker.job_id) if worker.job_id else None
         if job is None or job.business_id!=business.business_id:
             raise ValueError("worker is not employed by this service provider")
@@ -557,6 +565,26 @@ class World:
         self.emit("business.service_started","service_work_started",(worker_id,order.customer_id),
                   {"order_id":order_id,"business_id":business.business_id,"service_id":service.service_id})
         return order
+    def service_queue(self,business_id):
+        self._business(business_id)
+        return sorted((x for x in self.service_orders.values() if x.business_id==business_id and x.status=="queued"),
+                      key=lambda x:(x.created_at,x.order_id))
+    def assign_next_service_order(self,business_id):
+        business=self._business(business_id)
+        if not self.is_business_open(business_id): return None
+        active=[x for x in self.service_orders.values() if x.business_id==business_id and x.status=="in_progress"]
+        if len(active)>=business.service_capacity: return None
+        queue=self.service_queue(business_id)
+        if not queue: return None
+        order=queue[0]; service=self.services[order.service_id]
+        for worker in sorted(self.people.values(),key=lambda x:x.person_id):
+            job=self.jobs.get(worker.job_id) if worker.job_id else None
+            if job is None or job.business_id!=business_id: continue
+            if any(x.assigned_worker_id==worker.person_id for x in active): continue
+            if service.required_skill and worker.skills.get(service.required_skill,0)<service.minimum_skill: continue
+            if any(business.inventory.get(pid,0)<quantity for pid,quantity in service.materials.items()): return None
+            return self.assign_service_order(order.order_id,worker.person_id)
+        return None
     def advance_service_order(self,order_id,minutes):
         order=self._service_order(order_id); service=self.services[order.service_id]
         if order.status!="in_progress": raise ValueError("only active service orders can progress")
@@ -877,6 +905,7 @@ class World:
             d["schema_version"]=7; d.setdefault("products",{}); d.setdefault("businesses",{}); d.setdefault("treasury_cents",0)
         if d.get("schema_version")==7:
             d["schema_version"]=8; d.setdefault("services",{}); d.setdefault("service_orders",{}); d.setdefault("counters",{}).setdefault("service_order",0)
+        if d.get("schema_version")==8: d["schema_version"]=9
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -925,8 +954,12 @@ class World:
             if service_id!=service.service_id or any(pid not in self.products for pid in service.materials): raise ValueError("invalid service catalogue reference")
         for order_id,order in self.service_orders.items():
             if order_id!=order.order_id or order.service_id not in self.services or order.business_id not in self.businesses or order.customer_id not in self.people: raise ValueError("invalid service order reference")
-            if order.assigned_worker_id and (order.assigned_worker_id not in self.people or self.people[order.assigned_worker_id].job_id not in self.jobs or self.jobs[self.people[order.assigned_worker_id].job_id].business_id!=order.business_id): raise ValueError("invalid service order worker")
-            if order.payment_transaction_id and not any(tx.transaction_id==order.payment_transaction_id for tx in self.transactions): raise ValueError("missing service payment")
+            if order.assigned_worker_id and order.assigned_worker_id not in self.people: raise ValueError("invalid service order worker")
+            if order.status=="in_progress":
+                worker=self.people[order.assigned_worker_id] if order.assigned_worker_id else None
+                if worker is None or worker.job_id not in self.jobs or self.jobs[worker.job_id].business_id!=order.business_id: raise ValueError("active service worker is not employed by provider")
+            if not order.payment_transaction_id or not any(tx.transaction_id==order.payment_transaction_id for tx in self.transactions): raise ValueError("missing service payment")
+            if order.elapsed_minutes>self.services[order.service_id].duration_minutes: raise ValueError("service order progress exceeds duration")
             if order.refund_transaction_id and not any(tx.transaction_id==order.refund_transaction_id for tx in self.transactions): raise ValueError("missing service refund")
             if order.status=="completed" and (not order.assigned_worker_id or order.elapsed_minutes!=self.services[order.service_id].duration_minutes): raise ValueError("completed service order is incomplete")
             if order.status=="cancelled" and not order.refund_transaction_id: raise ValueError("cancelled service order has no refund")

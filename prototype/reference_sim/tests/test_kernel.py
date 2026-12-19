@@ -507,4 +507,39 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(restored.service_orders,{})
         self.assertEqual(restored._service_order_counter,0)
 
+    def test_service_capacity_limits_concurrent_orders(self):
+        business=self._bookable_service(); business.service_capacity=1
+        self.world.add_person(Person("npc-3","Marta",money_cents=10000,skills={"repair":30}))
+        self.world.hire("npc-3","service-worker-job")
+        first=self.world.book_service("service-shop","npc-2","service-repair")
+        second=self.world.book_service("service-shop","npc-3","service-repair")
+        self.world.assign_service_order(first.order_id,"npc-1")
+        with self.assertRaises(ValueError): self.world.assign_service_order(second.order_id,"npc-3")
+        self.assertEqual(second.status,"queued")
+    def test_worker_cannot_be_assigned_to_two_active_services(self):
+        business=self._bookable_service(); business.service_capacity=2
+        first=self.world.book_service("service-shop","npc-2","service-repair")
+        second=self.world.book_service("service-shop","npc-2","service-repair")
+        self.world.assign_service_order(first.order_id,"npc-1")
+        with self.assertRaises(ValueError): self.world.assign_service_order(second.order_id,"npc-1")
+    def test_service_queue_capacity_prevents_overbooking(self):
+        business=self._bookable_service(); business.service_queue_capacity=1
+        before=self.world.people["npc-2"].money_cents
+        self.world.book_service("service-shop","npc-2","service-repair")
+        charged=self.world.people["npc-2"].money_cents
+        with self.assertRaises(ValueError): self.world.book_service("service-shop","npc-2","service-repair")
+        self.assertEqual(charged,before-4000); self.assertEqual(self.world.people["npc-2"].money_cents,charged)
+        self.assertEqual(len(self.world.service_orders),1)
+    def test_business_dispatches_service_queue_fifo_to_available_staff(self):
+        self._bookable_service(); self.world.people["npc-1"].money_cents=10000
+        self.world.people["npc-2"].skills["repair"]=40; self.world.hire("npc-2","service-worker-job")
+        first=self.world.book_service("service-shop","npc-1","service-repair")
+        second=self.world.book_service("service-shop","npc-1","service-repair")
+        self.assertEqual([x.order_id for x in self.world.service_queue("service-shop")],[first.order_id,second.order_id])
+        assigned=self.world.assign_next_service_order("service-shop")
+        self.assertEqual(assigned.order_id,first.order_id); self.assertEqual(assigned.assigned_worker_id,"npc-1")
+        self.world.advance_service_order(first.order_id,60)
+        next_order=self.world.assign_next_service_order("service-shop")
+        self.assertEqual(next_order.order_id,second.order_id)
+
 if __name__=="__main__": unittest.main()
