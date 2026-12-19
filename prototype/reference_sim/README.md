@@ -14,6 +14,10 @@ Engine-independent Python reference prototype for validating core simulation rul
 - Route graph with mode-aware shortest-time pathfinding and travel-time advancement.
 - Deterministic sample district scenario.
 
+## Test status
+
+**34 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment and schema migration coverage. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50552543499).
+
 ## Run tests
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v

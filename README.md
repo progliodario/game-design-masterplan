@@ -9,7 +9,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 ## Current status / Stato attuale
 
 - **Vision / Visione:** initial direction captured from the creator's answers on 2026-12-19.
-- **Design maturity / Maturità:** extensive design baseline plus an engine-independent reference simulation prototype. The expanded work-task test suite is being added to automated CI; no 3D vertical slice or engine decision yet. Not production-ready; no 3D vertical slice or engine decision yet.
+- **Design maturity / Maturità:** extensive design baseline plus an engine-independent reference simulation prototype. Not production-ready; no 3D vertical slice or engine decision yet.
 - **Game engine / Motore:** Unreal Engine 5.9 is the leading proposal, not yet locked. A benchmark prototype must validate Android and Windows performance.
 - **Primary platforms / Piattaforme principali:** Windows and Android.
 - **Mode / Modalità:** single-player first; multiplayer is a future possibility, not part of the initial release scope.
@@ -90,7 +90,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-The reference prototype now validates a data-level district with residents, homes, jobs, needs, schedules, access-controlled objects, route graph travel, asymmetric relationships, work income and JSON snapshot round-trips. The previous 28-test baseline passed locally. Six work-task lifecycle tests have since been added; their execution is pending automated CI verification. This is not a packaged game and does not establish Windows/Android performance.
+The reference prototype now validates a data-level district with residents, homes, jobs, needs, schedules, access-controlled objects, route graph travel, asymmetric relationships, work income and JSON snapshot round-trips. **34 automated tests passed** in GitHub Actions, including six new work-task lifecycle cases ([CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50552543499)). The 28-test baseline had also passed locally. This is not a packaged game and does not establish Windows/Android performance. This is not a packaged game and does not establish Windows/Android performance.
 
 ## First implementation milestone
 
