@@ -30,6 +30,9 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 10. [Quality and test strategy](docs/09_QUALITY_AND_TEST_STRATEGY.md)
 11. [Content and simulation principles](docs/10_CONTENT_AND_SIMULATION_PRINCIPLES.md)
 12. [References](docs/11_TECHNICAL_REFERENCES.md)
+13. [Vertical slice specification / Specifica della vertical slice](docs/13_VERTICAL_SLICE_SPEC.md)
+14. [Simulation systems design / Progettazione dei sistemi di simulazione](docs/14_SIMULATION_SYSTEMS.md)
+15. [Hardware tiers and performance budgets / Fasce hardware e budget prestazionali](docs/15_HARDWARE_AND_PERFORMANCE_TIERS.md)
 
 ## Status vocabulary
 
