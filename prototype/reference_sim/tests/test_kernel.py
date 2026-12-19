@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -747,5 +747,96 @@ class KernelTests(unittest.TestCase):
         data.pop("containers",None)
         restored=World.from_json(json.dumps(data))
         self.assertEqual(restored.containers,{})
+
+    def _lease_fixture(self,tenant_balance=50000,landlord="npc-1"):
+        self.world.add_building(Building("lease-home","Rental Flat","residential",capacity=2))
+        self.world.people["npc-2"].money_cents=tenant_balance
+        return self.world.create_lease("lease-home","npc-2",landlord,10000,5000)
+    def test_create_lease_collects_deposit_and_assigns_home(self):
+        lease=self._lease_fixture()
+        self.assertEqual(lease.deposit_cents,5000)
+        self.assertEqual(self.world.people["npc-2"].home_id,"lease-home")
+        self.assertEqual(self.world.people["npc-2"].money_cents,45000)
+        self.assertEqual(self.world.people["npc-1"].money_cents,7500)
+    def test_monthly_rent_is_paid_once_at_month_start(self):
+        lease=self._lease_fixture()
+        self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc)
+        self.world.advance(1)
+        self.assertEqual(self.world.people["npc-2"].money_cents,35000)
+        self.assertEqual(self.world.people["npc-1"].money_cents,17500)
+        self.assertEqual(lease.last_settled_month,"2026-02")
+        self.world.settle_monthly_rent()
+        self.assertEqual(self.world.people["npc-1"].money_cents,17500)
+    def test_insufficient_rent_funds_create_arrears(self):
+        lease=self._lease_fixture(tenant_balance=5000)
+        self.world.people["npc-2"].money_cents=0
+        self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc)
+        self.world.advance(1)
+        self.assertEqual(lease.status,"arrears")
+        self.assertEqual(lease.arrears_cents,10000)
+        self.assertEqual(lease.unpaid_periods,1)
+    def test_tenant_can_pay_arrears_partially_and_clear_them(self):
+        lease=self._lease_fixture(tenant_balance=5000)
+        self.world.people["npc-2"].money_cents=0
+        self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc); self.world.advance(1)
+        self.world.people["npc-2"].money_cents=15000
+        self.world.pay_lease_arrears(lease.lease_id,5000)
+        self.assertEqual(lease.arrears_cents,5000); self.assertEqual(lease.status,"arrears")
+        self.world.pay_lease_arrears(lease.lease_id,5000)
+        self.assertEqual(lease.arrears_cents,0); self.assertEqual(lease.status,"active")
+    def test_three_missed_months_mark_lease_defaulted(self):
+        lease=self._lease_fixture(tenant_balance=5000); self.world.people["npc-2"].money_cents=0
+        for month in (2,3,4):
+            self.world.clock=datetime(2026,month,1,0,0,tzinfo=timezone.utc)
+            self.world.settle_monthly_rent()
+        self.assertEqual(lease.status,"defaulted")
+        self.assertEqual(lease.unpaid_periods,3)
+        self.assertEqual(lease.arrears_cents,30000)
+    def test_business_landlord_receives_monthly_rent(self):
+        self.world.add_building(Building("lease-home","Rental Flat","residential",capacity=2))
+        self.world.add_business(Business("landlord-business","Property Company","property",cash_cents=1000))
+        self.world.people["npc-2"].money_cents=50000
+        lease=self.world.create_lease("lease-home","npc-2","business:landlord-business",10000,0)
+        self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc); self.world.advance(1)
+        self.assertEqual(self.world.businesses["landlord-business"].cash_cents,11000)
+    def test_tenant_cannot_create_duplicate_active_leases(self):
+        self._lease_fixture()
+        with self.assertRaises(ValueError): self.world.create_lease("lease-home","npc-2","npc-1",10000)
+    def test_lease_requires_residential_building(self):
+        self.world.add_building(Building("shop","Shop","retail",capacity=2))
+        with self.assertRaises(ValueError): self.world.create_lease("shop","npc-2","npc-1",10000)
+    def test_lease_survives_snapshot_round_trip(self):
+        lease=self._lease_fixture()
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.leases[lease.lease_id],lease)
+        self.assertEqual(restored.snapshot(),self.world.snapshot())
+    def test_lease_schema_v13_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=13
+        data.pop("leases",None); data["counters"].pop("lease",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.leases,{})
+        self.assertEqual(restored._lease_counter,0)
+    def test_lease_creation_fails_atomically_when_deposit_unaffordable(self):
+        self.world.add_building(Building("lease-home","Rental Flat","residential",capacity=2))
+        self.world.people["npc-2"].money_cents=100
+        with self.assertRaises(ValueError): self.world.create_lease("lease-home","npc-2","npc-1",10000,500)
+        self.assertIsNone(self.world.people["npc-2"].home_id)
+        self.assertEqual(self.world.people["npc-1"].money_cents,2500)
+
+    def test_rent_is_not_charged_again_in_lease_start_month(self):
+        lease=self._lease_fixture()
+        tenant_balance=self.world.people["npc-2"].money_cents
+        self.world.clock=datetime(2026,1,15,12,0,tzinfo=timezone.utc)
+        self.world.settle_monthly_rent()
+        self.assertEqual(self.world.people["npc-2"].money_cents,tenant_balance)
+        self.assertEqual(lease.last_settled_month,"2026-01")
+    def test_current_rent_payment_does_not_erase_older_arrears(self):
+        lease=self._lease_fixture(tenant_balance=5000)
+        self.world.people["npc-2"].money_cents=0
+        self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc); self.world.advance(1)
+        self.world.people["npc-2"].money_cents=20000
+        self.world.clock=datetime(2026,2,28,23,59,tzinfo=timezone.utc); self.world.advance(1)
+        self.assertEqual(lease.arrears_cents,10000)
+        self.assertEqual(lease.status,"arrears")
 
 if __name__=="__main__": unittest.main()

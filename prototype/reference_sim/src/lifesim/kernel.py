@@ -79,6 +79,30 @@ class StorageContainer:
             raise ValueError("duplicate storage access grant")
 
 @dataclass
+class Lease:
+    lease_id:str
+    building_id:str
+    tenant_id:str
+    landlord_account:str
+    monthly_rent_cents:int
+    deposit_cents:int
+    start_date:str
+    last_settled_month:str
+    status:str="active"
+    arrears_cents:int=0
+    unpaid_periods:int=0
+    def __post_init__(self):
+        if not self.lease_id.strip() or not self.building_id.strip() or not self.tenant_id.strip() or not self.landlord_account.strip():
+            raise ValueError("lease identifiers are required")
+        if self.monthly_rent_cents<=0 or self.deposit_cents<0 or self.arrears_cents<0 or self.unpaid_periods<0:
+            raise ValueError("invalid lease financial values")
+        if self.status not in ("active","arrears","defaulted","terminated"):
+            raise ValueError("invalid lease status")
+        datetime.fromisoformat(self.start_date)
+        if len(self.last_settled_month)!=7 or self.last_settled_month[4]!="-":
+            raise ValueError("invalid lease settlement month")
+
+@dataclass
 class Job:
     job_id:str
     title:str
@@ -298,14 +322,14 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=13
+    SCHEMA_VERSION=14
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
-        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0
+        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0
     def _person(self,pid):
         if pid not in self.people: raise ValueError(f"unknown person: {pid}")
         return self.people[pid]
@@ -690,6 +714,66 @@ class World:
         old=business.status; business.status=status
         self.emit("business.status_changed","business_status_decision",(),{"business_id":business_id,"from":old,"to":status,"reason":reason})
         return business
+    def create_lease(self,building_id,tenant_id,landlord_account,monthly_rent_cents,deposit_cents=0):
+        tenant=self._person(tenant_id)
+        if building_id not in self.buildings: raise ValueError("unknown rental building")
+        building=self.buildings[building_id]
+        if building.building_type!="residential": raise ValueError("leases require a residential building")
+        if tenant.home_id and tenant.home_id!=building_id: raise ValueError("tenant already has a different home")
+        if any(x.tenant_id==tenant_id and x.status!="terminated" for x in self.leases.values()):
+            raise ValueError("tenant already has an active lease")
+        if not isinstance(monthly_rent_cents,int) or isinstance(monthly_rent_cents,bool) or monthly_rent_cents<=0:
+            raise ValueError("monthly rent must be positive integer cents")
+        if not isinstance(deposit_cents,int) or isinstance(deposit_cents,bool) or deposit_cents<0:
+            raise ValueError("deposit must be non-negative integer cents")
+        self._account_balance(landlord_account)
+        if landlord_account==tenant_id: raise ValueError("tenant cannot be their own landlord account")
+        if tenant.home_id is None and len(building.occupants)>=building.capacity: raise ValueError("no residential capacity")
+        if deposit_cents: self.transfer(tenant_id,landlord_account,deposit_cents,f"lease-deposit:{building_id}")
+        if tenant.home_id is None: self.assign_home(tenant_id,building_id)
+        self._lease_counter+=1
+        lease=Lease(f"lease-{self._lease_counter:06d}",building_id,tenant_id,landlord_account,
+                    monthly_rent_cents,deposit_cents,self.clock.date().isoformat(),self.clock.strftime("%Y-%m"))
+        self.leases[lease.lease_id]=lease
+        self.emit("housing.lease_created","rental_agreement",(tenant_id,),
+                  {"lease_id":lease.lease_id,"building_id":building_id,"landlord_account":landlord_account,
+                   "monthly_rent_cents":monthly_rent_cents,"deposit_cents":deposit_cents})
+        return lease
+    def settle_monthly_rent(self):
+        settled=[]; month=self.clock.strftime("%Y-%m")
+        for lease in sorted(self.leases.values(),key=lambda x:x.lease_id):
+            if lease.status in ("defaulted","terminated") or lease.last_settled_month==month: continue
+            lease.last_settled_month=month
+            tenant=self.people[lease.tenant_id]
+            if tenant.money_cents>=lease.monthly_rent_cents:
+                tx=self.transfer(lease.tenant_id,lease.landlord_account,lease.monthly_rent_cents,f"monthly-rent:{lease.lease_id}:{month}")
+                if lease.arrears_cents==0: lease.status="active"
+                self.emit("housing.rent_paid","monthly_rent_settlement",(lease.tenant_id,),
+                          {"lease_id":lease.lease_id,"month":month,"amount_cents":lease.monthly_rent_cents,"transaction_id":tx.transaction_id})
+                settled.append(tx)
+            else:
+                lease.arrears_cents+=lease.monthly_rent_cents
+                lease.unpaid_periods+=1
+                lease.status="defaulted" if lease.unpaid_periods>=3 else "arrears"
+                self.emit("housing.rent_missed","rent_payment_default",(lease.tenant_id,),
+                          {"lease_id":lease.lease_id,"month":month,"required_cents":lease.monthly_rent_cents,
+                           "available_cents":tenant.money_cents,"arrears_cents":lease.arrears_cents,
+                           "unpaid_periods":lease.unpaid_periods,"status":lease.status})
+        return settled
+    def pay_lease_arrears(self,lease_id,amount_cents):
+        if lease_id not in self.leases: raise ValueError("unknown lease")
+        lease=self.leases[lease_id]
+        if lease.status=="terminated" or not isinstance(amount_cents,int) or isinstance(amount_cents,bool) or amount_cents<=0 or amount_cents>lease.arrears_cents:
+            raise ValueError("invalid lease arrears payment")
+        tx=self.transfer(lease.tenant_id,lease.landlord_account,amount_cents,f"lease-arrears:{lease_id}")
+        lease.arrears_cents-=amount_cents
+        if lease.arrears_cents==0:
+            lease.status="active"; lease.unpaid_periods=0
+            self.emit("housing.arrears_cleared","rent_arrears_repaid",(lease.tenant_id,),{"lease_id":lease_id})
+        else:
+            lease.status="arrears"
+            self.emit("housing.arrears_reduced","rent_arrears_repayment",(lease.tenant_id,),{"lease_id":lease_id,"remaining_cents":lease.arrears_cents})
+        return tx
     def settle_business_day(self):
         settled=[]; day=self.clock.date().isoformat()
         for business in sorted(self.businesses.values(),key=lambda x:x.business_id):
@@ -1072,6 +1156,7 @@ class World:
             self._process_restock_deliveries()
             if self.clock.minute==0: self._hourly_needs_update()
             if self.clock.hour==0 and self.clock.minute==0: self.settle_business_day()
+            if self.clock.day==1 and self.clock.hour==0 and self.clock.minute==0: self.settle_monthly_rent()
             self.run_due_schedule()
         if minutes: self.emit("world.time_advanced","clock_tick",(),{"minutes":minutes})
     def snapshot(self):
@@ -1079,6 +1164,7 @@ class World:
           "people":{k:asdict(v) for k,v in sorted(self.people.items())},
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
           "containers":{k:asdict(v) for k,v in sorted(self.containers.items())},
+          "leases":{k:asdict(v) for k,v in sorted(self.leases.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
           "products":{k:asdict(v) for k,v in sorted(self.products.items())},
           "businesses":{k:asdict(v) for k,v in sorted(self.businesses.items())},
@@ -1091,7 +1177,7 @@ class World:
           "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
-          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter,"service_order":self._service_order_counter,"restock_order":self._restock_order_counter}}
+          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter,"service_order":self._service_order_counter,"restock_order":self._restock_order_counter,"lease":self._lease_counter}}
     def to_json(self): return json.dumps(self.snapshot(),ensure_ascii=False,sort_keys=True,indent=2)
     @classmethod
     def from_json(cls,source):
@@ -1112,18 +1198,25 @@ class World:
         if d.get("schema_version")==11: d["schema_version"]=12
         if d.get("schema_version")==12:
             d["schema_version"]=13; d.setdefault("containers",{})
+        if d.get("schema_version")==13:
+            d["schema_version"]=14; d.setdefault("leases",{}); d.setdefault("counters",{}).setdefault("lease",0)
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
         w.containers={k:StorageContainer(**v) for k,v in d.get("containers",{}).items()}
+        w.leases={k:Lease(**v) for k,v in d.get("leases",{}).items()}
         w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
-        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0)
+        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0); w._lease_counter=d["counters"].get("lease",0)
         w._validate_references(); return w
     def _validate_references(self):
+        for lease_id,lease in self.leases.items():
+            if lease_id!=lease.lease_id or lease.building_id not in self.buildings or lease.tenant_id not in self.people: raise ValueError("invalid lease references")
+            if self.people[lease.tenant_id].home_id!=lease.building_id: raise ValueError("leased tenant is not assigned to rental building")
+            self._account_balance(lease.landlord_account)
         for container_id,container in self.containers.items():
             if container_id!=container.container_id or container.building_id not in self.buildings or container.owner_id not in self.people: raise ValueError("invalid storage container location or owner")
             if any(pid not in self.people for pid in container.granted_person_ids): raise ValueError("storage grant references unknown person")

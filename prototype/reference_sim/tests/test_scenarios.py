@@ -53,6 +53,15 @@ class DistrictScenarioTests(unittest.TestCase):
         world.advance(17*60)
         self.assertEqual(world.businesses["business-market"].cash_cents,market_before-2500)
 
+    def test_demo_marta_has_a_monthly_rental_lease(self):
+        world=build_demo_world()
+        leases=list(world.leases.values())
+        self.assertEqual(len(leases),1)
+        self.assertEqual(leases[0].tenant_id,"resident-marta")
+        self.assertEqual(leases[0].monthly_rent_cents,30000)
+        self.assertEqual(leases[0].deposit_cents,50000)
+        self.assertEqual(world.people["resident-marta"].home_id,"building-residence-b")
+
     def test_demo_resident_can_store_and_retrieve_groceries_at_home(self):
         world=build_demo_world()
         world.sell_product("business-market","resident-marta","product-groceries",2)

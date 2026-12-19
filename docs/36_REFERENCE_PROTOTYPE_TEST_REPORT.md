@@ -7,7 +7,7 @@
 
 The GitHub Actions reference simulation test suite completed successfully:
 
-- **124 tests passed**
+- **138 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
 - CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50555247762
@@ -37,6 +37,7 @@ Coverage includes:
 - personal product inventory, consumption quantities, need relief, inventory persistence and product-effect validation;
 - weight-based carrying capacity, purchase rejection when overloaded, person-to-person item transfers, atomic capacity checks and schema v11-to-v12 migration;
 - persistent home storage containers, public/private/restricted permissions, owner grants/revocation, storage capacity and schema v12-to-v13 migration;
+- residential leases, deposits, recurring monthly rent, business/person landlords, arrears, partial/full arrears payments, three-period default and schema v13-to-v14 migration;
 - snapshot round-trip and schema/reference rejection;
 - contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;
 - sample district population and cross-system scenario continuity.
@@ -49,7 +50,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The expected result is 124 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
+The expected result is 138 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
 
 ## 3. What this does not verify
 

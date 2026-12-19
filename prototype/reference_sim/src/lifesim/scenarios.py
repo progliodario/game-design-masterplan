@@ -23,6 +23,7 @@ def build_demo_world() -> World:
     world.assign_home("resident-ada","building-residence-a")
     world.assign_home("resident-luca","building-residence-a")
     world.assign_home("resident-marta","building-residence-b")
+    world.create_lease("building-residence-b","resident-marta","resident-ada",30000,50000)
     world.add_route_node(RouteNode("node-residence-a", "Residence A", "residential"))
     world.add_route_node(RouteNode("node-residence-b", "Residence B", "residential"))
     world.add_route_node(RouteNode("node-market", "Market", "commercial"))
