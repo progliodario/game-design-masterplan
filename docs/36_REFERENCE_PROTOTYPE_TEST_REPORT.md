@@ -5,12 +5,12 @@
 
 ## 1. Current verified coverage
 
-A local run of the reference simulation test suite completed successfully:
+The GitHub Actions reference simulation test suite completed successfully:
 
 - **62 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50552543499
+- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50553703521
 
 Coverage includes:
 - duplicate identity rejection;
