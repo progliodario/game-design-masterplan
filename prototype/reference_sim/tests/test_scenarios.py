@@ -8,6 +8,8 @@ class DistrictScenarioTests(unittest.TestCase):
         self.assertEqual(len(world.people),3)
         self.assertEqual(len(world.buildings),4)
         self.assertEqual(len(world.jobs),2)
+        self.assertEqual(len(world.businesses),2)
+        self.assertEqual(len(world.products),2)
         world._validate_references()
     def test_demo_day_updates_schedules_and_work_income(self):
         world=build_demo_world()
@@ -31,6 +33,20 @@ class DistrictScenarioTests(unittest.TestCase):
         world.complete_work_shift("resident-luca",3)
         restored=World.from_json(world.to_json())
         self.assertEqual(restored.snapshot(),world.snapshot())
+
+    def test_demo_market_sale_changes_money_and_inventory(self):
+        world=build_demo_world()
+        before=world.people["resident-marta"].money_cents
+        tx=world.sell_product("business-market","resident-marta","product-groceries",3)
+        self.assertEqual(tx.amount_cents,900)
+        self.assertEqual(world.people["resident-marta"].money_cents,before-900)
+        self.assertEqual(world.businesses["business-market"].inventory["product-groceries"],77)
+
+    def test_demo_businesses_pay_operating_costs_at_midnight(self):
+        world=build_demo_world()
+        market_before=world.businesses["business-market"].cash_cents
+        world.advance(17*60)
+        self.assertEqual(world.businesses["business-market"].cash_cents,market_before-2500)
 
     def test_demo_weather_forecast_changes_region_during_the_day(self):
         world=build_demo_world()

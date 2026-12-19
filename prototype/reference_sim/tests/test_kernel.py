@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -292,5 +292,81 @@ class KernelTests(unittest.TestCase):
         self.world.schedule_weather_change("default",at,WeatherState("default","rain"))
         with self.assertRaises(ValueError):
             self.world.schedule_weather_change("default",at,WeatherState("default","snow"))
+
+    def _market_business(self,cash=10000,stock=5,price=250,daily_cost=0):
+        self.world.add_product(Product("product-bread","Bread","food","loaf",200))
+        business=Business("market-1","Corner Market","retail",owner_id="npc-1",cash_cents=cash,
+                          inventory={"product-bread":stock},prices={"product-bread":price},
+                          daily_operating_cost_cents=daily_cost)
+        self.world.add_business(business)
+        return business
+    def test_customer_sale_updates_customer_business_and_stock(self):
+        business=self._market_business(); before=self.world.people["npc-2"].money_cents
+        tx=self.world.sell_product("market-1","npc-2","product-bread",2)
+        self.assertEqual(tx.amount_cents,500); self.assertEqual(self.world.people["npc-2"].money_cents,before-500)
+        self.assertEqual(business.cash_cents,10500); self.assertEqual(business.inventory["product-bread"],3)
+    def test_sale_rejects_insufficient_stock_without_charging_customer(self):
+        business=self._market_business(stock=1); before=self.world.people["npc-2"].money_cents
+        with self.assertRaises(ValueError): self.world.sell_product("market-1","npc-2","product-bread",2)
+        self.assertEqual(self.world.people["npc-2"].money_cents,before); self.assertEqual(business.inventory["product-bread"],1)
+        self.assertEqual(len(self.world.transactions),0)
+    def test_sale_rejects_insufficient_customer_funds_atomically(self):
+        business=self._market_business(price=5000)
+        with self.assertRaises(ValueError): self.world.sell_product("market-1","npc-2","product-bread")
+        self.assertEqual(business.inventory["product-bread"],5); self.assertEqual(business.cash_cents,10000)
+    def test_restock_pays_supplier_and_adds_stock(self):
+        business=self._market_business(cash=3000,stock=1)
+        tx=self.world.restock_business("market-1","product-bread",4,300)
+        self.assertEqual(tx.amount_cents,1200); self.assertEqual(business.cash_cents,1800)
+        self.assertEqual(business.inventory["product-bread"],5); self.assertEqual(self.world.treasury_cents,1200)
+    def test_restock_insufficient_funds_does_not_add_stock(self):
+        business=self._market_business(cash=100,stock=1)
+        with self.assertRaises(ValueError): self.world.restock_business("market-1","product-bread",2,100)
+        self.assertEqual(business.inventory["product-bread"],1); self.assertEqual(business.cash_cents,100)
+    def test_business_daily_cost_settles_once_per_day(self):
+        business=self._market_business(cash=5000,daily_cost=1200)
+        self.world.advance(16*60)
+        self.assertEqual(business.cash_cents,3800); self.assertEqual(self.world.treasury_cents,1200)
+        self.world.settle_business_day(); self.assertEqual(business.cash_cents,3800)
+    def test_business_becomes_insolvent_when_daily_cost_cannot_be_paid(self):
+        business=self._market_business(cash=1000,daily_cost=1200)
+        self.world.advance(16*60)
+        self.assertEqual(business.status,"insolvent"); self.assertEqual(business.cash_cents,1000)
+        with self.assertRaises(ValueError): self.world.sell_product("market-1","npc-2","product-bread")
+    def test_business_status_controls_sales(self):
+        self._market_business()
+        self.world.set_business_status("market-1","suspended","temporary_closure")
+        with self.assertRaises(ValueError): self.world.sell_product("market-1","npc-2","product-bread")
+        self.world.set_business_status("market-1","active","reopened")
+        self.world.sell_product("market-1","npc-2","product-bread")
+    def test_business_linked_job_pays_wages_from_business_account(self):
+        business=self._market_business(cash=10000)
+        self.world.add_job(Job("market-job","Clerk","Market",1000,business_id="market-1"))
+        self.world.hire("npc-2","market-job"); task=self.world.create_work_task("npc-2","market-job",60)
+        self.world.accept_work_task(task.task_id); self.world.start_work_task(task.task_id)
+        self.world.advance_work_task(task.task_id,60); self.world.submit_work_task(task.task_id)
+        tx=self.world.complete_work_task(task.task_id)
+        self.assertEqual(tx.payer_id,"business:market-1"); self.assertEqual(business.cash_cents,9000)
+        self.assertEqual(self.world.people["npc-2"].money_cents,2000)
+    def test_business_catalog_inventory_and_ledger_survive_snapshot(self):
+        business=self._market_business()
+        self.world.sell_product("market-1","npc-2","product-bread",2); self.world.restock_business("market-1","product-bread",1,100)
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.products["product-bread"].name,"Bread")
+        self.assertEqual(restored.businesses["market-1"].inventory["product-bread"],4)
+        self.assertEqual(restored.businesses["market-1"].cash_cents,business.cash_cents)
+        self.assertEqual(restored.treasury_cents,self.world.treasury_cents)
+        self.assertEqual(restored.snapshot(),self.world.snapshot())
+    def test_business_rejects_invalid_price_and_quantity(self):
+        self._market_business()
+        with self.assertRaises(ValueError): self.world.set_business_price("market-1","product-bread",0)
+        with self.assertRaises(ValueError): self.world.sell_product("market-1","npc-2","product-bread",0)
+        with self.assertRaises(ValueError): self.world.restock_business("market-1","product-bread",-1,100)
+    def test_business_schema_v6_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=6
+        data.pop("products",None); data.pop("businesses",None); data.pop("treasury_cents",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.products,{}); self.assertEqual(restored.businesses,{})
+        self.assertEqual(restored.treasury_cents,0)
 
 if __name__=="__main__": unittest.main()

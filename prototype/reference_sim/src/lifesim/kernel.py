@@ -61,8 +61,45 @@ class Job:
     required_skill:str|None=None
     minimum_skill:int=0
     active_workers:list[str]=field(default_factory=list)
+    business_id:str|None=None
     def __post_init__(self):
         if not self.job_id.strip() or self.wage_cents_per_hour<0 or not 0<=self.minimum_skill<=100: raise ValueError("invalid job")
+
+@dataclass
+class Product:
+    product_id:str
+    name:str
+    category:str
+    unit:str="unit"
+    base_price_cents:int=0
+    def __post_init__(self):
+        if not self.product_id.strip() or not self.name.strip() or not self.category.strip() or not self.unit.strip() or self.base_price_cents<0:
+            raise ValueError("invalid product definition")
+
+@dataclass
+class Business:
+    business_id:str
+    name:str
+    sector:str
+    owner_id:str|None=None
+    cash_cents:int=0
+    inventory:dict[str,int]=field(default_factory=dict)
+    prices:dict[str,int]=field(default_factory=dict)
+    daily_operating_cost_cents:int=0
+    reputation:int=50
+    status:str="active"
+    last_settlement_date:str|None=None
+    def __post_init__(self):
+        if not self.business_id.strip() or not self.name.strip() or not self.sector.strip() or self.cash_cents<0:
+            raise ValueError("invalid business identity or capital")
+        if self.daily_operating_cost_cents<0 or not 0<=self.reputation<=100:
+            raise ValueError("invalid business operating cost or reputation")
+        if self.status not in ("active","suspended","insolvent","closed"):
+            raise ValueError("invalid business status")
+        if any(not isinstance(q,int) or isinstance(q,bool) or q<0 for q in self.inventory.values()):
+            raise ValueError("inventory quantities must be non-negative integers")
+        if any(not isinstance(v,int) or isinstance(v,bool) or v<=0 for v in self.prices.values()):
+            raise ValueError("business prices must be positive integer cents")
 
 @dataclass
 class Interactable:
@@ -157,11 +194,11 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=6
+    SCHEMA_VERSION=7
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
         self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0
@@ -314,6 +351,76 @@ class World:
     def add_job(self,j):
         if j.job_id in self.jobs: raise ValueError("duplicate job ID")
         self.jobs[j.job_id]=j; self.emit("employment.position_created","business_staffing",(),{"job_id":j.job_id})
+    def add_product(self,product):
+        if not isinstance(product,Product) or product.product_id in self.products: raise ValueError("invalid or duplicate product")
+        self.products[product.product_id]=product
+        self.emit("economy.product_added","catalog_management",(),{"product_id":product.product_id,"category":product.category})
+        return product
+    def add_business(self,business):
+        if not isinstance(business,Business) or business.business_id in self.businesses: raise ValueError("invalid or duplicate business")
+        if business.owner_id and business.owner_id not in self.people: raise ValueError("unknown business owner")
+        if any(pid not in self.products for pid in business.inventory) or any(pid not in self.products for pid in business.prices):
+            raise ValueError("business references unknown product")
+        self.businesses[business.business_id]=business
+        participants=(business.owner_id,) if business.owner_id else ()
+        self.emit("business.created","business_establishment",participants,{"business_id":business.business_id,"sector":business.sector,"initial_capital_cents":business.cash_cents})
+        return business
+    def _business(self,business_id):
+        if business_id not in self.businesses: raise ValueError(f"unknown business: {business_id}")
+        return self.businesses[business_id]
+    def set_business_price(self,business_id,product_id,price_cents):
+        business=self._business(business_id)
+        if business.status!="active": raise ValueError("business is not active")
+        if product_id not in self.products or not isinstance(price_cents,int) or isinstance(price_cents,bool) or price_cents<=0:
+            raise ValueError("invalid product or price")
+        old=business.prices.get(product_id); business.prices[product_id]=price_cents
+        self.emit("business.price_changed","pricing_decision",(),{"business_id":business_id,"product_id":product_id,"from":old,"to":price_cents})
+    def restock_business(self,business_id,product_id,quantity,unit_cost_cents,supplier_account="treasury"):
+        business=self._business(business_id)
+        if business.status!="active": raise ValueError("business is not active")
+        if product_id not in self.products: raise ValueError("unknown product")
+        if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0 or not isinstance(unit_cost_cents,int) or isinstance(unit_cost_cents,bool) or unit_cost_cents<=0:
+            raise ValueError("restock quantity and unit cost must be positive integers")
+        tx=self.transfer(f"business:{business_id}",supplier_account,quantity*unit_cost_cents,f"stock-restock:{business_id}:{product_id}")
+        business.inventory[product_id]=business.inventory.get(product_id,0)+quantity
+        self.emit("business.stock_received","supplier_delivery",(),{"business_id":business_id,"product_id":product_id,"quantity":quantity,"unit_cost_cents":unit_cost_cents,"transaction_id":tx.transaction_id})
+        return tx
+    def sell_product(self,business_id,customer_id,product_id,quantity=1):
+        business=self._business(business_id); self._person(customer_id)
+        if business.status!="active": raise ValueError("business is not active")
+        if product_id not in self.products: raise ValueError("unknown product")
+        if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0: raise ValueError("sale quantity must be a positive integer")
+        available=business.inventory.get(product_id,0)
+        if available<quantity: raise ValueError("insufficient stock")
+        if product_id not in business.prices: raise ValueError("product has no selling price")
+        total=business.prices[product_id]*quantity
+        tx=self.transfer(customer_id,f"business:{business_id}",total,f"retail-sale:{business_id}:{product_id}:{quantity}")
+        business.inventory[product_id]=available-quantity
+        self.emit("business.sale_completed","customer_purchase",(customer_id,),{"business_id":business_id,"product_id":product_id,"quantity":quantity,"total_cents":total,"transaction_id":tx.transaction_id})
+        return tx
+    def set_business_status(self,business_id,status,reason="owner_or_management_decision"):
+        business=self._business(business_id)
+        if status not in ("active","suspended","insolvent","closed"): raise ValueError("invalid business status")
+        if business.status=="closed" and status!="closed": raise ValueError("closed businesses cannot be reopened in place")
+        if status=="active" and business.cash_cents<business.daily_operating_cost_cents: raise ValueError("business lacks funds to resume operations")
+        old=business.status; business.status=status
+        self.emit("business.status_changed","business_status_decision",(),{"business_id":business_id,"from":old,"to":status,"reason":reason})
+        return business
+    def settle_business_day(self):
+        settled=[]; day=self.clock.date().isoformat()
+        for business in sorted(self.businesses.values(),key=lambda x:x.business_id):
+            if business.last_settlement_date==day: continue
+            business.last_settlement_date=day
+            if business.status!="active" or business.daily_operating_cost_cents==0: continue
+            cost=business.daily_operating_cost_cents
+            if business.cash_cents<cost:
+                old=business.status; business.status="insolvent"
+                self.emit("business.insolvent","operating_cost_default",(),{"business_id":business.business_id,"required_cents":cost,"available_cents":business.cash_cents,"from":old})
+                continue
+            tx=self.transfer(f"business:{business.business_id}","treasury",cost,f"daily-operating-cost:{business.business_id}:{day}")
+            self.emit("business.daily_cost_paid","daily_business_settlement",(),{"business_id":business.business_id,"amount_cents":cost,"transaction_id":tx.transaction_id})
+            settled.append(tx)
+        return settled
     def hire(self,pid,jid):
         p=self._person(pid)
         if jid not in self.jobs: raise ValueError("unknown job")
@@ -339,21 +446,38 @@ class World:
         if a==b or not dimension.strip() or not 0<=value<=100: raise ValueError("invalid relationship")
         self.relationships[(a,b,dimension)]=value
         self.emit("relationship.changed","social_interaction",(a,b),{"from":a,"to":b,"dimension":dimension,"value":value})
+    def _account_balance(self,account_id):
+        if account_id in self.people: return self.people[account_id].money_cents
+        if account_id.startswith("business:"): return self._business(account_id.split(":",1)[1]).cash_cents
+        if account_id=="treasury": return self.treasury_cents
+        raise ValueError(f"unknown financial account: {account_id}")
+    def _change_account_balance(self,account_id,delta):
+        current=self._account_balance(account_id)
+        if current+delta<0: raise ValueError("insufficient funds")
+        if account_id in self.people: self.people[account_id].money_cents=current+delta
+        elif account_id.startswith("business:"): self._business(account_id.split(":",1)[1]).cash_cents=current+delta
+        else: self.treasury_cents=current+delta
     def transfer(self,payer,payee,amount,reason):
-        a=self._person(payer); b=self._person(payee)
-        if payer==payee or amount<=0 or not reason.strip(): raise ValueError("invalid transaction")
-        if a.money_cents<amount: raise ValueError("insufficient funds")
+        if payer==payee or not isinstance(amount,int) or isinstance(amount,bool) or amount<=0 or not isinstance(reason,str) or not reason.strip():
+            raise ValueError("invalid transaction")
+        payer_balance=self._account_balance(payer); self._account_balance(payee)
+        if payer_balance<amount: raise ValueError("insufficient funds")
+        self._change_account_balance(payer,-amount); self._change_account_balance(payee,amount)
         self._transaction_counter+=1
         tx=Transaction(f"txn-{self._transaction_counter:06d}",payer,payee,amount,reason,self.clock.isoformat())
-        a.money_cents-=amount; b.money_cents+=amount; self.transactions.append(tx)
-        self.emit("economy.transfer","ledger_transaction",(payer,payee),{"transaction_id":tx.transaction_id,"amount_cents":amount,"reason":reason})
+        self.transactions.append(tx)
+        participants=tuple(x for x in (payer,payee) if x in self.people)
+        self.emit("economy.transfer","ledger_transaction",participants,{"transaction_id":tx.transaction_id,"amount_cents":amount,"reason":reason,"payer_account":payer,"payee_account":payee})
         return tx
     def complete_work_shift(self,pid,hours=1):
         p=self._person(pid)
         if hours<=0 or not p.job_id or p.job_id not in self.jobs: raise ValueError("active job and positive hours required")
-        j=self.jobs[p.job_id]; employer=f"employer:{j.job_id}"
-        if employer not in self.people: self.add_person(Person(employer,j.employer,money_cents=10**12))
-        tx=self.transfer(employer,pid,j.wage_cents_per_hour*hours,f"wages:{j.job_id}:{hours}h")
+        j=self.jobs[p.job_id]
+        if j.business_id: payer=f"business:{j.business_id}"
+        else:
+            payer=f"employer:{j.job_id}"
+            if payer not in self.people: self.add_person(Person(payer,j.employer,money_cents=10**12))
+        tx=self.transfer(payer,pid,j.wage_cents_per_hour*hours,f"wages:{j.job_id}:{hours}h")
         self.emit("employment.shift_completed","work_performed",(pid,),{"job_id":j.job_id,"hours":hours,"wage_cents":tx.amount_cents})
         p.skills["work_experience"]=min(100,p.skills.get("work_experience",0)+hours)
         return tx
@@ -426,10 +550,12 @@ class World:
             raise ValueError("completed task is missing its payment record")
         if task.status!="submitted": raise ValueError("only submitted tasks can be completed")
         job=self.jobs[task.job_id]
-        employer=f"employer:{job.job_id}"
-        if employer not in self.people: self.add_person(Person(employer,job.employer,money_cents=10**12))
+        if job.business_id: payer=f"business:{job.business_id}"
+        else:
+            payer=f"employer:{job.job_id}"
+            if payer not in self.people: self.add_person(Person(payer,job.employer,money_cents=10**12))
         amount=max(1,task.wage_cents_per_hour*task.elapsed_minutes//60)
-        tx=self.transfer(employer,task.person_id,amount,f"work-task:{task.task_id}")
+        tx=self.transfer(payer,task.person_id,amount,f"work-task:{task.task_id}")
         task.payment_transaction_id=tx.transaction_id
         p=self.people[task.person_id]
         p.skills["work_experience"]=min(100,p.skills.get("work_experience",0)+max(1,task.elapsed_minutes//60))
@@ -556,13 +682,17 @@ class World:
             self.clock+=timedelta(minutes=1)
             self._process_weather_forecasts()
             if self.clock.minute==0: self._hourly_needs_update()
+            if self.clock.hour==0 and self.clock.minute==0: self.settle_business_day()
             self.run_due_schedule()
         if minutes: self.emit("world.time_advanced","clock_tick",(),{"minutes":minutes})
     def snapshot(self):
         return {"schema_version":self.SCHEMA_VERSION,"clock":self.clock.isoformat(),
           "people":{k:asdict(v) for k,v in sorted(self.people.items())},
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
-          "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},
+          "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
+          "products":{k:asdict(v) for k,v in sorted(self.products.items())},
+          "businesses":{k:asdict(v) for k,v in sorted(self.businesses.items())},
+          "treasury_cents":self.treasury_cents,"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},
           "weather":{k:asdict(v) for k,v in sorted(self.weather.items())},
           "weather_forecasts":[asdict(v) for v in self.weather_forecasts],
           "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
@@ -578,11 +708,13 @@ class World:
         if d.get("schema_version")==3: d["schema_version"]=4
         if d.get("schema_version")==4: d["schema_version"]=5
         if d.get("schema_version")==5: d["schema_version"]=6
+        if d.get("schema_version")==6:
+            d["schema_version"]=7; d.setdefault("products",{}); d.setdefault("businesses",{}); d.setdefault("treasury_cents",0)
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
-        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
+        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
@@ -599,7 +731,13 @@ class World:
         for pid,p in self.people.items():
             if p.home_id and pid not in self.buildings[p.home_id].occupants: raise ValueError(f"missing occupancy: {pid}")
         for jid,j in self.jobs.items():
+            if j.business_id and j.business_id not in self.businesses: raise ValueError(f"unknown employer business: {jid}")
             if any(pid not in self.people or self.people[pid].job_id!=jid for pid in j.active_workers): raise ValueError(f"invalid worker: {jid}")
+        if self.treasury_cents<0: raise ValueError("negative treasury balance")
+        for business_id,business in self.businesses.items():
+            if business_id!=business.business_id or (business.owner_id and business.owner_id not in self.people): raise ValueError("invalid business owner or identity")
+            if any(pid not in self.products for pid in business.inventory) or any(pid not in self.products for pid in business.prices): raise ValueError("business references unknown product")
+            if any(q<0 for q in business.inventory.values()) or any(v<=0 for v in business.prices.values()): raise ValueError("invalid business stock or price")
         for p in self.people.values():
             if p.location_id and p.location_id not in self.route_nodes: raise ValueError("dangling person location")
             if p.active_journey:
@@ -615,6 +753,8 @@ class World:
             if any(t not in self.interactables for t in p.permissions): raise ValueError("dangling access permission")
         for a,b,_ in self.relationships:
             if a not in self.people or b not in self.people: raise ValueError("dangling relationship")
+        for tx in self.transactions:
+            self._account_balance(tx.payer_id); self._account_balance(tx.payee_id)
         for task_id,task in self.work_tasks.items():
             if task_id!=task.task_id or task.person_id not in self.people or task.job_id not in self.jobs: raise ValueError("invalid work task reference")
             if task.payment_transaction_id and not any(tx.transaction_id==task.payment_transaction_id for tx in self.transactions): raise ValueError("dangling work task payment")

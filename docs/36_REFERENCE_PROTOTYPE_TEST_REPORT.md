@@ -7,7 +7,7 @@
 
 A local run of the reference simulation test suite completed successfully:
 
-- **48 tests passed**
+- **62 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
 - CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50552543499
@@ -29,6 +29,7 @@ Coverage includes:
 - regional weather persistence, validation and mode-specific travel-time penalties for rain, snow, wind and low visibility;
 - future weather transitions, exact simulated-time activation, timezone validation, duplicate rejection and forecast queue persistence;
 - deterministic demo-district weather transition from clear conditions to rain;
+- product/business catalogue validation, retail sales, atomic stock purchases, business-funded payroll, daily operating-cost settlement, insolvency and schema v6-to-v7 migration;
 - snapshot round-trip and schema/reference rejection;
 - contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;
 - sample district population and cross-system scenario continuity.
@@ -41,7 +42,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The expected result is 48 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
+The expected result is 62 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
 
 ## 3. What this does not verify
 

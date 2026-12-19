@@ -1,6 +1,6 @@
 """Deterministic sample district scenario used by integration tests and demos."""
 from datetime import datetime, timezone
-from .kernel import World, Person, Building, Job, RouteNode, RouteEdge, WeatherState
+from .kernel import World, Person, Building, Job, RouteNode, RouteEdge, WeatherState, Product, Business
 
 def build_demo_world() -> World:
     world = World(datetime(2026, 5, 4, 7, 0, tzinfo=timezone.utc))
@@ -32,8 +32,14 @@ def build_demo_world() -> World:
     world.people["resident-ada"].location_id = "node-residence-a"
     world.people["resident-luca"].location_id = "node-residence-a"
     world.people["resident-marta"].location_id = "node-residence-b"
-    world.add_job(Job("job-market-clerk","Market assistant","Market",1250,"customer_service",20))
-    world.add_job(Job("job-workshop-technician","Workshop technician","Workshop",1850,"repair",35))
+    world.add_product(Product("product-groceries","Groceries","food","item",250))
+    world.add_product(Product("product-repair-kit","Repair kit","tools","kit",1200))
+    world.add_business(Business("business-market","Market","retail",cash_cents=500000,
+        inventory={"product-groceries":80},prices={"product-groceries":300},daily_operating_cost_cents=2500))
+    world.add_business(Business("business-workshop","Workshop","repair",cash_cents=750000,
+        inventory={"product-repair-kit":20},prices={"product-repair-kit":1500},daily_operating_cost_cents=4000))
+    world.add_job(Job("job-market-clerk","Market assistant","Market",1250,"customer_service",20,business_id="business-market"))
+    world.add_job(Job("job-workshop-technician","Workshop technician","Workshop",1850,"repair",35,business_id="business-workshop"))
     world.hire("resident-ada","job-market-clerk")
     world.hire("resident-luca","job-workshop-technician")
     world.set_relationship("resident-ada","resident-luca","trust",62)

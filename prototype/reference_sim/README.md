@@ -3,10 +3,11 @@
 Engine-independent Python reference prototype for validating core simulation rules. It is not the playable game, has no graphics and does not select the final engine.
 
 ## Included systems
-- Stable person, building and job identifiers.
+- Stable person, building, product, business and job identifiers.
 - World clock, daily schedule recurrence, hourly need updates and arrival-time-aware NPC commutes.
 - Hunger, thirst, hygiene, fatigue, stress and social-contact pressure.
 - Home assignment with capacity and occupancy consistency.
+- Business accounts, product catalogues, stock purchases, customer sales, daily operating costs, insolvency and business-funded payroll.
 - Skill-gated hiring and structured work-task lifecycle (offer, acceptance, preparation, active work, pause/resume, submission, approval, failure/cancellation, exactly-once payment and skill growth).
 - Directed relationship dimensions and causal event history.
 - Contextual object interactions with public/private/restricted access, ownership and granted permissions.
@@ -18,7 +19,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**48 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions and the demo district's daily weather change. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553300881).
+**62 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553300881).
 
 ## Run tests
 ```bash
@@ -32,10 +33,11 @@ PYTHONPATH=src python run_demo.py
 ```
 
 ## Current limitations
-- In-memory simulation; JSON round-trip is not a production crash-safe save system. Schema v2-v5 snapshots are migrated to v6.
+- In-memory simulation; JSON round-trip is not a production crash-safe save system. Schema v2-v6 snapshots are migrated to v7.
 - NPC commute planning uses authored route minutes and fixed modes; there is no traffic, congestion, timetable service, dynamic closure, rerouting or full navigation. Cross-midnight arrival windows are not yet modeled. Weather forecasts can now schedule deterministic regional state changes on the simulation clock. A physical climate/front generator and seasonal forecast model remain future work.
 - Need rates are scaffolding values, not final balance or scientific physiology.
-- Employer accounts are synthetic prototype entities with a large test balance.
+- Jobs not linked to a business still use synthetic employer accounts with a large test balance. Business-linked payroll uses actual business cash.
+- Business opening hours, customer queues, supplier delivery times, credit, taxation, detailed services and demand simulation are not implemented yet.
 - No UI, rendering, networking, engine integration or packaged game.
 
 This prototype validates data rules and exposes design gaps. It must not be mistaken for a playable vertical slice.
