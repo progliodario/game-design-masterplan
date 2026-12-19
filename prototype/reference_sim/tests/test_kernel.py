@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -419,5 +419,91 @@ class KernelTests(unittest.TestCase):
         self._market_business(); self.world.add_job(Job("market-job","Clerk","Market",100,business_id="market-1"))
         self.world.set_business_status("market-1","suspended")
         with self.assertRaises(ValueError): self.world.hire("npc-2","market-job")
+
+    def _bookable_service(self,stock=3,price=4000):
+        self.world.add_product(Product("material-filter","Filter","parts","unit",500))
+        business=Business("service-shop","Repair Shop","repair",cash_cents=5000,
+                          inventory={"material-filter":stock})
+        self.world.add_business(business)
+        self.world.add_service(Service("service-repair","Equipment repair","repair",60,"repair",20,{"material-filter":1}))
+        self.world.offer_service("service-shop","service-repair",price)
+        self.world.add_job(Job("service-worker-job","Technician","Repair Shop",1200,business_id="service-shop"))
+        self.world.people["npc-1"].skills["repair"]=45
+        self.world.hire("npc-1","service-worker-job")
+        return business
+    def test_service_booking_charges_customer_and_creates_queue_order(self):
+        business=self._bookable_service(); before=self.world.people["npc-2"].money_cents
+        order=self.world.book_service("service-shop","npc-2","service-repair")
+        self.assertEqual(order.status,"queued"); self.assertEqual(order.price_cents,4000)
+        self.assertEqual(self.world.people["npc-2"].money_cents,before-4000)
+        self.assertEqual(business.cash_cents,9000)
+    def test_service_assignment_checks_worker_and_consumes_materials(self):
+        business=self._bookable_service()
+        order=self.world.book_service("service-shop","npc-2","service-repair")
+        self.world.assign_service_order(order.order_id,"npc-1")
+        self.assertEqual(order.status,"in_progress")
+        self.assertEqual(order.assigned_worker_id,"npc-1")
+        self.assertEqual(business.inventory["material-filter"],2)
+    def test_service_requires_worker_employed_by_provider(self):
+        self._bookable_service()
+        self.world.add_job(Job("other-job","Other","Elsewhere",100))
+        self.world.hire("npc-2","other-job")
+        order=self.world.book_service("service-shop","npc-2","service-repair")
+        with self.assertRaises(ValueError): self.world.assign_service_order(order.order_id,"npc-2")
+        self.assertEqual(order.status,"queued")
+    def test_service_missing_materials_prevents_assignment_atomically(self):
+        business=self._bookable_service(stock=0)
+        order=self.world.book_service("service-shop","npc-2","service-repair")
+        with self.assertRaises(ValueError): self.world.assign_service_order(order.order_id,"npc-1")
+        self.assertEqual(order.status,"queued")
+        self.assertEqual(business.inventory.get("material-filter",0),0)
+    def test_service_progress_completes_at_duration(self):
+        self._bookable_service()
+        order=self.world.book_service("service-shop","npc-2","service-repair")
+        self.world.assign_service_order(order.order_id,"npc-1")
+        self.world.advance_service_order(order.order_id,30)
+        self.assertEqual(order.status,"in_progress")
+        self.world.advance_service_order(order.order_id,30)
+        self.assertEqual(order.status,"completed")
+        self.assertEqual(order.elapsed_minutes,60)
+        self.assertTrue(any(e.kind=="business.service_completed" for e in self.world.events))
+    def test_service_progress_rejects_overrun_and_wrong_state(self):
+        self._bookable_service()
+        order=self.world.book_service("service-shop","npc-2","service-repair")
+        with self.assertRaises(ValueError): self.world.advance_service_order(order.order_id,1)
+        self.world.assign_service_order(order.order_id,"npc-1")
+        with self.assertRaises(ValueError): self.world.advance_service_order(order.order_id,61)
+        self.assertEqual(order.elapsed_minutes,0)
+    def test_queued_service_cancellation_refunds_customer_once(self):
+        business=self._bookable_service(); before=self.world.people["npc-2"].money_cents
+        order=self.world.book_service("service-shop","npc-2","service-repair")
+        tx=self.world.cancel_service_order(order.order_id)
+        self.assertEqual(tx.amount_cents,4000)
+        self.assertEqual(order.status,"cancelled")
+        self.assertEqual(self.world.people["npc-2"].money_cents,before)
+        self.assertEqual(business.cash_cents,5000)
+        with self.assertRaises(ValueError): self.world.cancel_service_order(order.order_id)
+    def test_service_order_survives_snapshot_mid_job(self):
+        self._bookable_service()
+        order=self.world.book_service("service-shop","npc-2","service-repair")
+        self.world.assign_service_order(order.order_id,"npc-1")
+        self.world.advance_service_order(order.order_id,20)
+        restored=World.from_json(self.world.to_json())
+        restored_order=restored.service_orders[order.order_id]
+        self.assertEqual(restored_order.status,"in_progress")
+        self.assertEqual(restored_order.elapsed_minutes,20)
+        restored.advance_service_order(order.order_id,40)
+        self.assertEqual(restored.service_orders[order.order_id].status,"completed")
+    def test_service_booking_rejects_closed_business(self):
+        self._bookable_service()
+        self.world.set_business_status("service-shop","suspended")
+        with self.assertRaises(ValueError): self.world.book_service("service-shop","npc-2","service-repair")
+    def test_service_schema_v7_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=7
+        data.pop("services",None); data.pop("service_orders",None); data["counters"].pop("service_order",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.services,{})
+        self.assertEqual(restored.service_orders,{})
+        self.assertEqual(restored._service_order_counter,0)
 
 if __name__=="__main__": unittest.main()

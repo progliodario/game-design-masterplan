@@ -64,6 +64,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 44. [Weather and route conditions](docs/44_WEATHER_AND_ROUTE_CONDITIONS.md)
 45. [Weather forecasts and scheduled transitions](docs/45_WEATHER_FORECASTS_AND_TRANSITIONS.md)
 46. [Business economy and commerce](docs/46_BUSINESS_ECONOMY_AND_COMMERCE.md)
+47. [Business services and service orders](docs/47_BUSINESS_SERVICES_AND_SERVICE_ORDERS.md)
 
 ## Status vocabulary
 
@@ -94,7 +95,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-The reference prototype now validates a data-level district with residents, homes, jobs, needs, access-controlled objects, route graph travel, arrival-aware NPC commutes, regional weather, scheduled weather transitions, weather-aware route costs, business inventory and commerce, asymmetric relationships, business-funded work income and JSON snapshot round-trips. **73 automated tests passed** in GitHub Actions, including work-task lifecycle, NPC commutes, weather-aware routing, scheduled weather transitions a daily weather change in the demo district business/economy transactions, opening-hour constraints and insolvency recovery ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553954794)). This is not a packaged game and does not establish Windows/Android performance.
+The reference prototype now validates a data-level district with residents, homes, jobs, needs, access-controlled objects, route graph travel, arrival-aware NPC commutes, regional weather and scheduled weather transitions, weather-aware route costs, business inventory and commerce, opening hours, business-funded payroll, prepaid service bookings, qualified service work, material consumption, refunds, asymmetric relationships and JSON snapshot round-trips. **84 automated tests passed** in GitHub Actions, covering the reference systems and the demo district's cross-system service workflow ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions)). This is not a packaged game and does not establish Windows/Android performance.
 
 ## First implementation milestone
 

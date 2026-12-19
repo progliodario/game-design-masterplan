@@ -7,7 +7,7 @@
 
 The GitHub Actions reference simulation test suite completed successfully:
 
-- **73 tests passed**
+- **84 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
 - CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50553954794
@@ -31,6 +31,7 @@ Coverage includes:
 - deterministic demo-district weather transition from clear conditions to rain;
 - product/business catalogue validation, retail sales, atomic stock purchases, business-funded payroll, daily operating-cost settlement, insolvency and schema v6-to-v7 migration;
 - weekly opening-hour constraints including overnight schedules, owner capital investment/withdrawal, business-to-business supplier payments and insolvency recovery;
+- service catalogues, prepaid customer bookings, worker qualification and employer checks, material consumption, timed completion, queued cancellation/refunds and mid-service snapshot restoration;
 - snapshot round-trip and schema/reference rejection;
 - contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;
 - sample district population and cross-system scenario continuity.
@@ -43,7 +44,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The expected result is 73 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
+The expected result is 84 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
 
 ## 3. What this does not verify
 

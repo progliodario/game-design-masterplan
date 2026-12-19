@@ -48,6 +48,18 @@ class DistrictScenarioTests(unittest.TestCase):
         world.advance(17*60)
         self.assertEqual(world.businesses["business-market"].cash_cents,market_before-2500)
 
+    def test_demo_workshop_service_booking_and_delivery(self):
+        world=build_demo_world()
+        world.advance(60)
+        customer_before=world.people["resident-marta"].money_cents
+        order=world.book_service("business-workshop","resident-marta","service-bike-repair")
+        world.assign_service_order(order.order_id,"resident-luca")
+        world.advance_service_order(order.order_id,60)
+        self.assertEqual(order.status,"completed")
+        self.assertEqual(world.people["resident-marta"].money_cents,customer_before-4500)
+        self.assertEqual(world.businesses["business-workshop"].inventory["product-repair-kit"],19)
+        self.assertEqual(world.businesses["business-workshop"].cash_cents,754500)
+
     def test_demo_weather_forecast_changes_region_during_the_day(self):
         world=build_demo_world()
         self.assertEqual(world.weather["default"].condition,"clear")

@@ -18,7 +18,7 @@ Business status supports active, suspended, insolvent and closed. Closed entitie
 Opening hours are stored per weekday and can cross midnight. An empty weekly schedule means no opening-hour restriction in this prototype. Financial transfers use integer cents and reject insufficient funds before changing either balance.
 
 ## Limits
-The current kernel does not yet model opening hours, staff capacity, supplier delivery delays, credit, taxes, rent contracts, dynamic demand, price elasticity, spoilage, customer queues, service jobs, business creation costs, ownership shares or liquidation. Initial business capital and stock in the demo are authored scenario data, not generated from a fully simulated investment system. The treasury is an aggregate counter, not a fully modeled public institution.
+The current kernel does not yet model staff capacity, supplier delivery delays, credit, taxes, rent contracts, dynamic demand, price elasticity, spoilage, customer queues, advanced service quality, business creation costs, ownership shares or liquidation. Initial business capital and stock in the demo are authored scenario data, not generated from a fully simulated investment system. The treasury is an aggregate counter, not a fully modeled public institution.
 
 ## Acceptance criteria covered by tests
 - Sale changes customer balance, business balance and stock consistently.
@@ -29,4 +29,5 @@ The current kernel does not yet model opening hours, staff capacity, supplier de
 - Status and weekly opening hours control sales availability, including overnight hours.
 - Owners can inject capital to recover an insolvent business; closed businesses remain permanently closed.
 - Product catalogue, balances, stock, treasury and ledger survive JSON round-trip.
+- Service catalogues, prepaid bookings, service progress, material use, cancellations and refunds are persisted.
 - Schema v6 snapshots migrate to v7.

@@ -1,6 +1,6 @@
 """Deterministic sample district scenario used by integration tests and demos."""
 from datetime import datetime, timezone
-from .kernel import World, Person, Building, Job, RouteNode, RouteEdge, WeatherState, Product, Business
+from .kernel import World, Person, Building, Job, RouteNode, RouteEdge, WeatherState, Product, Business, Service
 
 def build_demo_world() -> World:
     world = World(datetime(2026, 5, 4, 7, 0, tzinfo=timezone.utc))
@@ -41,6 +41,8 @@ def build_demo_world() -> World:
     for weekday in range(7):
         world.set_business_hours("business-market",weekday,[("07:00","20:00")])
         world.set_business_hours("business-workshop",weekday,[("08:00","18:00")])
+    world.add_service(Service("service-bike-repair","Bicycle repair","repair",60,"repair",35,{"product-repair-kit":1}))
+    world.offer_service("business-workshop","service-bike-repair",4500)
     world.add_job(Job("job-market-clerk","Market assistant","Market",1250,"customer_service",20,business_id="business-market"))
     world.add_job(Job("job-workshop-technician","Workshop technician","Workshop",1850,"repair",35,business_id="business-workshop"))
     world.hire("resident-ada","job-market-clerk")

@@ -90,6 +90,7 @@ class Business:
     status:str="active"
     last_settlement_date:str|None=None
     opening_hours:dict[str,list[list[str]]]=field(default_factory=dict)
+    service_prices:dict[str,int]=field(default_factory=dict)
     def __post_init__(self):
         if not self.business_id.strip() or not self.name.strip() or not self.sector.strip() or self.cash_cents<0:
             raise ValueError("invalid business identity or capital")
@@ -101,6 +102,8 @@ class Business:
             raise ValueError("inventory quantities must be non-negative integers")
         if any(not isinstance(v,int) or isinstance(v,bool) or v<=0 for v in self.prices.values()):
             raise ValueError("business prices must be positive integer cents")
+        if any(not isinstance(v,int) or isinstance(v,bool) or v<=0 for v in self.service_prices.values()):
+            raise ValueError("service prices must be positive integer cents")
         for weekday,intervals in self.opening_hours.items():
             if str(weekday) not in ("0","1","2","3","4","5","6") or not isinstance(intervals,list): raise ValueError("invalid business opening-hours weekday")
             for interval in intervals:
@@ -109,6 +112,42 @@ class Business:
                     datetime.strptime(interval[0],"%H:%M"); datetime.strptime(interval[1],"%H:%M")
                 except (TypeError,ValueError): raise ValueError("business opening hours must use HH:MM")
                 if interval[0]==interval[1]: raise ValueError("business opening interval cannot have zero duration")
+
+@dataclass
+class Service:
+    service_id:str
+    name:str
+    category:str
+    duration_minutes:int
+    required_skill:str|None=None
+    minimum_skill:int=0
+    materials:dict[str,int]=field(default_factory=dict)
+    def __post_init__(self):
+        if not self.service_id.strip() or not self.name.strip() or not self.category.strip() or self.duration_minutes<=0:
+            raise ValueError("invalid service definition")
+        if not 0<=self.minimum_skill<=100: raise ValueError("invalid service skill threshold")
+        if any(not isinstance(q,int) or isinstance(q,bool) or q<=0 for q in self.materials.values()):
+            raise ValueError("service material quantities must be positive integers")
+
+@dataclass
+class ServiceOrder:
+    order_id:str
+    service_id:str
+    business_id:str
+    customer_id:str
+    price_cents:int
+    status:str="queued"
+    created_at:str=""
+    assigned_worker_id:str|None=None
+    elapsed_minutes:int=0
+    payment_transaction_id:str|None=None
+    refund_transaction_id:str|None=None
+    def __post_init__(self):
+        if not self.order_id.strip() or not self.service_id.strip() or not self.business_id.strip() or not self.customer_id.strip():
+            raise ValueError("service order identifiers are required")
+        if self.price_cents<=0 or self.elapsed_minutes<0: raise ValueError("invalid service order amount or progress")
+        if self.status not in ("queued","in_progress","completed","cancelled"):
+            raise ValueError("invalid service order status")
 
 @dataclass
 class Interactable:
@@ -203,14 +242,14 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=7
+    SCHEMA_VERSION=8
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
-        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0
+        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0
     def _person(self,pid):
         if pid not in self.people: raise ValueError(f"unknown person: {pid}")
         return self.people[pid]
@@ -466,6 +505,84 @@ class World:
             self.emit("business.daily_cost_paid","daily_business_settlement",(),{"business_id":business.business_id,"amount_cents":cost,"transaction_id":tx.transaction_id})
             settled.append(tx)
         return settled
+    def add_service(self,service):
+        if not isinstance(service,Service) or service.service_id in self.services:
+            raise ValueError("invalid or duplicate service")
+        if any(pid not in self.products for pid in service.materials):
+            raise ValueError("service references unknown material")
+        self.services[service.service_id]=service
+        self.emit("economy.service_added","service_catalog_management",(),{"service_id":service.service_id,"category":service.category})
+        return service
+    def offer_service(self,business_id,service_id,price_cents):
+        business=self._business(business_id)
+        if business.status!="active": raise ValueError("business is not active")
+        if service_id not in self.services or not isinstance(price_cents,int) or isinstance(price_cents,bool) or price_cents<=0:
+            raise ValueError("invalid service or price")
+        business.service_prices[service_id]=price_cents
+        self.emit("business.service_offered","service_catalogue_update",(),{"business_id":business_id,"service_id":service_id,"price_cents":price_cents})
+    def book_service(self,business_id,customer_id,service_id):
+        business=self._business(business_id); self._person(customer_id)
+        if not self.is_business_open(business_id): raise ValueError("business is closed")
+        if service_id not in business.service_prices or service_id not in self.services:
+            raise ValueError("service is not offered by this business")
+        price=business.service_prices[service_id]
+        tx=self.transfer(customer_id,f"business:{business_id}",price,f"service-booking:{business_id}:{service_id}")
+        self._service_order_counter+=1
+        order=ServiceOrder(f"service-order-{self._service_order_counter:06d}",service_id,business_id,customer_id,price,
+                           created_at=self.clock.isoformat(),payment_transaction_id=tx.transaction_id)
+        self.service_orders[order.order_id]=order
+        self.emit("business.service_booked","customer_service_booking",(customer_id,),
+                  {"order_id":order.order_id,"business_id":business_id,"service_id":service_id,"price_cents":price})
+        return order
+    def _service_order(self,order_id):
+        if order_id not in self.service_orders: raise ValueError(f"unknown service order: {order_id}")
+        return self.service_orders[order_id]
+    def assign_service_order(self,order_id,worker_id):
+        order=self._service_order(order_id); worker=self._person(worker_id)
+        if order.status!="queued": raise ValueError("only queued service orders can be assigned")
+        business=self._business(order.business_id); service=self.services[order.service_id]
+        if business.status!="active": raise ValueError("service provider is not active")
+        if not self.is_business_open(order.business_id): raise ValueError("business is closed")
+        job=self.jobs.get(worker.job_id) if worker.job_id else None
+        if job is None or job.business_id!=business.business_id:
+            raise ValueError("worker is not employed by this service provider")
+        if service.required_skill and worker.skills.get(service.required_skill,0)<service.minimum_skill:
+            raise ValueError("worker lacks the required service qualification")
+        for product_id,quantity in service.materials.items():
+            if business.inventory.get(product_id,0)<quantity:
+                raise ValueError("insufficient service materials")
+        for product_id,quantity in service.materials.items():
+            business.inventory[product_id]-=quantity
+        order.assigned_worker_id=worker_id; order.status="in_progress"
+        self.emit("business.service_started","service_work_started",(worker_id,order.customer_id),
+                  {"order_id":order_id,"business_id":business.business_id,"service_id":service.service_id})
+        return order
+    def advance_service_order(self,order_id,minutes):
+        order=self._service_order(order_id); service=self.services[order.service_id]
+        if order.status!="in_progress": raise ValueError("only active service orders can progress")
+        if not isinstance(minutes,int) or isinstance(minutes,bool) or minutes<=0 or order.elapsed_minutes+minutes>service.duration_minutes:
+            raise ValueError("service progress must be positive and cannot exceed its duration")
+        self.advance(minutes)
+        order.elapsed_minutes+=minutes
+        if order.elapsed_minutes==service.duration_minutes:
+            order.status="completed"
+            self.emit("business.service_completed","service_delivered",(order.assigned_worker_id,order.customer_id),
+                      {"order_id":order_id,"business_id":order.business_id,"service_id":order.service_id,
+                       "elapsed_minutes":order.elapsed_minutes,"payment_transaction_id":order.payment_transaction_id})
+        else:
+            self.emit("business.service_progressed","service_work_performed",(order.assigned_worker_id,order.customer_id),
+                      {"order_id":order_id,"minutes":minutes,"elapsed_minutes":order.elapsed_minutes,
+                       "duration_minutes":service.duration_minutes})
+        return order
+    def cancel_service_order(self,order_id,reason="customer_or_business_cancellation"):
+        order=self._service_order(order_id)
+        if order.status!="queued": raise ValueError("only queued service orders can be cancelled")
+        if order.refund_transaction_id: raise ValueError("service order has already been refunded")
+        tx=self.transfer(f"business:{order.business_id}",order.customer_id,order.price_cents,f"service-refund:{order_id}")
+        order.refund_transaction_id=tx.transaction_id; order.status="cancelled"
+        self.emit("business.service_cancelled","service_booking_cancelled",(order.customer_id,),
+                  {"order_id":order_id,"reason":reason,"refund_transaction_id":tx.transaction_id})
+        return tx
     def hire(self,pid,jid):
         p=self._person(pid)
         if jid not in self.jobs: raise ValueError("unknown job")
@@ -738,13 +855,15 @@ class World:
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
           "products":{k:asdict(v) for k,v in sorted(self.products.items())},
           "businesses":{k:asdict(v) for k,v in sorted(self.businesses.items())},
+          "services":{k:asdict(v) for k,v in sorted(self.services.items())},
+          "service_orders":{k:asdict(v) for k,v in sorted(self.service_orders.items())},
           "treasury_cents":self.treasury_cents,"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},
           "weather":{k:asdict(v) for k,v in sorted(self.weather.items())},
           "weather_forecasts":[asdict(v) for v in self.weather_forecasts],
           "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
-          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter}}
+          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter,"service_order":self._service_order_counter}}
     def to_json(self): return json.dumps(self.snapshot(),ensure_ascii=False,sort_keys=True,indent=2)
     @classmethod
     def from_json(cls,source):
@@ -756,15 +875,17 @@ class World:
         if d.get("schema_version")==5: d["schema_version"]=6
         if d.get("schema_version")==6:
             d["schema_version"]=7; d.setdefault("products",{}); d.setdefault("businesses",{}); d.setdefault("treasury_cents",0)
+        if d.get("schema_version")==7:
+            d["schema_version"]=8; d.setdefault("services",{}); d.setdefault("service_orders",{}); d.setdefault("counters",{}).setdefault("service_order",0)
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
-        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
+        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
-        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0)
+        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0)
         w._validate_references(); return w
     def _validate_references(self):
         for pid,p in self.people.items():
@@ -783,6 +904,7 @@ class World:
         for business_id,business in self.businesses.items():
             if business_id!=business.business_id or (business.owner_id and business.owner_id not in self.people): raise ValueError("invalid business owner or identity")
             if any(pid not in self.products for pid in business.inventory) or any(pid not in self.products for pid in business.prices): raise ValueError("business references unknown product")
+            if any(sid not in self.services for sid in business.service_prices): raise ValueError("business references unknown service")
             if any(q<0 for q in business.inventory.values()) or any(v<=0 for v in business.prices.values()): raise ValueError("invalid business stock or price")
         for p in self.people.values():
             if p.location_id and p.location_id not in self.route_nodes: raise ValueError("dangling person location")
@@ -799,6 +921,15 @@ class World:
             if any(t not in self.interactables for t in p.permissions): raise ValueError("dangling access permission")
         for a,b,_ in self.relationships:
             if a not in self.people or b not in self.people: raise ValueError("dangling relationship")
+        for service_id,service in self.services.items():
+            if service_id!=service.service_id or any(pid not in self.products for pid in service.materials): raise ValueError("invalid service catalogue reference")
+        for order_id,order in self.service_orders.items():
+            if order_id!=order.order_id or order.service_id not in self.services or order.business_id not in self.businesses or order.customer_id not in self.people: raise ValueError("invalid service order reference")
+            if order.assigned_worker_id and (order.assigned_worker_id not in self.people or self.people[order.assigned_worker_id].job_id not in self.jobs or self.jobs[self.people[order.assigned_worker_id].job_id].business_id!=order.business_id): raise ValueError("invalid service order worker")
+            if order.payment_transaction_id and not any(tx.transaction_id==order.payment_transaction_id for tx in self.transactions): raise ValueError("missing service payment")
+            if order.refund_transaction_id and not any(tx.transaction_id==order.refund_transaction_id for tx in self.transactions): raise ValueError("missing service refund")
+            if order.status=="completed" and (not order.assigned_worker_id or order.elapsed_minutes!=self.services[order.service_id].duration_minutes): raise ValueError("completed service order is incomplete")
+            if order.status=="cancelled" and not order.refund_transaction_id: raise ValueError("cancelled service order has no refund")
         for tx in self.transactions:
             self._account_balance(tx.payer_id); self._account_balance(tx.payee_id)
         for task_id,task in self.work_tasks.items():
