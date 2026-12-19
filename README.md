@@ -69,6 +69,10 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 6. Build a playable vertical slice before scaling the world.
 7. Be precise about limits: no finite game can literally contain every possible real-world action or model every detail of Earth. The design target is an extensible simulation with many interacting systems and emergent outcomes.
 
+## Executable reference prototype / Prototipo di simulazione eseguibile
+
+An engine-independent Python reference kernel is available in [prototype/reference_sim](prototype/reference_sim/README.md). It is a logic-validation tool only: it is not the playable game, does not select the engine and contains no graphics. Its current seven unit tests cover identity, time, event causality, directed relationships, transactions and snapshot export.
+
 ## First implementation milestone
 
 A small but dense, original test district in which the player can move, enter public and private spaces, meet persistent NPCs, work or earn money, form relationships, use transport, experience a day/night and weather cycle, save and reload, and observe consequences. This is a technical and systemic proof, not a reduction of the intended final world.
