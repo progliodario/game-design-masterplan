@@ -29,6 +29,7 @@ class Person:
     job_id:str|None=None
     skills:dict[str,int]=field(default_factory=dict)
     completed_schedule_keys:list[str]=field(default_factory=list)
+    permissions:list[str]=field(default_factory=list)
     def __post_init__(self):
         if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
         for key in NEEDS: self.needs.setdefault(key,0)
@@ -59,6 +60,18 @@ class Job:
     def __post_init__(self):
         if not self.job_id.strip() or self.wage_cents_per_hour<0 or not 0<=self.minimum_skill<=100: raise ValueError("invalid job")
 
+@dataclass
+class Interactable:
+    target_id:str
+    name:str
+    target_type:str
+    access_level:str="public"
+    owner_id:str|None=None
+    state:dict[str,Any]=field(default_factory=dict)
+    def __post_init__(self):
+        if not self.target_id.strip() or self.access_level not in ("public","private","restricted"):
+            raise ValueError("invalid interactable identity or access level")
+
 @dataclass(frozen=True)
 class Transaction:
     transaction_id:str
@@ -73,7 +86,7 @@ class World:
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.interactables:dict[str,Interactable]={}
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]
         self.relationships:dict[tuple[str,str,str],int]={}
         self._event_counter=0; self._transaction_counter=0
@@ -103,6 +116,34 @@ class World:
         if p.home_id and pid in self.buildings[p.home_id].occupants: self.buildings[p.home_id].occupants.remove(pid)
         b.occupants.append(pid); p.home_id=bid
         self.emit("housing.home_assigned","residential_agreement",(pid,),{"building_id":bid})
+    def add_interactable(self,target):
+        if target.target_id in self.interactables: raise ValueError("duplicate interactable ID")
+        if target.owner_id and target.owner_id not in self.people: raise ValueError("unknown interactable owner")
+        self.interactables[target.target_id]=target
+        self.emit("world.interactable_added","world_initialization",(),{"target_id":target.target_id})
+    def grant_access(self,pid,target_id):
+        p=self._person(pid)
+        if target_id not in self.interactables: raise ValueError("unknown interactable")
+        if target_id not in p.permissions: p.permissions.append(target_id)
+        self.emit("access.permission_granted","owner_or_authority_action",(pid,),{"target_id":target_id})
+    def interact(self,pid,target_id,action):
+        p=self._person(pid)
+        if target_id not in self.interactables: raise ValueError("unknown interactable")
+        target=self.interactables[target_id]
+        if action not in ("inspect","use","open","close","activate","deactivate"):
+            raise ValueError("unsupported interaction verb")
+        permitted=(target.access_level=="public" or target.owner_id==pid or target_id in p.permissions)
+        if not permitted:
+            self.emit("interaction.denied","access_policy",(pid,),{"target_id":target_id,"action":action,"access_level":target.access_level})
+            return False
+        if action=="open": target.state["open"]=True
+        elif action=="close": target.state["open"]=False
+        elif action=="activate": target.state["active"]=True
+        elif action=="deactivate": target.state["active"]=False
+        target.state["last_action"]=action
+        target.state["last_actor"]=pid
+        self.emit("interaction.completed","contextual_interaction",(pid,),{"target_id":target_id,"action":action})
+        return True
     def add_job(self,j):
         if j.job_id in self.jobs: raise ValueError("duplicate job ID")
         self.jobs[j.job_id]=j; self.emit("employment.position_created","business_staffing",(),{"job_id":j.job_id})
@@ -180,7 +221,7 @@ class World:
         return {"schema_version":self.SCHEMA_VERSION,"clock":self.clock.isoformat(),
           "people":{k:asdict(v) for k,v in sorted(self.people.items())},
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
-          "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
+          "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
           "counters":{"event":self._event_counter,"transaction":self._transaction_counter}}
@@ -192,7 +233,7 @@ class World:
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
-        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}
+        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
@@ -210,5 +251,9 @@ class World:
             if p.home_id and pid not in self.buildings[p.home_id].occupants: raise ValueError(f"missing occupancy: {pid}")
         for jid,j in self.jobs.items():
             if any(pid not in self.people or self.people[pid].job_id!=jid for pid in j.active_workers): raise ValueError(f"invalid worker: {jid}")
+        for target in self.interactables.values():
+            if target.owner_id and target.owner_id not in self.people: raise ValueError("dangling interactable owner")
+        for p in self.people.values():
+            if any(t not in self.interactables for t in p.permissions): raise ValueError("dangling access permission")
         for a,b,_ in self.relationships:
             if a not in self.people or b not in self.people: raise ValueError("dangling relationship")

@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job
+from lifesim import World, Person, Building, Job, Interactable
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -76,5 +76,26 @@ class KernelTests(unittest.TestCase):
         with self.assertRaises(ValueError): World.from_json(json.dumps(data))
     def test_event_requires_known_participants(self):
         with self.assertRaises(ValueError): self.world.emit("bad.event","test",("missing",))
+
+
+    def test_private_interaction_denied_until_permission(self):
+        target=Interactable("door-1","Apartment door","door","private",owner_id="npc-1")
+        self.world.add_interactable(target)
+        self.assertFalse(self.world.interact("npc-2","door-1","open"))
+        self.assertNotIn("open",target.state)
+        self.world.grant_access("npc-2","door-1")
+        self.assertTrue(self.world.interact("npc-2","door-1","open"))
+        self.assertTrue(target.state["open"])
+    def test_public_interaction_and_invalid_verb(self):
+        target=Interactable("bench-1","Bench","furniture")
+        self.world.add_interactable(target)
+        self.assertTrue(self.world.interact("npc-1","bench-1","use"))
+        with self.assertRaises(ValueError): self.world.interact("npc-1","bench-1","hack")
+    def test_interactable_state_survives_snapshot(self):
+        target=Interactable("lamp-1","Lamp","fixture")
+        self.world.add_interactable(target)
+        self.world.interact("npc-1","lamp-1","activate")
+        restored=World.from_json(self.world.to_json())
+        self.assertTrue(restored.interactables["lamp-1"].state["active"])
 
 if __name__=="__main__": unittest.main()
