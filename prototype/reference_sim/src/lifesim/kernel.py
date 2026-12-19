@@ -35,11 +35,13 @@ class Person:
     location_id:str|None=None
     active_journey:dict[str,Any]|None=None
     inventory:dict[str,int]=field(default_factory=dict)
+    carry_capacity_grams:int=20000
     def __post_init__(self):
         if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
         for key in NEEDS: self.needs.setdefault(key,0)
         if self.needs["energy"]==0 and self.energy!=100: self.needs["energy"]=100-self.energy
         if any(not 0<=int(v)<=100 for v in self.needs.values()): raise ValueError("needs must be in range 0..100")
+        if not isinstance(self.carry_capacity_grams,int) or isinstance(self.carry_capacity_grams,bool) or self.carry_capacity_grams<=0: raise ValueError("person carry capacity must be a positive integer")
         if any(not isinstance(q,int) or isinstance(q,bool) or q<0 for q in self.inventory.values()): raise ValueError("person inventory quantities must be non-negative integers")
         self.energy=100-self.needs["energy"]
 
@@ -75,9 +77,11 @@ class Product:
     unit:str="unit"
     base_price_cents:int=0
     need_relief:dict[str,int]=field(default_factory=dict)
+    weight_grams:int=0
     def __post_init__(self):
         if not self.product_id.strip() or not self.name.strip() or not self.category.strip() or not self.unit.strip() or self.base_price_cents<0:
             raise ValueError("invalid product definition")
+        if not isinstance(self.weight_grams,int) or isinstance(self.weight_grams,bool) or self.weight_grams<0: raise ValueError("product weight must be non-negative grams")
         if any(need not in NEEDS or not isinstance(amount,int) or isinstance(amount,bool) or not 0<=amount<=100 for need,amount in self.need_relief.items()):
             raise ValueError("product need relief must use known needs and values in range 0..100")
 
@@ -272,7 +276,7 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=11
+    SCHEMA_VERSION=12
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
@@ -549,6 +553,8 @@ class World:
         if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0: raise ValueError("sale quantity must be a positive integer")
         available=business.inventory.get(product_id,0)
         if available<quantity: raise ValueError("insufficient stock")
+        if self.inventory_weight_grams(customer_id)+quantity*self.products[product_id].weight_grams>customer.carry_capacity_grams:
+            raise ValueError("customer carry capacity would be exceeded")
         if product_id not in business.prices: raise ValueError("product has no selling price")
         total=business.prices[product_id]*quantity
         tx=self.transfer(customer_id,f"business:{business_id}",total,f"retail-sale:{business_id}:{product_id}:{quantity}")
@@ -557,6 +563,22 @@ class World:
         self.emit("business.sale_completed","customer_purchase",(customer_id,),{"business_id":business_id,"product_id":product_id,"quantity":quantity,"total_cents":total,"transaction_id":tx.transaction_id})
         self._maybe_auto_restock(business,product_id)
         return tx
+    def inventory_weight_grams(self,person_id):
+        person=self._person(person_id)
+        return sum(quantity*self.products[product_id].weight_grams for product_id,quantity in person.inventory.items())
+    def transfer_product(self,sender_id,receiver_id,product_id,quantity=1):
+        sender=self._person(sender_id); receiver=self._person(receiver_id)
+        if sender_id==receiver_id: raise ValueError("sender and receiver must be different people")
+        if product_id not in self.products: raise ValueError("unknown product")
+        if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0: raise ValueError("transfer quantity must be a positive integer")
+        if sender.inventory.get(product_id,0)<quantity: raise ValueError("sender does not own enough of this product")
+        weight=self.inventory_weight_grams(receiver_id)+quantity*self.products[product_id].weight_grams
+        if weight>receiver.carry_capacity_grams: raise ValueError("receiver carry capacity would be exceeded")
+        sender.inventory[product_id]-=quantity
+        receiver.inventory[product_id]=receiver.inventory.get(product_id,0)+quantity
+        self.emit("inventory.product_transferred","person_to_person_item_transfer",(sender_id,receiver_id),
+                  {"product_id":product_id,"quantity":quantity,"weight_grams":quantity*self.products[product_id].weight_grams})
+        return receiver.inventory[product_id]
     def consume_product(self,person_id,product_id,quantity=1):
         person=self._person(person_id)
         if product_id not in self.products: raise ValueError("unknown product")
@@ -997,6 +1019,7 @@ class World:
         if d.get("schema_version")==9:
             d["schema_version"]=10; d.setdefault("restock_orders",{}); d.setdefault("counters",{}).setdefault("restock_order",0)
         if d.get("schema_version")==10: d["schema_version"]=11
+        if d.get("schema_version")==11: d["schema_version"]=12
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -1011,6 +1034,7 @@ class World:
         for pid,p in self.people.items():
             if any(product_id not in self.products for product_id in p.inventory): raise ValueError("person inventory references unknown product")
             if any(q<0 for q in p.inventory.values()): raise ValueError("negative person inventory")
+            if sum(q*self.products[product_id].weight_grams for product_id,q in p.inventory.items())>p.carry_capacity_grams: raise ValueError("person inventory exceeds carry capacity")
             if p.home_id and p.home_id not in self.buildings: raise ValueError(f"dangling home: {pid}")
             if p.job_id and p.job_id not in self.jobs: raise ValueError(f"dangling job: {pid}")
         for bid,b in self.buildings.items():

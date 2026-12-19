@@ -1,7 +1,7 @@
 # Personal Inventory and Consumable Products / Inventario personale e prodotti consumabili
 
 ## Scope
-Purchases now add physical product quantities to the customer's personal inventory. Product definitions can specify deterministic relief values for daily needs such as hunger, thirst and hygiene. A person can consume an item from their inventory; the quantity is removed and the configured need values are applied, bounded at zero.
+Purchases now add physical product quantities to the customer's personal inventory. Product definitions can specify deterministic relief values for daily needs such as hunger, thirst and hygiene. Each Person has a carrying capacity in grams. Product weights contribute to inventory load. A person can transfer owned goods to another person if the receiver has sufficient free capacity. A person can consume an item from their inventory; the quantity is removed and the configured need values are applied, bounded at zero.
 
 ## Flow
 1. A retail sale transfers money to the business and reduces store stock.
@@ -13,13 +13,15 @@ Purchases now add physical product quantities to the customer's personal invento
 Products without need effects can still be purchased and consumed as ordinary objects. The system uses need-relief values as prototype tuning data, not nutritional or medical claims.
 
 ## Persistence
-Personal inventory is stored on Person. Product need-relief data is stored in the product catalogue. Schema v11 persists both; schema v10 snapshots migrate to v11. Load-time validation rejects unknown product IDs and negative inventory quantities.
+Personal inventory is stored on Person. Product need-relief data is stored in the product catalogue. Schema v12 persists product weights, personal inventory and carrying capacity; schema v10 and v11 snapshots migrate through v11 to v12. Load-time validation rejects unknown product IDs and negative inventory quantities.
 
 ## Limits
 This is not yet a full item-instance or equipment system. It does not model item condition, durability, freshness, expiry, spoilage, cooking, recipes, packaging, weight, carrying capacity, container storage, equipment slots, theft/loss, or per-person inventory transfer. Need effects are simple deterministic values and do not model physiology or nutrition.
 
 ## Acceptance criteria
-- A successful purchase adds the purchased quantity to the customer's inventory.
+- A successful purchase adds the purchased quantity to the customer's inventory, provided the carrying capacity is not exceeded.
+- Product weight is counted consistently for purchases and person-to-person transfers.
+- Transfers reject missing goods and overloaded recipients without changing either inventory.
 - A failed purchase changes neither money, store stock nor customer inventory.
 - Consumption requires sufficient owned quantity.
 - Need relief is bounded and proportional to consumed quantity.

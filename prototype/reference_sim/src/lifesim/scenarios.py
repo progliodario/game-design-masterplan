@@ -32,8 +32,8 @@ def build_demo_world() -> World:
     world.people["resident-ada"].location_id = "node-residence-a"
     world.people["resident-luca"].location_id = "node-residence-a"
     world.people["resident-marta"].location_id = "node-residence-b"
-    world.add_product(Product("product-groceries","Groceries","food","item",250,{"hunger":20,"thirst":5}))
-    world.add_product(Product("product-repair-kit","Repair kit","tools","kit",1200))
+    world.add_product(Product("product-groceries","Groceries","food","item",250,{"hunger":20,"thirst":5},500))
+    world.add_product(Product("product-repair-kit","Repair kit","tools","kit",1200,{},1000))
     world.add_business(Business("business-market","Market","retail",cash_cents=500000,
         inventory={"product-groceries":80},prices={"product-groceries":300},daily_operating_cost_cents=2500))
     world.add_business(Business("business-workshop","Workshop","repair",cash_cents=750000,

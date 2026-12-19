@@ -644,4 +644,45 @@ class KernelTests(unittest.TestCase):
         restored=World.from_json(json.dumps(data))
         self.assertEqual(restored.people["npc-1"].inventory,{})
 
+    def test_purchase_rejects_inventory_weight_over_capacity_atomically(self):
+        self.world.add_product(Product("heavy-food","Heavy food","food","box",500,{"hunger":10},600))
+        self.world.add_business(Business("heavy-market","Heavy Market","retail",cash_cents=1000,inventory={"heavy-food":5},prices={"heavy-food":100}))
+        person=self.world.people["npc-2"]; person.carry_capacity_grams=1000
+        before=person.money_cents
+        with self.assertRaises(ValueError): self.world.sell_product("heavy-market","npc-2","heavy-food",2)
+        self.assertEqual(person.money_cents,before); self.assertEqual(person.inventory,{})
+        self.assertEqual(self.world.businesses["heavy-market"].inventory["heavy-food"],5)
+    def test_person_can_transfer_owned_products_to_another_person(self):
+        self.world.add_product(Product("gift-book","Book","media","copy",500,{},400))
+        self.world.people["npc-1"].inventory["gift-book"]=2
+        self.world.transfer_product("npc-1","npc-2","gift-book")
+        self.assertEqual(self.world.people["npc-1"].inventory["gift-book"],1)
+        self.assertEqual(self.world.people["npc-2"].inventory["gift-book"],1)
+        self.assertEqual(self.world.inventory_weight_grams("npc-2"),400)
+    def test_product_transfer_rejects_recipient_capacity_atomically(self):
+        self.world.add_product(Product("heavy-book","Heavy book","media","copy",500,{},900))
+        self.world.people["npc-1"].inventory["heavy-book"]=1
+        self.world.people["npc-2"].carry_capacity_grams=500
+        with self.assertRaises(ValueError): self.world.transfer_product("npc-1","npc-2","heavy-book")
+        self.assertEqual(self.world.people["npc-1"].inventory["heavy-book"],1)
+        self.assertEqual(self.world.people["npc-2"].inventory,{})
+    def test_product_transfer_rejects_missing_sender_inventory(self):
+        self.world.add_product(Product("book","Book","media","copy",500,{},400))
+        with self.assertRaises(ValueError): self.world.transfer_product("npc-1","npc-2","book")
+    def test_inventory_weight_and_capacity_survive_snapshot(self):
+        self.world.add_product(Product("book","Book","media","copy",500,{},400))
+        self.world.people["npc-1"].inventory["book"]=2
+        self.world.people["npc-1"].carry_capacity_grams=2000
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.inventory_weight_grams("npc-1"),800)
+        self.assertEqual(restored.people["npc-1"].carry_capacity_grams,2000)
+    def test_product_rejects_negative_weight(self):
+        with self.assertRaises(ValueError): Product("bad","Bad","other","unit",100,{},-1)
+    def test_person_rejects_nonpositive_carry_capacity(self):
+        with self.assertRaises(ValueError): Person("heavy","Heavy",carry_capacity_grams=0)
+    def test_inventory_schema_v11_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=11
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.people["npc-1"].carry_capacity_grams,20000)
+
 if __name__=="__main__": unittest.main()
