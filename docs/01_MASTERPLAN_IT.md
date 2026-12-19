@@ -199,3 +199,26 @@ Nessuna data di consegna è promessa finché non sono noti hardware, capacità p
 Il prossimo questionario affronta in particolare: geografia reale o immaginaria, scala iniziale, età e ciclo di vita, ritmo del tempo, morte, grado di realismo medico e legale, dettaglio della sensualità, relazioni e famiglia, economia, professioni, mezzi di trasporto, input, hardware di riferimento, modding e priorità dei sistemi.
 
 Le proposte predefinite sono indicate nel questionario; il progetto può avanzare usando quelle proposte, salvo correzione del proprietario.
+
+
+## 17. Precisazioni approvate dal proprietario — questionario Q01–Q40
+
+Il proprietario ha accettato tutte le proposte del questionario Q01–Q40, con le precisazioni aggiuntive seguenti. Le proposte accettate diventano la baseline di design; i parametri quantitativi che richiedono prototipi o hardware restano misurabili e non si inventano.
+
+### Relazioni: ampiezza estesa (Q15)
+Il sistema relazionale deve andare oltre le categorie più ovvie. Deve poter rappresentare conoscenze, amicizie, amicizie profonde, rapporti occasionali, relazioni romantiche, relazioni non esclusive o consensualmente aperte, legami platonici, professionali, familiari, di vicinato, collaborazione, rivalità, mentorship, assistenza e legami online. Le relazioni possono essere asimmetriche, cambiare nel tempo, sovrapporsi e avere confini e aspettative differenti. Nessun singolo modello relazionale è imposto come norma universale. Le interazioni intime richiedono personaggi adulti e consenso.
+
+### Famiglie: pluralità completa e non giudicante (Q16)
+Il sistema familiare deve supportare una pluralità di strutture, senza presentare la famiglia tradizionale come superiore o le altre come inferiori, e senza moralismi. Esempi di strutture da poter rappresentare: persona sola, coppia, genitore single, famiglie ricomposte, famiglie estese e multigenerazionali, famiglie adottive, famiglie con più figure genitoriali, famiglie scelte e reti di cura. Anche la scelta di non avere figli o di non formare una famiglia deve essere una possibilità completa, non una penalità. Nascita, crescita, parentela, affidamento, adozione, convivenza, separazioni, successioni e cura sono sistemi da sviluppare in modo coerente e progressivo.
+
+### Professioni: catalogo estremamente ampio (Q18)
+Non fissare un piccolo catalogo di professioni. L'obiettivo è un repertorio molto più ampio di quello che verrebbe spontaneamente in mente durante una prima progettazione: centinaia di ruoli e specializzazioni nel lungo periodo, organizzati per settori, qualifiche, percorsi e livelli di simulazione. Aree candidate: agricoltura, allevamento, pesca, silvicoltura, estrazione, manifattura, artigianato, edilizia, manutenzione, energia, acqua, rifiuti, trasporti, logistica, commercio, ristorazione, ospitalità, turismo, sanità, assistenza, ricerca, scienza, istruzione, cultura, arte, spettacolo, sport, media, informatica, telecomunicazioni, finanza, amministrazione, diritto, sicurezza, protezione civile, servizi pubblici, servizi domestici, consulenza, imprenditoria e lavoro autonomo. Ogni settore deve poter contenere specializzazioni, progressioni, lavoro dipendente, autonomo, occasionale e gestione d'impresa. Alcune professioni saranno simulate in profondità e altre con modelli più astratti, ma il catalogo dovrà essere estendibile e non limitato da una lista chiusa.
+
+### Sensualità, privacy e spazi pubblici (Q29)
+La privacy non deve essere una regola morale imposta a ogni manifestazione di sensualità o affetto. Il gioco può rappresentare manifestazioni consensuali tra adulti sia in spazi privati sia in spazi pubblici, quando il contesto e le regole del mondo lo consentono. Reazioni sociali, norme locali, regole dei luoghi e conseguenze legali devono essere simulate in modo contestuale e non moralistico; non deve esistere una censura narrativa automatica che obblighi ogni manifestazione a essere privata. Il consenso e la maggiore età restano condizioni fondamentali per i contenuti sessuali.
+
+### Dispositivo Android di riferimento (Q34)
+Il dispositivo personale indicato per i test è **Xiaomi POCO F7**. Le specifiche ufficiali italiane/globali riportano Snapdragon 8s Gen 4, GPU Adreno 825, 12 GB LPDDR5X, archiviazione UFS 4.1 (tagli da 256 o 512 GB), display 2772×1280 fino a 120 Hz. Questo diventa il primo dispositivo Android di riferimento per profiling, test termici, input touch, memoria, risoluzione e frame pacing. Non costituisce una garanzia automatica di 1080p/60 fps: il risultato va misurato con una scena di benchmark ripetibile e sessioni prolungate. Il modello di storage effettivo del dispositivo del proprietario resta da confermare se necessario.
+
+### Tutte le altre proposte
+Le proposte Q01–Q14, Q17, Q19–Q28 e Q30–Q33, Q35–Q40 sono accettate come baseline. Per Q33 resta da fornire la configurazione del PC Windows di riferimento. Per Q34 il POCO F7 è il riferimento Android. I parametri quantitativi (dimensione del mondo, numero di NPC, accelerazione del tempo, numero di slot, budget di memoria e frame-time) saranno definiti attraverso prototipi e misurazioni, non con numeri arbitrari.

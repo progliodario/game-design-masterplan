@@ -39,3 +39,15 @@ Only explicit creator statements are marked APPROVED. Technical recommendations 
 - When a decision changes, preserve the previous state and record the reason.
 - A technical benchmark may invalidate a PROPOSED decision, but it does not silently change a creative APPROVED decision.
 - If a decision affects scope, performance, cost, safety or existing saves, add impact notes and tests.
+
+
+| ID | Decision | Status | Rationale / Notes |
+|---|---|---|---|
+| DEC-029 | Accept all default proposals Q01–Q40 as the design baseline. | APPROVED | Explicit owner instruction; amendments below take precedence where more specific. |
+| DEC-030 | Relationship simulation must support a much broader set of overlapping relationship types. | APPROVED | Q15 clarification. |
+| DEC-031 | Family simulation must represent diverse family structures without privileging traditional or non-traditional forms. | APPROVED | Q16 clarification; includes childfree and non-family life paths. |
+| DEC-032 | Long-term occupation catalogue targets hundreds of roles and specializations. | APPROVED | Q18 clarification; tiered simulation and data-driven expansion. |
+| DEC-033 | Privacy is not a blanket requirement for consensual adult affection/intimacy. | APPROVED | Q29 clarification; public/private context and reactions are simulated without moralizing. |
+| DEC-034 | Xiaomi POCO F7 is the first Android reference test device. | APPROVED | Q34 clarification; Snapdragon 8s Gen 4, Adreno 825, 12 GB LPDDR5X, UFS 4.1 and 2772×1280 120 Hz display per official specifications. |
+| DEC-035 | Windows reference hardware is still to be supplied. | OPEN | Q33; needed to establish minimum and recommended PC profiles. |
+| DEC-036 | Unreal Engine 5.9 remains a candidate pending benchmark. | PROPOSED | POCO F7 and Windows prototype must validate sustained frame pacing and feature support. |

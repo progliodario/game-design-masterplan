@@ -107,3 +107,29 @@ The following cannot be locked until more information is available:
 - Autosave interval and retention policy.
 - Frame-time, memory, storage and thermal budgets.
 - Detailed animation coverage and audio language.
+
+
+## 10. Expanded relationship, family, occupation and adult-content requirements
+
+| ID | Requirement | Acceptance direction | Status |
+|---|---|---|---|
+| REQ-REL-006 | Broad relationship types | Support platonic, casual, romantic, consensually non-exclusive, family, professional, neighbour, online, caregiving, mentorship, collaborative and rival bonds. | APPROVED |
+| REQ-REL-007 | Multi-dimensional relationships | Relationships can overlap, be asymmetric, evolve and preserve distinct expectations/boundaries. | APPROVED |
+| REQ-FAM-001 | Diverse family structures | Support single-parent, blended, extended, multigenerational, adoptive, chosen and multiple-parent family structures. | APPROVED |
+| REQ-FAM-002 | Family-choice neutrality | No family structure is treated as inherently superior; remaining single or childfree is not penalized. | APPROVED |
+| REQ-FAM-003 | Family lifecycle | Model kinship, caregiving, birth, growth, guardianship, adoption, separation and succession incrementally. | APPROVED |
+| REQ-JOB-001 | Very broad occupation catalogue | Long-term target is hundreds of occupations and specializations across a wide range of sectors. | APPROVED |
+| REQ-JOB-002 | Career variety | Support employee, self-employed, casual and business-owner paths with career progression. | APPROVED |
+| REQ-JOB-003 | Tiered job simulation | Deeply simulate selected roles and use credible abstractions for others; catalogue remains data-driven and extensible. | APPROVED |
+| REQ-CONT-006 | Contextual intimacy spaces | Consensual adult affection/intimacy may occur in public or private contexts according to world and venue rules; no blanket privacy requirement. | APPROVED |
+| REQ-CONT-007 | Contextual social/legal response | NPC and institutional reactions to public/private intimacy derive from context and local rules, not a universal morality meter. | APPROVED |
+| REQ-PLAT-004 | POCO F7 Android benchmark | Use Xiaomi POCO F7 as first Android reference device; profile sustained performance, thermal behaviour, memory and touch. | APPROVED |
+| REQ-PERF-004 | Android device-tier validation | POCO F7 is the initial high-capability reference, not the minimum Android target; broader device support requires lower quality tiers and separate testing. | PROPOSED |
+
+## 11. Measurable acceptance tests to add during prototyping
+
+- Relationship tests: create and maintain overlapping bonds; verify asymmetry, boundaries, changing status and save/load persistence.
+- Family tests: create multiple family graph shapes; verify kinship, guardianship, caregiving, succession and childfree player paths.
+- Occupation tests: load job definitions from data; validate a wide sector taxonomy, specializations, qualifications and career transitions without code changes per job.
+- Context tests: verify that the same consensual adult behaviour can receive different reactions according to venue, local rules, visibility and NPC knowledge, without a universal morality score.
+- POCO F7 tests: sustained 60 fps target evaluation, frame-time percentiles, CPU/GPU time, memory, temperature, thermal throttling, battery and touch responsiveness.

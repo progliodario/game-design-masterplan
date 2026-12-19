@@ -145,3 +145,16 @@ Questo blocco completa le decisioni fondamentali che non sono ancora specificate
 ## Come rispondere
 
 Puoi rispondere in modo libero, per esempio: “Q01 immaginario; Q05 accelerato; per tutte le altre proposte confermate”. Se accetti tutte le proposte, basta dichiararlo. Le risposte che non vuoi decidere ora resteranno aperte e userò la proposta indicata solo come impostazione provvisoria.
+
+
+---
+
+## Stato di questo questionario — risposte ricevute
+
+**Q01–Q40: tutte le proposte accettate**, con precisazioni del proprietario su Q15, Q16, Q18, Q29 e Q34. I dettagli sono registrati in [Questionnaire Progress](03_QUESTIONNAIRE_PROGRESS.md) e nel masterplan.
+
+Restano da raccogliere soltanto informazioni pratiche non fornite:
+- configurazione del PC Windows di riferimento (Q33: CPU, GPU, RAM, risoluzione);
+- variante di memoria del POCO F7 (256 o 512 GB), solo se utile per i test di storage.
+
+Non è necessario ripetere le altre risposte. Il progetto può procedere alla definizione tecnica e alla progettazione della prima vertical slice usando le proposte accettate come baseline.

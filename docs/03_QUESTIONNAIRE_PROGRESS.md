@@ -111,3 +111,24 @@ Queste sono proposte tecniche per poter avanzare e non decisioni creative già a
 ## 5. Prossimo passo
 
 Completare il questionario di [fase successiva](04_NEXT_QUESTIONNAIRE_IT.md). Le risposte possono essere brevi; le proposte indicate dall'assistente possono essere accettate in blocco o corrette una per una.
+
+
+## 6. Second questionnaire response — accepted baseline
+
+The owner explicitly accepted all proposals Q01–Q40, with the following amendments:
+
+- **Q15 — Relationships:** substantially broader than the initial list; include casual, platonic, romantic, consensually open/non-exclusive, professional, family, neighbour, online, mentorship, caregiving, collaborative and rival relationships. They can overlap, be asymmetric and evolve.
+- **Q16 — Family:** support all family structures without ranking traditional or non-traditional forms. Include single-parent, blended, extended, multigenerational, adoptive, chosen and multiple-parent structures, plus the choice not to have children or form a family.
+- **Q18 — Professions:** target hundreds of roles and specializations over the long term, across a very broad range of sectors. Include employee, self-employed, casual and business-owner paths; use different simulation depths while keeping the catalogue extensible.
+- **Q29 — Sensuality/privacy:** privacy is not mandatory for every expression of sensuality or affection. Consensual adult affection/intimacy may be represented in public or private contexts, with contextual social and legal reactions rather than automatic moralistic censorship. Adult characters and consent remain required for sexual content.
+- **Q34 — Android reference:** Xiaomi POCO F7. Official specifications: Snapdragon 8s Gen 4, Adreno 825, 12 GB LPDDR5X RAM, UFS 4.1 storage, 2772×1280 display up to 120 Hz. Use as first Android profiling and thermal-test device. This is a test baseline, not a promise of 1080p/60 fps before measurement.
+
+All other default proposals Q01–Q14, Q17, Q19–Q28, Q30–Q33 and Q35–Q40 are accepted as the design baseline. The exact Windows PC specification (Q33) remains unknown. The exact POCO F7 storage variant (256/512 GB) is not yet known and is not blocking.
+
+## 7. Implementation implications
+
+1. Relationship data must support multiple simultaneous relationship dimensions rather than a single relationship label.
+2. Family data must represent diverse kinship and caregiving graphs, not a hard-coded two-parent household assumption.
+3. Occupations must be data-driven and categorized, with reusable job-task templates and specializations.
+4. Public/private intimacy context is a world-state and venue-rule question, not a blanket privacy toggle or morality score.
+5. Android performance work begins with the POCO F7 but still requires lower-tier device profiles if broad Android support remains a goal.

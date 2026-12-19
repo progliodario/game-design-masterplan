@@ -192,3 +192,54 @@ If Unreal fails a mandatory gate, benchmark alternatives using the same project 
 ## 13. Official technical references
 
 See [Technical References](11_TECHNICAL_REFERENCES.md).
+
+
+## 14. Owner reference Android device — Xiaomi POCO F7
+
+The first Android reference device supplied by the owner is the Xiaomi POCO F7. Xiaomi's official Italian/global specification pages list:
+- Qualcomm Snapdragon 8s Gen 4 mobile platform (4 nm);
+- Adreno 825 GPU;
+- 12 GB LPDDR5X RAM;
+- UFS 4.1 storage, with 256 GB and 512 GB product variants;
+- 2772 × 1280 display resolution and refresh rate up to 120 Hz.
+
+This is a useful high-capability Android benchmark device. It is not the minimum supported device and does not prove that the game will sustain 1080p/60 fps. The prototype must measure:
+- sustained frame-time percentiles at 60 fps (16.67 ms nominal budget);
+- CPU and GPU frame time;
+- peak and steady-state memory;
+- device temperature and thermal throttling after extended play;
+- battery/power behaviour;
+- touch responsiveness and UI scaling;
+- loading, shader compilation and region streaming stalls.
+
+Use a repeatable benchmark scene and fixed test duration. Record device OS/build, graphics settings, resolution scale, ambient conditions and battery state. The exact owner storage variant (256 or 512 GB) is not currently known and is not required to begin graphics profiling.
+
+Official specification: [Xiaomi POCO F7 specifications — Italy](https://www.mi.com/it/product/poco-f7/specs/).
+
+## 15. Relationship, family and occupation data architecture
+
+### Relationship graph
+Do not model a person as having one single relationship label toward another person. Use a graph with multiple typed, time-aware edges and attributes such as:
+- relationship type and current status;
+- intensity, trust, familiarity and history;
+- reciprocity/asymmetry;
+- boundaries, expectations and consent;
+- shared commitments, memories and significant events;
+- visibility/knowledge (who knows what);
+- start/end times and transition causes.
+
+Relationship categories are extensible and may overlap (for example, professional and friendly, romantic and non-exclusive, family and caregiving). Do not encode one relationship structure as the default moral standard.
+
+### Family and kinship graph
+Represent family as a graph, not a hard-coded household template. Support biological, adoptive, legal, guardian, step, chosen and caregiving links, multiple households, shared custody and multigenerational connections. A character can belong to several overlapping family and care networks. A character's decision not to have children or not to create a family is a valid complete life path.
+
+### Occupation catalogue
+Store occupations as data definitions grouped by sector and specialization. A definition can include qualifications, skills, entry requirements, schedule patterns, task templates, pay model, progression, risks, workplace type and simulation tier. This enables hundreds of roles without implementing a bespoke code path for each one. The first release will deeply simulate a smaller subset while retaining a large extensible taxonomy.
+
+## 16. Contextual public/private intimacy
+
+The world model should not force all sensual or affectionate behaviour into private spaces. For consensual adult characters, possible behaviour and NPC responses depend on venue rules, local law, cultural context, visibility, relationship context and the characters' own preferences. The same action may be ignored in one context, draw attention in another, or violate a venue rule elsewhere. Avoid universal moralizing reactions or an automatic privacy requirement. Sexual content remains adult-only and consensual.
+
+## 17. Android tiering after the POCO F7 baseline
+
+The POCO F7 is the first high-capability reference. It should be used to establish a stable high-quality Android profile. Broad Android support still requires a lower-tier matrix and reduced profiles for weaker devices. Do not equate the POCO F7 benchmark with compatibility across all Android devices.

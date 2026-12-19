@@ -126,3 +126,26 @@ No delivery date is promised until hardware, production capacity and content sca
 ## 16. Open decisions
 
 The next questionnaire covers real or fictional geography, starting scale, age and life cycle, time flow, death, medical and legal realism, sensuality detail, relationships and family, economy, careers, transport, inputs, reference hardware, modding and system priorities. Recommended defaults are provided so the project can keep moving unless the owner overrides them.
+
+
+## 17. Owner-approved clarifications — questionnaire Q01–Q40
+
+The owner accepted all default proposals in questionnaire Q01–Q40, with the additional specifications below. Accepted proposals form the design baseline; quantitative values that require prototypes or hardware measurements remain measurable targets rather than invented numbers.
+
+### Expanded relationship model (Q15)
+The relationship system must go far beyond the obvious categories. It should represent acquaintances, friendships, close friendships, casual connections, romantic relationships, consensually non-exclusive or open relationships, platonic, professional, family, neighbour, collaborative, rival, mentorship, caregiving and online bonds. Relationships may be asymmetric, overlap, change over time and have different boundaries and expectations. No single relationship model is imposed as the universal norm. Intimate interactions require adult characters and consent.
+
+### Family diversity without judgment (Q16)
+The family system must support a broad range of family structures without presenting a traditional family as superior or other structures as inferior, and without moralizing. Examples include single people, couples, single parents, blended families, extended and multigenerational families, adoptive families, families with multiple parental figures, chosen families and care networks. Choosing not to have children or not to form a family must also be a complete option, not a penalty. Birth, growth, kinship, guardianship, adoption, cohabitation, separation, succession and caregiving are systems to develop coherently and incrementally.
+
+### Extremely broad profession catalogue (Q18)
+Do not limit the game to a small list of occupations. The long-term goal is a catalogue far larger than an initial brainstorm: hundreds of roles and specializations, organized by sectors, qualifications, career paths and simulation tiers. Candidate sectors include agriculture, animal husbandry, fishing, forestry, extraction, manufacturing, crafts, construction, maintenance, energy, water, waste, transport, logistics, retail, food service, hospitality, tourism, healthcare, care work, research, science, education, culture, arts, entertainment, sports, media, IT, telecommunications, finance, administration, law, security, emergency services, public services, domestic services, consulting, entrepreneurship and self-employment. Each sector may include specializations, progression, employee work, self-employment, casual work and business ownership. Some jobs will be deeply simulated and others more abstract, but the catalogue must remain extensible rather than a closed list.
+
+### Sensuality, privacy and public spaces (Q29)
+Privacy must not be a moral rule imposed on every expression of sensuality or affection. The game may represent consensual adult affection and intimacy in both private and public spaces when the context and world rules allow it. Social reactions, local norms, venue rules and legal consequences should be simulated contextually and without moralizing; there should be no automatic narrative censorship that forces every expression to be private. Consent and adulthood remain fundamental conditions for sexual content.
+
+### Android reference device (Q34)
+The owner's personal test device is the **Xiaomi POCO F7**. Official Italian/global specifications list Snapdragon 8s Gen 4, Adreno 825 GPU, 12 GB LPDDR5X RAM, UFS 4.1 storage (256 or 512 GB variants), and a 2772×1280 display up to 120 Hz. This becomes the first Android reference device for profiling, thermal tests, touch input, memory, resolution and frame pacing. It does not automatically guarantee 1080p/60 fps: performance must be measured using a repeatable benchmark scene and sustained sessions. The owner's exact storage variant can be confirmed if needed.
+
+### All remaining proposals
+The default proposals Q01–Q14, Q17, Q19–Q28, Q30–Q33 and Q35–Q40 are accepted as the baseline. The Windows reference PC configuration for Q33 is still required. The POCO F7 is the Android reference for Q34. Quantitative values (world size, NPC counts, time acceleration, save-slot count, memory budgets and frame-time budgets) will be set through prototypes and measurements, not arbitrary guesses.
