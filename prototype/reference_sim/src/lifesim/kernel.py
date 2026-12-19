@@ -57,6 +57,28 @@ class Building:
         if not self.building_id.strip() or self.capacity<1 or not 0<=self.condition<=100: raise ValueError("invalid building")
 
 @dataclass
+class StorageContainer:
+    container_id:str
+    name:str
+    building_id:str
+    owner_id:str
+    capacity_grams:int
+    inventory:dict[str,int]=field(default_factory=dict)
+    access_level:str="private"
+    granted_person_ids:list[str]=field(default_factory=list)
+    def __post_init__(self):
+        if not self.container_id.strip() or not self.name.strip() or not self.building_id.strip() or not self.owner_id.strip():
+            raise ValueError("storage container identifiers are required")
+        if not isinstance(self.capacity_grams,int) or isinstance(self.capacity_grams,bool) or self.capacity_grams<=0:
+            raise ValueError("storage capacity must be positive grams")
+        if self.access_level not in ("public","private","restricted"):
+            raise ValueError("invalid storage access level")
+        if any(not isinstance(q,int) or isinstance(q,bool) or q<0 for q in self.inventory.values()):
+            raise ValueError("storage inventory quantities must be non-negative integers")
+        if len(set(self.granted_person_ids))!=len(self.granted_person_ids):
+            raise ValueError("duplicate storage access grant")
+
+@dataclass
 class Job:
     job_id:str
     title:str
@@ -276,11 +298,11 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=12
+    SCHEMA_VERSION=13
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
         self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0
@@ -563,6 +585,73 @@ class World:
         self.emit("business.sale_completed","customer_purchase",(customer_id,),{"business_id":business_id,"product_id":product_id,"quantity":quantity,"total_cents":total,"transaction_id":tx.transaction_id})
         self._maybe_auto_restock(business,product_id)
         return tx
+    def add_storage_container(self,container):
+        if not isinstance(container,StorageContainer) or container.container_id in self.containers:
+            raise ValueError("invalid or duplicate storage container")
+        if container.building_id not in self.buildings or container.owner_id not in self.people:
+            raise ValueError("storage container requires an existing building and owner")
+        if any(pid not in self.people for pid in container.granted_person_ids):
+            raise ValueError("storage grant references unknown person")
+        if any(pid not in self.products for pid in container.inventory):
+            raise ValueError("storage inventory references unknown product")
+        weight=sum(q*self.products[pid].weight_grams for pid,q in container.inventory.items())
+        if weight>container.capacity_grams: raise ValueError("initial storage contents exceed capacity")
+        self.containers[container.container_id]=container
+        self.emit("storage.container_created","container_placed",(container.owner_id,),
+                  {"container_id":container.container_id,"building_id":container.building_id,"capacity_grams":container.capacity_grams})
+        return container
+    def _container(self,container_id):
+        if container_id not in self.containers: raise ValueError(f"unknown storage container: {container_id}")
+        return self.containers[container_id]
+    def _check_container_access(self,container,person_id):
+        self._person(person_id)
+        allowed=(person_id==container.owner_id or container.access_level=="public" or
+                 (container.access_level=="restricted" and person_id in container.granted_person_ids))
+        if not allowed: raise ValueError("person does not have access to this container")
+    def container_weight_grams(self,container_id):
+        container=self._container(container_id)
+        return sum(q*self.products[pid].weight_grams for pid,q in container.inventory.items())
+    def set_container_access(self,owner_id,container_id,access_level):
+        container=self._container(container_id)
+        if container.owner_id!=owner_id: raise ValueError("only the container owner can change access")
+        if access_level not in ("public","private","restricted"): raise ValueError("invalid storage access level")
+        old=container.access_level; container.access_level=access_level
+        self.emit("storage.access_changed","container_access_decision",(owner_id,),{"container_id":container_id,"from":old,"to":access_level})
+    def grant_container_access(self,owner_id,container_id,person_id):
+        container=self._container(container_id)
+        if container.owner_id!=owner_id: raise ValueError("only the container owner can grant access")
+        self._person(person_id)
+        if person_id not in container.granted_person_ids: container.granted_person_ids.append(person_id)
+        self.emit("storage.access_granted","container_access_grant",(owner_id,person_id),{"container_id":container_id})
+    def revoke_container_access(self,owner_id,container_id,person_id):
+        container=self._container(container_id)
+        if container.owner_id!=owner_id: raise ValueError("only the container owner can revoke access")
+        if person_id in container.granted_person_ids: container.granted_person_ids.remove(person_id)
+        self.emit("storage.access_revoked","container_access_revocation",(owner_id,person_id),{"container_id":container_id})
+    def store_product(self,person_id,container_id,product_id,quantity=1):
+        person=self._person(person_id); container=self._container(container_id)
+        self._check_container_access(container,person_id)
+        if product_id not in self.products: raise ValueError("unknown product")
+        if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0: raise ValueError("storage quantity must be positive")
+        if person.inventory.get(product_id,0)<quantity: raise ValueError("person does not own enough of this product")
+        new_weight=self.container_weight_grams(container_id)+quantity*self.products[product_id].weight_grams
+        if new_weight>container.capacity_grams: raise ValueError("storage container capacity would be exceeded")
+        person.inventory[product_id]-=quantity
+        container.inventory[product_id]=container.inventory.get(product_id,0)+quantity
+        self.emit("storage.product_stored","personal_storage",(person_id,),{"container_id":container_id,"product_id":product_id,"quantity":quantity})
+        return container.inventory[product_id]
+    def take_product(self,person_id,container_id,product_id,quantity=1):
+        person=self._person(person_id); container=self._container(container_id)
+        self._check_container_access(container,person_id)
+        if product_id not in self.products: raise ValueError("unknown product")
+        if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0: raise ValueError("storage quantity must be positive")
+        if container.inventory.get(product_id,0)<quantity: raise ValueError("container does not hold enough of this product")
+        new_weight=self.inventory_weight_grams(person_id)+quantity*self.products[product_id].weight_grams
+        if new_weight>person.carry_capacity_grams: raise ValueError("person carry capacity would be exceeded")
+        container.inventory[product_id]-=quantity
+        person.inventory[product_id]=person.inventory.get(product_id,0)+quantity
+        self.emit("storage.product_retrieved","personal_storage",(person_id,),{"container_id":container_id,"product_id":product_id,"quantity":quantity})
+        return person.inventory[product_id]
     def inventory_weight_grams(self,person_id):
         person=self._person(person_id)
         return sum(quantity*self.products[product_id].weight_grams for product_id,quantity in person.inventory.items())
@@ -989,6 +1078,7 @@ class World:
         return {"schema_version":self.SCHEMA_VERSION,"clock":self.clock.isoformat(),
           "people":{k:asdict(v) for k,v in sorted(self.people.items())},
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
+          "containers":{k:asdict(v) for k,v in sorted(self.containers.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
           "products":{k:asdict(v) for k,v in sorted(self.products.items())},
           "businesses":{k:asdict(v) for k,v in sorted(self.businesses.items())},
@@ -1020,6 +1110,8 @@ class World:
             d["schema_version"]=10; d.setdefault("restock_orders",{}); d.setdefault("counters",{}).setdefault("restock_order",0)
         if d.get("schema_version")==10: d["schema_version"]=11
         if d.get("schema_version")==11: d["schema_version"]=12
+        if d.get("schema_version")==12:
+            d["schema_version"]=13; d.setdefault("containers",{})
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -1031,6 +1123,11 @@ class World:
         w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0)
         w._validate_references(); return w
     def _validate_references(self):
+        for container_id,container in self.containers.items():
+            if container_id!=container.container_id or container.building_id not in self.buildings or container.owner_id not in self.people: raise ValueError("invalid storage container location or owner")
+            if any(pid not in self.people for pid in container.granted_person_ids): raise ValueError("storage grant references unknown person")
+            if any(pid not in self.products for pid in container.inventory): raise ValueError("storage inventory references unknown product")
+            if sum(q*self.products[pid].weight_grams for pid,q in container.inventory.items())>container.capacity_grams: raise ValueError("storage inventory exceeds capacity")
         for pid,p in self.people.items():
             if any(product_id not in self.products for product_id in p.inventory): raise ValueError("person inventory references unknown product")
             if any(q<0 for q in p.inventory.values()): raise ValueError("negative person inventory")

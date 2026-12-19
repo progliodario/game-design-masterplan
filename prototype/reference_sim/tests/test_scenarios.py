@@ -53,6 +53,15 @@ class DistrictScenarioTests(unittest.TestCase):
         world.advance(17*60)
         self.assertEqual(world.businesses["business-market"].cash_cents,market_before-2500)
 
+    def test_demo_resident_can_store_and_retrieve_groceries_at_home(self):
+        world=build_demo_world()
+        world.sell_product("business-market","resident-marta","product-groceries",2)
+        world.store_product("resident-marta","container-marta-pantry","product-groceries")
+        self.assertEqual(world.people["resident-marta"].inventory["product-groceries"],1)
+        self.assertEqual(world.containers["container-marta-pantry"].inventory["product-groceries"],1)
+        world.take_product("resident-marta","container-marta-pantry","product-groceries")
+        self.assertEqual(world.people["resident-marta"].inventory["product-groceries"],2)
+
     def test_demo_residents_can_share_purchased_goods(self):
         world=build_demo_world()
         world.sell_product("business-market","resident-marta","product-groceries",2)

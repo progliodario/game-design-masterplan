@@ -14,7 +14,7 @@ People now have a configurable carrying capacity measured in grams. Product defi
 Legacy products default to zero grams until content authors provide a weight. The demo groceries and repair kits have explicit authored weights.
 
 ## Limits
-There is not yet a full equipment or storage system. Containers, backpacks, vehicle trunks, home storage, item condition, durability, volume, stack limits, encumbrance effects on movement, theft, dropping objects and multi-item barter are future work. Weight is a simple mass constraint, not a complete physical carrying model.
+There is not yet a full equipment or storage system. Backpacks, vehicle trunks, item condition, durability, volume, stack limits, encumbrance effects on movement, theft, dropping objects and multi-item barter are future work. Weight is a simple mass constraint, not a complete physical carrying model.
 
 ## Acceptance criteria
 - Overweight purchases fail without charging the customer or reducing store stock.
@@ -22,4 +22,4 @@ There is not yet a full equipment or storage system. Containers, backpacks, vehi
 - A transfer cannot exceed recipient capacity.
 - Missing source items cannot be transferred.
 - Inventory weight is derived from product quantity and unit weight.
-- Save/load preserves both inventory and carry capacity.
+- Save/load preserves personal inventory, carry capacity, storage containers and their access permissions.

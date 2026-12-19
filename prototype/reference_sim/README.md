@@ -11,7 +11,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 - Business service catalogues, prepaid bookings, FIFO queue dispatch, business/worker capacity limits, qualified worker assignment, material consumption, timed delivery, cancellation refunds and persistent service orders.
 - Skill-gated hiring and structured work-task lifecycle (offer, acceptance, preparation, active work, pause/resume, submission, approval, failure/cancellation, exactly-once payment and skill growth).
 - Directed relationship dimensions and causal event history.
-- Contextual object interactions with public/private/restricted access, ownership and granted permissions.
+- Contextual object interactions and persistent storage containers with public/private/restricted access, ownership and granted permissions.
 - JSON snapshot round-trip with schema and reference validation.
 - Route graph with mode-aware shortest-time pathfinding, player travel and persistent NPC journeys with arrival deadlines.
 - Regional weather states (temperature, rain/snow, wind and visibility) that alter travel times by transport mode.
@@ -20,7 +20,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**113 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50554964904).
+**124 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50554964904).
 
 ## Run tests
 ```bash
@@ -34,11 +34,11 @@ PYTHONPATH=src python run_demo.py
 ```
 
 ## Current limitations
-- In-memory simulation; JSON round-trip is not a production crash-safe save system. Schema v2-v6 snapshots are migrated to v7. Schema v7 snapshots are migrated to v8; schema v8 to v9; schema v9 to v10.
+- In-memory simulation; JSON round-trip is not a production crash-safe save system. Schema v2-v6 snapshots are migrated to v7; schema v7 to v8; schema v8 to v9; schema v9 to v10; schema v10 to v11; schema v11 to v12; schema v12 to v13.
 - NPC commute planning uses authored route minutes and fixed modes; there is no traffic, congestion, timetable service, dynamic closure, rerouting or full navigation. Cross-midnight arrival windows are not yet modeled. Weather forecasts can now schedule deterministic regional state changes on the simulation clock. A physical climate/front generator and seasonal forecast model remain future work.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Jobs not linked to a business still use synthetic employer accounts with a large test balance. Business-linked payroll uses actual business cash.
-- Supplier production, vehicle/route-based delivery simulation, partial shipments, item condition/durability, storage containers, credit, taxation, advanced service quality, dynamic demand and price elasticity are not implemented yet.
+- Supplier production, vehicle/route-based delivery simulation, partial shipments, item condition/durability, vehicle trunks and portable storage, credit, taxation, advanced service quality, dynamic demand and price elasticity are not implemented yet.
 - No UI, rendering, networking, engine integration or packaged game.
 
 This prototype validates data rules and exposes design gaps. It must not be mistaken for a playable vertical slice.

@@ -13,7 +13,7 @@ Purchases now add physical product quantities to the customer's personal invento
 Products without need effects can still be purchased and consumed as ordinary objects. The system uses need-relief values as prototype tuning data, not nutritional or medical claims.
 
 ## Persistence
-Personal inventory is stored on Person. Product need-relief data is stored in the product catalogue. Schema v12 persists product weights, personal inventory and carrying capacity; schema v10 and v11 snapshots migrate through v11 to v12. Load-time validation rejects unknown product IDs and negative inventory quantities.
+Personal inventory is stored on Person. Product need-relief data is stored in the product catalogue. Schema v12 persists product weights, personal inventory and carrying capacity; schema v13 adds persistent home storage containers. Schema v10 and v11 snapshots migrate through v11 and v12 to v13. Load-time validation rejects unknown product IDs and negative inventory quantities.
 
 ## Limits
 This is not yet a full item-instance or equipment system. It does not model item condition, durability, freshness, expiry, spoilage, cooking, recipes, packaging, weight, carrying capacity, container storage, equipment slots, theft/loss, or per-person inventory transfer. Need effects are simple deterministic values and do not model physiology or nutrition.

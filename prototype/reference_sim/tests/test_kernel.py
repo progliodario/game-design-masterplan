@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -684,5 +684,68 @@ class KernelTests(unittest.TestCase):
         data=self.world.snapshot(); data["schema_version"]=11
         restored=World.from_json(json.dumps(data))
         self.assertEqual(restored.people["npc-1"].carry_capacity_grams,20000)
+
+    def _storage_fixture(self,access="private",capacity=2000,initial=None):
+        self.world.add_building(Building("storage-home","Storage Flat","residential",capacity=2))
+        self.world.add_product(Product("storage-book","Book","media","copy",500,{},400))
+        self.world.people["npc-1"].inventory["storage-book"]=2
+        container=StorageContainer("closet-1","Hall closet","storage-home","npc-1",capacity,
+                                  inventory=initial or {},access_level=access)
+        self.world.add_storage_container(container)
+        return container
+    def test_owner_can_store_and_retrieve_personal_items(self):
+        container=self._storage_fixture()
+        self.world.store_product("npc-1","closet-1","storage-book",2)
+        self.assertEqual(self.world.people["npc-1"].inventory["storage-book"],0)
+        self.assertEqual(container.inventory["storage-book"],2)
+        self.world.take_product("npc-1","closet-1","storage-book")
+        self.assertEqual(self.world.people["npc-1"].inventory["storage-book"],1)
+        self.assertEqual(container.inventory["storage-book"],1)
+    def test_private_container_denies_other_people(self):
+        self._storage_fixture()
+        with self.assertRaises(ValueError): self.world.take_product("npc-2","closet-1","storage-book")
+    def test_restricted_container_grants_and_revokes_access(self):
+        container=self._storage_fixture("restricted",2000,{"storage-book":1})
+        with self.assertRaises(ValueError): self.world.take_product("npc-2","closet-1","storage-book")
+        self.world.grant_container_access("npc-1","closet-1","npc-2")
+        self.world.take_product("npc-2","closet-1","storage-book")
+        self.world.people["npc-2"].inventory["storage-book"]=0
+        container.inventory["storage-book"]=1
+        self.world.revoke_container_access("npc-1","closet-1","npc-2")
+        with self.assertRaises(ValueError): self.world.take_product("npc-2","closet-1","storage-book")
+    def test_public_container_allows_other_people(self):
+        self._storage_fixture("public",2000,{"storage-book":1})
+        self.world.take_product("npc-2","closet-1","storage-book")
+        self.assertEqual(self.world.people["npc-2"].inventory["storage-book"],1)
+    def test_storage_capacity_rejects_overweight_items_atomically(self):
+        container=self._storage_fixture(capacity=300)
+        with self.assertRaises(ValueError): self.world.store_product("npc-1","closet-1","storage-book")
+        self.assertEqual(self.world.people["npc-1"].inventory["storage-book"],2)
+        self.assertEqual(container.inventory,{})
+    def test_take_from_storage_respects_person_carry_capacity(self):
+        self._storage_fixture(capacity=2000,initial={"storage-book":1})
+        self.world.people["npc-1"].carry_capacity_grams=200
+        with self.assertRaises(ValueError): self.world.take_product("npc-1","closet-1","storage-book")
+        self.assertEqual(self.world.containers["closet-1"].inventory["storage-book"],1)
+    def test_only_owner_can_manage_container_access(self):
+        self._storage_fixture()
+        with self.assertRaises(ValueError): self.world.grant_container_access("npc-2","closet-1","npc-2")
+        with self.assertRaises(ValueError): self.world.set_container_access("npc-2","closet-1","public")
+    def test_container_inventory_and_permissions_survive_snapshot(self):
+        container=self._storage_fixture("restricted",2000)
+        self.world.grant_container_access("npc-1","closet-1","npc-2")
+        self.world.store_product("npc-1","closet-1","storage-book")
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.containers["closet-1"].inventory["storage-book"],1)
+        self.assertEqual(restored.containers["closet-1"].granted_person_ids,["npc-2"])
+        self.assertEqual(restored.container_weight_grams("closet-1"),400)
+    def test_storage_container_requires_valid_location_owner_and_capacity(self):
+        with self.assertRaises(ValueError): StorageContainer("bad","Bad","missing","npc-1",0)
+        with self.assertRaises(ValueError): self.world.add_storage_container(StorageContainer("bad","Bad","missing","npc-1",1000))
+    def test_storage_schema_v12_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=12
+        data.pop("containers",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.containers,{})
 
 if __name__=="__main__": unittest.main()
