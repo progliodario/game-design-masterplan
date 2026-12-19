@@ -9,7 +9,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 ## Current status / Stato attuale
 
 - **Vision / Visione:** initial direction captured from the creator's answers on 2026-12-19.
-- **Design maturity / Maturità:** extensive design baseline plus an engine-independent reference simulation prototype with 28 local tests. Not production-ready; no 3D vertical slice or engine decision yet.
+- **Design maturity / Maturità:** extensive design baseline plus an engine-independent reference simulation prototype. The expanded work-task test suite is being added to automated CI; no 3D vertical slice or engine decision yet. Not production-ready; no 3D vertical slice or engine decision yet.
 - **Game engine / Motore:** Unreal Engine 5.9 is the leading proposal, not yet locked. A benchmark prototype must validate Android and Windows performance.
 - **Primary platforms / Piattaforme principali:** Windows and Android.
 - **Mode / Modalità:** single-player first; multiplayer is a future possibility, not part of the initial release scope.
@@ -59,6 +59,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 39. [Work tasks and skill progression](docs/39_WORK_TASKS_AND_SKILL_PROGRESSION.md)
 40. [Business operations and local services](docs/40_BUSINESS_OPERATIONS_AND_LOCAL_SERVICES.md)
 41. [Simulation observability and debug tools](docs/41_SIMULATION_OBSERVABILITY_AND_DEBUG_TOOLS.md)
+42. [Work task lifecycle](docs/42_WORK_TASK_LIFECYCLE.md)
 
 ## Status vocabulary
 
@@ -83,13 +84,13 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 
 ## Executable reference prototype / Prototipo di simulazione eseguibile
 
-An engine-independent Python reference kernel is available in [prototype/reference_sim](prototype/reference_sim/README.md). It is a logic-validation tool only: it is not the playable game, does not select the engine and contains no graphics. Its current seven unit tests cover identity, time, event causality, directed relationships, transactions and snapshot export.
+An engine-independent Python reference kernel is available in [prototype/reference_sim](prototype/reference_sim/README.md). It is a logic-validation tool only: it is not the playable game, does not select the engine and contains no graphics. Its unit tests cover identity, time, event causality, directed relationships, transactions, persistence, route travel, access control and the work-task lifecycle.
 
 The reference kernel now includes a deterministic sample district scenario with residents, homes, workplaces, jobs, schedules and asymmetric social links. Run it and the test suite using the instructions in the prototype README.
 
 ## Current executable status
 
-The reference prototype now validates a data-level district with residents, homes, jobs, needs, schedules, access-controlled objects, route graph travel, asymmetric relationships, work income and JSON snapshot round-trips. The test suite has 28 local passing tests. This is not a packaged game and does not establish Windows/Android performance.
+The reference prototype now validates a data-level district with residents, homes, jobs, needs, schedules, access-controlled objects, route graph travel, asymmetric relationships, work income and JSON snapshot round-trips. The previous 28-test baseline passed locally. Six work-task lifecycle tests have since been added; their execution is pending automated CI verification. This is not a packaged game and does not establish Windows/Android performance.
 
 ## First implementation milestone
 
