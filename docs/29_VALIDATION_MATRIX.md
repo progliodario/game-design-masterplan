@@ -1,0 +1,106 @@
+# Validation Matrix / Matrice di validazione
+
+**Status:** PROPOSED — test coverage plan for the first playable slice.
+
+## 1. Test dimensions
+
+Every test report should identify:
+- build identifier and source revision;
+- platform and device/configuration;
+- graphics and simulation settings;
+- save schema version;
+- test seed and world clock;
+- steps to reproduce;
+- expected and actual result;
+- logs, screenshots or performance capture where appropriate;
+- severity and regression status.
+
+## 2. Functional matrix
+
+| Area | Smoke test | Integration test | Long-run test |
+|---|---|---|---|
+| Character | Create, move, save | Appearance + clothing + inventory | Repeated customization and reload |
+| World | Enter/exit district | Streaming + NPC continuity | Repeated region traversal |
+| Interiors | Enter room | Access + occupancy + audio | Repeated load/unload |
+| NPCs | Spawn named agent | Schedule + memory + relationship | Multi-day simulation |
+| Work | Start task | Task + wage + expense | Career progression and interruption |
+| Economy | Buy item | Ledger + inventory + save | Long-run balance stability |
+| Relationships | Start conversation | Memory + asymmetric bond | Evolving relationship graph |
+| Weather | Change state | Weather + travel + schedule | Seasonal/regional transitions |
+| Transport | Walk route | Mode + schedule + fare | Disruption and replanning |
+| Save/load | Save and reload | Multi-system transaction | Crash/low-storage recovery |
+
+## 3. Platform matrix
+
+### Windows
+- minimum planning tier;
+- recommended planning tier;
+- high planning tier;
+- target resolutions and scaling;
+- keyboard/mouse;
+- controller if included;
+- cold start, long session and save/load.
+
+### Android
+- POCO F7 high-capability reference;
+- minimum candidate device once selected;
+- one or more mid-tier devices;
+- touch and optional controller;
+- pause/resume, process termination and orientation/aspect handling;
+- thermal soak, memory and battery behaviour.
+
+A device is not supported merely because it installs. It must pass gameplay, persistence and sustained-performance tests.
+
+## 4. Performance reporting
+
+Record:
+- average FPS as a secondary indicator;
+- median, p95 and p99 frame time;
+- CPU and GPU frame time;
+- memory high-water mark;
+- load and streaming stalls;
+- storage footprint;
+- temperature and throttling on Android;
+- battery/power trends where measurable.
+
+For 60 fps, the nominal budget is 16.67 ms; for 30 fps, 33.33 ms. Report sustained results and worst spikes.
+
+## 5. Simulation integrity
+
+Required invariant checks:
+- no duplicate stable IDs;
+- no dangling references to deleted entities;
+- no impossible negative resource values unless explicitly allowed;
+- no duplicate financial transactions;
+- no NPC with invalid home/work references;
+- no relationship edge referencing a missing person;
+- no inaccessible critical destination without documented reason;
+- no time reversal except explicit rollback/load;
+- no event without valid cause metadata for event types that require it.
+
+## 6. Save compatibility
+
+Maintain a test corpus of representative saves:
+- fresh world;
+- populated district;
+- altered property;
+- changed NPC relationships;
+- active employment and transactions;
+- interrupted save;
+- older schema version.
+
+Run round-trip and migration tests for every schema change.
+
+## 7. Severity policy
+
+- **Blocker:** prevents launch, destroys saves or makes core loop impossible.
+- **Critical:** major system fails or persistent state corrupts.
+- **Major:** substantial feature unusable or frequent severe disruption.
+- **Minor:** limited defect with workaround.
+- **Cosmetic:** presentation-only issue.
+
+Release gates should prioritize blockers and critical defects; major defects require documented disposition.
+
+## 8. Acceptance
+
+A test area is verified only when repeatable evidence is recorded. “It worked once” is not a validation result. The test matrix must evolve with every new system and supported device.

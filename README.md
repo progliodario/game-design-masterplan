@@ -43,6 +43,10 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 23. [Transport, weather and environment](docs/23_TRANSPORT_WEATHER_AND_ENVIRONMENT.md)
 24. [UI, input and accessibility](docs/24_UI_INPUT_AND_ACCESSIBILITY.md)
 25. [Save data and world persistence](docs/25_SAVE_DATA_AND_WORLD_PERSISTENCE.md)
+26. [Interaction verb catalogue](docs/26_INTERACTION_VERB_CATALOGUE.md)
+27. [World regions and generation](docs/27_WORLD_REGIONS_AND_GENERATION.md)
+28. [Implementation backlog](docs/28_IMPLEMENTATION_BACKLOG.md)
+29. [Validation matrix](docs/29_VALIDATION_MATRIX.md)
 
 ## Status vocabulary
 
