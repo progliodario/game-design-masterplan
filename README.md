@@ -95,7 +95,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-The reference prototype now validates a data-level district with residents, homes, jobs, needs, access-controlled objects, route graph travel, arrival-aware NPC commutes, regional weather and scheduled weather transitions, weather-aware route costs, business inventory and commerce, opening hours, business-funded payroll, prepaid service bookings, qualified service work, material consumption, refunds, asymmetric relationships and JSON snapshot round-trips. **84 automated tests passed** in GitHub Actions, covering the reference systems and the demo district's cross-system service workflow ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50554215081)). This is not a packaged game and does not establish Windows/Android performance.
+The reference prototype now validates a data-level district with residents, homes, jobs, needs, access-controlled objects, route graph travel, arrival-aware NPC commutes, regional weather and scheduled weather transitions, weather-aware route costs, business inventory and commerce, opening hours, business-funded payroll, prepaid service bookings, FIFO dispatch, qualified service work, queue and worker capacity controls, material consumption, refunds, asymmetric relationships and JSON snapshot round-trips. **88 automated tests passed** in GitHub Actions, covering the reference systems and the demo district's cross-system service workflow ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50554370632)). This is not a packaged game and does not establish Windows/Android performance.
 
 ## First implementation milestone
 
