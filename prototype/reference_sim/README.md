@@ -18,7 +18,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**44 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes and weather-aware routing. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553033811).
+**47 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing and scheduled weather transitions. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50553204155).
 
 ## Run tests
 ```bash
