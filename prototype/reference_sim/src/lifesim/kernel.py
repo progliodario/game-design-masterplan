@@ -1116,6 +1116,7 @@ class World:
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
+        w.containers={k:StorageContainer(**v) for k,v in d.get("containers",{}).items()}
         w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
