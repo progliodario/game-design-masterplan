@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timezone
 from lifesim.scenarios import build_demo_world
 from lifesim import World
 
@@ -8,7 +9,7 @@ class DistrictScenarioTests(unittest.TestCase):
         self.assertEqual(len(world.people),3)
         self.assertEqual(len(world.buildings),4)
         self.assertEqual(len(world.jobs),2)
-        self.assertEqual(len(world.businesses),2)
+        self.assertEqual(len(world.businesses),3)
         self.assertEqual(len(world.products),2)
         world._validate_references()
     def test_demo_day_updates_schedules_and_work_income(self):
