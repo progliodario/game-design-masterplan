@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 import json
 import heapq
+import math
 
 NEEDS=("hunger","thirst","hygiene","energy","stress","social")
 
@@ -80,6 +81,7 @@ class RouteNode:
     node_id:str
     name:str
     node_type:str="waypoint"
+    region_id:str="default"
     def __post_init__(self):
         if not self.node_id.strip(): raise ValueError("route node ID is required")
 
@@ -95,6 +97,23 @@ class RouteEdge:
     def __post_init__(self):
         if not self.edge_id.strip() or self.distance_m<0 or self.travel_minutes<0 or not self.modes:
             raise ValueError("invalid route edge")
+
+@dataclass
+class WeatherState:
+    region_id:str
+    condition:str="clear"
+    temperature_c:float=18.0
+    precipitation_mm_per_hour:float=0.0
+    wind_kph:float=5.0
+    visibility_m:int=10000
+    updated_at:str=""
+    def __post_init__(self):
+        if not self.region_id.strip() or self.condition not in ("clear","cloudy","rain","snow","storm","fog"):
+            raise ValueError("invalid weather region or condition")
+        if not -80<=self.temperature_c<=60 or not 0<=self.precipitation_mm_per_hour<=200:
+            raise ValueError("weather temperature or precipitation outside supported range")
+        if not 0<=self.wind_kph<=300 or not 0<=self.visibility_m<=100000:
+            raise ValueError("weather wind or visibility outside supported range")
 
 @dataclass
 class WorkTask:
@@ -128,11 +147,11 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=4
+    SCHEMA_VERSION=5
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
         self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0
@@ -199,6 +218,37 @@ class World:
         if edge.start_id not in self.route_nodes or edge.end_id not in self.route_nodes: raise ValueError("route edge endpoint missing")
         self.route_edges[edge.edge_id]=edge
         self.emit("transport.edge_added","world_initialization",(),{"edge_id":edge.edge_id})
+    def set_weather(self,state):
+        if not isinstance(state,WeatherState): raise ValueError("weather state object required")
+        self.weather[state.region_id]=state
+        state.updated_at=self.clock.isoformat()
+        self.emit("environment.weather_changed","weather_system",(),{"region_id":state.region_id,
+            "condition":state.condition,"temperature_c":state.temperature_c,
+            "precipitation_mm_per_hour":state.precipitation_mm_per_hour,
+            "wind_kph":state.wind_kph,"visibility_m":state.visibility_m})
+        return state
+    def _weather_factor(self,edge,mode):
+        factors=[]
+        for node_id in (edge.start_id,edge.end_id):
+            weather=self.weather.get(self.route_nodes[node_id].region_id)
+            if weather is None: continue
+            factor={"clear":1.0,"cloudy":1.01,"rain":1.0,"snow":1.25,"storm":1.35,"fog":1.05}[weather.condition]
+            if weather.condition=="rain":
+                factor+=min(0.35,weather.precipitation_mm_per_hour*(0.012 if mode=="walk" else 0.022 if mode=="bike" else 0.008))
+            if weather.condition=="snow": factor+=min(0.35,weather.precipitation_mm_per_hour*0.025)
+            if weather.condition=="storm": factor+=min(0.25,weather.precipitation_mm_per_hour*0.01)
+            threshold=20 if mode in ("walk","bike") else 35
+            divisor=180 if mode=="bike" else 300 if mode=="walk" else 500
+            factor+=min(0.25,max(0.0,weather.wind_kph-threshold)/divisor)
+            if weather.visibility_m<500: factor+=0.30 if mode=="car" else 0.18 if mode=="bike" else 0.08
+            elif weather.visibility_m<2000: factor+=0.15 if mode=="car" else 0.10 if mode=="bike" else 0.04
+            if weather.temperature_c<=-5 or weather.temperature_c>=38:
+                factor+=0.05 if mode in ("walk","bike") else 0.02
+            factors.append(factor)
+        return max(factors,default=1.0)
+    def _effective_edge_minutes(self,edge,mode):
+        if edge.travel_minutes==0: return 0
+        return max(1,math.ceil(edge.travel_minutes*self._weather_factor(edge,mode)))
     def find_route(self,start_id,end_id,mode="walk"):
         if start_id not in self.route_nodes or end_id not in self.route_nodes: raise ValueError("unknown route endpoint")
         if start_id==end_id: return {"nodes":[start_id],"distance_m":0,"minutes":0}
@@ -213,7 +263,8 @@ class World:
             if cost!=best.get(node): continue
             if node==end_id: break
             for neighbour,edge in sorted(graph[node],key=lambda item:item[0]):
-                new_cost=cost+edge.travel_minutes
+                edge_minutes=self._effective_edge_minutes(edge,mode)
+                new_cost=cost+edge_minutes
                 if new_cost<best.get(neighbour,float("inf")):
                     best[neighbour]=new_cost; previous[neighbour]=(node,edge)
                     heapq.heappush(queue,(new_cost,neighbour,len(previous)))
@@ -482,6 +533,7 @@ class World:
           "people":{k:asdict(v) for k,v in sorted(self.people.items())},
           "buildings":{k:asdict(v) for k,v in sorted(self.buildings.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},
+          "weather":{k:asdict(v) for k,v in sorted(self.weather.items())},
           "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
@@ -493,11 +545,12 @@ class World:
         if d.get("schema_version")==2:
             d["schema_version"]=3; d["work_tasks"]={}; d.setdefault("counters",{})["work_task"]=0
         if d.get("schema_version")==3: d["schema_version"]=4
+        if d.get("schema_version")==4: d["schema_version"]=5
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
-        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
+        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}

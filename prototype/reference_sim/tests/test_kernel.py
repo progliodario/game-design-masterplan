@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -231,5 +231,36 @@ class KernelTests(unittest.TestCase):
         self.world.people["npc-1"].schedule=[{"arrival_time":"08:05","destination_id":"schedule-work","activity":"work"}]
         self.world.advance(5)
         self.assertEqual(self.world.clock.strftime("%H:%M"),"08:05")
+
+    def test_rain_increases_route_time_and_affects_modes_differently(self):
+        self.world.add_route_node(RouteNode("weather-a","A",region_id="wet"))
+        self.world.add_route_node(RouteNode("weather-b","B",region_id="wet"))
+        self.world.add_route_edge(RouteEdge("weather-road","weather-a","weather-b",1000,10,["walk","bike","car"]))
+        clear=self.world.find_route("weather-a","weather-b","walk")["minutes"]
+        self.world.set_weather(WeatherState("wet","rain",12,20,45,1200))
+        wet_walk=self.world.find_route("weather-a","weather-b","walk")["minutes"]
+        wet_bike=self.world.find_route("weather-a","weather-b","bike")["minutes"]
+        wet_car=self.world.find_route("weather-a","weather-b","car")["minutes"]
+        self.assertEqual(clear,10)
+        self.assertGreater(wet_walk,clear)
+        self.assertGreater(wet_bike,clear)
+        self.assertGreater(wet_car,clear)
+        self.assertGreaterEqual(wet_bike,wet_walk)
+    def test_snow_and_low_visibility_penalize_routes(self):
+        self.world.add_route_node(RouteNode("weather-a","A",region_id="alpine"))
+        self.world.add_route_node(RouteNode("weather-b","B",region_id="alpine"))
+        self.world.add_route_edge(RouteEdge("weather-trail","weather-a","weather-b",1000,10,["walk","bike","car"]))
+        baseline=self.world.find_route("weather-a","weather-b","car")["minutes"]
+        self.world.set_weather(WeatherState("alpine","snow",-8,5,50,300))
+        self.assertGreater(self.world.find_route("weather-a","weather-b","car")["minutes"],baseline)
+        self.assertGreater(self.world.find_route("weather-a","weather-b","bike")["minutes"],baseline)
+    def test_weather_survives_snapshot_round_trip(self):
+        self.world.set_weather(WeatherState("default","fog",4,0,20,400))
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.weather["default"].condition,"fog")
+        self.assertEqual(restored.weather["default"].visibility_m,400)
+    def test_invalid_weather_values_are_rejected(self):
+        with self.assertRaises(ValueError): WeatherState("bad","volcanic",20,0,0,1000)
+        with self.assertRaises(ValueError): WeatherState("bad","rain",20,500,0,1000)
 
 if __name__=="__main__": unittest.main()

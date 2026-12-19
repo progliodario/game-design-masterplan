@@ -12,6 +12,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 - Contextual object interactions with public/private/restricted access, ownership and granted permissions.
 - JSON snapshot round-trip with schema and reference validation.
 - Route graph with mode-aware shortest-time pathfinding, player travel and persistent NPC journeys with arrival deadlines.
+- Regional weather states (temperature, rain/snow, wind and visibility) that alter travel times by transport mode.
 - Deterministic sample district scenario.
 
 ## Test status
@@ -31,7 +32,7 @@ PYTHONPATH=src python run_demo.py
 
 ## Current limitations
 - In-memory simulation; JSON round-trip is not a production crash-safe save system. Schema v2 and v3 snapshots are migrated to v4.
-- NPC commute planning uses authored route minutes and fixed modes; there is no traffic, congestion, timetable service, dynamic closure, rerouting or full navigation. Cross-midnight arrival windows are not yet modeled.
+- NPC commute planning uses authored route minutes and fixed modes; there is no traffic, congestion, timetable service, dynamic closure, rerouting or full navigation. Cross-midnight arrival windows are not yet modeled. Weather is set through explicit regional updates; no autonomous climate forecast generator exists yet.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Employer accounts are synthetic prototype entities with a large test balance.
 - No UI, rendering, networking, engine integration or packaged game.
