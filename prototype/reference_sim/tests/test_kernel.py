@@ -177,4 +177,57 @@ class KernelTests(unittest.TestCase):
         migrated=World.from_json(json.dumps(old))
         self.assertEqual(migrated.work_tasks,{})
 
+    def _add_commute_route(self,minutes=2):
+        self.world.add_route_node(RouteNode("schedule-home","Home"))
+        self.world.add_route_node(RouteNode("schedule-work","Work"))
+        self.world.add_route_edge(RouteEdge("schedule-road","schedule-home","schedule-work",400,minutes,["walk"]))
+        self.world.people["npc-1"].location_id="schedule-home"
+    def test_arrival_schedule_starts_and_finishes_commute_at_correct_time(self):
+        self._add_commute_route(2)
+        self.world.people["npc-1"].schedule=[{"arrival_time":"08:05","destination_id":"schedule-work","activity":"work"}]
+        self.world.advance(3)
+        self.assertIsNotNone(self.world.people["npc-1"].active_journey)
+        self.assertEqual(self.world.people["npc-1"].location_id,"schedule-home")
+        self.world.advance(2)
+        self.assertEqual(self.world.people["npc-1"].location_id,"schedule-work")
+        self.assertIsNone(self.world.people["npc-1"].active_journey)
+        self.assertTrue(any(e.kind=="npc.schedule_action" and e.payload.get("arrived") for e in self.world.events))
+    def test_scheduled_arrival_starts_accepted_work_task(self):
+        self._add_commute_route(2)
+        self.world.add_job(Job("job-commute","Technician","Garage",1800))
+        self.world.hire("npc-1","job-commute")
+        task=self.world.create_work_task("npc-1","job-commute",60)
+        self.world.accept_work_task(task.task_id)
+        self.world.people["npc-1"].schedule=[{"arrival_time":"08:04","destination_id":"schedule-work","activity":"work","work_task_id":task.task_id}]
+        self.world.advance(4)
+        self.assertEqual(self.world.people["npc-1"].location_id,"schedule-work")
+        self.assertEqual(task.status,"in_progress")
+    def test_scheduled_arrival_without_route_is_recorded_as_missed(self):
+        self.world.add_route_node(RouteNode("schedule-destination","Destination"))
+        self.world.people["npc-1"].schedule=[{"arrival_time":"08:02","destination_id":"schedule-destination","activity":"visit"}]
+        self.world.advance(2)
+        missed=[e for e in self.world.events if e.kind=="npc.schedule_missed"]
+        self.assertEqual(len(missed),1)
+        self.assertEqual(missed[0].payload["reason"],"no_route_for_mode")
+    def test_scheduled_arrival_misses_departure_window(self):
+        self._add_commute_route(5)
+        self.world.people["npc-1"].schedule=[{"arrival_time":"08:05","destination_id":"schedule-work","activity":"work"}]
+        self.world.advance(5)
+        missed=[e for e in self.world.events if e.kind=="npc.schedule_missed"]
+        self.assertEqual(len(missed),1)
+        self.assertEqual(missed[0].payload["reason"],"departure_window_missed")
+    def test_active_journey_survives_snapshot_round_trip(self):
+        self._add_commute_route(5)
+        self.world.people["npc-1"].schedule=[{"arrival_time":"08:10","destination_id":"schedule-work","activity":"work"}]
+        self.world.advance(5)
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.people["npc-1"].active_journey["remaining_minutes"],5)
+        restored.advance(5)
+        self.assertEqual(restored.people["npc-1"].location_id,"schedule-work")
+    def test_scheduled_arrival_does_not_double_advance_world_clock(self):
+        self._add_commute_route(2)
+        self.world.people["npc-1"].schedule=[{"arrival_time":"08:05","destination_id":"schedule-work","activity":"work"}]
+        self.world.advance(5)
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:05")
+
 if __name__=="__main__": unittest.main()

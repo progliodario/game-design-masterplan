@@ -32,6 +32,7 @@ class Person:
     completed_schedule_keys:list[str]=field(default_factory=list)
     permissions:list[str]=field(default_factory=list)
     location_id:str|None=None
+    active_journey:dict[str,Any]|None=None
     def __post_init__(self):
         if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
         for key in NEEDS: self.needs.setdefault(key,0)
@@ -127,7 +128,7 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=3
+    SCHEMA_VERSION=4
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
@@ -371,14 +372,92 @@ class World:
         self._set_work_task_status(task,"cancelled",reason)
         return task
 
+    def _finish_scheduled_journey(self,p,journey):
+        p.location_id=journey["destination_id"]
+        p.active_journey=None
+        key=journey["schedule_key"]
+        if key not in p.completed_schedule_keys: p.completed_schedule_keys.append(key)
+        self.emit("transport.journey_completed","scheduled_commute",(p.person_id,),
+                  {"from":journey["origin_id"],"to":journey["destination_id"],"mode":journey["mode"],
+                   "minutes":journey["total_minutes"],"schedule_key":key,"arrival_at":self.clock.isoformat()})
+        self.emit("npc.schedule_action","scheduled_commitment",(p.person_id,),
+                  {"activity":journey["activity"],"time":self.clock.strftime("%H:%M"),
+                   "schedule_index":journey["schedule_index"],"location_id":p.location_id,"arrived":True})
+        task_id=journey.get("work_task_id")
+        if task_id:
+            task=self.work_tasks.get(task_id)
+            if task is None or task.person_id!=p.person_id:
+                self.emit("employment.scheduled_start_failed","missing_or_foreign_task",(p.person_id,),
+                          {"task_id":task_id,"schedule_key":key})
+            elif task.status in ("accepted","preparing"):
+                self.start_work_task(task_id)
+            else:
+                self.emit("employment.scheduled_start_failed","task_not_ready",(p.person_id,),
+                          {"task_id":task_id,"status":task.status,"schedule_key":key})
+    def _tick_scheduled_journeys(self):
+        for p in sorted(self.people.values(),key=lambda x:x.person_id):
+            journey=p.active_journey
+            if journey is None: continue
+            journey["remaining_minutes"]-=1
+            if journey["remaining_minutes"]<=0:
+                self._finish_scheduled_journey(p,journey)
+    def _miss_scheduled_arrival(self,p,item,index,key,reason):
+        if key in p.completed_schedule_keys: return
+        p.completed_schedule_keys.append(key)
+        self.emit("npc.schedule_missed","commute_or_schedule_failure",(p.person_id,),
+                  {"activity":item.get("activity","unspecified"),"schedule_index":index,
+                   "destination_id":item.get("destination_id"),"reason":reason,
+                   "arrival_time":item.get("arrival_time")})
+    def _begin_scheduled_journey(self,p,item,index,key,route):
+        journey={"schedule_key":key,"schedule_index":index,"origin_id":p.location_id,
+                 "destination_id":item["destination_id"],"mode":item.get("travel_mode","walk"),
+                 "total_minutes":route["minutes"],"remaining_minutes":route["minutes"],
+                 "activity":item.get("activity","commute"),"work_task_id":item.get("work_task_id")}
+        p.active_journey=journey
+        self.emit("transport.journey_started","scheduled_commute",(p.person_id,),
+                  {"from":p.location_id,"to":item["destination_id"],"mode":journey["mode"],
+                   "minutes":route["minutes"],"schedule_key":key})
+        if route["minutes"]==0: self._finish_scheduled_journey(p,journey)
     def run_due_schedule(self):
+        self._tick_scheduled_journeys()
         due=[]; now=self.clock.strftime("%H:%M"); day=self.clock.date().isoformat()
         for p in sorted(self.people.values(),key=lambda x:x.person_id):
             for i,item in enumerate(p.schedule):
                 key=f"{day}:{i}"
-                if item.get("time")==now and key not in p.completed_schedule_keys:
-                    p.completed_schedule_keys.append(key)
-                    due.append(self.emit("npc.schedule_action","scheduled_commitment",(p.person_id,),{"activity":item.get("activity","unspecified"),"time":now,"schedule_index":i}))
+                if key in p.completed_schedule_keys: continue
+                if item.get("arrival_time") is None:
+                    if item.get("time")==now:
+                        p.completed_schedule_keys.append(key)
+                        due.append(self.emit("npc.schedule_action","scheduled_commitment",(p.person_id,),
+                            {"activity":item.get("activity","unspecified"),"time":now,"schedule_index":i}))
+                    continue
+                arrival_text=item.get("arrival_time")
+                destination=item.get("destination_id")
+                if not isinstance(arrival_text,str) or not destination:
+                    if item.get("time")==now: self._miss_scheduled_arrival(p,item,i,key,"invalid_arrival_schedule")
+                    continue
+                try: arrival_clock=datetime.strptime(arrival_text,"%H:%M").time()
+                except ValueError:
+                    if item.get("time")==now: self._miss_scheduled_arrival(p,item,i,key,"invalid_arrival_time")
+                    continue
+                arrival_at=datetime.combine(self.clock.date(),arrival_clock,tzinfo=self.clock.tzinfo)
+                if self.clock>arrival_at:
+                    self._miss_scheduled_arrival(p,item,i,key,"arrival_deadline_passed")
+                    continue
+                if p.active_journey is not None:
+                    if self.clock>=arrival_at: self._miss_scheduled_arrival(p,item,i,key,"already_on_another_journey")
+                    continue
+                if p.location_id is None:
+                    if self.clock>=arrival_at: self._miss_scheduled_arrival(p,item,i,key,"person_has_no_location")
+                    continue
+                mode=item.get("travel_mode","walk")
+                try: route=self.find_route(p.location_id,destination,mode)
+                except ValueError:
+                    if self.clock>=arrival_at: self._miss_scheduled_arrival(p,item,i,key,"no_route_for_mode")
+                    continue
+                departure_at=arrival_at-timedelta(minutes=route["minutes"])
+                if self.clock==departure_at: self._begin_scheduled_journey(p,item,i,key,route)
+                elif self.clock>departure_at: self._miss_scheduled_arrival(p,item,i,key,"departure_window_missed")
         return due
     def _hourly_needs_update(self):
         for p in sorted(self.people.values(),key=lambda x:x.person_id):
@@ -413,6 +492,7 @@ class World:
         d=json.loads(source)
         if d.get("schema_version")==2:
             d["schema_version"]=3; d["work_tasks"]={}; d.setdefault("counters",{})["work_task"]=0
+        if d.get("schema_version")==3: d["schema_version"]=4
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -437,6 +517,11 @@ class World:
             if any(pid not in self.people or self.people[pid].job_id!=jid for pid in j.active_workers): raise ValueError(f"invalid worker: {jid}")
         for p in self.people.values():
             if p.location_id and p.location_id not in self.route_nodes: raise ValueError("dangling person location")
+            if p.active_journey:
+                j=p.active_journey
+                if j.get("origin_id") not in self.route_nodes or j.get("destination_id") not in self.route_nodes: raise ValueError("dangling active journey endpoint")
+                if j.get("remaining_minutes",0)<=0 or j.get("total_minutes",0)<=0: raise ValueError("invalid active journey progress")
+                if j.get("work_task_id") and (j["work_task_id"] not in self.work_tasks or self.work_tasks[j["work_task_id"]].person_id!=p.person_id): raise ValueError("invalid journey work task")
         for edge in self.route_edges.values():
             if edge.start_id not in self.route_nodes or edge.end_id not in self.route_nodes: raise ValueError("dangling route edge")
         for target in self.interactables.values():
