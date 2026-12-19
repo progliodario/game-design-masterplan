@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -541,5 +541,64 @@ class KernelTests(unittest.TestCase):
         self.world.advance_service_order(first.order_id,60)
         next_order=self.world.assign_next_service_order("service-shop")
         self.assertEqual(next_order.order_id,second.order_id)
+
+    def test_auto_restock_places_paid_order_when_stock_reaches_threshold(self):
+        business=self._market_business(stock=5,cash=10000)
+        self.world.set_reorder_policy("market-1","product-bread",3,8,100,30)
+        self.world.sell_product("market-1","npc-2","product-bread",2)
+        self.assertEqual(business.inventory["product-bread"],3)
+        self.assertEqual(business.cash_cents,10000)
+        self.assertEqual(self.world.treasury_cents,500)
+        self.assertEqual(len(self.world.restock_orders),1)
+        order=next(iter(self.world.restock_orders.values()))
+        self.assertEqual(order.status,"in_transit")
+        self.assertEqual(order.quantity,5)
+    def test_auto_restock_delivery_occurs_at_exact_simulated_time(self):
+        business=self._market_business(stock=5,cash=10000)
+        self.world.set_reorder_policy("market-1","product-bread",3,8,100,30)
+        self.world.sell_product("market-1","npc-2","product-bread",2)
+        self.world.advance(29); self.assertEqual(business.inventory["product-bread"],3)
+        self.world.advance(1); self.assertEqual(business.inventory["product-bread"],8)
+        self.assertEqual(next(iter(self.world.restock_orders.values())).status,"delivered")
+    def test_auto_restock_does_not_duplicate_in_transit_orders(self):
+        self._market_business(stock=5,cash=10000)
+        self.world.set_reorder_policy("market-1","product-bread",3,8,100,30)
+        self.world.sell_product("market-1","npc-2","product-bread",2)
+        self.world.sell_product("market-1","npc-2","product-bread",1)
+        self.assertEqual(len(self.world.restock_orders),1)
+    def test_auto_restock_insufficient_funds_does_not_create_order(self):
+        business=self._market_business(stock=5,cash=100)
+        self.world.set_reorder_policy("market-1","product-bread",3,8,200,30)
+        self.world.sell_product("market-1","npc-2","product-bread",2)
+        self.assertEqual(business.inventory["product-bread"],3)
+        self.assertEqual(len(self.world.restock_orders),0)
+        self.assertTrue(any(e.kind=="business.auto_restock_failed" for e in self.world.events))
+    def test_auto_restock_uses_business_supplier_account(self):
+        buyer=self._market_business(stock=5,cash=10000)
+        supplier=Business("supplier-2","Bread Wholesale","wholesale",cash_cents=1000)
+        self.world.add_business(supplier)
+        self.world.set_reorder_policy("market-1","product-bread",3,8,100,30,"business:supplier-2")
+        self.world.sell_product("market-1","npc-2","product-bread",2)
+        self.assertEqual(buyer.cash_cents,9500); self.assertEqual(supplier.cash_cents,1500)
+    def test_in_transit_restock_survives_snapshot_and_delivers(self):
+        business=self._market_business(stock=5,cash=10000)
+        self.world.set_reorder_policy("market-1","product-bread",3,8,100,30)
+        self.world.sell_product("market-1","npc-2","product-bread",2)
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(len(restored.restock_orders),1)
+        restored.advance(30)
+        self.assertEqual(restored.businesses["market-1"].inventory["product-bread"],8)
+        self.assertEqual(next(iter(restored.restock_orders.values())).status,"delivered")
+    def test_reorder_policy_rejects_invalid_values_and_unknown_supplier(self):
+        self._market_business()
+        with self.assertRaises(ValueError): self.world.set_reorder_policy("market-1","product-bread",5,3,100,10)
+        with self.assertRaises(ValueError): self.world.set_reorder_policy("market-1","product-bread",1,5,0,10)
+        with self.assertRaises(ValueError): self.world.set_reorder_policy("market-1","product-bread",1,5,100,10,"business:missing")
+    def test_restock_schema_v9_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=9
+        data.pop("restock_orders",None); data["counters"].pop("restock_order",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.restock_orders,{})
+        self.assertEqual(restored._restock_order_counter,0)
 
 if __name__=="__main__": unittest.main()

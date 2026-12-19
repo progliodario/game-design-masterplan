@@ -93,6 +93,7 @@ class Business:
     service_prices:dict[str,int]=field(default_factory=dict)
     service_capacity:int=1
     service_queue_capacity:int=20
+    reorder_policies:dict[str,dict[str,Any]]=field(default_factory=dict)
     def __post_init__(self):
         if not self.business_id.strip() or not self.name.strip() or not self.sector.strip() or self.cash_cents<0:
             raise ValueError("invalid business identity or capital")
@@ -235,6 +236,27 @@ class WorkTask:
         if self.status not in ("offered","accepted","preparing","in_progress","paused","submitted","completed","failed","cancelled"):
             raise ValueError("invalid work task status")
 
+@dataclass
+class RestockOrder:
+    order_id:str
+    business_id:str
+    product_id:str
+    quantity:int
+    unit_cost_cents:int
+    supplier_account:str
+    ordered_at:str
+    delivery_at:str
+    status:str="in_transit"
+    payment_transaction_id:str|None=None
+    def __post_init__(self):
+        if not self.order_id.strip() or not self.business_id.strip() or not self.product_id.strip() or not self.supplier_account.strip():
+            raise ValueError("restock order identifiers are required")
+        if self.quantity<=0 or self.unit_cost_cents<=0 or self.status not in ("in_transit","delivered","cancelled"):
+            raise ValueError("invalid restock order quantity, cost or status")
+        ordered=datetime.fromisoformat(self.ordered_at); delivery=datetime.fromisoformat(self.delivery_at)
+        if ordered.tzinfo is None or delivery.tzinfo is None or delivery<=ordered:
+            raise ValueError("restock order requires a future timezone-aware delivery")
+
 @dataclass(frozen=True)
 class Transaction:
     transaction_id:str
@@ -245,14 +267,14 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=9
+    SCHEMA_VERSION=10
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
-        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0
+        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0
     def _person(self,pid):
         if pid not in self.people: raise ValueError(f"unknown person: {pid}")
         return self.people[pid]
@@ -462,6 +484,49 @@ class World:
         business=self._business(business_id)
         if business.owner_id!=owner_id: raise ValueError("only the registered owner can withdraw through this action")
         return self.transfer(f"business:{business_id}",owner_id,amount_cents,f"owner-withdrawal:{business_id}")
+    def set_reorder_policy(self,business_id,product_id,reorder_point,target_stock,unit_cost_cents,delivery_minutes,supplier_account="treasury"):
+        business=self._business(business_id)
+        if product_id not in self.products: raise ValueError("unknown reorder product")
+        if not all(isinstance(x,int) and not isinstance(x,bool) for x in (reorder_point,target_stock,unit_cost_cents,delivery_minutes)):
+            raise ValueError("reorder policy values must be integers")
+        if reorder_point<0 or target_stock<=reorder_point or unit_cost_cents<=0 or delivery_minutes<=0:
+            raise ValueError("invalid reorder threshold, target, unit cost or delivery time")
+        self._account_balance(supplier_account)
+        business.reorder_policies[product_id]={"reorder_point":reorder_point,"target_stock":target_stock,
+            "unit_cost_cents":unit_cost_cents,"delivery_minutes":delivery_minutes,"supplier_account":supplier_account}
+        self.emit("business.reorder_policy_changed","inventory_policy_update",(),{"business_id":business_id,"product_id":product_id,"reorder_point":reorder_point,"target_stock":target_stock,"delivery_minutes":delivery_minutes})
+    def _maybe_auto_restock(self,business,product_id):
+        policy=business.reorder_policies.get(product_id)
+        if not policy or business.status!="active": return None
+        stock=business.inventory.get(product_id,0)
+        if stock>policy["reorder_point"]: return None
+        if any(x.business_id==business.business_id and x.product_id==product_id and x.status=="in_transit" for x in self.restock_orders.values()):
+            return None
+        quantity=policy["target_stock"]-stock
+        if quantity<=0: return None
+        total=quantity*policy["unit_cost_cents"]
+        if business.cash_cents<total:
+            self.emit("business.auto_restock_failed","insufficient_restock_capital",(),{"business_id":business.business_id,"product_id":product_id,"required_cents":total,"available_cents":business.cash_cents})
+            return None
+        tx=self.transfer(f"business:{business.business_id}",policy["supplier_account"],total,f"automatic-restock:{business.business_id}:{product_id}")
+        self._restock_order_counter+=1
+        order=RestockOrder(f"restock-{self._restock_order_counter:06d}",business.business_id,product_id,quantity,
+            policy["unit_cost_cents"],policy["supplier_account"],self.clock.isoformat(),
+            (self.clock+timedelta(minutes=policy["delivery_minutes"])).isoformat(),
+            payment_transaction_id=tx.transaction_id)
+        self.restock_orders[order.order_id]=order
+        self.emit("business.restock_order_placed","automatic_inventory_replenishment",(),{"order_id":order.order_id,"business_id":business.business_id,"product_id":product_id,"quantity":quantity,"delivery_at":order.delivery_at,"transaction_id":tx.transaction_id})
+        return order
+    def _process_restock_deliveries(self):
+        delivered=[]
+        for order in sorted(self.restock_orders.values(),key=lambda x:(x.delivery_at,x.order_id)):
+            if order.status!="in_transit" or datetime.fromisoformat(order.delivery_at)>self.clock: continue
+            business=self._business(order.business_id)
+            business.inventory[order.product_id]=business.inventory.get(order.product_id,0)+order.quantity
+            order.status="delivered"
+            self.emit("business.restock_delivered","supplier_delivery",(),{"order_id":order.order_id,"business_id":order.business_id,"product_id":order.product_id,"quantity":order.quantity})
+            delivered.append(order)
+        return delivered
     def restock_business(self,business_id,product_id,quantity,unit_cost_cents,supplier_account="treasury"):
         business=self._business(business_id)
         if business.status!="active": raise ValueError("business is not active")
@@ -484,6 +549,7 @@ class World:
         tx=self.transfer(customer_id,f"business:{business_id}",total,f"retail-sale:{business_id}:{product_id}:{quantity}")
         business.inventory[product_id]=available-quantity
         self.emit("business.sale_completed","customer_purchase",(customer_id,),{"business_id":business_id,"product_id":product_id,"quantity":quantity,"total_cents":total,"transaction_id":tx.transaction_id})
+        self._maybe_auto_restock(business,product_id)
         return tx
     def set_business_status(self,business_id,status,reason="owner_or_management_decision"):
         business=self._business(business_id)
@@ -872,6 +938,7 @@ class World:
         for _ in range(minutes):
             self.clock+=timedelta(minutes=1)
             self._process_weather_forecasts()
+            self._process_restock_deliveries()
             if self.clock.minute==0: self._hourly_needs_update()
             if self.clock.hour==0 and self.clock.minute==0: self.settle_business_day()
             self.run_due_schedule()
@@ -885,13 +952,14 @@ class World:
           "businesses":{k:asdict(v) for k,v in sorted(self.businesses.items())},
           "services":{k:asdict(v) for k,v in sorted(self.services.items())},
           "service_orders":{k:asdict(v) for k,v in sorted(self.service_orders.items())},
+          "restock_orders":{k:asdict(v) for k,v in sorted(self.restock_orders.items())},
           "treasury_cents":self.treasury_cents,"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},
           "weather":{k:asdict(v) for k,v in sorted(self.weather.items())},
           "weather_forecasts":[asdict(v) for v in self.weather_forecasts],
           "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
-          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter,"service_order":self._service_order_counter}}
+          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter,"service_order":self._service_order_counter,"restock_order":self._restock_order_counter}}
     def to_json(self): return json.dumps(self.snapshot(),ensure_ascii=False,sort_keys=True,indent=2)
     @classmethod
     def from_json(cls,source):
@@ -906,15 +974,17 @@ class World:
         if d.get("schema_version")==7:
             d["schema_version"]=8; d.setdefault("services",{}); d.setdefault("service_orders",{}); d.setdefault("counters",{}).setdefault("service_order",0)
         if d.get("schema_version")==8: d["schema_version"]=9
+        if d.get("schema_version")==9:
+            d["schema_version"]=10; d.setdefault("restock_orders",{}); d.setdefault("counters",{}).setdefault("restock_order",0)
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
         w.buildings={k:Building(**v) for k,v in d.get("buildings",{}).items()}
-        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
+        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
-        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0)
+        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0)
         w._validate_references(); return w
     def _validate_references(self):
         for pid,p in self.people.items():
@@ -934,6 +1004,9 @@ class World:
             if business_id!=business.business_id or (business.owner_id and business.owner_id not in self.people): raise ValueError("invalid business owner or identity")
             if any(pid not in self.products for pid in business.inventory) or any(pid not in self.products for pid in business.prices): raise ValueError("business references unknown product")
             if any(sid not in self.services for sid in business.service_prices): raise ValueError("business references unknown service")
+            for product_id,policy in business.reorder_policies.items():
+                if product_id not in self.products or policy.get("target_stock",0)<=policy.get("reorder_point",-1) or policy.get("unit_cost_cents",0)<=0 or policy.get("delivery_minutes",0)<=0: raise ValueError("invalid business reorder policy")
+                self._account_balance(policy.get("supplier_account",""))
             if any(q<0 for q in business.inventory.values()) or any(v<=0 for v in business.prices.values()): raise ValueError("invalid business stock or price")
         for p in self.people.values():
             if p.location_id and p.location_id not in self.route_nodes: raise ValueError("dangling person location")
@@ -963,6 +1036,9 @@ class World:
             if order.refund_transaction_id and not any(tx.transaction_id==order.refund_transaction_id for tx in self.transactions): raise ValueError("missing service refund")
             if order.status=="completed" and (not order.assigned_worker_id or order.elapsed_minutes!=self.services[order.service_id].duration_minutes): raise ValueError("completed service order is incomplete")
             if order.status=="cancelled" and not order.refund_transaction_id: raise ValueError("cancelled service order has no refund")
+        for order_id,order in self.restock_orders.items():
+            if order_id!=order.order_id or order.business_id not in self.businesses or order.product_id not in self.products: raise ValueError("invalid restock order reference")
+            if not order.payment_transaction_id or not any(tx.transaction_id==order.payment_transaction_id for tx in self.transactions): raise ValueError("restock order has no payment record")
         for tx in self.transactions:
             self._account_balance(tx.payer_id); self._account_balance(tx.payee_id)
         for task_id,task in self.work_tasks.items():
