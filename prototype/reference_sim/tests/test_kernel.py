@@ -975,6 +975,7 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(restored.appliances,{})
 
     def _household_fixture(self):
+        self.world.add_person(Person("npc-3","Casey",money_cents=1000))
         self.world.add_building(Building("shared-home","Shared Home","residential",capacity=3))
         return self.world.create_household("house-1","Shared household","shared-home",["npc-1","npc-2"],"npc-1")
     def test_create_household_assigns_members_to_residence(self):
