@@ -7,7 +7,7 @@
 
 A local run of the reference simulation test suite completed successfully:
 
-- **23 tests passed**
+- **28 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
 
@@ -21,7 +21,7 @@ Coverage includes:
 - home capacity, reassignment and occupancy consistency;
 - qualification-gated hiring and wage payment;
 - snapshot round-trip and schema/reference rejection;
-- contextual public/private interactions and explicit permissions;
+- contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;
 - sample district population and cross-system scenario continuity.
 
 ## 2. Reproduction
@@ -32,7 +32,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The expected result is 23 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
+The expected result is 28 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
 
 ## 3. What this does not verify
 

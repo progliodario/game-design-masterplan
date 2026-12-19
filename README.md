@@ -56,6 +56,9 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 36. [Reference prototype test report](docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md)
 37. [Route graph and travel simulation](docs/37_ROUTE_GRAPH_AND_TRAVEL_SIMULATION.md)
 38. [District scenario implementation](docs/38_DISTRICT_SCENARIO_IMPLEMENTATION.md)
+39. [Work tasks and skill progression](docs/39_WORK_TASKS_AND_SKILL_PROGRESSION.md)
+40. [Business operations and local services](docs/40_BUSINESS_OPERATIONS_AND_LOCAL_SERVICES.md)
+41. [Simulation observability and debug tools](docs/41_SIMULATION_OBSERVABILITY_AND_DEBUG_TOOLS.md)
 
 ## Status vocabulary
 
