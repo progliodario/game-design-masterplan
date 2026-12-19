@@ -13,6 +13,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 - Directed relationship dimensions and causal event history.
 - Contextual object interactions and persistent storage containers with public/private/restricted access, ownership and granted permissions.
 - JSON snapshot round-trip with schema and reference validation.
+- Atomic file-based manual save slots, SHA-256 integrity checks, previous-generation backup recovery and rotating autosaves.
 - Route graph with mode-aware shortest-time pathfinding, player travel and persistent NPC journeys with arrival deadlines.
 - Regional weather states (temperature, rain/snow, wind and visibility) that alter travel times by transport mode.
 - Scheduled regional weather transitions applied on the simulation clock and persisted across saves.
@@ -20,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**171 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50556279741).
+**183 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50556434485).
 
 ## Run tests
 ```bash
@@ -34,7 +35,7 @@ PYTHONPATH=src python run_demo.py
 ```
 
 ## Current limitations
-- In-memory simulation; JSON round-trip is not a production crash-safe save system. Schema v2-v6 snapshots are migrated to v7; schema v7 to v8; schema v8 to v9; schema v9 to v10; schema v10 to v11; schema v11 to v12; schema v12 to v13; schema v13 to v14; schema v14 to v15.
+- SaveStore uses atomic file replacement, checksum validation, one previous-generation backup and rotating local autosaves. It is not yet integrated with an engine UI, cloud sync, encryption or multi-process locking. Schema v2-v6 snapshots are migrated to v7; schema v7 to v8; schema v8 to v9; schema v9 to v10; schema v10 to v11; schema v11 to v12; schema v12 to v13; schema v13 to v14; schema v14 to v15.
 - NPC commute planning uses authored route minutes and fixed modes; there is no traffic, congestion, timetable service, dynamic closure, rerouting or full navigation. Cross-midnight arrival windows are not yet modeled. Weather forecasts can now schedule deterministic regional state changes on the simulation clock. A physical climate/front generator and seasonal forecast model remain future work.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Jobs not linked to a business still use synthetic employer accounts with a large test balance. Business-linked payroll uses actual business cash.
