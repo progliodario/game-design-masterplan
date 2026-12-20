@@ -36,13 +36,13 @@ La repository contiene un masterplan di design esteso e un prototipo di simulazi
 All'ultima verifica documentata:
 - branch remoto unico: main;
 - nessuna PR aperta;
-- test di riferimento: **377** (327 kernel, 28 save-store, 22 scenari);
-- Ubuntu: 377 superati;
-- Windows: 376 superati e 1 skip intenzionale per il test che richiede due nomi file distinti con sola differenza di maiuscole/minuscole;
+- test di riferimento: **378** (327 kernel, 29 save-store, 22 scenari);
+- Ubuntu: 378 superati;
+- Windows: 377 superati e 1 skip intenzionale per il test che richiede due nomi file distinti con sola differenza di maiuscole/minuscole;
 - Compatibilità verificata: CPython 3.11, 3.12, 3.13, 3.14 e 3.15 su Ubuntu e Windows (10 job completati con successo). Python 3.10 è stato rimosso perché ha raggiunto EOL il 2026-10-01.
 - Ogni job esegue compilazione, integrity check, suite completa da 373 test e smoke test dello scenario deterministico; Windows ha uno skip intenzionale per il test che richiede due file con sola differenza di maiuscole/minuscole.
-- Ultima evidenza CI: [GitHub Actions #213](https://github.com/progliodario/game-design-masterplan/actions/runs/50573356950), SUCCESS, commit `bfb8ee4ed0c526ac2d073c146f96ed372b667511`.
-- Ultima analisi CodeQL: [GitHub Actions #22](https://github.com/progliodario/game-design-masterplan/actions/runs/50573356875), SUCCESS su Python e GitHub Actions. Un esito success indica che l’analisi è terminata e i risultati sono stati caricati; non equivale a dichiarare che non esistano alert o che siano stati tutti triagiati.
+- Ultima evidenza CI: [GitHub Actions #216](https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191), SUCCESS, commit `373d13e4afc10e19d3b7c97b304679536fdc1339`.
+- Ultima analisi CodeQL: [GitHub Actions #25](https://github.com/progliodario/game-design-masterplan/actions/runs/50573780208), SUCCESS su Python e GitHub Actions. Un esito success indica che l’analisi è terminata e i risultati sono stati caricati; non equivale a dichiarare che non esistano alert o che siano stati tutti triagiati.
 - Per qualsiasi commit successivo, verificare sempre il run sullo SHA esatto corrente prima di dichiararlo VERIFIED.
 
 Questi numeri sono un **baseline storico verificato**, non una garanzia sullo stato corrente: controllare sempre la CI dopo ogni nuova modifica e usare il risultato più recente completato.
@@ -129,9 +129,9 @@ A fourth new fault-injection regression terminates a subprocess immediately afte
 
 ## Latest exact-SHA handoff
 
-The current verified implementation commit is `bfb8ee4ed0c526ac2d073c146f96ed372b667511`. CI run #213 and CodeQL run #22 both completed successfully on that exact SHA. CI: 377 Ubuntu passes; 376 Windows passes and one intentional filesystem-specific skip. The 28 SaveStore tests include fault injection at four failure points. The engine remains OPEN; Unreal Engine 5.9 remains PROPOSED only. Keep the remaining concurrency and platform durability work separate from claims about production crash safety.
+The current verified implementation commit is `373d13e4afc10e19d3b7c97b304679536fdc1339`. CI run #216 and CodeQL run #25 both completed successfully on that exact SHA. CI: 378 Ubuntu passes; 377 Windows passes and one intentional filesystem-specific skip. The 29 SaveStore tests include four fault-injection boundaries and cross-process writer serialization. The engine remains OPEN; Unreal Engine 5.9 remains PROPOSED only. Keep the remaining concurrency and platform durability work separate from claims about production crash safety.
 
 
 ## Cross-process SaveStore writer policy
 
-SaveStore now serializes save, autosave, load, list and delete operations across processes using a persistent `.save-store.lock` file and native OS advisory locks (`fcntl.flock` on POSIX; `msvcrt.locking` on Windows). The OS releases the lock when a process exits; the lock file remains intentionally. A regression launches two overlapping subprocess writers and asserts sequential generation advancement plus a valid previous-generation backup. The expanded suite contains 378 tests (327 kernel, 29 save-store, 22 scenario); this additional test awaits exact-SHA CI. Network filesystems that do not honor advisory locks are not qualified. Safe stale-temp reclamation remains deferred until ownership can be distinguished.
+SaveStore now serializes save, autosave, load, list and delete operations across processes using a persistent `.save-store.lock` file and native OS advisory locks (`fcntl.flock` on POSIX; `msvcrt.locking` on Windows). The OS releases the lock when a process exits; the lock file remains intentionally. A regression launches two overlapping subprocess writers and asserts sequential generation advancement plus a valid previous-generation backup. The expanded suite contains 378 tests (327 kernel, 29 save-store, 22 scenario); this test passed in CI #216 on the exact SHA. Network filesystems that do not honor advisory locks are not qualified. Safe stale-temp reclamation remains deferred until ownership can be distinguished.

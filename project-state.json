@@ -44,14 +44,14 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 213,
-      "run_id": 50573356950,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50573356950",
-      "evidence_commit": "bfb8ee4ed0c526ac2d073c146f96ed372b667511",
+      "run_number": 216,
+      "run_id": 50573780191,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191",
+      "evidence_commit": "373d13e4afc10e19d3b7c97b304679536fdc1339",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)"
     },
-    "note": "The current suite inventory is 378 tests (327 kernel, 29 save-store, 22 scenario). The latest verified baseline before the cross-process writer test is run #213 on bfb8ee4ed0c526ac2d073c146f96ed372b667511 (377 Ubuntu passes; 376 Windows passes and one intentional skip). The new concurrent-process writer regression is pending exact-SHA CI.",
+    "note": "Verified: run #216 passed all 10 CI jobs on 373d13e4afc10e19d3b7c97b304679536fdc1339. Ubuntu 378/378; Windows 377 passed plus one intentional case-filesystem skip. The 29 SaveStore tests include ENOSPC before replacement, abrupt process termination before and after replacement, post-replacement directory-fsync failure and concurrent-process writer serialization. CodeQL run #25 completed successfully on the same commit for Python and GitHub Actions; alert triage was not independently reviewed. This is software fault injection, not physical power-loss qualification.",
     "tested_python_versions": [
       "3.11",
       "3.12",
