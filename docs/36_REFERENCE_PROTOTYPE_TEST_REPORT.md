@@ -143,7 +143,7 @@ Three regressions verify that social retellings preserve a stable root event and
 
 ## Prior exact-SHA verification baseline — NPC contestation and rumour lineage
 
-CI run [#302](https://github.com/progliodario/game-design-masterplan/actions/runs/50633138685) passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on `bb9ad5fb7a43cd7e6eef3f5ae90ac5fea36f8065`. The 459 reference tests passed on Ubuntu; Windows passed 458 with one intentional case-insensitive filesystem skip. The separate 11-test content-manifest suite and repository-integrity checks also passed. CodeQL run [#111](https://github.com/progliodario/game-design-masterplan/actions/runs/50633138645) is still running on the same SHA.
+CI run [#302](https://github.com/progliodario/game-design-masterplan/actions/runs/50633138685) passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on `bb9ad5fb7a43cd7e6eef3f5ae90ac5fea36f8065`. The 459 reference tests passed on Ubuntu; Windows passed 458 with one intentional case-insensitive filesystem skip. The separate 11-test content-manifest suite and repository-integrity checks also passed. CodeQL run [#111](https://github.com/progliodario/game-design-masterplan/actions/runs/50633138645) subsequently completed successfully on the same SHA. The later baseline CI #304 and CodeQL #113 also passed on ef512eebc673e243f980c014b4d90157cb787d99, before the current retelling-variant increment.
 
 
 ## Sender-authored NPC retelling variants
