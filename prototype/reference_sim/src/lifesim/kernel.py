@@ -340,6 +340,10 @@ class Job:
                 or any(not isinstance(pid,str) or not pid.strip() for pid in self.active_workers)
                 or len(set(self.active_workers))!=len(self.active_workers)):
             raise ValueError("active job workers must be unique person IDs")
+        if (not isinstance(self.active_workers,list)
+                or any(not isinstance(pid,str) or not pid.strip() for pid in self.active_workers)
+                or len(set(self.active_workers))!=len(self.active_workers)):
+            raise ValueError("active job workers must be unique person IDs")
 
 @dataclass
 class Product:
