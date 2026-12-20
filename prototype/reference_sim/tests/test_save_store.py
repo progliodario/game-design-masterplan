@@ -7,9 +7,11 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from lifesim import World, SaveStore, SaveIntegrityError, Person, RouteNode, TransitLine
+from lifesim.save_store import _acquire_windows_lock
 
 
 def make_world():
@@ -229,6 +231,36 @@ store.save_slot("manual-1", world)
             Path(self.temp.name, "manual-1.json.bak")
         )
         self.assertEqual(backup_envelope["generation"], 2)
+
+        # Windows LK_LOCK stops after ten one-second attempts. Exercise the
+        # production retry helper beyond that boundary without a slow test.
+        attempts = 0
+
+        def contend_then_acquire(fd, mode, byte_count):
+            nonlocal attempts
+            self.assertEqual(mode, 1)
+            self.assertEqual(byte_count, 1)
+            attempts += 1
+            if attempts <= 12:
+                raise OSError(errno.EACCES, "simulated lock contention")
+
+        lock_path = Path(self.temp.name, "retry-lock.fixture")
+        fake_msvcrt = SimpleNamespace(LK_NBLCK=1, locking=contend_then_acquire)
+        with lock_path.open("a+b") as lock_file:
+            with patch("lifesim.save_store.time.sleep") as sleep:
+                _acquire_windows_lock(lock_file, fake_msvcrt)
+        self.assertEqual(attempts, 13)
+        self.assertEqual(sleep.call_count, 12)
+
+        def invalid_descriptor(fd, mode, byte_count):
+            raise OSError(errno.EBADF, "simulated invalid descriptor")
+
+        with lock_path.open("a+b") as lock_file:
+            with self.assertRaises(OSError) as raised:
+                _acquire_windows_lock(
+                    lock_file, SimpleNamespace(LK_NBLCK=1, locking=invalid_descriptor)
+                )
+        self.assertEqual(raised.exception.errno, errno.EBADF)
 
     def test_abrupt_process_exit_after_replace_keeps_new_save_and_previous_backup(self):
         original_world = make_world()

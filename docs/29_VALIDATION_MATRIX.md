@@ -375,3 +375,15 @@ The normative design contract is [document 75](75_NPC_EVIDENCE_INDEPENDENCE_AND_
 | Existing save is loaded | No schema migration or persisted cache is required |
 
 The traversal is iterative and memoized only within one read request. This section validates implementation robustness, not independence, confidence or truth.
+
+
+## 25. Windows SaveStore lock contention
+
+| Condition | Required result |
+|---|---|
+| Windows advisory byte lock returns `EACCES` because another process owns it | Retry with a short delay; do not fail after the CRT `LK_LOCK` ten-attempt window |
+| Lock acquisition succeeds after more than ten contention responses | Enter the critical section exactly once and release the same byte in `finally` |
+| Lock acquisition returns an unrelated error such as `EBADF` | Propagate immediately; do not retry or disguise the failure |
+| POSIX writer lock is acquired | Preserve existing blocking `flock(LOCK_EX)` behavior |
+
+The regression injects twelve `EACCES` responses then success and separately checks immediate propagation of `EBADF`. The Windows path uses `LK_NBLCK`; it retries only the documented contention errno. This does not claim network-filesystem support.

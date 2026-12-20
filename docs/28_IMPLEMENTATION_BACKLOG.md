@@ -218,3 +218,8 @@ Added [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md) as a p
 ### 10.23 Iterative NPC evidence-graph traversal — reference hardening
 
 Replaced recursive source-root resolution in `SimulationBridge.read_memories` with iterative depth-first traversal and a per-read memo table. Deep inference/contestation chains no longer depend on Python's recursion limit; shared evidence subgraphs are resolved once per read. Existing ordered root deduplication, separate hypothesis/counter roots, and fail-closed unknown/malformed/dangling/cycle behavior are retained. Added a 1,100-edge inference-chain regression. This is a read-path robustness/performance change only: no epistemic semantics, public DTO fields, event payloads, persistence or snapshot schema changed.
+
+
+### 10.24 Windows SaveStore lock contention beyond the CRT retry ceiling
+
+The Windows SaveStore path no longer uses `msvcrt.LK_LOCK`, whose documented ten one-second attempts can fail while a legitimate long-running writer still owns the lock. It now uses `LK_NBLCK` with 50 ms retries for `EACCES` only; unrelated errors propagate immediately. A deterministic regression exercises twelve contention responses followed by acquisition and confirms invalid-descriptor errors are not swallowed. POSIX `flock` behavior, save format, lock scope and persistence schema are unchanged. Network filesystems and Android durability remain unqualified.

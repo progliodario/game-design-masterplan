@@ -117,3 +117,8 @@ The share_memory command can carry a structured paraphrase, summary or uncertain
 ## Bounded multi-recipient NPC memory propagation (reference v1.12)
 
 The tenth idempotent host command, `share_memory_many`, fans one owned event out to two through eight distinct co-located recipients. Every target is prevalidated before delivery; each recipient receives its own communication event and memory reference, while all branches preserve the same root source and copied retelling history. Later relays keep distinct immediate lineage, making convergent branches traceable without treating them as independent roots. The operation is bounded and retry-safe; it does not infer corroboration, belief, confidence or truth. See the [bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).
+
+
+## Windows SaveStore lock contention
+
+The Windows advisory-lock path retries `EACCES` from non-blocking `msvcrt.LK_NBLCK` at 50 ms intervals instead of relying on `LK_LOCK`'s fixed ten-attempt ceiling. Other errors propagate. The regression injects twelve contention responses before success, with no ten-second test delay. See [save-slot recovery design](../../docs/56_SAVE_SLOTS_AUTOSAVE_AND_RECOVERY.md).

@@ -169,3 +169,8 @@ CI [#405](https://github.com/progliodario/game-design-masterplan/actions/runs/50
 ## Final exact-SHA verification — current inventory
 
 CI [#406](https://github.com/progliodario/game-design-masterplan/actions/runs/50654560978) completed successfully on `c469b1d5eaa222c1c03f80384372c6a9f3780c2f`: all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs passed. The full suite ran 470 tests on Ubuntu; Windows passed 469 with one intentional case-insensitive filesystem skip. CodeQL [#215](https://github.com/progliodario/game-design-masterplan/actions/runs/50654560921) completed successfully for Python and GitHub Actions on the same exact SHA. Workflow completion does not assert that the CodeQL alerts view is empty or that findings have been triaged.
+
+
+## Windows SaveStore lock acquisition hardening
+
+The Windows path now retries documented `EACCES` contention from `msvcrt.LK_NBLCK` at 50 ms intervals rather than using `LK_LOCK`, which gives up after ten one-second attempts. A deterministic regression verifies acquisition after twelve simulated conflicts and immediate propagation of an unrelated `EBADF`. The existing cross-process serialization regression remains in place. Save format, snapshot schema and POSIX locking are unchanged. Exact-SHA CI/CodeQL verification is pending for this change.

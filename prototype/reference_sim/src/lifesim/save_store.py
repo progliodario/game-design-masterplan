@@ -1,6 +1,7 @@
 """Atomic, checksummed save slots with backup recovery and rotating autosaves."""
 from __future__ import annotations
 
+import errno
 import hashlib
 import hmac
 import json
@@ -8,11 +9,30 @@ import os
 import re
 import shutil
 import tempfile
+import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .kernel import World
+
+
+def _acquire_windows_lock(lock_file, msvcrt) -> None:
+    """Wait for Windows advisory-lock contention without a fixed retry limit.
+
+    ``msvcrt.LK_LOCK`` gives up after ten one-second attempts. Use its
+    non-blocking mode and retry only the documented lock-contention errno;
+    unrelated descriptor/argument errors must still fail immediately.
+    """
+    while True:
+        lock_file.seek(0)
+        try:
+            msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+            return
+        except OSError as exc:
+            if exc.errno != errno.EACCES:
+                raise
+            time.sleep(0.05)
 
 
 class SaveIntegrityError(ValueError):
@@ -43,8 +63,7 @@ class SaveStore:
                 if lock_file.tell() == 0:
                     lock_file.write(b"\\0")
                     lock_file.flush()
-                lock_file.seek(0)
-                msvcrt.locking(lock_file.fileno(), msvcrt.LK_LOCK, 1)
+                _acquire_windows_lock(lock_file, msvcrt)
                 try:
                     yield
                 finally:

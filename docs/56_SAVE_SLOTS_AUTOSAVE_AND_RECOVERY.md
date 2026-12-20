@@ -120,3 +120,10 @@ An additional subprocess regression now terminates the writer after atomic repla
 ## Cross-process writer coordination
 
 SaveStore operations now serialize across processes through a persistent `.save-store.lock` file and native advisory locking (`fcntl.flock` on POSIX, `msvcrt.locking` on Windows). Save, autosave, load, list and delete use the same exclusive lock. The operating system releases the lock when a writer exits, including abnormal process termination; the lock file remains and is ignored by slot discovery. The regression test launches two writers that deliberately overlap while reading the same generation and verifies that the final generation advances twice and the backup is valid. Network filesystems and storage providers that do not honor these advisory-lock semantics are not qualified.
+
+
+## Windows advisory-lock wait semantics
+
+The Windows writer lock now uses `msvcrt.LK_NBLCK` in a bounded-interval retry loop. Python documents that `LK_LOCK` retries only ten times at one-second intervals before raising; Microsoft documents `EACCES` as the lock-violation errno for a non-blocking attempt. The helper retries only `EACCES` at 50 ms intervals and immediately propagates unrelated errors such as an invalid descriptor. This aligns the Windows wait behavior with the blocking POSIX `flock(LOCK_EX)` path without imposing a fixed ten-second acquisition ceiling. The lock is still released in the existing `finally` block.
+
+A deterministic regression simulates twelve consecutive contention responses followed by acquisition, then confirms a non-contention descriptor error is not swallowed. This tests the retry policy without adding a slow ten-second sleep to every Windows CI run. It does not qualify network filesystems or establish Android storage guarantees. References: [Python `msvcrt.locking`](https://docs.python.org/3/library/msvcrt.html#msvcrt.locking), [Microsoft `_locking`](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/locking?view=msvc-170).
