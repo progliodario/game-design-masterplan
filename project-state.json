@@ -52,33 +52,33 @@
     }
   },
   "verified_reference_tests": {
-    "total": 479,
+    "total": 480,
     "modules": {
       "kernel": 417,
-      "save-store": 40,
+      "save-store": 41,
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 478,
+      "passed": 479,
       "skipped": 0
     },
     "windows": {
-      "passed": 477,
+      "passed": 478,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 423,
-      "run_id": 50659576900,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50659576900",
-      "evidence_commit": "da6adb94bd06a919cb1a6110dba99112974b8cbd",
+      "run_number": 438,
+      "run_id": 50669117031,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50669117031",
+      "evidence_commit": "96c1b18845840eafcd435851de0d5c1e137ffde2",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 478
+      "test_total": 479
     },
-    "note": "The current source inventory is 479 tests (417 kernel/bridge, 40 SaveStore, 22 scenarios). The latest completed exact-SHA CI baseline remains #424 on a12d5969ae796914e0c198bd9eeef7928b224bc3 with 478 tests (Ubuntu 478 passed; Windows 477 passed plus one intentional filesystem-case skip); CodeQL #233 completed Python and Actions analysis on the same SHA. The latest source change adds an exact-pattern orphan-temp regression for the hidden temporary file created while atomically publishing .autosave-rotation.json. This journal temp is now reclaimed under the existing lock without matching similarly named or malformed unrelated files. The 479-test source inventory is awaiting exact-SHA CI and CodeQL verification. Process-interruption and targeted ENOSPC tests do not qualify physical power loss or network filesystems."
+    "note": "The current source inventory is 480 tests (417 kernel/bridge, 41 SaveStore, 22 scenarios). The latest completed exact-SHA baseline is CI #438 and CodeQL #247 on 96c1b18845840eafcd435851de0d5c1e137ffde2: CI completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs, with 479 tests passing on Ubuntu and 478 passing plus one intentional filesystem-case skip on Windows; both CodeQL analyses succeeded. The next change upgrades new autosave rotation journals to version 2 with per-file SHA-256 digests, validates all staged copies during preflight before mutating live paths, and retains read compatibility for version-1 journals. One focused regression corrupts a staged file after journal publication and proves that recovery fails closed without changing the current live target. The 480-test source inventory is awaiting exact-SHA CI and CodeQL verification. Process interruption and targeted ENOSPC tests do not qualify physical power loss or network filesystems."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -114,7 +114,8 @@
     "Iterative, request-local memoized NPC evidence source-root traversal, with deep-chain regression coverage and unchanged persistence schema",
     "Windows SaveStore advisory-lock acquisition retries documented EACCES contention with LK_NBLCK at 50 ms intervals; unrelated descriptor errors propagate immediately",
     "Journaled autosave rotation recovery: preserve and fsync all existing autosave primary/backup files before mutation; recover the previous complete set under the shared lock after process termination; rollback is idempotent when recovery itself is interrupted.",
-    "Narrowly matched orphan cleanup for interrupted autosave journal publication temp files; regression proves exact hidden-name matching and preserves malformed/similarly named unrelated files."
+    "Narrowly matched orphan cleanup for interrupted autosave journal publication temp files; regression proves exact hidden-name matching and preserves malformed/similarly named unrelated files.",
+    "Version-2 autosave rotation journals record per-staged-file SHA-256 digests; recovery preflights every digest before mutation and remains backward-compatible with version-1 journals. Corrupted staged-copy regression proves fail-closed behaviour."
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -189,23 +190,23 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 423,
-        "run_id": 50659576900,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50659576900",
-        "evidence_commit": "da6adb94bd06a919cb1a6110dba99112974b8cbd",
+        "run_number": 438,
+        "run_id": 50669117031,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50669117031",
+        "evidence_commit": "96c1b18845840eafcd435851de0d5c1e137ffde2",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 478
+        "test_total": 479
       },
       "latest_attempt": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 423,
-        "run_id": 50659576900,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50659576900",
-        "evidence_commit": "da6adb94bd06a919cb1a6110dba99112974b8cbd",
+        "run_number": 438,
+        "run_id": 50669117031,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50669117031",
+        "evidence_commit": "96c1b18845840eafcd435851de0d5c1e137ffde2",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 478,
+        "test_total": 479,
         "status": "completed_success"
       }
     },
@@ -232,20 +233,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 232,
-        "run_id": 50659576792,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50659576792",
-        "evidence_commit": "da6adb94bd06a919cb1a6110dba99112974b8cbd",
+        "run_number": 247,
+        "run_id": 50669117037,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50669117037",
+        "evidence_commit": "96c1b18845840eafcd435851de0d5c1e137ffde2",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 232,
-        "run_id": 50659576792,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50659576792",
-        "evidence_commit": "da6adb94bd06a919cb1a6110dba99112974b8cbd",
+        "run_number": 247,
+        "run_id": 50669117037,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50669117037",
+        "evidence_commit": "96c1b18845840eafcd435851de0d5c1e137ffde2",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
