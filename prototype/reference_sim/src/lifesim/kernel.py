@@ -827,7 +827,7 @@ class World:
             if stop_id==person.location_id: continue
             try: access_route=self.find_route(person.location_id,stop_id,"walk")
             except ValueError: continue
-            if access_route["minutes"]<=0: continue
+            if access_route["minutes"]<=0 or destination_id in access_route["nodes"]: continue
             access_arrival=self.clock+timedelta(minutes=access_route["minutes"])
             access_state=(stop_id,None,0)
             candidate=(access_arrival,0)
