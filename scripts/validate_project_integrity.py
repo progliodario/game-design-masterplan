@@ -117,7 +117,7 @@ def main() -> None:
     if "NEW_CHAT_PROMPT.md" not in continuation:
         fail("CONTINUATION.md must point new chats to the reusable prompt")
     prompt_lower = new_chat_prompt.casefold()
-    required_prompt_terms = ("continuation.md", "agents.md", "project-state.json", "docs/06_decision_log.md", "main", "proposed", "approved", "sha", "chat history", "github actions")
+    required_prompt_terms = ("continuation.md", "agents.md", "project-state.json", "docs/06_decision_log.md", "main", "proposed", "approved", "sha", "cronologia della chat", "github actions")
     if any(term not in prompt_lower for term in required_prompt_terms):
         fail("NEW_CHAT_PROMPT.md is missing an evergreen repository, decision-state or verification instruction")
     if ("chat history" not in continuation.lower() and "conversazioni precedenti" not in continuation.lower()) or "direttamente su main" not in continuation.lower():
