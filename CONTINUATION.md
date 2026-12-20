@@ -36,8 +36,8 @@ La repository contiene un masterplan di design esteso e un prototipo di simulazi
 All'ultima verifica documentata:
 - branch remoto unico: main;
 - nessuna PR aperta;
-- test di riferimento: **378** (327 kernel, 29 save-store, 22 scenari);
-- Ubuntu: 378 superati;
+- inventario test corrente: **380** (327 kernel, 31 save-store, 22 scenari);
+- Ultimo baseline verificato: Ubuntu 378 superati; i due nuovi test di cleanup attendono la CI sullo SHA corrente;
 - Windows: 377 superati e 1 skip intenzionale per il test che richiede due nomi file distinti con sola differenza di maiuscole/minuscole;
 - Compatibilità verificata: CPython 3.11, 3.12, 3.13, 3.14 e 3.15 su Ubuntu e Windows (10 job completati con successo). Python 3.10 è stato rimosso perché ha raggiunto EOL il 2026-10-01.
 - Ogni job esegue compilazione, integrity check, suite completa da 373 test e smoke test dello scenario deterministico; Windows ha uno skip intenzionale per il test che richiede due file con sola differenza di maiuscole/minuscole.
@@ -114,12 +114,12 @@ Su Windows PowerShell, per la suite:
 
 ## Latest engineering continuation note
 
-The reference SaveStore now requests POSIX directory-entry durability after `os.replace`. Run #213 verified 377 tests on Ubuntu and 376 plus one intentional skip on Windows across CPython 3.11–3.15. Fault injection covers ENOSPC before replacement, process exit before replacement, process exit after replacement but before directory fsync, and a directory-fsync error after replacement. This does not establish physical power-loss safety. Remaining persistence work: multi-process writer policy/locking, safe stale-temp reclamation, Windows/Android qualification and player-facing slot UI.
+The reference SaveStore now requests POSIX directory-entry durability after `os.replace`. Run #213 verified 377 tests on Ubuntu and 376 plus one intentional skip on Windows across CPython 3.11–3.15. Fault injection covers ENOSPC before replacement, process exit before replacement, process exit after replacement but before directory fsync, and a directory-fsync error after replacement. This does not establish physical power-loss safety. Remaining persistence work: network-filesystem semantics, Windows/Android storage qualification and player-facing slot UI.
 
 
 ## SaveStore fault-injection continuation
 
-The SaveStore suite now includes deterministic ENOSPC injection during temporary-file fsync (old primary preserved, temp removed), abrupt subprocess exit after file fsync but before atomic replacement (old primary remains valid; orphan temp is ignored), and directory-fsync failure after `os.replace` (caller receives the I/O error while the new primary is already committed and loadable). Automatic orphan-temp deletion is deliberately deferred until concurrent-writer ownership can be distinguished safely. These tests are software fault injection, not physical power-loss qualification. Next persistence gates: define multi-process writer policy, test interleaving, implement safe stale-temp reclamation only after locking/ownership semantics, then qualify Windows/Android storage behavior.
+The SaveStore suite now includes deterministic ENOSPC injection during temporary-file fsync (old primary preserved, temp removed), abrupt subprocess exit after file fsync but before atomic replacement (old primary remains valid; orphan temp is ignored), and directory-fsync failure after `os.replace` (caller receives the I/O error while the new primary is already committed and loadable). Automatic orphan-temp deletion was subsequently implemented after cross-process locking: cleanup now matches only SaveStore-generated primary and backup temp names while holding the same exclusive lock. New tests preserve unrelated/malformed temp files and cover automatic cleanup on save. These tests are software fault injection, not physical power-loss qualification. Remaining gates are network-filesystem semantics, Windows/Android storage qualification and player-facing slot UI.
 
 
 ## Additional SaveStore interruption boundary
@@ -134,4 +134,11 @@ The current verified implementation commit is `373d13e4afc10e19d3b7c97b304679536
 
 ## Cross-process SaveStore writer policy
 
-SaveStore now serializes save, autosave, load, list and delete operations across processes using a persistent `.save-store.lock` file and native OS advisory locks (`fcntl.flock` on POSIX; `msvcrt.locking` on Windows). The OS releases the lock when a process exits; the lock file remains intentionally. A regression launches two overlapping subprocess writers and asserts sequential generation advancement plus a valid previous-generation backup. The expanded suite contains 378 tests (327 kernel, 29 save-store, 22 scenario); this test passed in CI #216 on the exact SHA. Network filesystems that do not honor advisory locks are not qualified. Safe stale-temp reclamation remains deferred until ownership can be distinguished.
+SaveStore now serializes save, autosave, load, list and delete operations across processes using a persistent `.save-store.lock` file and native OS advisory locks (`fcntl.flock` on POSIX; `msvcrt.locking` on Windows). The OS releases the lock when a process exits; the lock file remains intentionally. A regression launches two overlapping subprocess writers and asserts sequential generation advancement plus a valid previous-generation backup. The expanded suite then contained 378 tests (327 kernel, 29 save-store, 22 scenario); this passed in CI #216 on the exact SHA. Network filesystems that do not honor advisory locks are not qualified. Safe stale-temp reclamation has since been implemented under the same lock, with two new tests awaiting exact-SHA CI.
+
+
+## Locked orphan-temp reclamation — current continuation
+
+The SaveStore now exposes `cleanup_orphaned_temps()` and automatically invokes the same cleanup before each save/autosave. It acquires the existing cross-process exclusive lock, removes only (a) primary-write temps matching `.<slot>.<8-character-token>.tmp` and (b) interrupted backup copies matching `<slot>.json.bak.tmp`, skips symlinks, and leaves unrelated or malformed `.tmp` files untouched. No age heuristic is needed for cooperating processes because an active writer holds the lock for the entire write. This is not safe against external writers that bypass SaveStore and is not qualified on network filesystems.
+
+The current suite inventory is 380 tests (327 kernel, 31 save-store, 22 scenario). The last verified baseline is still CI #216 / CodeQL #25 on `373d13e4afc10e19d3b7c97b304679536fdc1339` with 378 tests; the two new cleanup tests must not be called VERIFIED until CI and CodeQL complete on the exact current `main` SHA. The engine remains OPEN and Unreal Engine 5.9 remains PROPOSED only.
