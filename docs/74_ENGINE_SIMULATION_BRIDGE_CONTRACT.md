@@ -68,7 +68,7 @@ The v1.2 reference façade exposes five allowlisted gameplay commands and detach
 
 - No Unreal/Godot selection, engine project, plugin, C++ binding or packaged build.
 - No player controller, camera, physics, animation, audio, UI or renderer integration.
-- No arbitrary domain mutation API: only the five allowlisted reference commands are exposed, and the kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
+- No arbitrary domain mutation API: only the six allowlisted reference commands are exposed, and the kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
 - No new time-scale, pause, autosave or creative gameplay decision.
 - No Windows/Android performance, memory, thermal or compatibility claim.
 - No claim that the playable vertical slice or production engine-to-simulation integration is complete.
@@ -153,3 +153,8 @@ This read model is intended for future host diagnostics and developer inspection
 ## 19. Event-backed NPC memory read model — reference v1.5
 
 `read_memories(person_id, limit=64)` returns up to 256 most recent event references already associated with that person by the kernel's existing event emission path. Records contain event sequence, identity, timestamp, kind, cause, participants and a detached payload. The adapter labels provenance as `participant_event` only. It does not claim that participation means perception or understanding, and it does not invent confidence, emotional salience or decay. `confidence` is therefore null and `retention` is `event_log_lifetime` until a separately designed knowledge model is implemented. Unknown persons, malformed limits and dangling event references are rejected. Reads are locked, read-only and detached; no schema migration is required.
+
+
+## 20. Explicit in-person memory communication — reference v1.6
+
+The allowlisted host command `share_memory` accepts a source event ID and a recipient person ID. The kernel requires two distinct people at the same non-null location, an event that exists in the authoritative log and is already present in the sender's memory references. The initial implementation deliberately supports only `in_person`; phone/online transfer and inferred rumours are not silently simulated. A successful transfer emits `npc.memory_shared` with sender/recipient, channel and a detached copy of the source event's causal metadata and payload. The new event is attached to both participants' event-backed memory references. The memory read model labels this event's provenance `communication`, while ordinary participant events remain `participant_event`. Confidence is still null: successful transfer does not prove that the recipient agrees with, believes or correctly interprets the information. Stable command IDs make retries idempotent, including after snapshot restore. No snapshot schema change is required.

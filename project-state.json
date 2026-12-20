@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.5 event-backed NPC memory evidence read model and v1.3 persistence; not the final game and contains no 3D presentation",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.6 explicit NPC memory communication and v1.5 event-backed memory evidence read model, plus v1.3 persistence; not the final game and contains no 3D presentation",
     "platforms": [
       "Windows",
       "Android"
@@ -26,27 +26,28 @@
     "paid_dependencies_require_owner_approval": true,
     "engine_simulation_bridge": {
       "contract_version": 1,
-      "api_revision": 4,
-      "status": "Reference façade v1.5 exposes five validated commands, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; production engine adapter remains incomplete",
+      "api_revision": 5,
+      "status": "Reference façade v1.6 exposes six validated commands, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; production engine adapter remains incomplete",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
         "bounded causal-event paging",
         "detached JSON-compatible snapshot",
-        "validated idempotent commands: interact, travel, social_interaction, purchase_product, consume_product",
+        "validated idempotent commands: interact, travel, social_interaction, share_memory, purchase_product, consume_product",
         "compact person read model",
         "bounded nearby people/interactable pages with stable cursors and access-aware interaction options",
         "kernel-owned persistence port: save/load/list/delete/autosave via SaveStore, with restored command idempotency",
-        "bounded event-backed NPC memory evidence read model with explicit participant-event provenance"
+        "bounded event-backed NPC memory evidence read model with explicit participant-event provenance",
+        "explicit in-person NPC memory communication with detached source-event evidence and communication provenance"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": false
     }
   },
   "verified_reference_tests": {
-    "total": 442,
+    "total": 444,
     "modules": {
-      "kernel": 389,
+      "kernel": 391,
       "save-store": 31,
       "scenario": 22
     },
@@ -70,7 +71,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 442
     },
-    "note": "Verified source baseline: CI run #267 and CodeQL run #76 both succeeded on exact SHA 5412d4ab5e9e9d7f0ba88cbacfc92ad217758a5c with 442 tests (389 kernel, 31 SaveStore, 22 scenarios). Ubuntu passed 442; Windows passed 441 with one intentional case-insensitive filesystem skip. CodeQL completion is not alert triage.",
+    "note": "Last verified source baseline: CI run #267 and CodeQL run #76 succeeded on exact SHA 5412d4ab5e9e9d7f0ba88cbacfc92ad217758a5c with 442 tests (389 kernel, 31 SaveStore, 22 scenarios). Current inventory is 444 tests (391 kernel, 31 SaveStore, 22 scenarios); the v1.6 explicit NPC memory communication increment awaits exact-SHA CI and CodeQL. CodeQL completion is not alert triage.",
     "tested_python_versions": [
       "3.11",
       "3.12",
@@ -98,7 +99,8 @@
     "NPC personal-activity interruption with causal reason/timing, no premature completion effects and need-driven replanning through the existing activity planner",
     "Read-only explain_autonomous_activity decision trace shared by the planner, exposing ordered candidates, deterministic selection and blocker/unavailable reasons without mutating simulation state",
     "SimulationBridge v1.4 read_activity_plan locked detached read model for the kernel's deterministic explainable NPC activity selection",
-    "Event-backed NPC memory evidence read model with detached causal metadata; no invented observation, confidence or decay"
+    "Event-backed NPC memory evidence read model with detached causal metadata; no invented observation, confidence or decay",
+    "SimulationBridge v1.6 explicit in-person NPC memory communication command with causal source-event evidence, communication provenance and idempotent retries"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -111,7 +113,7 @@
   ],
   "next_priorities": [
     "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.",
-    "Add bounded, provenance-aware NPC memory and knowledge primitives with explicit observation/communication/inference sources, confidence and long-run retention tests; then connect planning to those facts without omniscience.",
+    "Extend provenance-aware NPC knowledge to supported phone/online channels and explicit inference/rumour records, with no omniscience, calibrated confidence and long-run retention tests; then connect planning to those facts without omniscience.",
     "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
     "Prepare content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.",
     "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."
@@ -173,13 +175,13 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 259,
-        "run_id": 50624835490,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50624835490",
-        "evidence_commit": "0e4ad345b9a76aa3f5585ac33db41b7eb9e1c32e",
+        "run_number": 267,
+        "run_id": 50626827615,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50626827615",
+        "evidence_commit": "5412d4ab5e9e9d7f0ba88cbacfc92ad217758a5c",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 437
+        "test_total": 442
       }
     },
     "security_analysis": {

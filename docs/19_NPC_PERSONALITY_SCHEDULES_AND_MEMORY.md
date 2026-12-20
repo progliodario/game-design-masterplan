@@ -139,3 +139,8 @@ The reference kernel now exposes a read-only explanation of autonomous activity 
 ## 15. Event-backed memory evidence — reference increment
 
 The reference host bridge now exposes `SimulationBridge.read_memories(person_id, limit=64)`. It projects the NPC's existing participant-linked event IDs into a bounded, detached chronological evidence view. Each record preserves the causal event's timestamp, kind, cause, participants and payload. The provenance label is deliberately narrow (`participant_event`): participation in an event is not proof of conscious perception, comprehension or later recall. Confidence remains unset and retention is currently the event-log lifetime; neither is fabricated by the adapter. Explicit observation, communication, inference, knowledge-sharing and decay rules remain future work. The snapshot schema and legacy `Person.memories: list[str]` representation are unchanged.
+
+
+## 16. Explicit communication provenance — reference increment
+
+The kernel and host bridge now support an explicit `share_memory` command for one remembered event between two distinct co-located people. The sender must already have the source event in their own memory references; the recipient must not already have it. The initial channel is intentionally limited to `in_person`. A successful transfer emits a causal `npc.memory_shared` event carrying a detached copy of the source event's metadata and payload, and the recipient's read model labels it `communication`, distinct from generic `participant_event` history. This is evidence that a transfer action occurred, not proof of belief or comprehension; confidence remains unset. Phone/online communication, rumours, inference, forgetting and long-run memory effects remain unimplemented.

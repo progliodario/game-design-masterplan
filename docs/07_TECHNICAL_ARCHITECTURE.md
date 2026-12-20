@@ -289,3 +289,8 @@ The engine-neutral `SimulationBridge.read_activity_plan(person_id)` exposes the 
 ## 19. Event-backed NPC memory evidence — reference v1.5
 
 The engine-neutral host read model can now inspect a person's existing event-backed memory references through `SimulationBridge.read_memories`. This is intentionally an evidence projection, not a cognitive model: participant membership is not proof of perception, confidence or understanding. The adapter preserves causal metadata and detached payloads, reports provenance as `participant_event`, and leaves confidence unset. Retention currently follows the event log's lifetime. Explicit perception, communication, inference, knowledge propagation and decay remain unimplemented; the legacy snapshot schema is unchanged.
+
+
+## 20. Explicit NPC memory communication — reference v1.6
+
+The engine-neutral command port now supports an explicit, idempotent `share_memory` action. It delegates to the kernel, which requires co-location and sender possession of the source event, then records a causal communication event with a detached source-event payload. The recipient's memory read model distinguishes the transfer from generic event participation. This is a narrow, observable transfer mechanic; it does not assert belief, comprehension or certainty, and does not yet model remote channels, rumours or inference.

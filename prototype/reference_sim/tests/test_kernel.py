@@ -2365,6 +2365,62 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"unknown event"):
             self.bridge.read_memories("npc-1")
 
+    def test_share_memory_transfers_explicit_event_evidence_to_colocated_recipient(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        source=self.world.emit("world.notice","fixture",("player-1",),
+                               {"fact":"the bridge is closed","nested":{"severity":"high"}})
+        before=len(self.world.events)
+        receipt=self.bridge.dispatch_command(
+            "cmd-share","player-1","share_memory","npc-1",
+            {"source_event_id":source.event_id,"channel":"in_person"}
+        )
+        self.assertTrue(receipt.success)
+        self.assertEqual(receipt.status,"completed")
+        self.assertEqual(len(self.world.events),before+2)
+        shared=next(event for event in self.world.events if event.event_id==receipt.result["event_id"])
+        self.assertEqual(shared.kind,"npc.memory_shared")
+        self.assertEqual(shared.payload["source_event_id"],source.event_id)
+        source.payload["nested"]["severity"]="changed"
+        self.assertEqual(shared.payload["source_payload"]["nested"]["severity"],"high")
+        model=self.bridge.read_memories("npc-1")
+        record=next(item for item in model["records"] if item["event_id"]==shared.event_id)
+        self.assertEqual(record["provenance"],"communication")
+        self.assertEqual(record["payload"]["source_payload"]["nested"]["severity"],"high")
+        self.assertIsNone(record["confidence"])
+        self.assertEqual(record["retention"],"event_log_lifetime")
+        events=len(self.world.events)
+        replay=self.bridge.dispatch_command(
+            "cmd-share","player-1","share_memory","npc-1",
+            {"source_event_id":source.event_id,"channel":"in_person"}
+        )
+        self.assertTrue(replay.replayed)
+        self.assertEqual(len(self.world.events),events)
+
+    def test_share_memory_rejects_unknown_or_unavailable_evidence(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="elsewhere"
+        source=self.world.emit("world.notice","fixture",("player-1",),{"fact":"closed"})
+        remote=self.bridge.dispatch_command(
+            "cmd-remote-share","player-1","share_memory","npc-1",
+            {"source_event_id":source.event_id}
+        )
+        self.assertEqual(remote.status,"rejected")
+        self.assertIn("same location",remote.error_message)
+        self.world.people["npc-1"].location_id="plaza"
+        unowned=self.bridge.dispatch_command(
+            "cmd-unowned-share","npc-1","share_memory","player-1",
+            {"source_event_id":source.event_id}
+        )
+        self.assertEqual(unowned.status,"rejected")
+        self.assertIn("does not have the source event",unowned.error_message)
+        missing=self.bridge.dispatch_command(
+            "cmd-missing-share","player-1","share_memory","npc-1",
+            {"source_event_id":"evt-999999"}
+        )
+        self.assertEqual(missing.status,"rejected")
+        self.assertIn("unknown source event",missing.error_message)
+
     def test_read_person_rejects_unknown_identity(self):
         with self.assertRaisesRegex(ValueError,"unknown person"):
             self.bridge.read_person("missing")
@@ -2384,7 +2440,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
     def test_supported_commands_are_explicit_and_versioned(self):
         self.assertEqual(self.bridge.CONTRACT_VERSION,1)
         self.assertEqual(self.bridge.SUPPORTED_COMMANDS,{
-            "interact","travel","social_interaction","purchase_product","consume_product"
+            "interact","travel","social_interaction","share_memory","purchase_product","consume_product"
         })
 
     def test_interaction_command_executes_and_replay_does_not_duplicate_events(self):

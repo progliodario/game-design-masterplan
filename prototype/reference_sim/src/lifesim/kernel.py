@@ -626,6 +626,30 @@ class World:
         self.events.append(e)
         for pid in participants: self.people[pid].memories.append(e.event_id)
         return e
+    def share_memory(self,sender_id,recipient_id,source_event_id,channel="in_person"):
+        """Explicitly communicate one remembered event to a co-located person."""
+        sender=self._person(sender_id); recipient=self._person(recipient_id)
+        if sender_id==recipient_id: raise ValueError("memory sharing requires two different people")
+        if not isinstance(source_event_id,str) or not source_event_id.strip():
+            raise ValueError("source_event_id must be a non-empty string")
+        if channel!="in_person": raise ValueError("memory sharing currently requires the in_person channel")
+        if sender.location_id is None or sender.location_id!=recipient.location_id:
+            raise ValueError("in-person memory sharing requires both people at the same location")
+        source=next((event for event in self.events if event.event_id==source_event_id),None)
+        if source is None: raise ValueError("unknown source event")
+        if source_event_id not in sender.memories:
+            raise ValueError("sender does not have the source event in memory")
+        if source_event_id in recipient.memories:
+            raise ValueError("recipient already has the source event in memory")
+        source_payload=json.loads(json.dumps(source.payload,ensure_ascii=False,allow_nan=False))
+        return self.emit(
+            "npc.memory_shared","in_person_memory_sharing",(sender_id,recipient_id),
+            {"sender_id":sender_id,"recipient_id":recipient_id,"channel":channel,
+             "source_event_id":source.event_id,"source_kind":source.kind,
+             "source_timestamp":source.timestamp,"source_cause":source.cause,
+             "source_participants":list(source.participants),
+             "source_payload":source_payload},
+        )
     def add_person(self,p):
         if not isinstance(p,Person): raise ValueError("person object required")
         _validate_person_schedule(p.schedule)

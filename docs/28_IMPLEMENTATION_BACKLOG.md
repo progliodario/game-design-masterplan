@@ -143,3 +143,8 @@ Added `SimulationBridge.read_activity_plan(person_id)`, a locked, detached read-
 ### 10.8 Event-backed NPC memory evidence — reference v1.5
 
 Added `SimulationBridge.read_memories(person_id, limit=64)` as a bounded, locked and detached projection of the person's existing causal-event references. It preserves event sequence, timestamp, kind, cause, participants and payload while explicitly labelling provenance only as `participant_event`; this does not assert conscious observation or understanding. Confidence is null and retention is the current event-log lifetime rather than invented heuristics. Two regression tests cover evidence fidelity, detachment, validation and dangling references. The legacy string-ID memory storage and snapshot schema remain unchanged. Communication/inference knowledge, confidence calibration, decay and long-run memory behaviour remain open.
+
+
+### 10.9 Explicit NPC memory communication — reference v1.6
+
+Added a sixth idempotent bridge command, `share_memory`, backed by `World.share_memory`. The kernel validates distinct co-located people, source-event existence and sender possession before emitting a causal communication event with detached source evidence. `read_memories` classifies that event as `communication` without fabricating confidence. Two regressions cover successful transfer/readback/idempotent retry and rejection of remote, unowned and missing evidence. The snapshot schema remains v28. Phone/online communication, inference, rumour distortion and retention/decay remain open.

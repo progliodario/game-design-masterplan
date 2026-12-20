@@ -195,3 +195,14 @@ The read is serialized by the bridge lock and does not advance time or emit even
 ### NPC memory evidence read model v1.5
 
 The bridge memory read is validated as a bounded, locked, read-only DTO over existing participant-linked causal events. Regression coverage verifies event identity and causal metadata, detached nested payloads, explicit non-claims about observation/confidence, input validation and rejection of dangling event references. This does not yet satisfy the full NPC knowledge-provenance requirement: communication/inference channels, confidence calibration, retention/decay and long-run behavioural integration remain open.
+
+
+### Explicit memory communication v1.6
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Sender shares a remembered event with a co-located recipient | Append one causal communication event containing detached source evidence; recipient read model reports `communication` provenance | Memory transfer/readback test |
+| Retry the same stable command ID | Return the prior receipt without emitting a duplicate communication event | Memory transfer idempotency test |
+| Sender lacks the source event, source ID is unknown, or people are not co-located | Reject the command without transferring information | Memory transfer precondition test |
+| Read communicated memory | Preserve source event identity and payload; confidence remains unset | Memory transfer/readback test |
+
