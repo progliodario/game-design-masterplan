@@ -138,3 +138,8 @@ Added `World.share_memory(sender_id, recipient_id, source_event_id, channel="in_
 ## Verification closeout — explicit NPC memory communication v1.6
 
 Exact commit `bab723325725a791167f8af72d4f33a6284f2b6e` passed CI run #269 (10/10 matrix jobs, 444 tests) and CodeQL run #78 (Python and GitHub Actions both successful). Ubuntu passed all 444 tests; Windows passed 443 with one intentional case-insensitive filename skip. Snapshot and repository-integrity checks passed in the CI matrix. CodeQL success records analysis completion, not alert triage.
+
+
+## Documentation-head verification — v1.6 baseline
+
+Documentation/state checkpoint `25c8a4df78ef835fb3e8b7f2e801a942198f9ac6` passed CI run #270 (10/10 matrix jobs; 444 tests). The explicit memory-communication code commit `bab723325725a791167f8af72d4f33a6284f2b6e` passed CodeQL run #78 (Python and GitHub Actions). No source-code changes occurred in the documentation checkpoint.
