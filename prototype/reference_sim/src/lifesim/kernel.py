@@ -404,6 +404,7 @@ class RouteEdge:
     closed:bool=False
     closure_reason:str|None=None
     closed_until:str|None=None
+    traffic_by_hour_permille:dict[str,int]=field(default_factory=dict)
     def __post_init__(self):
         if not self.edge_id.strip() or self.distance_m<0 or self.travel_minutes<0 or not self.modes:
             raise ValueError("invalid route edge")
@@ -411,6 +412,11 @@ class RouteEdge:
         if self.closed_until is not None:
             instant=datetime.fromisoformat(self.closed_until)
             if instant.tzinfo is None: raise ValueError("route reopening time must be timezone-aware")
+        for hour,factor in self.traffic_by_hour_permille.items():
+            if not isinstance(hour,str) or not hour.isdigit() or not 0<=int(hour)<=23:
+                raise ValueError("traffic profile hours must be strings from 0 to 23")
+            if not isinstance(factor,int) or isinstance(factor,bool) or not 100<=factor<=5000:
+                raise ValueError("traffic factors must be integer permille values from 100 to 5000")
 
 @dataclass
 class WeatherState:
@@ -492,7 +498,7 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=24
+    SCHEMA_VERSION=25
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
@@ -720,7 +726,8 @@ class World:
         return max(factors,default=1.0)
     def _effective_edge_minutes(self,edge,mode):
         if edge.travel_minutes==0: return 0
-        return max(1,math.ceil(edge.travel_minutes*self._weather_factor(edge,mode)))
+        traffic_factor=edge.traffic_by_hour_permille.get(str(self.clock.hour),1000)/1000 if mode=="car" else 1.0
+        return max(1,math.ceil(edge.travel_minutes*self._weather_factor(edge,mode)*traffic_factor))
     def close_route(self,edge_id,reason,duration_minutes=None):
         if edge_id not in self.route_edges: raise ValueError("unknown route edge")
         if not isinstance(reason,str) or not reason.strip(): raise ValueError("route closure requires a reason")
@@ -1937,6 +1944,7 @@ class World:
             d["schema_version"]=22; d.setdefault("vehicles",{})
         if d.get("schema_version")==22: d["schema_version"]=23
         if d.get("schema_version")==23: d["schema_version"]=24
+        if d.get("schema_version")==24: d["schema_version"]=25
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}

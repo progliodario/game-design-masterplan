@@ -1563,3 +1563,57 @@ class KernelTests(unittest.TestCase):
         restored=World.from_json(self.world.to_json())
         self.assertEqual(restored.vehicles["car-1"].odometer_m,50000)
         self.assertEqual(restored.vehicles["car-1"].wear_remainder_m,50000)
+
+    def _traffic_edge(self,profile=None):
+        self.world.add_route_node(RouteNode("traffic-a","Traffic A"))
+        self.world.add_route_node(RouteNode("traffic-b","Traffic B"))
+        edge=RouteEdge("traffic-road","traffic-a","traffic-b",5000,10,["walk","car"],traffic_by_hour_permille=profile or {})
+        self.world.add_route_edge(edge)
+        return edge
+    def test_car_route_time_increases_during_configured_rush_hour(self):
+        self._traffic_edge({"8":2000})
+        self.world.clock=self.world.clock.replace(hour=8)
+        self.assertEqual(self.world.find_route("traffic-a","traffic-b","car")["minutes"],20)
+    def test_traffic_profile_does_not_change_pedestrian_route_time(self):
+        self._traffic_edge({"8":2500})
+        self.world.clock=self.world.clock.replace(hour=8)
+        self.assertEqual(self.world.find_route("traffic-a","traffic-b","walk")["minutes"],10)
+    def test_traffic_changes_by_hour(self):
+        self._traffic_edge({"8":2000,"17":3000})
+        self.world.clock=self.world.clock.replace(hour=8)
+        morning=self.world.find_route("traffic-a","traffic-b","car")["minutes"]
+        self.world.clock=self.world.clock.replace(hour=17)
+        evening=self.world.find_route("traffic-a","traffic-b","car")["minutes"]
+        self.world.clock=self.world.clock.replace(hour=3)
+        night=self.world.find_route("traffic-a","traffic-b","car")["minutes"]
+        self.assertEqual((morning,evening,night),(20,30,10))
+    def test_traffic_and_weather_factors_compose(self):
+        self._traffic_edge({"8":2000})
+        self.world.add_route_node(RouteNode("traffic-region-a","A",region_id="traffic-weather"))
+        self.world.add_route_node(RouteNode("traffic-region-b","B",region_id="traffic-weather"))
+        self.world.route_edges["traffic-road"].start_id="traffic-region-a"
+        self.world.route_edges["traffic-road"].end_id="traffic-region-b"
+        self.world.set_weather(WeatherState("traffic-weather","snow",0,2,5,5000))
+        self.world.clock=self.world.clock.replace(hour=8)
+        self.assertEqual(self.world.find_route("traffic-region-a","traffic-region-b","car")["minutes"],25)
+    def test_traffic_profile_defaults_to_free_flow(self):
+        self._traffic_edge()
+        self.world.clock=self.world.clock.replace(hour=8)
+        self.assertEqual(self.world.find_route("traffic-a","traffic-b","car")["minutes"],10)
+    def test_traffic_profile_survives_snapshot_round_trip(self):
+        self._traffic_edge({"7":1800,"8":2400,"17":2100})
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.route_edges["traffic-road"].traffic_by_hour_permille,{"7":1800,"8":2400,"17":2100})
+        self.assertEqual(restored.snapshot(),self.world.snapshot())
+    def test_traffic_profile_schema_v24_migration(self):
+        self._traffic_edge()
+        data=self.world.snapshot(); data["schema_version"]=24
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.SCHEMA_VERSION,25)
+        self.assertEqual(restored.route_edges["traffic-road"].traffic_by_hour_permille,{})
+    def test_traffic_profile_rejects_invalid_hours_and_factors(self):
+        with self.assertRaises(ValueError): RouteEdge("bad","a","b",1,1,["car"],traffic_by_hour_permille={"24":1200})
+        with self.assertRaises(ValueError): RouteEdge("bad","a","b",1,1,["car"],traffic_by_hour_permille={"8":0})
+        with self.assertRaises(ValueError): RouteEdge("bad","a","b",1,1,["car"],traffic_by_hour_permille={"8":True})
+    def test_traffic_profile_rejects_non_numeric_hour_key(self):
+        with self.assertRaises(ValueError): RouteEdge("bad","a","b",1,1,["car"],traffic_by_hour_permille={"rush":1500})
