@@ -51,3 +51,5 @@ Only explicit creator statements are marked APPROVED. Technical recommendations 
 | DEC-034 | Xiaomi POCO F7 is the first Android reference test device. | APPROVED | Q34 clarification; Snapdragon 8s Gen 4, Adreno 825, 12 GB LPDDR5X, UFS 4.1 and 2772×1280 120 Hz display per official specifications. |
 | DEC-035 | Windows reference hardware is still to be supplied. | OPEN | Q33; needed to establish minimum and recommended PC profiles. |
 | DEC-036 | Unreal Engine 5.9 remains a candidate pending benchmark. | PROPOSED | POCO F7 and Windows prototype must validate sustained frame pacing and feature support. |
+
+| DEC-037 | Add time-limited, mode-scoped public transport fare passes to the reference simulation. | PROPOSED / PROTOTYPE IMPLEMENTED | Technical reference feature only: owner-bound passes, selected modes, immediate purchase and expiry checked at each scheduled boarding; snapshot schema v28. This does not approve the final game's fare policy. |
