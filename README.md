@@ -154,3 +154,5 @@ NPC knowledge now includes explicit inference hypotheses and counter-evidence re
 
 
 Social retellings preserve a stable source lineage and are bounded to eight transmissions. Repeated retellings remain traceable to their original root and are not represented as independent evidence.
+
+The reference simulation suite now contains **465 test cases** (412 kernel/bridge, 31 SaveStore, 22 scenarios). The latest successful exact-SHA baseline remains CI #318 and CodeQL #127 on `ff2ec1b8c22757fe733f8add4ba2c6b709691052` with 463 tests; the two new multi-recipient propagation tests await their own CI and CodeQL runs. The separate content-manifest suite has 11 tests.
