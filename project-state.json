@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.3 persistence service and explicit interruptible NPC personal activities; not the final game and contains no 3D presentation",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.3 persistence, interruptible NPC activities and read-only explainable need-based activity planning; not the final game and contains no 3D presentation",
     "platforms": [
       "Windows",
       "Android"
@@ -43,33 +43,33 @@
     }
   },
   "verified_reference_tests": {
-    "total": 431,
+    "total": 437,
     "modules": {
-      "kernel": 378,
+      "kernel": 384,
       "save-store": 31,
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 427,
+      "passed": 431,
       "skipped": 0
     },
     "windows": {
-      "passed": 426,
+      "passed": 430,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 254,
-      "run_id": 50623301084,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50623301084",
-      "evidence_commit": "d13e97308e9cf9a56a845865af43f7b26aa22e3d",
+      "run_number": 257,
+      "run_id": 50623877448,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50623877448",
+      "evidence_commit": "3071ed64dddbf81244357ab118bdb38ab4c6758e",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 427
+      "test_total": 431
     },
-    "note": "Verified source baseline: CI run #254 passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on d13e97308e9cf9a56a845865af43f7b26aa22e3d with 427 tests (374 kernel, 31 SaveStore, 22 scenarios); CodeQL run #63 completed both Python and GitHub Actions analysis on the same SHA. CodeQL completion is not alert triage. No physical power-loss or network-filesystem qualification is implied.",
+    "note": "Last verified source baseline: CI run #257 and CodeQL run #66 both succeeded on exact SHA 3071ed64dddbf81244357ab118bdb38ab4c6758e with 431 tests (378 kernel, 31 SaveStore, 22 scenarios). The current inventory is 437 tests (384 kernel, 31 SaveStore, 22 scenarios) and awaits exact-SHA CI/CodeQL. CodeQL completion is not alert triage.",
     "tested_python_versions": [
       "3.11",
       "3.12",
@@ -94,7 +94,8 @@
     "SimulationBridge v1.1 compact detached person read model for targeted host/UI refresh",
     "SimulationBridge v1.2 bounded nearby-entity and interaction-option read model; same-location query, stable typed cursors, detached DTOs and existing access-permission parity",
     "SimulationBridge v1.3 SimulationPersistence service for detached bridge snapshot save/load, slot listing/deletion and autosave rotation through SaveStore; restored command receipts preserve idempotent retries",
-    "NPC personal-activity interruption with causal reason/timing, no premature completion effects and need-driven replanning through the existing activity planner"
+    "NPC personal-activity interruption with causal reason/timing, no premature completion effects and need-driven replanning through the existing activity planner",
+    "Read-only explain_autonomous_activity decision trace shared by the planner, exposing ordered candidates, deterministic selection and blocker/unavailable reasons without mutating simulation state"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -107,7 +108,7 @@
   ],
   "next_priorities": [
     "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.",
-    "Extend NPC planning beyond personal-activity interruption: interruptible goal queues, explicit priority/fallback rules, memory and knowledge provenance, and long-run replanning tests.",
+    "Extend NPC planning beyond explainable need-based activity selection: interruptible goal queues, explicit priority/fallback rules, memory and knowledge provenance, and long-run replanning tests.",
     "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
     "Prepare content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.",
     "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."
@@ -169,13 +170,13 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 254,
-        "run_id": 50623301084,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50623301084",
-        "evidence_commit": "d13e97308e9cf9a56a845865af43f7b26aa22e3d",
+        "run_number": 257,
+        "run_id": 50623877448,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50623877448",
+        "evidence_commit": "3071ed64dddbf81244357ab118bdb38ab4c6758e",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 427
+        "test_total": 431
       }
     },
     "security_analysis": {
@@ -201,20 +202,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 63,
-        "run_id": 50623301120,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50623301120",
-        "evidence_commit": "d13e97308e9cf9a56a845865af43f7b26aa22e3d",
+        "run_number": 66,
+        "run_id": 50623877481,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50623877481",
+        "evidence_commit": "3071ed64dddbf81244357ab118bdb38ab4c6758e",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 63,
-        "run_id": 50623301120,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50623301120",
-        "evidence_commit": "d13e97308e9cf9a56a845865af43f7b26aa22e3d",
+        "run_number": 66,
+        "run_id": 50623877481,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50623877481",
+        "evidence_commit": "3071ed64dddbf81244357ab118bdb38ab4c6758e",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed"
@@ -231,16 +232,16 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-20T12:11:30Z",
-    "main_head": "d13e97308e9cf9a56a845865af43f7b26aa22e3d",
+    "checked_at_utc": "2026-12-20T12:19:00Z",
+    "main_head": "3071ed64dddbf81244357ab118bdb38ab4c6758e",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50623301084,
+    "ci_run_id": 50623877448,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50623301120,
+    "codeql_latest_known_run_id": 50623877481,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50623301120
+    "codeql_last_completed_successful_run_id": 50623877481
   }
 }

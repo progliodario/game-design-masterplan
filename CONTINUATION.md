@@ -101,3 +101,12 @@ Exact HEAD `d13e97308e9cf9a56a845865af43f7b26aa22e3d` is verified by CI run #254
 ## Latest NPC planning increment — activity interruption
 
 Added `World.interrupt_activity(person_id, reason)` as a small, schema-neutral step toward interruptible NPC plans. It records a causal interruption event, elapsed/remaining minutes and product context, clears the activity without applying completion-only effects, and permits the existing need planner to reselect an activity. Four regression tests were added. The suite inventory is now 431 tests (378 kernel, 31 SaveStore, 22 scenarios); the last verified baseline remains the 427-test persistence commit until CI and CodeQL complete on this new source SHA.
+
+
+## Verification closeout — activity interruption
+
+Exact commit `3071ed64dddbf81244357ab118bdb38ab4c6758e` passed CI run #257 (10/10 matrix jobs, 431 tests) and CodeQL run #66 (Python and GitHub Actions both successful). Windows retains one intentional case-insensitive filename skip.
+
+## Latest NPC planning increment — explainable activity selection
+
+Added `World.explain_autonomous_activity(person_id)`, a read-only deterministic decision trace. It exposes occupancy blockers, six ordered candidates, unmet thresholds and missing resource/location/social requirements, plus the exact selected action. `plan_autonomous_activity` delegates to this result so debug output and actual behaviour share one priority implementation. Six regressions cover non-mutation, fallback, home constraints, social target tie-breaking, blockers and product tie-breaking. Current suite inventory: 437 tests (384 kernel, 31 SaveStore, 22 scenarios). The last verified baseline is 431 tests on `3071ed64...`; this new source SHA must pass its own CI and CodeQL before being called verified.

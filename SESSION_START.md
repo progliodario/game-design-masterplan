@@ -1,28 +1,26 @@
 # SESSION START — LIFE SIMULATION WORLD
 
-> Brief operativo compatto generato da `python scripts/project_snapshot.py --write`. La repository è la memoria durevole; prima di modificare controllare comunque GitHub live.
+> Brief operativo compatto. La repository è la memoria durevole; prima di modificare controllare comunque GitHub live.
 
 ## Identità e vincoli non negoziabili
 
-- Repository: [`progliodario/game-design-masterplan`](https://github.com/progliodario/game-design-masterplan); branch predefinito: `main`.
-- Politica branch: `main-only`; PR: `direct-commits-to-main`.
+- Repository: [`progliodario/game-design-masterplan`](https://github.com/progliodario/game-design-masterplan); branch: `main`.
+- Politica: `main-only`; PR: `direct-commits-to-main`.
 - Motore: **OPEN**; Unreal Engine 5.9 è **PROPOSED only; not selected or approved**.
 - Piattaforme: Windows, Android; multiplayer: Deferred; single-player first.
 - Budget obiettivo: **€0**; dipendenze a pagamento solo con approvazione del proprietario.
-- Non trasformare proposte in approvazioni e non assumere decisioni creative, di scope o spesa riservate al proprietario.
-- Il prototipo Python è evidenza della simulazione indipendente dal motore, non il gioco 3D né un benchmark di piattaforma.
+- Nessuna decisione creativa, di scope o spesa al posto del proprietario.
+- Il prototipo Python non è il gioco 3D finale né prova di prestazioni su piattaforma.
 
-## Ultima baseline tecnica verificata
+## Suite ed evidenze
 
-- Inventario suite attuale: **431** (378 kernel, 31 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **427 test** sul commit `d13e97308e9cf9a56a845865af43f7b26aa22e3d`.
-- Ubuntu: 427 superati; Windows: 426 superati, 1 skip intenzionale per filesystem case-insensitive.
-- Python: 3.11–3.15.
-- CI: [run #254](https://github.com/progliodario/game-design-masterplan/actions/runs/50623301084) — success; SHA verificato `d13e97308e9cf9a56a845865af43f7b26aa22e3d`.
-- CodeQL: [run #63](https://github.com/progliodario/game-design-masterplan/actions/runs/50623301120) — success; SHA `d13e97308e9cf9a56a845865af43f7b26aa22e3d` (analisi completata non significa triage degli alert).
-- Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
+- Inventario attuale: **437 test** (384 kernel, 31 SaveStore, 22 scenari).
+- Ultima CI verificata: [run #257](https://github.com/progliodario/game-design-masterplan/actions/runs/50623877448), **431 test**, 10/10 job, SHA `3071ed64dddbf81244357ab118bdb38ab4c6758e`.
+- Ubuntu 431 pass; Windows 430 pass + 1 skip intenzionale per filesystem case-insensitive.
+- CodeQL: [run #66](https://github.com/progliodario/game-design-masterplan/actions/runs/50623877481) — successo su Python e GitHub Actions, SHA `3071ed64dddbf81244357ab118bdb38ab4c6758e`; analisi completata non significa alert triage.
+- I sei nuovi test explainable-planner sono ancora da verificare su uno SHA esatto.
 
-## Sistemi implementati — solo orientamento
+## Sistemi implementati
 
 - World clock, entity identity, causal event records and versioned snapshots/migrations
 - NPC profiles, needs, schedules, activities, commutes and arrival-deadline transit planning
@@ -40,6 +38,7 @@
 - SimulationBridge v1.2 bounded nearby-entity and interaction-option read model; same-location query, stable typed cursors, detached DTOs and existing access-permission parity
 - SimulationBridge v1.3 SimulationPersistence service for detached bridge snapshot save/load, slot listing/deletion and autosave rotation through SaveStore; restored command receipts preserve idempotent retries
 - NPC personal-activity interruption with causal reason/timing, no premature completion effects and need-driven replanning through the existing activity planner
+- Read-only explain_autonomous_activity decision trace shared by the planner, exposing ordered candidates, deterministic selection and blocker/unavailable reasons without mutating simulation state
 
 ## Ancora incompleto
 
@@ -54,7 +53,7 @@
 ## Prossime priorità
 
 1. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.
-2. Extend NPC planning beyond personal-activity interruption: interruptible goal queues, explicit priority/fallback rules, memory and knowledge provenance, and long-run replanning tests.
+2. Extend NPC planning beyond explainable need-based activity selection: interruptible goal queues, explicit priority/fallback rules, memory and knowledge provenance, and long-run replanning tests.
 3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
 4. Prepare content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.
 5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
@@ -62,26 +61,21 @@
 ## Ripresa rapida
 
 1. Leggere questo file, `AGENTS.md` e `project-state.json`.
-2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
-3. Leggere `CONTINUATION.md` solo se serve dettaglio di consegna; aprire decision log, requisiti, architettura, backlog, specifiche, codice e test soltanto per l'attività scelta.
-4. Scegliere un'attività pronta e ad alto valore; ispezionare dipendenze e criteri di accettazione prima di modificare.
-5. Fare una modifica coerente e contenuta, aggiungere test, eseguire integrity + suite completa e aggiornare i documenti pertinenti.
-6. Committare soltanto con il flusso autorizzato; proteggere gli aggiornamenti con expected SHA.
-7. Verificare CI e CodeQL sullo SHA esatto del codice; dichiarare onestamente i run ancora in corso.
-8. Aggiornare `project-state.json` e `CONTINUATION.md` solo quando cambia lo stato operativo. Rigenerare questo file con `python scripts/project_snapshot.py --write`.
+2. Controllare HEAD, branch, PR, CI e CodeQL live.
+3. Ispezionare solo i file necessari al prossimo task.
+4. Aggiungere regressioni, implementare l'incremento più piccolo e verificare snapshot/integrity/suite.
+5. Commit diretto su main con expected SHA; verificare CI e CodeQL sul commit esatto.
+6. Aggiornare stato, handoff e snapshot senza riportare evidenze obsolete.
 
-## Mappa delle fonti autorevoli
+## Fonti
 
-- Regole permanenti: `AGENTS.md`.
-- Stato strutturato, vincoli, prove e priorità: `project-state.json`.
-- Decisioni e stato proposta/approvazione: `docs/06_DECISION_LOG.md`.
-- Requisiti e baseline proprietario: `docs/05_REQUIREMENTS.md`, `docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md`.
-- Architettura e prove motore: `docs/07_TECHNICAL_ARCHITECTURE.md`, `docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md`, `docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md`, `docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md`.
-- Task e validazione: `docs/28_IMPLEMENTATION_BACKLOG.md`, `docs/29_VALIDATION_MATRIX.md`.
-- Codice/test prototipo: `prototype/reference_sim/`; report: `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
-- Handoff completo: `CONTINUATION.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.
+- Regole: `AGENTS.md`; stato: `project-state.json`; decisioni: `docs/06_DECISION_LOG.md`.
+- Requisiti: `docs/05_REQUIREMENTS.md`, `docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md`.
+- Architettura/bridge: `docs/07_TECHNICAL_ARCHITECTURE.md`, `docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md`.
+- NPC: `docs/19_NPC_PERSONALITY_SCHEDULES_AND_MEMORY.md`; backlog: `docs/28_IMPLEMENTATION_BACKLOG.md`; validation: `docs/29_VALIDATION_MATRIX.md`.
+- Test report: `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`; handoff: `CONTINUATION.md`.
 
-## Verifica locale rapida
+## Comandi locali
 
 ```bash
 python scripts/project_snapshot.py --check

@@ -2754,3 +2754,76 @@ class SimulationActivityInterruptionTests(unittest.TestCase):
         replanned=self.world.plan_autonomous_activity("activity-npc")
         self.assertEqual(replanned["activity_id"],"eat")
         self.assertEqual(replanned["product_id"],"meal")
+
+
+class SimulationActivityExplanationTests(unittest.TestCase):
+    def setUp(self):
+        self.world=World(datetime(2026,1,1,8,0,tzinfo=timezone.utc))
+        self.world.add_person(Person("planner-npc","Planner"))
+
+    def test_explanation_is_read_only_and_returns_ordered_candidates(self):
+        person=self.world.people["planner-npc"]
+        person.needs["hunger"]=80
+        person.needs["thirst"]=80
+        self.world.add_product(Product("food-a","Food A","food","portion",100,{"hunger":20}))
+        person.inventory["food-a"]=1
+        before=(self.world.clock,len(self.world.events),dict(person.needs),dict(person.inventory))
+        explanation=self.world.explain_autonomous_activity(person.person_id)
+        self.assertEqual(before,(self.world.clock,len(self.world.events),dict(person.needs),dict(person.inventory)))
+        self.assertEqual([item["priority"] for item in explanation["candidates"]],[1,2,3,4,5,6])
+        self.assertEqual(explanation["selected"]["activity_id"],"eat")
+        self.assertEqual(explanation["selected"]["product_id"],"food-a")
+
+    def test_unavailable_higher_priority_candidate_falls_back_to_available_need(self):
+        person=self.world.people["planner-npc"]
+        person.needs["hunger"]=90
+        person.needs["thirst"]=90
+        self.world.add_product(Product("water","Water","drink","bottle",100,{"thirst":30}))
+        person.inventory["water"]=1
+        explanation=self.world.explain_autonomous_activity(person.person_id)
+        self.assertEqual(explanation["candidates"][0]["reason"],"no_owned_food")
+        self.assertEqual(explanation["selected"]["activity_id"],"drink")
+        self.assertEqual(self.world.plan_autonomous_activity(person.person_id)["activity_id"],"drink")
+
+    def test_home_dependent_candidates_explain_location_requirement(self):
+        person=self.world.people["planner-npc"]
+        person.needs["hygiene"]=90
+        person.needs["energy"]=90
+        explanation=self.world.explain_autonomous_activity(person.person_id)
+        self.assertEqual(explanation["candidates"][2]["reason"],"not_at_home")
+        self.assertEqual(explanation["candidates"][3]["reason"],"not_at_home")
+        self.assertEqual(explanation["status"],"no_action")
+        self.assertIsNone(self.world.plan_autonomous_activity(person.person_id))
+
+    def test_social_candidate_selects_stable_colocated_household_target(self):
+        person=self.world.people["planner-npc"]
+        person.household_id="house"
+        person.location_id="home-node"
+        person.needs["social"]=90
+        for pid in ("z-person","a-person"):
+            other=Person(pid,pid)
+            other.household_id="house"
+            other.location_id="home-node"
+            self.world.add_person(other)
+        explanation=self.world.explain_autonomous_activity(person.person_id)
+        self.assertEqual(explanation["selected"]["activity_id"],"socialize")
+        self.assertEqual(explanation["selected"]["target_person_id"],"a-person")
+
+    def test_blocked_person_reports_current_occupation_without_mutation(self):
+        person=self.world.people["planner-npc"]
+        self.world.start_activity(person.person_id,"meditate",10,{"stress":5})
+        before=(dict(person.current_activity),len(self.world.events))
+        explanation=self.world.explain_autonomous_activity(person.person_id)
+        self.assertEqual(explanation["status"],"blocked")
+        self.assertEqual(explanation["reason"],"activity_in_progress")
+        self.assertIsNone(explanation["selected"])
+        self.assertEqual(before,(dict(person.current_activity),len(self.world.events)))
+
+    def test_equal_product_relief_uses_stable_product_id_tiebreak(self):
+        person=self.world.people["planner-npc"]
+        person.needs["hunger"]=80
+        for pid in ("food-z","food-a"):
+            self.world.add_product(Product(pid,pid,"food","portion",100,{"hunger":25}))
+            person.inventory[pid]=1
+        explanation=self.world.explain_autonomous_activity(person.person_id)
+        self.assertEqual(explanation["selected"]["product_id"],"food-z")

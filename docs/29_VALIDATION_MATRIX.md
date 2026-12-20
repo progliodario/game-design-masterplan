@@ -165,3 +165,17 @@ These tests validate the Python reference port only. They do not qualify physica
 | Replan after interruption | Existing need planner selects a new action from current needs and inventory | Higher-priority need replanning test |
 
 This is a reference-kernel activity primitive, not a complete interruptible goal/plan scheduler.
+
+
+## 14. Explainable NPC activity selection
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Inspect a person with competing needs | Return ordered candidates and the same selected action as the planner, without mutation | Read-only priority explanation test |
+| Highest-priority need has no owned resource | Explain the missing resource and select the next available candidate | Unavailable food fallback test |
+| Home-only activities are considered away from home | Report the location constraint and do not start an invalid activity | Home requirement explanation test |
+| Multiple co-located household members qualify | Select the stable person-ID tie-break consistently | Stable social target test |
+| Person is already occupied | Return a blocked reason and no selected action | Occupied-person explanation test |
+| Multiple products have equal need relief | Select the same stable product-ID tie-break as the legacy planner | Product tie-break test |
+
+The explanation is a detached, read-only view over current state; it is not persisted as a long-term memory.

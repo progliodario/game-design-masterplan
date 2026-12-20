@@ -274,3 +274,8 @@ The engine-neutral Python reference now includes `SimulationPersistence` over th
 ## 16. NPC activity interruption — reference increment
 
 The reference kernel can explicitly interrupt an active personal activity with a validated reason. The interruption is recorded as a causal event with elapsed/remaining duration and product context; incomplete activities do not consume their product or apply completion-only need relief. The current need planner can then select a replacement activity. The feature reuses the existing persisted activity/event model and does not change the snapshot schema. General goal queues, resumption policies, plan priorities and memory/knowledge provenance remain future work.
+
+
+## 17. Explainable NPC activity planning — reference increment
+
+`World.explain_autonomous_activity(person_id)` exposes a detached decision trace for the existing deterministic need planner. It reports occupation blockers, six ordered activity candidates, unavailable reasons (threshold, location, resource or social-target constraints), and the chosen action. `plan_autonomous_activity` now delegates to this read-only explanation before starting the selected activity. No snapshot schema change is required, and no new persistent NPC memory is implied. The query is suitable for a future developer inspector or engine read model, but is not yet a production bridge endpoint.

@@ -128,3 +128,8 @@ Implemented in `prototype/reference_sim/src/lifesim/persistence.py` and specifie
 ### 10.5 Interruptible NPC activities — reference increment
 
 The reference kernel now exposes `World.interrupt_activity(person_id, reason)` for active personal activities. It emits a causal interruption event, records elapsed and remaining minutes, clears the activity without applying its completion effects, and permits the existing need planner to select a replacement action. Four regressions cover interruption event data, validation, no premature product/need effects and replanning to a higher-priority need. This is not yet a full goal/plan queue or a knowledge-provenance system.
+
+
+### 10.6 Explainable NPC activity selection — reference increment
+
+Added a read-only `World.explain_autonomous_activity(person_id)` query. It reports occupancy blockers, all six ordered need/activity candidates, threshold and location/resource failures, selected product or social target, and the same deterministic priority choice used by `plan_autonomous_activity`. The planner now consumes that explanation result, keeping a single source of truth for selection. Six regression tests cover read-only behaviour, fallback after an unavailable higher-priority need, location constraints, stable social target choice, occupied-person blockers and deterministic product tie-breaking. This is decision transparency, not persistent memory or a full goal queue.

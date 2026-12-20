@@ -2243,35 +2243,73 @@ class World:
                    "remaining_minutes":activity["remaining_minutes"],
                    "product_id":activity.get("product_id")})
         return interrupted
-    def plan_autonomous_activity(self,person_id):
+    def explain_autonomous_activity(self,person_id):
+        """Return a detached, deterministic explanation of the current need plan."""
         person=self._person(person_id)
-        if person.current_activity is not None or person.active_journey is not None or person.active_vehicle_id is not None: return None
-        if any(task.person_id==person_id and task.status=="in_progress" for task in self.work_tasks.values()): return None
-        if person.needs["hunger"]>=70:
-            options=[(product.need_relief.get("hunger",0),pid) for pid,product in self.products.items() if person.inventory.get(pid,0)>0 and product.need_relief.get("hunger",0)>0]
+        if person.current_activity is not None:
+            return {"person_id":person_id,"status":"blocked","reason":"activity_in_progress","selected":None,"candidates":[]}
+        if person.active_journey is not None:
+            return {"person_id":person_id,"status":"blocked","reason":"journey_in_progress","selected":None,"candidates":[]}
+        if person.active_vehicle_id is not None:
+            return {"person_id":person_id,"status":"blocked","reason":"vehicle_in_use","selected":None,"candidates":[]}
+        if any(task.person_id==person_id and task.status=="in_progress" for task in self.work_tasks.values()):
+            return {"person_id":person_id,"status":"blocked","reason":"work_in_progress","selected":None,"candidates":[]}
+        candidates=[]
+        def add(priority,activity_id,available,reason,duration,need_relief=None,product_id=None,target_person_id=None):
+            candidates.append({"priority":priority,"activity_id":activity_id,"available":available,"reason":reason,
+                               "duration_minutes":duration,"need_relief":dict(need_relief or {}),
+                               "product_id":product_id,"target_person_id":target_person_id})
+        if person.needs["hunger"]<70:
+            add(1,"eat",False,"need_below_threshold",5)
+        else:
+            options=[(product.need_relief.get("hunger",0),pid) for pid,product in self.products.items()
+                     if person.inventory.get(pid,0)>0 and product.need_relief.get("hunger",0)>0]
             if options:
-                _,pid=max(options,key=lambda x:(x[0],x[1]))
-                return self.start_activity(person_id,"eat",5,product_id=pid)
-        if person.needs["thirst"]>=70:
-            options=[(product.need_relief.get("thirst",0),pid) for pid,product in self.products.items() if person.inventory.get(pid,0)>0 and product.need_relief.get("thirst",0)>0]
+                _,pid=max(options,key=lambda item:(item[0],item[1]))
+                add(1,"eat",True,"owned_food_available",5,product_id=pid)
+            else: add(1,"eat",False,"no_owned_food",5)
+        if person.needs["thirst"]<70:
+            add(2,"drink",False,"need_below_threshold",3)
+        else:
+            options=[(product.need_relief.get("thirst",0),pid) for pid,product in self.products.items()
+                     if person.inventory.get(pid,0)>0 and product.need_relief.get("thirst",0)>0]
             if options:
-                _,pid=max(options,key=lambda x:(x[0],x[1]))
-                return self.start_activity(person_id,"drink",3,product_id=pid)
-        if self._person_is_at_home(person):
-            if person.needs["hygiene"]>=70:
-                return self.start_activity(person_id,"shower",10,{"hygiene":50})
-            if person.needs["energy"]>=80:
-                return self.start_activity(person_id,"sleep",120,{"energy":60,"stress":10})
-        if person.needs["social"]>=80:
-            for other in sorted(self.people.values(),key=lambda x:x.person_id):
-                if other.person_id==person_id: continue
-                same_household=person.household_id and person.household_id==other.household_id
-                same_location=person.location_id is not None and person.location_id==other.location_id
-                if same_household and same_location:
-                    return self.start_activity(person_id,"socialize",15,{"social":25,"stress":5},target_person_id=other.person_id)
-        if self._person_is_at_home(person) and person.needs["energy"]>=60:
-            return self.start_activity(person_id,"rest",30,{"energy":20,"stress":5})
-        return None
+                _,pid=max(options,key=lambda item:(item[0],item[1]))
+                add(2,"drink",True,"owned_drink_available",3,product_id=pid)
+            else: add(2,"drink",False,"no_owned_drink",3)
+        at_home=self._person_is_at_home(person)
+        if person.needs["hygiene"]<70:
+            add(3,"shower",False,"need_below_threshold",10,{"hygiene":50})
+        elif not at_home: add(3,"shower",False,"not_at_home",10,{"hygiene":50})
+        else: add(3,"shower",True,"need_and_home_requirements_met",10,{"hygiene":50})
+        if person.needs["energy"]<80:
+            add(4,"sleep",False,"need_below_threshold",120,{"energy":60,"stress":10})
+        elif not at_home: add(4,"sleep",False,"not_at_home",120,{"energy":60,"stress":10})
+        else: add(4,"sleep",True,"need_and_home_requirements_met",120,{"energy":60,"stress":10})
+        if person.needs["social"]<80:
+            add(5,"socialize",False,"need_below_threshold",15,{"social":25,"stress":5})
+        else:
+            target=next((other.person_id for other in sorted(self.people.values(),key=lambda item:item.person_id)
+                         if other.person_id!=person_id and person.household_id
+                         and person.household_id==other.household_id
+                         and person.location_id is not None and person.location_id==other.location_id),None)
+            if target is None: add(5,"socialize",False,"no_colocated_household_member",15,{"social":25,"stress":5})
+            else: add(5,"socialize",True,"colocated_household_member_available",15,{"social":25,"stress":5},target_person_id=target)
+        if person.needs["energy"]<60:
+            add(6,"rest",False,"need_below_threshold",30,{"energy":20,"stress":5})
+        elif not at_home: add(6,"rest",False,"not_at_home",30,{"energy":20,"stress":5})
+        else: add(6,"rest",True,"need_and_home_requirements_met",30,{"energy":20,"stress":5})
+        selected=next((candidate for candidate in candidates if candidate["available"]),None)
+        return {"person_id":person_id,"status":"ready" if selected else "no_action",
+                "reason":None if selected else "no_available_candidate",
+                "selected":None if selected is None else dict(selected),
+                "candidates":[dict(candidate) for candidate in candidates]}
+
+    def plan_autonomous_activity(self,person_id):
+        selected=self.explain_autonomous_activity(person_id)["selected"]
+        if selected is None: return None
+        return self.start_activity(person_id,selected["activity_id"],selected["duration_minutes"],
+                                   selected["need_relief"],selected["product_id"],selected["target_person_id"])
     def plan_autonomous_activities(self):
         started=[]
         for person in sorted(self.people.values(),key=lambda x:x.person_id):
