@@ -133,3 +133,12 @@ The following cannot be locked until more information is available:
 - Occupation tests: load job definitions from data; validate a wide sector taxonomy, specializations, qualifications and career transitions without code changes per job.
 - Context tests: verify that the same consensual adult behaviour can receive different reactions according to venue, local rules, visibility and NPC knowledge, without a universal morality score.
 - POCO F7 tests: sustained 60 fps target evaluation, frame-time percentiles, CPU/GPU time, memory, temperature, thermal throttling, battery and touch responsiveness.
+
+
+## 12. Public transport fare products — reference prototype proposal
+
+| ID | Requirement | Acceptance direction | Status |
+|---|---|---|---|
+| REQ-TRANSIT-001 | Time-limited, mode-scoped fare passes | A pass is bound to one owner, covers selected public transport modes, charges at purchase and waives a boarding fare only when valid at the scheduled boarding time. Transfers must re-evaluate validity; pass state must survive save/load and schema migration. | PROPOSED |
+
+This requirement is proposed for the eventual game. The Python reference prototype implements the described baseline, but the owner has not approved final ticketing policy. Zones, fare caps, calendar products, concessions and multi-operator settlement remain OPEN.
