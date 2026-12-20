@@ -1,5 +1,5 @@
 import unittest
-from content_manifest import validate_manifest
+from scripts.content_manifest import validate_manifest
 
 
 def asset(**updates):
