@@ -1,13 +1,13 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** PENDING — the current suite contains 376 test cases (327 kernel, 27 save-store, 22 scenario). Exact-SHA CI on the commit introducing the three new SaveStore fault-injection tests must pass across all 10 OS/Python jobs before this baseline is VERIFIED. Previous 373-test baseline: run #209, commit `862339027fa3abdb9e96e92dc8886f03da4c8b56`.  
+**Status:** PENDING — the current suite contains 377 test cases (327 kernel, 28 save-store, 22 scenario). Exact-SHA CI on the commit introducing the three new SaveStore fault-injection tests must pass across all 10 OS/Python jobs before this baseline is VERIFIED. Previous 373-test baseline: run #209, commit `862339027fa3abdb9e96e92dc8886f03da4c8b56`.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current suite inventory and verified baseline
 
-The current suite contains **376 test cases** (327 kernel tests, 27 save-store tests and 22 scenario tests). The three new SaveStore fault-injection cases are pending exact-SHA CI on their introducing commit; the prior verified baseline remains 373 tests (run #209, commit `862339027fa3abdb9e96e92dc8886f03da4c8b56`).
+The current suite contains **377 test cases** (327 kernel tests, 28 save-store tests and 22 scenario tests). The four new SaveStore fault-injection cases are pending exact-SHA CI on their introducing commit; the prior verified baseline remains 373 tests (run #209, commit `862339027fa3abdb9e96e92dc8886f03da4c8b56`).
 
-Expected CI outcome for the current inventory: 376 passes on Ubuntu; 375 passes and one filesystem-specific skip on Windows. These are expected counts, not a verification claim.
+Expected CI outcome for the current inventory: 377 passes on Ubuntu; 376 passes and one filesystem-specific skip on Windows. These are expected counts, not a verification claim.
 
 - Python standard library only; no third-party dependency.
 - Previous baseline CI run #209: https://github.com/progliodario/game-design-masterplan/actions/runs/50572837779 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful).

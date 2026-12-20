@@ -26,18 +26,18 @@
     "paid_dependencies_require_owner_approval": true
   },
   "verified_reference_tests": {
-    "total": 376,
+    "total": 377,
     "modules": {
       "kernel": 327,
-      "save-store": 27,
+      "save-store": 28,
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 376,
+      "passed": 377,
       "skipped": 0
     },
     "windows": {
-      "passed": 375,
+      "passed": 376,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
@@ -51,7 +51,7 @@
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)"
     },
-    "note": "The current suite inventory is 376 tests (327 kernel, 27 save-store, 22 scenario). The previous verified 373-test baseline is run #209 on 862339027fa3abdb9e96e92dc8886f03da4c8b56. The three newly added SaveStore fault-injection tests remain pending exact-SHA CI; do not treat the 376-test platform counts as VERIFIED until all 10 jobs pass on their introducing commit.",
+    "note": "The current suite inventory is 377 tests (327 kernel, 28 save-store, 22 scenario). The 376-test baseline passed all 10 jobs in run #212 on bb2842fb6e98740a32503bf0e51d95d398a33d44. One additional subprocess test now covers abrupt termination after atomic replacement but before directory fsync; the 377-test suite is pending exact-SHA CI.",
     "tested_python_versions": [
       "3.11",
       "3.12",

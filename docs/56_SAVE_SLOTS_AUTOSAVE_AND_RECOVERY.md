@@ -112,3 +112,6 @@ Not yet implemented or proven:
 ## Directory-entry durability in the reference implementation
 
 The reference SaveStore now calls directory fsync after successful POSIX atomic replacement. Its regression coverage verifies the file fsync plus the directory fsync call on POSIX. Windows currently retains file fsync and `os.replace`; directory-entry durability is platform-dependent and remains an explicit qualification gap. Process termination, power loss, low-storage behaviour, concurrent writers and target-platform durability still require dedicated fault-injection tests before production claims.
+
+
+An additional subprocess regression now terminates the writer after atomic replacement but before directory fsync. The new primary is verified loadable, and deleting it in the test confirms the previous generation remains recoverable from the backup. This checks process termination at both sides of the replacement boundary; it is not a physical power-loss test.

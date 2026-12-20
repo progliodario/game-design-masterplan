@@ -120,3 +120,8 @@ The reference SaveStore now requests POSIX directory-entry durability by fsyncin
 ## SaveStore fault-injection continuation
 
 The SaveStore suite now includes deterministic ENOSPC injection during temporary-file fsync (old primary preserved, temp removed), abrupt subprocess exit after file fsync but before atomic replacement (old primary remains valid; orphan temp is ignored), and directory-fsync failure after `os.replace` (caller receives the I/O error while the new primary is already committed and loadable). Automatic orphan-temp deletion is deliberately deferred until concurrent-writer ownership can be distinguished safely. These tests are software fault injection, not physical power-loss qualification. Next persistence gates: define multi-process writer policy, test interleaving, implement safe stale-temp reclamation only after locking/ownership semantics, then qualify Windows/Android storage behavior.
+
+
+## Additional SaveStore interruption boundary
+
+A fourth new fault-injection regression terminates a subprocess immediately after `os.replace` and before directory fsync. It verifies that the new primary remains loadable and that the previous generation remains recoverable from the backup. The expanded suite inventory is 377 tests (327 kernel, 28 save-store, 22 scenario); this latest addition awaits exact-SHA CI. This still does not simulate physical power loss or establish platform-level storage guarantees.

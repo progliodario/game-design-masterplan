@@ -152,6 +152,46 @@ store.save_slot("manual-1", world)
         # are not yet coordinated.
         self.assertTrue(any(path.suffix == ".tmp" for path in Path(self.temp.name).iterdir()))
 
+    def test_abrupt_process_exit_after_replace_keeps_new_save_and_previous_backup(self):
+        original_world = make_world()
+        original_clock = original_world.clock
+        self.store.save_slot("manual-1", original_world)
+        script = """
+import os
+import sys
+from datetime import datetime, timezone
+from lifesim import SaveStore, World
+
+store = SaveStore(sys.argv[1])
+def exit_after_replace():
+    os._exit(74)
+
+store._fsync_directory = exit_after_replace
+world = World(datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+world.advance(5)
+store.save_slot("manual-1", world)
+"""
+        env = os.environ.copy()
+        source_dir = str(Path(__file__).resolve().parents[1] / "src")
+        env["PYTHONPATH"] = source_dir + os.pathsep + env.get("PYTHONPATH", "")
+        result = subprocess.run(
+            [sys.executable, "-c", script, self.temp.name],
+            cwd=Path(__file__).resolve().parents[1],
+            env=env,
+            check=False,
+            timeout=30,
+        )
+
+        self.assertEqual(result.returncode, 74)
+        # Replacement completed before the process was terminated: the new
+        # primary is valid, and the previous generation remains in the backup.
+        self.assertEqual(self.store.load_slot("manual-1").clock, original_clock.replace(minute=5))
+        self.assertEqual(self.store.list_slots()[0]["generation"], 2)
+        self.assertTrue(Path(self.temp.name, "manual-1.json.bak").exists())
+        Path(self.temp.name, "manual-1.json").unlink()
+        self.assertEqual(self.store.load_slot("manual-1").clock, original_clock)
+        self.assertEqual(self.store.last_recovery, "backup")
+
     def test_directory_fsync_failure_reports_uncertain_commit_after_replace(self):
         world = make_world()
         self.store.save_slot("manual-1", world)
