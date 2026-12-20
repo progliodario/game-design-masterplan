@@ -421,6 +421,14 @@ class SaveStore:
             self.root_dir / ".autosave-rotation-stage",
         )
 
+    @staticmethod
+    def _file_sha256(path: Path) -> str:
+        digest = hashlib.sha256()
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+
     def _recover_autosave_rotation_unlocked(self) -> None:
         """Roll back an interrupted multi-file autosave rotation, idempotently.
 
@@ -464,6 +472,19 @@ class SaveStore:
                 or len(filenames) != len(set(filenames))):
             raise SaveIntegrityError("autosave rotation journal contains invalid filenames")
         saved = set(filenames)
+        checksums = manifest.get("checksums")
+        if version == 1:
+            # Backward compatibility: a v1 journal predates staged-file digests.
+            # Continue to recover it using the original existence/type checks.
+            if "checksums" in manifest:
+                raise SaveIntegrityError("autosave rotation journal has unexpected checksums")
+            checksums = None
+        else:
+            if (not isinstance(checksums, dict) or set(checksums) != saved
+                    or any(not isinstance(value, str)
+                           or re.fullmatch(r"[0-9a-f]{64}", value) is None
+                           for value in checksums.values())):
+                raise SaveIntegrityError("autosave rotation journal contains invalid checksums")
         # Validate the entire recovery set before mutating any live autosave.
         # Otherwise a missing later staged copy could be discovered only after
         # earlier generations had already been restored or deleted.
@@ -477,6 +498,9 @@ class SaveStore:
                     source = stage / name
                     if source.is_symlink() or not source.is_file():
                         raise SaveIntegrityError(f"autosave recovery copy is missing: {name}")
+                    if checksums is not None and not hmac.compare_digest(
+                            self._file_sha256(source), checksums[name]):
+                        raise SaveIntegrityError(f"autosave recovery copy checksum mismatch: {name}")
 
         for index in range(1, 11):
             for suffix in ("", ".bak"):
@@ -511,6 +535,7 @@ class SaveStore:
             self._recover_autosave_rotation_unlocked()
         stage.mkdir()
         filenames = []
+        checksums = {}
         for index in range(1, 11):
             for suffix in ("", ".bak"):
                 name = f"autosave-{index}.json{suffix}"
@@ -524,10 +549,11 @@ class SaveStore:
                 with destination.open("rb+") as handle:
                     os.fsync(handle.fileno())
                 filenames.append(name)
+                checksums[name] = self._file_sha256(destination)
         self._fsync_directory_path(stage)
         self._fsync_directory()
         self._atomic_write(journal, json.dumps(
-            {"version": 1, "files": sorted(filenames)},
+            {"version": 2, "files": sorted(filenames), "checksums": checksums},
             sort_keys=True, separators=(",", ":")
         ))
 
