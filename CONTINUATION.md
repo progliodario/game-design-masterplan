@@ -39,7 +39,7 @@ All'ultima verifica documentata:
 - Ubuntu: 373 superati;
 - Windows: 372 superati e 1 skip intenzionale per il test che richiede due nomi file distinti con sola differenza di maiuscole/minuscole;
 - Python 3.11;
-- ultima evidenza CI verificata: [GitHub Actions #179](https://github.com/progliodario/game-design-masterplan/actions/runs/50568578481), esito SUCCESS, commit di evidenza b015ce1f94fbcc208872835f84d675b18ebd5606.
+- ultima evidenza CI verificata: [GitHub Actions #188](https://github.com/progliodario/game-design-masterplan/actions/runs/50568811006), esito SUCCESS, commit di evidenza bdf6fbd0ddbb3edba5730e396f0af739f77fa455.
 
 Questi numeri sono un **baseline storico verificato**, non una garanzia sullo stato corrente: controllare sempre la CI dopo ogni nuova modifica e usare il risultato più recente completato.
 
