@@ -26,18 +26,18 @@
     "paid_dependencies_require_owner_approval": true
   },
   "verified_reference_tests": {
-    "total": 373,
+    "total": 376,
     "modules": {
       "kernel": 327,
-      "save-store": 24,
+      "save-store": 27,
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 373,
+      "passed": 376,
       "skipped": 0
     },
     "windows": {
-      "passed": 372,
+      "passed": 375,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
