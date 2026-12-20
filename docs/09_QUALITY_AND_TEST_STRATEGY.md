@@ -145,6 +145,7 @@ A release candidate must not ship with:
 
 The reference-simulation CI runs `scripts/validate_project_integrity.py` on both Ubuntu and Windows before the Python test suite. This dependency-free check verifies:
 - every numbered design specification exists and is linked exactly once from the README index;
+- local Markdown links in the root README, benchmark plan/report, benchmark guide, prototype README and test report resolve inside the repository;
 - README links do not point to missing or unindexed numbered documents;
 - the kernel, SaveStore and scenario test counts are derived from Python syntax and match the test report;
 - the README and prototype README cross-platform test totals match the actual test count and the documented Windows-only case-filesystem skip;
