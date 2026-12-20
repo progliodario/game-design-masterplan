@@ -2,7 +2,6 @@
 
 **Status:** VERIFIED — 344 tests passed in GitHub Actions run #93 on Python 3.11.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
-**Scope:** engine-independent logic prototype only; not a packaged game.
 
 ## 1. Current verified coverage
 
@@ -57,7 +56,7 @@ Coverage includes:
 - NPC departure-time public-transit commutes, fare collection, active journey progression, arrival completion, save/load during travel, insufficient-fare failure and unavailable-route handling;
 - NPC arrival-deadline transit planning, latest feasible departure selection, first-mile walking in deadline calculations, no-service-before-deadline failure and planner clock restoration;
 - temporary/permanent public-transport line closures, automatic restoration, manual reopening, alternative-line selection, closure persistence and schema v26-to-v27 migration;
-- time-limited, owner-bound public-transport fare passes, mode restrictions, purchase transactions, boarding-time validity, expiration across transfers, deterministic overlap selection, save/load, schema v27-to-v28 migration and atomic rejection of unaffordable purchases;
+- time-limited, owner-bound public-transport fare passes, mode restrictions, purchase transactions, boarding-time validity, expiration across transfers, deterministic overlap selection, same-operator enforcement, save/load, schema v27-to-v28 migration and atomic rejection of unaffordable purchases;
 - vehicle odometer accumulation, fractional wear across journeys, paid repairs, repair authorization, repair limits and schema v23-to-v24 migration;
 - snapshot round-trip and schema/reference rejection;
 - contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;
