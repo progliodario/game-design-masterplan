@@ -2701,3 +2701,56 @@ class SimulationPersistenceTests(unittest.TestCase):
         second = self.persistence.save_slot("manual-1", restored)
         self.assertEqual(second["generation"], 2)
         self.assertEqual(self.persistence.load_slot("manual-1").read_clock(), "2026-01-01T08:03:00+00:00")
+
+
+class SimulationActivityInterruptionTests(unittest.TestCase):
+    def setUp(self):
+        self.world=World(datetime(2026,1,1,8,0,tzinfo=timezone.utc))
+        self.world.add_person(Person("activity-npc","NPC"))
+
+    def test_interrupt_stops_activity_and_records_causal_event(self):
+        self.world.start_activity("activity-npc","meditate",10,{"stress":20})
+        self.world.advance(2)
+        interrupted=self.world.interrupt_activity("activity-npc","urgent_schedule")
+        self.assertIsNone(self.world.people["activity-npc"].current_activity)
+        self.assertEqual(interrupted["remaining_minutes"],8)
+        event=self.world.events[-1]
+        self.assertEqual(event.kind,"npc.activity_interrupted")
+        self.assertEqual(event.cause,"activity_interruption")
+        self.assertEqual(event.payload["reason"],"urgent_schedule")
+        self.assertEqual(event.payload["elapsed_minutes"],2)
+
+    def test_interrupt_requires_active_activity_and_valid_reason(self):
+        with self.assertRaisesRegex(ValueError,"no active personal activity"):
+            self.world.interrupt_activity("activity-npc","external_event")
+        self.world.start_activity("activity-npc","rest",10,{"energy":5})
+        for reason in ("", " ", None, "x"*129):
+            with self.subTest(reason=reason):
+                with self.assertRaisesRegex(ValueError,"reason must contain"):
+                    self.world.interrupt_activity("activity-npc",reason)
+        self.assertIsNotNone(self.world.people["activity-npc"].current_activity)
+
+    def test_interruption_does_not_consume_product_or_apply_need_relief(self):
+        self.world.add_product(Product("meal","Meal","food","portion",100,{"hunger":30}))
+        person=self.world.people["activity-npc"]
+        person.inventory["meal"]=1
+        person.needs["hunger"]=80
+        self.world.start_activity("activity-npc","eat",5,product_id="meal")
+        self.world.advance(2)
+        interrupted=self.world.interrupt_activity("activity-npc","higher_priority_need")
+        self.assertEqual(interrupted["remaining_minutes"],3)
+        self.assertEqual(person.inventory["meal"],1)
+        self.assertEqual(person.needs["hunger"],80)
+
+    def test_planner_reselects_activity_from_current_needs_after_interruption(self):
+        self.world.add_building(Building("home","Home","residential",capacity=1))
+        self.world.assign_home("activity-npc","home")
+        self.world.add_product(Product("meal","Meal","food","portion",100,{"hunger":30}))
+        person=self.world.people["activity-npc"]
+        person.inventory["meal"]=1
+        person.needs["hunger"]=80
+        self.world.start_activity("activity-npc","sleep",120,{"energy":60})
+        self.world.interrupt_activity("activity-npc","hunger_priority")
+        replanned=self.world.plan_autonomous_activity("activity-npc")
+        self.assertEqual(replanned["activity_id"],"eat")
+        self.assertEqual(replanned["product_id"],"meal")

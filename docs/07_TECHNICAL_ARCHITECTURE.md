@@ -269,3 +269,8 @@ SimulationBridge v1.2 adds bounded, deterministic reads for people and interacta
 ## 15. Reference host persistence port — v1.3
 
 The engine-neutral Python reference now includes `SimulationPersistence` over the existing `SaveStore`. A host passes a `SimulationBridge` to save/autosave and receives a new bridge on load; it does not parse save envelopes or own checksum, migration, backup or lock behaviour. Slot listing and deletion are delegated as well. The adapter captures a detached point-in-time snapshot under the bridge lock and reconstructs a validated World before handing it to SaveStore. This preserves the kernel as the owner of authoritative simulation state and the SaveStore as the sole owner of file-level persistence semantics. The production engine integration, storage-root composition and platform durability qualification remain open.
+
+
+## 16. NPC activity interruption — reference increment
+
+The reference kernel can explicitly interrupt an active personal activity with a validated reason. The interruption is recorded as a causal event with elapsed/remaining duration and product context; incomplete activities do not consume their product or apply completion-only need relief. The current need planner can then select a replacement activity. The feature reuses the existing persisted activity/event model and does not change the snapshot schema. General goal queues, resumption policies, plan priorities and memory/knowledge provenance remain future work.

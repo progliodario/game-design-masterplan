@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with engine-neutral SimulationBridge v1.3 persistence service; not the final game and contains no 3D presentation",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.3 persistence service and explicit interruptible NPC personal activities; not the final game and contains no 3D presentation",
     "platforms": [
       "Windows",
       "Android"
@@ -43,9 +43,9 @@
     }
   },
   "verified_reference_tests": {
-    "total": 427,
+    "total": 431,
     "modules": {
-      "kernel": 374,
+      "kernel": 378,
       "save-store": 31,
       "scenario": 22
     },
@@ -93,7 +93,8 @@
     "SimulationBridge v1.1 validated command port for object interaction, travel, social interaction, purchase and product consumption; SHA-256 request fingerprints and persisted event-log receipts prevent duplicate execution across retries/snapshot restore",
     "SimulationBridge v1.1 compact detached person read model for targeted host/UI refresh",
     "SimulationBridge v1.2 bounded nearby-entity and interaction-option read model; same-location query, stable typed cursors, detached DTOs and existing access-permission parity",
-    "SimulationBridge v1.3 SimulationPersistence service for detached bridge snapshot save/load, slot listing/deletion and autosave rotation through SaveStore; restored command receipts preserve idempotent retries"
+    "SimulationBridge v1.3 SimulationPersistence service for detached bridge snapshot save/load, slot listing/deletion and autosave rotation through SaveStore; restored command receipts preserve idempotent retries",
+    "NPC personal-activity interruption with causal reason/timing, no premature completion effects and need-driven replanning through the existing activity planner"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -106,7 +107,7 @@
   ],
   "next_priorities": [
     "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.",
-    "Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.",
+    "Extend NPC planning beyond personal-activity interruption: interruptible goal queues, explicit priority/fallback rules, memory and knowledge provenance, and long-run replanning tests.",
     "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
     "Prepare content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.",
     "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."

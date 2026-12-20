@@ -153,3 +153,15 @@ Advisory-lock behaviour on network filesystems is not qualified. The SaveStore t
 | Save after load and further simulation | New generation contains the advanced restored world | Loaded-bridge continuation regression |
 
 These tests validate the Python reference port only. They do not qualify physical power-loss durability, network filesystems, engine storage APIs or Android platform storage behaviour.
+
+
+## 13. Interruptible NPC activity validation
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Interrupt an active personal activity | Activity clears and a causal event records reason, elapsed and remaining minutes | Activity interruption event test |
+| Invalid reason or no active activity | Reject without mutating the current activity | Interruption input-validation test |
+| Interrupt before completion | Do not consume a product or apply completion-only need relief | Interrupted product activity test |
+| Replan after interruption | Existing need planner selects a new action from current needs and inventory | Higher-priority need replanning test |
+
+This is a reference-kernel activity primitive, not a complete interruptible goal/plan scheduler.

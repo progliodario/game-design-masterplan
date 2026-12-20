@@ -14,7 +14,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **427** (374 kernel, 31 SaveStore, 22 scenari).
+- Inventario suite attuale: **431** (378 kernel, 31 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **427 test** sul commit `d13e97308e9cf9a56a845865af43f7b26aa22e3d`.
 - Ubuntu: 427 superati; Windows: 426 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -39,6 +39,7 @@
 - SimulationBridge v1.1 compact detached person read model for targeted host/UI refresh
 - SimulationBridge v1.2 bounded nearby-entity and interaction-option read model; same-location query, stable typed cursors, detached DTOs and existing access-permission parity
 - SimulationBridge v1.3 SimulationPersistence service for detached bridge snapshot save/load, slot listing/deletion and autosave rotation through SaveStore; restored command receipts preserve idempotent retries
+- NPC personal-activity interruption with causal reason/timing, no premature completion effects and need-driven replanning through the existing activity planner
 
 ## Ancora incompleto
 
@@ -53,7 +54,7 @@
 ## Prossime priorità
 
 1. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.
-2. Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.
+2. Extend NPC planning beyond personal-activity interruption: interruptible goal queues, explicit priority/fallback rules, memory and knowledge provenance, and long-run replanning tests.
 3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
 4. Prepare content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.
 5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.

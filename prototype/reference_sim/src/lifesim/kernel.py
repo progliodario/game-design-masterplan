@@ -2219,6 +2219,30 @@ class World:
             person.current_activity=None
             self.emit("npc.activity_completed","autonomous_activity",(person.person_id,)+((target,) if target else ()),
                       {"activity_id":activity_id,"product_id":product_id})
+    def interrupt_activity(self,person_id,reason):
+        """Stop an active personal activity and record why it was interrupted.
+
+        The activity's unconsumed product and unapplied need relief are retained
+        in the returned detached record; a later planner call may choose a new
+        activity from the person's current needs and world state.
+        """
+        person=self._person(person_id)
+        if not isinstance(reason,str) or not reason.strip() or len(reason.strip())>128:
+            raise ValueError("activity interruption reason must contain 1-128 characters")
+        activity=person.current_activity
+        if activity is None:
+            raise ValueError("person has no active personal activity to interrupt")
+        interrupted=dict(activity)
+        interrupted["need_relief"]=dict(activity.get("need_relief",{}))
+        target=activity.get("target_person_id")
+        person.current_activity=None
+        self.emit("npc.activity_interrupted","activity_interruption",
+                  (person_id,)+((target,) if target else ()),
+                  {"activity_id":activity["activity_id"],"reason":reason.strip(),
+                   "elapsed_minutes":activity["duration_minutes"]-activity["remaining_minutes"],
+                   "remaining_minutes":activity["remaining_minutes"],
+                   "product_id":activity.get("product_id")})
+        return interrupted
     def plan_autonomous_activity(self,person_id):
         person=self._person(person_id)
         if person.current_activity is not None or person.active_journey is not None or person.active_vehicle_id is not None: return None

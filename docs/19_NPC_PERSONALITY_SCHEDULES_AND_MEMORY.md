@@ -117,7 +117,11 @@ Developer view should expose:
 - last update and simulation tier;
 - event causes for recent decisions.
 
-## 12. Acceptance tests
+## 12. Reference implementation checkpoint
+
+The Python reference kernel now supports an explicit interruption operation for an active personal activity. It records the reason, elapsed/remaining duration and relevant product in the causal event log, clears the active activity without applying its need relief or consuming its product, and allows the existing need planner to choose a new activity from current state. This is a narrow first step toward interruptible plans; it does not yet implement queued goals, memory provenance or general-purpose plan scheduling.
+
+## 13. Acceptance tests
 
 - NPC identity and key state survive save/load and streaming.
 - Schedules respect travel time and opening hours.

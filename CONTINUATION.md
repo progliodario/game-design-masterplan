@@ -96,3 +96,8 @@ Do not infer production engine integration or platform durability from this Pyth
 ## Verification closeout — v1.3
 
 Exact HEAD `d13e97308e9cf9a56a845865af43f7b26aa22e3d` is verified by CI run #254 (10/10 jobs, 427 tests) and CodeQL run #63 (Python and GitHub Actions both successful). The only Windows skip remains the intentional case-only filename collision test on a case-insensitive filesystem. CodeQL success records analysis completion, not alert triage.
+
+
+## Latest NPC planning increment — activity interruption
+
+Added `World.interrupt_activity(person_id, reason)` as a small, schema-neutral step toward interruptible NPC plans. It records a causal interruption event, elapsed/remaining minutes and product context, clears the activity without applying completion-only effects, and permits the existing need planner to reselect an activity. Four regression tests were added. The suite inventory is now 431 tests (378 kernel, 31 SaveStore, 22 scenarios); the last verified baseline remains the 427-test persistence commit until CI and CodeQL complete on this new source SHA.
