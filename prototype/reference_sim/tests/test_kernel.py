@@ -2342,8 +2342,8 @@ class SimulationBridgeCommandTests(unittest.TestCase):
                               {"topic":"weather","nested":{"value":1}})
         model=self.bridge.read_memories("npc-1")
         self.assertEqual(model["person_id"],"npc-1")
-        self.assertEqual(model["returned_count"],1)
-        record=model["records"][0]
+        self.assertEqual(model["returned_count"],2)
+        record=model["records"][-1]
         self.assertEqual(record["event_id"],event.event_id)
         self.assertEqual(record["provenance"],"participant_event")
         self.assertIsNone(record["confidence"])
