@@ -1,16 +1,17 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — GitHub Actions Python 3.11 run.  
+**Status:** VERIFIED for the successful GitHub Actions run linked below; branch changes require a fresh CI result.  
+**Scope:** engine-independent reference prototype only; not a packaged game.  
 **Scope:** engine-independent logic prototype only; not a packaged game.
 
 ## 1. Current verified coverage
 
 The GitHub Actions reference simulation test suite completed successfully:
 
-- **331 tests passed**
+- **344 tests expected on the current branch** (331 previously verified tests plus 13 new transit-pass regression tests; confirm the branch's latest CI run before treating this count as verified).
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50560365605
+- CI run: https://github.com/progliodario/game-design-masterplan/actions/workflows/reference-simulation-tests.yml
 
 Coverage includes:
 - duplicate identity rejection;
@@ -56,6 +57,7 @@ Coverage includes:
 - NPC departure-time public-transit commutes, fare collection, active journey progression, arrival completion, save/load during travel, insufficient-fare failure and unavailable-route handling;
 - NPC arrival-deadline transit planning, latest feasible departure selection, first-mile walking in deadline calculations, no-service-before-deadline failure and planner clock restoration;
 - temporary/permanent public-transport line closures, automatic restoration, manual reopening, alternative-line selection, closure persistence and schema v26-to-v27 migration;
+- time-limited, owner-bound public-transport fare passes, mode restrictions, purchase transactions, boarding-time validity, expiration across transfers, deterministic overlap selection, save/load, schema v27-to-v28 migration and atomic rejection of unaffordable purchases;
 - vehicle odometer accumulation, fractional wear across journeys, paid repairs, repair authorization, repair limits and schema v23-to-v24 migration;
 - snapshot round-trip and schema/reference rejection;
 - contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;
@@ -69,7 +71,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The expected result is 275 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
+The expected result on the current branch is 344 passing tests. The test report must be regenerated after every code change; it is not a permanent guarantee.
 
 ## 3. What this does not verify
 
@@ -83,7 +85,7 @@ The expected result is 275 passing tests. The test report should be regenerated 
 
 ## 4. Known prototype limitations
 
-- The world is in-memory; JSON snapshot round-trip is a logic test, not atomic disk persistence.
+- The simulation world is in-memory between saves, but the prototype includes a local SaveStore with temporary-file writing, flush/fsync, atomic replacement, SHA-256 integrity checking, one previous-generation backup and rotating autosaves. These mechanics have unit tests; they are not yet production-qualified for Windows/Android power loss, concurrent writers, low storage, directory durability or engine integration.
 - Schedule entries are simple time-of-day triggers without route feasibility.
 - Needs rates are provisional scaffolding values.
 - Jobs not linked to a business still use synthetic employer accounts; business-linked payroll uses actual business balances.
@@ -96,8 +98,8 @@ The expected result is 275 passing tests. The test report should be regenerated 
 2. Add object/building room relationships and occupancy.
 3. Expand business service capacity, shift rosters, customer demand, supplier delivery and task quality outcomes.
 4. Add event-driven NPC replanning and knowledge provenance.
-5. Add durable file-save tests with corruption and interruption simulations.
-6. Only then integrate the simulation layer into the selected 3D engine.
+5. Extend SaveStore validation with process-kill/interruption, low-storage, concurrent-writer and platform-specific durability tests; the existing suite already covers checksums, corruption, previous-generation recovery, slot rotation and path safety.
+6. After an explicit engine benchmark gate, integrate the reference rules into the chosen 3D engine with a stable authoritative-state bridge; no engine has been finally selected.
 
 ## 6. Interpretation
 
