@@ -219,13 +219,15 @@ class SimulationBridge:
 
         if action == "share_memory":
             self._required_text(target_id, "target_id")
-            self._check_argument_keys(arguments, {"source_event_id"}, {"channel"})
+            self._check_argument_keys(arguments, {"source_event_id"}, {"channel", "retelling"})
             source_event_id = self._required_text(arguments["source_event_id"], "source_event_id")
             channel = arguments.get("channel", "in_person")
             self._required_text(channel, "channel")
-            event = self.__world.share_memory(actor_id, target_id, source_event_id, channel)
+            retelling = arguments.get("retelling")
+            event = self.__world.share_memory(actor_id, target_id, source_event_id, channel, retelling)
             return {"event_id": event.event_id, "source_event_id": source_event_id,
-                    "sender_id": actor_id, "recipient_id": target_id, "channel": channel}, True
+                    "sender_id": actor_id, "recipient_id": target_id, "channel": channel,
+                    "retelling_count": len(event.payload["retelling_history"])}, True
 
         if action == "observe_event":
             self._check_argument_keys(arguments, {"source_event_id"})
