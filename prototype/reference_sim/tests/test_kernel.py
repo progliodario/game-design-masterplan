@@ -1704,3 +1704,48 @@ class KernelTests(unittest.TestCase):
         self._transit_fixture()
         with self.assertRaises(ValueError): self.world.plan_transit_journey("npc-1","stop-b","missing")
         with self.assertRaises(ValueError): self.world.plan_transit_journey("npc-1","missing")
+
+    def _transfer_transit_fixture(self,fare_a=200,fare_b=300):
+        for stop in ("transfer-a","transfer-b","transfer-c"):
+            self.world.add_route_node(RouteNode(stop,stop))
+        self.world.clock=self.world.clock.replace(minute=2)
+        self.world.people["npc-1"].location_id="transfer-a"
+        self.world.add_transit_line(TransitLine("line-bus","Bus","bus",["transfer-a","transfer-b"],[5],15,8*60,8*60+30,[3],fare_a,"treasury",False))
+        self.world.add_transit_line(TransitLine("line-tram","Tram","tram",["transfer-b","transfer-c"],[4],10,8*60,8*60+30,[3],fare_b,"treasury",False))
+    def test_public_transport_plans_a_connection_with_one_transfer(self):
+        self._transfer_transit_fixture()
+        plan=self.world.plan_transit_journey("npc-1","transfer-c")
+        self.assertEqual(plan["line_ids"],["line-bus","line-tram"])
+        self.assertEqual(plan["transfer_count"],1)
+        self.assertEqual((plan["wait_minutes"],plan["ride_minutes"],plan["total_minutes"]),(23,9,32))
+        self.assertEqual(plan["fare_cents"],500)
+    def test_public_transport_transfer_time_is_included_in_wait(self):
+        self._transfer_transit_fixture()
+        plan=self.world.plan_transit_journey("npc-1","transfer-c")
+        self.assertEqual(plan["legs"][1]["transfer_minutes"],3)
+        self.assertEqual(plan["legs"][1]["wait_minutes"],10)
+    def test_public_transport_transfer_collects_each_boarding_fare(self):
+        self._transfer_transit_fixture()
+        before=self.world.people["npc-1"].money_cents
+        result=self.world.travel_public_transport("npc-1","transfer-c")
+        self.assertEqual(self.world.people["npc-1"].money_cents,before-500)
+        self.assertEqual(result["transaction_ids"].__len__(),2)
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:34")
+    def test_public_transport_multi_line_fare_is_atomic_when_unaffordable(self):
+        self._transfer_transit_fixture()
+        self.world.people["npc-1"].money_cents=400
+        before=self.world.clock
+        with self.assertRaises(ValueError): self.world.travel_public_transport("npc-1","transfer-c")
+        self.assertEqual(self.world.clock,before)
+        self.assertEqual(self.world.people["npc-1"].location_id,"transfer-a")
+        self.assertEqual(self.world.treasury_cents,0)
+    def test_same_line_multiple_stops_charge_one_boarding_fare(self):
+        self._transit_fixture()
+        plan=self.world.plan_transit_journey("npc-1","stop-c")
+        self.assertEqual(plan["line_ids"],["line-1"])
+        self.assertEqual(plan["fare_cents"],200)
+        self.assertEqual(plan["transfer_count"],0)
+    def test_transit_transfer_route_is_saved_as_directed_line_legs(self):
+        self._transfer_transit_fixture()
+        plan=self.world.plan_transit_journey("npc-1","transfer-c")
+        self.assertEqual([(leg["from"],leg["to"]) for leg in plan["legs"]],[("transfer-a","transfer-b"),("transfer-b","transfer-c")])

@@ -792,12 +792,12 @@ class World:
         self.transit_lines[line.line_id]=line
         self.emit("transport.transit_line_added","transit_network_initialization",(),{"line_id":line.line_id,"mode":line.mode,"stops":line.stop_ids})
         return line
-    def _next_transit_departure(self,line,origin_index,direction):
+    def _next_transit_departure(self,line,origin_index,direction,after=None):
         if direction==1:
             offset=sum(line.segment_minutes[:origin_index])
         else:
             offset=sum(line.segment_minutes[origin_index:])
-        now=self.clock
+        now=after or self.clock
         for day_offset in range(8):
             service_date=now.date()+timedelta(days=day_offset)
             if service_date.weekday() not in line.service_weekdays: continue
@@ -807,49 +807,100 @@ class World:
                 if departure>=now: return departure
                 terminal_minute+=line.headway_minutes
         return None
-    def plan_transit_journey(self,person_id,destination_id,line_id=None):
+    def plan_transit_journey(self,person_id,destination_id,line_id=None,transfer_minutes=3):
         person=self._person(person_id)
         if person.location_id is None: raise ValueError("person has no starting transit stop")
         if person.location_id==destination_id: raise ValueError("person is already at the destination")
         if destination_id not in self.route_nodes: raise ValueError("unknown transit destination")
-        candidates=[]
-        lines=[self.transit_lines[line_id]] if line_id in self.transit_lines else list(self.transit_lines.values()) if line_id is None else []
-        if not lines: raise ValueError("unknown transit line")
-        for line in lines:
-            if person.location_id not in line.stop_ids or destination_id not in line.stop_ids: continue
-            origin_index=line.stop_ids.index(person.location_id)
-            destination_index=line.stop_ids.index(destination_id)
-            if destination_index>origin_index: direction=1
-            elif destination_index<origin_index and line.bidirectional: direction=-1
-            else: continue
-            departure=self._next_transit_departure(line,origin_index,direction)
-            if departure is None: continue
-            if direction==1:
-                ride_minutes=sum(line.segment_minutes[origin_index:destination_index])
-            else:
-                ride_minutes=sum(line.segment_minutes[destination_index:origin_index])
-            wait_minutes=max(0,math.ceil((departure-self.clock).total_seconds()/60))
-            arrival=departure+timedelta(minutes=ride_minutes)
-            candidates.append({"line_id":line.line_id,"mode":line.mode,"from":person.location_id,"to":destination_id,
-                "departure_at":departure.isoformat(),"arrival_at":arrival.isoformat(),"wait_minutes":wait_minutes,
-                "ride_minutes":ride_minutes,"total_minutes":wait_minutes+ride_minutes,"fare_cents":line.fare_cents,
-                "operator_account":line.operator_account})
-        if not candidates: raise ValueError("no direct public transport service available for this journey")
-        return min(candidates,key=lambda x:(x["arrival_at"],x["fare_cents"],x["line_id"]))
-    def travel_public_transport(self,person_id,destination_id,line_id=None):
-        plan=self.plan_transit_journey(person_id,destination_id,line_id)
+        if not isinstance(transfer_minutes,int) or isinstance(transfer_minutes,bool) or transfer_minutes<0:
+            raise ValueError("transfer time must be a non-negative integer")
+        if line_id is not None and line_id not in self.transit_lines: raise ValueError("unknown transit line")
+        lines=[self.transit_lines[line_id]] if line_id is not None else sorted(self.transit_lines.values(),key=lambda x:x.line_id)
+        start_state=(person.location_id,None,0)
+        best={start_state:(self.clock,0)}
+        previous={}
+        counter=0
+        queue=[(self.clock,0,counter,start_state)]
+        destination_state=None
+        while queue:
+            arrival_so_far,fare_so_far,_,state=heapq.heappop(queue)
+            if best.get(state)!=(arrival_so_far,fare_so_far): continue
+            stop_id,last_line_id,last_direction=state
+            if stop_id==destination_id:
+                destination_state=state
+                break
+            for line in lines:
+                if stop_id not in line.stop_ids: continue
+                stop_index=line.stop_ids.index(stop_id)
+                for direction in (1,-1):
+                    next_index=stop_index+direction
+                    if next_index<0 or next_index>=len(line.stop_ids): continue
+                    if direction==-1 and not line.bidirectional: continue
+                    continuing=(last_line_id==line.line_id and last_direction==direction)
+                    ready_at=arrival_so_far if continuing else arrival_so_far+timedelta(minutes=transfer_minutes if last_line_id is not None else 0)
+                    departure=ready_at if continuing else self._next_transit_departure(line,stop_index,direction,ready_at)
+                    if departure is None: continue
+                    segment_index=min(stop_index,next_index)
+                    ride_minutes=line.segment_minutes[segment_index]
+                    next_arrival=departure+timedelta(minutes=ride_minutes)
+                    wait_minutes=max(0,math.ceil((departure-arrival_so_far).total_seconds()/60))
+                    boarding_fare=0 if continuing else line.fare_cents
+                    leg={"line_id":line.line_id,"mode":line.mode,"from":stop_id,"to":line.stop_ids[next_index],
+                         "departure_at":departure.isoformat(),"arrival_at":next_arrival.isoformat(),
+                         "wait_minutes":wait_minutes,"transfer_minutes":transfer_minutes if last_line_id is not None and not continuing else 0,
+                         "ride_minutes":ride_minutes,"fare_cents":boarding_fare,
+                         "operator_account":line.operator_account,"direction":direction}
+                    next_state=(line.stop_ids[next_index],line.line_id,direction)
+                    next_fare=fare_so_far+boarding_fare
+                    candidate=(next_arrival,next_fare)
+                    if candidate<best.get(next_state,(datetime.max.replace(tzinfo=self.clock.tzinfo),10**18)):
+                        best[next_state]=candidate
+                        previous[next_state]=(state,leg)
+                        counter+=1
+                        heapq.heappush(queue,(next_arrival,next_fare,counter,next_state))
+        if destination_state is None: raise ValueError("no public transport connection available for this journey")
+        legs=[]
+        cursor=destination_state
+        while cursor!=start_state:
+            prior,leg=previous[cursor]
+            legs.append(leg)
+            cursor=prior
+        legs.reverse()
+        wait_total=sum(leg["wait_minutes"] for leg in legs)
+        ride_total=sum(leg["ride_minutes"] for leg in legs)
+        fare_total=sum(leg["fare_cents"] for leg in legs)
+        line_ids=[]
+        for leg in legs:
+            if not line_ids or line_ids[-1]!=leg["line_id"]: line_ids.append(leg["line_id"])
+        modes=list(dict.fromkeys(leg["mode"] for leg in legs))
+        first_departure=legs[0]["departure_at"]
+        final_arrival=legs[-1]["arrival_at"]
+        return {"from":person.location_id,"to":destination_id,"legs":legs,"line_ids":line_ids,
+            "line_id":line_ids[0] if len(line_ids)==1 else None,
+            "mode":modes[0] if len(modes)==1 else "mixed",
+            "departure_at":first_departure,"arrival_at":final_arrival,
+            "wait_minutes":wait_total,"ride_minutes":ride_total,"total_minutes":wait_total+ride_total,
+            "fare_cents":fare_total,"transfer_count":max(0,len(line_ids)-1)}
+    def travel_public_transport(self,person_id,destination_id,line_id=None,transfer_minutes=3):
+        plan=self.plan_transit_journey(person_id,destination_id,line_id,transfer_minutes)
         person=self._person(person_id)
-        tx=None
-        if plan["fare_cents"]:
-            tx=self.transfer(person_id,plan["operator_account"],plan["fare_cents"],f"transit:{plan['line_id']}:{self.clock.isoformat()}")
+        if person.money_cents<plan["fare_cents"]: raise ValueError("insufficient funds for complete transit journey")
+        transactions=[]
+        for index,leg in enumerate(plan["legs"]):
+            if leg["fare_cents"]:
+                tx=self.transfer(person_id,leg["operator_account"],leg["fare_cents"],
+                    f"transit:{person_id}:{leg['line_id']}:{index}:{self.clock.isoformat()}")
+                transactions.append(tx)
         origin=person.location_id
         self.advance(plan["total_minutes"])
         person.location_id=destination_id
         self.emit("transport.transit_journey_completed","scheduled_public_transport",(person_id,),
-            {"line_id":plan["line_id"],"mode":plan["mode"],"from":origin,"to":destination_id,
-             "wait_minutes":plan["wait_minutes"],"ride_minutes":plan["ride_minutes"],"fare_cents":plan["fare_cents"],
-             "transaction_id":tx.transaction_id if tx else None})
-        return {**plan,"transaction_id":tx.transaction_id if tx else None}
+            {"line_ids":plan["line_ids"],"from":origin,"to":destination_id,
+             "wait_minutes":plan["wait_minutes"],"ride_minutes":plan["ride_minutes"],
+             "transfer_count":plan["transfer_count"],"fare_cents":plan["fare_cents"],
+             "transaction_ids":[tx.transaction_id for tx in transactions]})
+        return {**plan,"transaction_ids":[tx.transaction_id for tx in transactions],
+            "transaction_id":transactions[0].transaction_id if len(transactions)==1 else None}
     def find_route(self,start_id,end_id,mode="walk"):
         if start_id not in self.route_nodes or end_id not in self.route_nodes: raise ValueError("unknown route endpoint")
         if start_id==end_id: return {"nodes":[start_id],"distance_m":0,"minutes":0}
