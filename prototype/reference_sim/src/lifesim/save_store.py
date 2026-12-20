@@ -498,9 +498,17 @@ class SaveStore:
                     source = stage / name
                     if source.is_symlink() or not source.is_file():
                         raise SaveIntegrityError(f"autosave recovery copy is missing: {name}")
-                    if checksums is not None and not hmac.compare_digest(
-                            self._file_sha256(source), checksums[name]):
-                        raise SaveIntegrityError(f"autosave recovery copy checksum mismatch: {name}")
+                    if checksums is not None:
+                        try:
+                            actual_checksum = self._file_sha256(source)
+                        except OSError as exc:
+                            raise SaveIntegrityError(
+                                f"autosave recovery copy cannot be read: {name}"
+                            ) from exc
+                        if not hmac.compare_digest(actual_checksum, checksums[name]):
+                            raise SaveIntegrityError(
+                                f"autosave recovery copy checksum mismatch: {name}"
+                            )
 
         for index in range(1, 11):
             for suffix in ("", ".bak"):
