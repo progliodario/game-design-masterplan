@@ -2353,6 +2353,8 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertEqual(self.world.people["npc-1"].memories[-1],event.event_id)
 
     def test_read_memories_pages_older_evidence_without_gaps_or_duplicates(self):
+        # Exclude the setup-time person.created event so fixture ordinals are exact.
+        self.world.people["npc-1"].memories.clear()
         for index in range(5):
             self.world.emit(
                 f"memory.fixture.{index}","pagination_fixture",("npc-1",),
