@@ -3,7 +3,7 @@
 Engine-independent Python reference prototype for validating core simulation rules. It is not the playable game, has no graphics and does not select the final engine.
 
 ## Included systems
-- Stable person, building, product, business and job identifiers, with purchased goods carried in personal inventory, weight-based carry limits, person-to-person transfers and consumable effects on daily needs.
+- Stable person, building, product, business and job identifiers, with age/life-stage progression, flexible directed family links, purchased goods carried in personal inventory, weight-based carry limits, person-to-person transfers and consumable effects on daily needs.
 - World clock, daily schedule recurrence, hourly need updates, need-driven NPC activities (eat, drink, shower, sleep, rest and household socializing) and arrival-time-aware NPC commutes.
 - Hunger, thirst, hygiene, fatigue, stress and social-contact pressure.
 - Home assignment with capacity and occupancy consistency, flexible households, shared finances, residential leases, deposits, monthly rent, arrears, landlord accounts, metered utility bills and appliance-driven electricity consumption.
@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**208 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50556909981).
+**221 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50556909981).
 
 ## Run tests
 ```bash

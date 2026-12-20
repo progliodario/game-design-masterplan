@@ -67,3 +67,8 @@ Potential events include moving in/out, partnership changes, caregiving changes,
 - consent and boundaries are checked for each relevant interaction;
 - a player can choose not to form a family without systemic penalty;
 - major social events survive save/load and generate traceable history.
+
+
+## Implemented age and family-link subset
+
+Person now stores a date of birth and life-stage label. The world computes age at its current date and updates life stage at midnight, emitting a causal transition event. Supported stages are infant, child, teen, adult and elder. Directed family links include parent, guardian, adoptive parent, step-parent, sibling, partner, spouse, chosen family, caregiver, dependent and extended relative. Partner/spouse links require both people to be adults; parent links enforce a minimum age gap. Household membership remains separate from family relationships.
