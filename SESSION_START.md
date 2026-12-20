@@ -17,7 +17,7 @@
 - Inventario test: **380** (327 kernel, 31 SaveStore, 22 scenari).
 - Ubuntu: 380 superati; Windows: 379 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #239](https://github.com/progliodario/game-design-masterplan/actions/runs/50575698679) — success; SHA verificato `f9a028b3d8e5ba1f55a2fca955420a0fa703031a`.
+- CI: [run #240](https://github.com/progliodario/game-design-masterplan/actions/runs/50575800184) — success; SHA verificato `ea5c3e2f928dd47709c56fc221b10255b900ab72`.
 - CodeQL: [run #36](https://github.com/progliodario/game-design-masterplan/actions/runs/50574286546) — success; SHA `638eb71b2bfb4d709f148b2d9bc4894136948474` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 

@@ -2,13 +2,14 @@
 
 These instructions apply to every automated assistant, coding agent and human contributor working from this repository.
 
-## Mandatory first read
+## Mandatory fast start
 
-Before planning or editing, read:
-1. CONTINUATION.md
-2. project-state.json
-3. README.md
-4. The relevant detailed requirements, decision, architecture, backlog, validation and implementation files.
+Before planning or editing, read only:
+1. SESSION_START.md — compact operational snapshot and source map
+2. This AGENTS.md — permanent rules
+3. project-state.json — structured status and evidence
+
+Do not read the entire handoff or README by default. Open CONTINUATION.md only when the compact snapshot leaves a handoff gap; open decision, requirement, architecture, backlog, specification, implementation and test files only after choosing the task. This staged read path reduces repeated context loading without weakening verification.
 
 The repository is the durable project memory. Do not rely on chat history being available.
 
