@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**480 test cases in the current suite; CI expects 480 Ubuntu passes and 479 Windows passes plus one intentional case-filesystem skip on Windows**. Latest completed exact-SHA verification: CI #438 and CodeQL #247 completed on `96c1b18845840eafcd435851de0d5c1e137ffde2`; Ubuntu passed 479 and Windows passed 478 plus one intentional case-insensitive filesystem skip. The new checksummed-journal regression verifies that a staged recovery copy modified after journal publication is rejected before any live autosave file is changed; exact-SHA verification is pending.
+**481 test cases in the current suite; CI expects 481 Ubuntu passes and 480 Windows passes plus one intentional case-filesystem skip on Windows**. Latest completed exact-SHA verification: CI #438 and CodeQL #247 completed on `96c1b18845840eafcd435851de0d5c1e137ffde2`; Ubuntu passed 479 and Windows passed 478 plus one intentional case-insensitive filesystem skip. New regressions verify that modified staged copies are rejected before live mutation and that legacy version-1 journals still recover; exact-SHA verification is pending.
 
 ## Run tests
 ```bash
