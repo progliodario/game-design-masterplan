@@ -8,7 +8,7 @@
 
 Questa specifica definisce come distinguere una proposizione (claim), una sua singola formulazione/asserzione, un evento del log e un incidente del mondo. Sono entità collegate, ma non intercambiabili.
 
-- Un **claim** è una proposizione strutturata con soggetto, predicato, valore/oggetto, polarità e ambito temporale e spaziale quando rilevanti.
+- Un **claim** è una proposizione strutturata con soggetto, predicato, valore/oggetto e ambito temporale e spaziale quando rilevanti. La polarità appartiene alla singola asserzione del claim, non all'identità della proposizione.
 - Un **claim assertion** è una specifica asserzione del claim, prodotta da una fonte in un contesto e con un proprio evento/provenienza. Più persone possono asserire lo stesso claim senza diventare la stessa fonte.
 - Un **event** è un record immutabile del log. Non è automaticamente un claim né un incidente.
 - Un **incident** è un'occorrenza del mondo che può essere descritta da più eventi. Un evento comune non dimostra da solo l'identità di un incidente più ampio.
@@ -38,12 +38,12 @@ A single event may contain or support multiple claims. A single claim may have m
 
 A future claim record should be a typed proposition, not a free-text string. The minimum conceptual tuple is:
 
-(subject, predicate, object_or_value, polarity, temporal_scope, spatial_scope, qualifiers, namespace_version)
+(subject, predicate, object_or_value, temporal_scope, spatial_scope, qualifiers, namespace_version)
 
 - **subject:** stable domain entity ID or an explicitly typed unresolved reference.
 - **predicate:** controlled, versioned relation identifier, not arbitrary prose.
 - **object/value:** typed entity, scalar, enum or bounded structured value as required by the predicate.
-- **polarity:** positive or negative assertion. Unknown polarity is not silently positive.
+Polarity is recorded on each claim assertion as positive, negative or unknown. It is deliberately excluded from claim identity so that opposing assertions can be compared against the same proposition without being collapsed into one assertion.
 - **temporal scope:** explicit instant or interval, with timezone/clock semantics defined by the domain. Do not substitute event timestamp for the claim's full validity interval.
 - **spatial scope:** stable location/entity ID or a declared non-spatial marker when the predicate does not require place.
 - **qualifiers:** only predicate-declared typed qualifiers that affect meaning.
@@ -54,7 +54,7 @@ This tuple is a design shape, not an approved runtime DTO. Exact required fields
 ### 2.1 Canonicalization rules
 
 1. Normalize only typed values with explicit domain rules (for example, enum spelling or integer units).
-2. Preserve distinctions that change truth conditions: polarity, units, time interval, location, entity identity and material qualifiers.
+2. Preserve distinctions that change proposition identity: units, time interval, location, entity identity and material qualifiers. Preserve assertion polarity separately; opposite polarities can be contradictory assertions of the same claim.
 3. Do not canonicalize free text by lowercasing, stemming, translation, fuzzy matching or semantic similarity and then claim identity.
 4. Do not derive stable entity IDs from display names. Aliases require an explicit, versioned alias registry and a collision policy.
 5. Reject malformed typed values. Missing required identity fields produce an unidentifiable claim, not a wildcard that matches everything.
@@ -65,7 +65,7 @@ This tuple is a design shape, not an approved runtime DTO. Exact required fields
 
 An assertion records who or what made a proposition, when it was recorded, the exact evidence/account basis and the acquisition/communication path. It may also record a source-authored wording or bounded structured details.
 
-Two differently worded assertions can map to one claim only through explicit structured mapping. Two identical strings do not prove the same claim if their subject, time, place, polarity or qualifiers differ.
+Two differently worded assertions can map to one claim only through explicit structured mapping. Two identical strings do not prove the same claim if their subject, time, place or material qualifiers differ. Opposite assertion polarities remain attached to separate assertions of the same proposition identity.
 
 Keep at least these relations separate:
 - asserts: an account explicitly asserts a claim;
@@ -149,7 +149,7 @@ No majority vote, string matching or source count may settle contradiction.
 | Same structured proposition, different wording | Same claim only when all canonical fields match |
 | Same wording, different subject | Different claims |
 | Same subject/predicate, different time interval | Different claims unless the predicate's approved scope semantics explicitly define otherwise |
-| Same proposition, opposite polarity | Same claim identity with incompatible assertions; candidate contradiction only if scopes are compatible |
+| Same proposition, opposite assertion polarity | Same claim identity with incompatible assertions; candidate contradiction only if scopes are compatible |
 | Same event supports two distinct propositions | Two claim links; event identity remains singular |
 | Two events explicitly linked to one incident | Preserve two event IDs and one incident ID |
 | Similar events with no incident link | Incident relation unknown |
