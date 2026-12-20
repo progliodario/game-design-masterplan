@@ -1,6 +1,6 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — GitHub Actions run #238 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on commit `88a8d0c4c12a011535c62ee9d2635562bbae52dc`: Ubuntu 380/380 passed; Windows 379 passed with one intentional case-filesystem skip. CodeQL run #36 also completed successfully on the same commit for Python and GitHub Actions; scan completion does not mean zero alerts.  
+**Status:** VERIFIED — GitHub Actions run #238 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on commit `88a8d0c4c12a011535c62ee9d2635562bbae52dc`: Ubuntu 380/380 passed; Windows 379 passed with one intentional case-filesystem skip. CodeQL run #36 completed successfully on its own evidence SHA `638eb71b2bfb4d709f148b2d9bc4894136948474` for Python and GitHub Actions; it is not the same commit as CI #238. The newer CodeQL run #48 on the current line is pending. Scan completion does not mean zero alerts.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current suite inventory and verified baseline
@@ -68,7 +68,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Historical run #213 verified the earlier 378-test suite; the current exact-SHA evidence is run #227 as recorded above. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+Historical run #213 verified the earlier 378-test suite; the current exact-SHA evidence is run #239 as recorded above. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 
