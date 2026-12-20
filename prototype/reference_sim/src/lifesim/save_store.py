@@ -510,7 +510,7 @@ class SaveStore:
                     raise SaveIntegrityError(f"autosave path is not a regular file: {name}")
                 destination = stage / name
                 shutil.copy2(source, destination)
-                with destination.open("rb") as handle:
+                with destination.open("rb+") as handle:
                     os.fsync(handle.fileno())
                 filenames.append(name)
         self._fsync_directory_path(stage)
