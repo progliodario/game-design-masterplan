@@ -324,3 +324,20 @@ A fan-out is a delivery convenience, not corroboration. Every branch descended f
 | A source graph contains a cycle, missing source or malformed source list | Reject the read rather than inventing a root or silently dropping evidence | Cyclic/malformed source graph rejection tests |
 
 distinct_source_root_count counts causal event roots only. It is not a count of independent witnesses, a corroboration score, confidence or truth. Different roots may still share an underlying incident or dependent observer. No behavioural integration or persistence-schema migration is implied.
+
+
+## 23. NPC evidence dependence and source reliability — proposed acceptance gate
+
+| Scenario | Expected result | Required regression evidence |
+|---|---|---|
+| Two relay branches share one resolved causal root | Mark causal-root and information-path dependence; never count a second independent source | Convergent relay dependency test |
+| Two different roots are authored by the same observer | Keep roots distinct but observer dependence explicit | Shared-observer pair test |
+| Different NPCs repeat one upstream rumour | Observer identities differ, but information-path relation is dependent or unknown; never independent by default | Unknown-origin rumour test |
+| Two NPCs have separate valid direct-observation records of one incident | Preserve independent observer paths and the shared incident identity as separate dimensions | Common-incident independent-observer test |
+| Two instruments have separate IDs but share a feed/operator | Do not infer independent acquisition | Shared-channel dependency test |
+| Provenance is incomplete, ambiguous, cyclic or dangling | Return unknown or reject according to the fail-closed contract; never synthesize independence | Incomplete and malformed provenance tests |
+| Evidence contains supporting and counter-evidence | Preserve both sides and unresolved status; do not majority-vote or auto-adjudicate | Two-sided evidence preservation test |
+| Source has mixed performance across domains or time windows | Do not apply a global reliability scalar | Domain/time scope test, only after a calibration model is separately approved |
+| Dependency read model is queried repeatedly | Return deterministic, bounded, detached and non-mutating results | Projection determinism/detachment tests |
+
+The normative design contract is [document 75](75_NPC_EVIDENCE_INDEPENDENCE_AND_SOURCE_RELIABILITY.md). These are future implementation acceptance criteria, not claims that the classifier or reliability model already exists. No numeric confidence, automatic adjudication, NPC behavioural effect or save-schema migration is authorized by the current design.
