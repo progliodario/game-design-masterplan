@@ -1,6 +1,6 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — 348 tests passed in GitHub Actions run #101 on Python 3.11.  
+**Status:** VERIFIED — 349 tests passed in GitHub Actions run #106 on Python 3.11.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current verified coverage
@@ -10,7 +10,7 @@ The GitHub Actions reference simulation test suite completed successfully:
 - **344 tests passed** (310 kernel tests, 12 save-store tests and 22 scenario tests).
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50563327364
+- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50563476435
 
 Coverage includes:
 - duplicate identity rejection;
@@ -56,7 +56,7 @@ Coverage includes:
 - NPC departure-time public-transit commutes, fare collection, active journey progression, arrival completion, save/load during travel, insufficient-fare failure, unavailable-route handling and use of owner-/operator-valid fare passes without duplicate payments;
 - NPC arrival-deadline transit planning, latest feasible departure selection, first-mile walking in deadline calculations, no-service-before-deadline failure and planner clock restoration;
 - temporary/permanent public-transport line closures, automatic restoration, manual reopening, alternative-line selection, closure persistence and schema v26-to-v27 migration;
-- time-limited, owner-bound, issuer-bound public-transport fare passes, mode restrictions, purchase transactions, boarding-time validity, expiration across transfers, deterministic overlap selection, same-operator enforcement, save/load, schema v27-to-v28 migration and atomic rejection of unaffordable purchases;
+- time-limited, owner-bound, issuer-bound public-transport fare passes, mode restrictions, purchase transactions, boarding-time validity, expiration across transfers, deterministic overlap selection, same-operator enforcement, snapshot and file-based SaveStore load, schema v27-to-v28 migration and atomic rejection of unaffordable purchases;
 - vehicle odometer accumulation, fractional wear across journeys, paid repairs, repair authorization, repair limits and schema v23-to-v24 migration;
 - snapshot round-trip and schema/reference rejection;
 - contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;
@@ -70,7 +70,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The verified result for run #101 is 348 passing tests. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+The verified result for run #106 is 349 passing tests. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 
