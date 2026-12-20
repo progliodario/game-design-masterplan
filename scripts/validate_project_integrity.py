@@ -240,16 +240,16 @@ def main() -> None:
         fail(f"test report count {reported} does not match actual test functions {expected}")
 
     readme_match = re.search(
-        r"\*\*(\d+) tests passed on Ubuntu; (\d+) passed and one platform-appropriate skip on Windows\*\*",
+        r"\*\*(\d+) test cases in the current suite; CI expects (\d+) Ubuntu passes and (\d+) Windows passes plus one platform-appropriate skip\*\*",
         readme,
     )
     prototype_match = re.search(
-        r"\*\*(\d+) tests passed on Ubuntu and (\d+) passed with one intentional case-filesystem skip on Windows\*\*",
+        r"\*\*(\d+) test cases in the current suite; CI expects (\d+) Ubuntu passes and (\d+) Windows passes plus one intentional case-filesystem skip on Windows\*\*",
         prototype_readme,
     )
     if not readme_match or not prototype_match:
         fail("README or prototype README is missing the machine-checkable cross-platform test summary")
-    expected_platform_counts = (total, total - 1)
+    expected_platform_counts = (total, total, total - 1)
     if tuple(map(int, readme_match.groups())) != expected_platform_counts:
         fail(f"README test summary must be {expected_platform_counts}")
     if tuple(map(int, prototype_match.groups())) != expected_platform_counts:

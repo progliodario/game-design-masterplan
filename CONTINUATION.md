@@ -115,3 +115,8 @@ Su Windows PowerShell, per la suite:
 ## Latest engineering continuation note
 
 The reference SaveStore now requests POSIX directory-entry durability by fsyncing its save directory after `os.replace`. The existing save/load round-trip regression verifies both file and directory fsync calls on POSIX; Windows currently retains file fsync plus atomic replacement because the Python standard library does not expose a portable directory-fsync path there. This does not establish power-loss safety or production durability. Remaining persistence work: process-kill/interruption fault injection, disk-full handling, Windows/Android qualification, concurrent-writer policy and tests, then player-facing slot UI. Check live Actions for the commit that contains this note before treating it as VERIFIED.
+
+
+## SaveStore fault-injection continuation
+
+The SaveStore suite now includes deterministic ENOSPC injection during temporary-file fsync (old primary preserved, temp removed), abrupt subprocess exit after file fsync but before atomic replacement (old primary remains valid; orphan temp is ignored), and directory-fsync failure after `os.replace` (caller receives the I/O error while the new primary is already committed and loadable). Automatic orphan-temp deletion is deliberately deferred until concurrent-writer ownership can be distinguished safely. These tests are software fault injection, not physical power-loss qualification. Next persistence gates: define multi-process writer policy, test interleaving, implement safe stale-temp reclamation only after locking/ownership semantics, then qualify Windows/Android storage behavior.

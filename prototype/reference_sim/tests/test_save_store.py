@@ -1,5 +1,8 @@
+import errno
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -91,6 +94,81 @@ class SaveStoreTests(unittest.TestCase):
         self.assertEqual(slots[0]["status"], "valid")
         self.assertTrue(Path(self.temp.name, "manual-1.json.bak").exists())
         self.assertFalse(any(path.suffix == ".tmp" for path in Path(self.temp.name).iterdir()))
+
+    def test_disk_full_during_temp_file_fsync_preserves_previous_save(self):
+        world = make_world()
+        original_clock = world.clock
+        self.store.save_slot("manual-1", world)
+        world.advance(5)
+
+        with patch("lifesim.save_store.os.fsync",
+                   side_effect=OSError(errno.ENOSPC, "simulated disk full")):
+            with self.assertRaises(OSError) as raised:
+                self.store.save_slot("manual-1", world)
+
+        self.assertEqual(raised.exception.errno, errno.ENOSPC)
+        self.assertEqual(self.store.load_slot("manual-1").clock, original_clock)
+        self.assertEqual(self.store.list_slots()[0]["generation"], 1)
+        self.assertFalse(any(path.suffix == ".tmp" for path in Path(self.temp.name).iterdir()))
+
+    def test_abrupt_process_exit_before_replace_keeps_previous_save_loadable(self):
+        world = make_world()
+        original_clock = world.clock
+        self.store.save_slot("manual-1", world)
+        script = """
+import os
+import sys
+from datetime import datetime, timezone
+from lifesim import SaveStore, World
+import lifesim.save_store as save_store_module
+
+real_fsync = os.fsync
+def exit_after_file_fsync(fd):
+    real_fsync(fd)
+    os._exit(73)
+
+save_store_module.os.fsync = exit_after_file_fsync
+store = SaveStore(sys.argv[1])
+world = World(datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+world.advance(5)
+store.save_slot("manual-1", world)
+"""
+        env = os.environ.copy()
+        source_dir = str(Path(__file__).resolve().parents[1] / "src")
+        env["PYTHONPATH"] = source_dir + os.pathsep + env.get("PYTHONPATH", "")
+        result = subprocess.run(
+            [sys.executable, "-c", script, self.temp.name],
+            cwd=Path(__file__).resolve().parents[1],
+            env=env,
+            check=False,
+            timeout=30,
+        )
+
+        self.assertEqual(result.returncode, 73)
+        self.assertEqual(self.store.load_slot("manual-1").clock, original_clock)
+        self.assertEqual(self.store.list_slots()[0]["status"], "valid")
+        # A killed writer can leave an orphan temporary file. It is ignored;
+        # automatic cleanup is intentionally avoided while concurrent writers
+        # are not yet coordinated.
+        self.assertTrue(any(path.suffix == ".tmp" for path in Path(self.temp.name).iterdir()))
+
+    def test_directory_fsync_failure_reports_uncertain_commit_after_replace(self):
+        world = make_world()
+        self.store.save_slot("manual-1", world)
+        world.advance(5)
+
+        with patch.object(self.store, "_fsync_directory",
+                          side_effect=OSError(errno.EIO, "simulated directory fsync failure")):
+            with self.assertRaises(OSError) as raised:
+                self.store.save_slot("manual-1", world)
+
+        self.assertEqual(raised.exception.errno, errno.EIO)
+        # os.replace already happened: report the durability error, but do not
+        # pretend the operation rolled back or discard the new valid primary.
+        restored = self.store.load_slot("manual-1")
+        self.assertEqual(restored.clock, world.clock)
+        self.assertEqual(self.store.last_recovery, "primary")
+        self.assertEqual(self.store.list_slots()[0]["generation"], 2)
 
     def test_corrupt_primary_recovers_previous_backup(self):
         world = make_world()

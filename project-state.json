@@ -51,7 +51,7 @@
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)"
     },
-    "note": "Verified on the evidence commit using the complete 2 × 5 CPython/OS matrix. On every resume inspect current main HEAD and the latest Actions runs; later commits must be checked independently.",
+    "note": "The current suite inventory is 376 tests (327 kernel, 27 save-store, 22 scenario). The previous verified 373-test baseline is run #209 on 862339027fa3abdb9e96e92dc8886f03da4c8b56. The three newly added SaveStore fault-injection tests remain pending exact-SHA CI; do not treat the 376-test platform counts as VERIFIED until all 10 jobs pass on their introducing commit.",
     "tested_python_versions": [
       "3.11",
       "3.12",

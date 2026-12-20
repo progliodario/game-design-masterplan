@@ -113,3 +113,14 @@ A test area is verified only when repeatable evidence is recorded. “It worked 
 | Transit fare pass | Purchase a time-limited pass | Owner, selected modes, seller ledger, world clock, scheduled boarding, transfer planning and save/load | Insufficient funds are atomic; only selected modes are covered; validity is start-inclusive/expiry-exclusive at boarding time and exact boundary instants are tested; expiry between transfers; owner-only use; another operator's line is not covered; scheduled NPC commute uses a pass without a duplicate fare; overlapping passes resolve deterministically; schema v27→v28 migration and snapshot round-trip |
 
 These checks validate the reference-kernel proposal. Final-game ticket types, fare zones, caps, discounts and operator settlement need separate approval and design.
+
+
+## 10. SaveStore fault-injection validation
+
+| Failure point | Expected result | Regression evidence |
+|---|---|---|
+| `ENOSPC` while syncing the temporary save file, before replacement | Existing primary remains loadable; failed temporary file is removed | SaveStore disk-full regression |
+| Abrupt process termination after file fsync but before `os.replace` | Previous primary remains loadable; orphan temporary file is ignored by slot discovery | Subprocess crash regression |
+| Directory fsync failure after successful `os.replace` | Caller receives the durability error; the new primary may already be committed and must be re-inspected, not treated as rolled back | Post-replacement failure regression |
+
+These are deterministic fault-injection checks, not physical power-loss qualification. Stale temporary-file reclamation is deferred until concurrent-writer ownership can be distinguished safely.

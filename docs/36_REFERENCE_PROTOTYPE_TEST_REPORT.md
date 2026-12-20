@@ -1,6 +1,6 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — GitHub Actions run #207 passed all 10 jobs across CPython 3.11–3.15 on Ubuntu and Windows. Ubuntu: 373/373 tests passed. Windows: 372 passed, 1 intentional skip because two filenames differing only by case cannot coexist on that filesystem. Evidence commit: `acdabcd28bf34e3af9b0f962eaa82bb1a9396198`.  
+**Status:** PENDING — the current suite contains 376 test cases (327 kernel, 27 save-store, 22 scenario). Exact-SHA CI on the commit introducing the three new SaveStore fault-injection tests must pass across all 10 OS/Python jobs before this baseline is VERIFIED. Previous 373-test baseline: run #209, commit `862339027fa3abdb9e96e92dc8886f03da4c8b56`.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current verified coverage
