@@ -2891,6 +2891,8 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         source=self.world.emit("world.notice","fixture",("npc-1",),{"notice":"cycle fixture"})
         shared=self.world.share_memory("npc-1","npc-3",source.event_id)
         shared.payload["root_source_event_id"]=shared.event_id
+        shared.payload["lineage_event_ids"]=[shared.event_id,source.event_id]
+        shared.payload["transmission_depth"]=2
         with self.assertRaisesRegex(ValueError,"source lineage contains a cycle"):
             self.bridge.read_memories("npc-3")
         shared.payload["root_source_event_id"]=source.event_id
