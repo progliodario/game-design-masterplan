@@ -14,11 +14,11 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **447** (394 kernel, 31 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **446 test** sul commit `b6944af5482e6cec1be4a9e60cdaccf63fd3fa31`.
-- Ubuntu: 446 superati; Windows: 445 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Inventario suite attuale: **449** (396 kernel, 31 SaveStore, 22 scenari).
+- Ultima suite CI registrata: **447 test** sul commit `a1aeaa672cfc9464d9ef0a20b86826e740d36c15`.
+- Ubuntu: 447 superati; Windows: 446 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #274](https://github.com/progliodario/game-design-masterplan/actions/runs/50628858357) — success; SHA verificato `b6944af5482e6cec1be4a9e60cdaccf63fd3fa31`.
+- CI: [run #275](https://github.com/progliodario/game-design-masterplan/actions/runs/50629221365) — success; SHA verificato `a1aeaa672cfc9464d9ef0a20b86826e740d36c15`.
 - CodeQL: [run #80](https://github.com/progliodario/game-design-masterplan/actions/runs/50628114488) — success; SHA `d39b5842bf561ed528f477a96a3d8efad4629af8` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
@@ -46,6 +46,7 @@
 - SimulationBridge v1.6 explicit in-person NPC memory communication command with causal source-event evidence, communication provenance and idempotent retries
 - SimulationBridge v1.7 direct same-tick co-located event observation command with causal source evidence, observation provenance and idempotent retries
 - Strict shared JSON-detachment validation for NPC memory source evidence, with rejected-command receipts and no partial transfer/observation events
+- Bounded backward pagination for event-backed NPC memory history using exclusive event-sequence cursors, preserving the latest-page default and validating dangling references
 
 ## Ancora incompleto
 

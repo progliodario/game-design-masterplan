@@ -168,3 +168,8 @@ The allowlisted `observe_event` command records a narrow form of direct observat
 ## 22. Source evidence payload validation — reference hardening
 
 Both `share_memory` and `observe_event` now pass source payloads through one JSON-detachment boundary. Non-serializable values, non-finite numbers and cyclic structures become a stable domain `ValueError` instead of leaking a raw JSON encoder exception through the bridge. The command port records the request as rejected and emits no partial memory-transfer or observation event. This is defensive validation of source evidence; the canonical event log remains unchanged, and the snapshot schema remains v28.
+
+
+## 23. Bounded NPC memory pagination — reference v1.9
+
+`read_memories(person_id, limit=64, before_sequence=None)` returns a bounded page of the person's event-backed memory evidence, newest page first. `before_sequence` is an exclusive event-log sequence cursor; the response includes `next_before_sequence` when older records remain. Pass that cursor to retrieve the next older page. The default call preserves the existing latest-record view. The bridge validates cursor types/range, validates all stored memory references (including references outside the returned page), and returns detached data under its lock. Pages are stable by event-log sequence, chronological within each page, and can be concatenated without gaps or duplicates when the log is append-only. No event, memory reference or save schema is modified.

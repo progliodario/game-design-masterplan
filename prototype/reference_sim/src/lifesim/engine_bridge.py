@@ -412,17 +412,24 @@ class SimulationBridge:
             explanation = self.__world.explain_autonomous_activity(person_id)
             return json.loads(json.dumps(explanation, ensure_ascii=False, allow_nan=False))
 
-    def read_memories(self, person_id: str, limit: int = 64) -> dict[str, Any]:
-        """Return recent participant-linked causal events as detached memory evidence.
+    def read_memories(
+        self, person_id: str, limit: int = 64, before_sequence: int | None = None,
+    ) -> dict[str, Any]:
+        """Return a bounded page of detached memory evidence, newest page first.
 
-        This is an event-backed history projection, not a claim that the NPC
-        consciously observed or understood every event. Provenance is limited
-        to participant membership; confidence and decay are intentionally not
-        inferred until explicit knowledge mechanics exist.
+        before_sequence is an exclusive event-log cursor. Pass the returned
+        next_before_sequence to read the next older page. This is an
+        event-backed history projection, not a claim of comprehension.
         """
         self._required_text(person_id, "person_id")
         if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 256:
             raise ValueError("limit must be an integer between 1 and 256")
+        if before_sequence is not None and (
+            not isinstance(before_sequence, int)
+            or isinstance(before_sequence, bool)
+            or before_sequence < 0
+        ):
+            raise ValueError("before_sequence must be a non-negative integer or None")
         with self.__lock:
             person = self.__world.people.get(person_id)
             if person is None:
@@ -430,7 +437,7 @@ class SimulationBridge:
             event_by_id = {event.event_id: (index + 1, event)
                            for index, event in enumerate(self.__world.events)}
             records = []
-            for event_id in person.memories[-limit:]:
+            for event_id in person.memories:
                 found = event_by_id.get(event_id)
                 if found is None:
                     raise ValueError("person memory references an unknown event")
@@ -445,11 +452,16 @@ class SimulationBridge:
                                   "participant_event"),
                     "confidence": None, "retention": "event_log_lifetime",
                 })
-            detached = json.loads(json.dumps(records, ensure_ascii=False, allow_nan=False))
+            cursor = len(self.__world.events) + 1 if before_sequence is None else before_sequence
+            eligible = [record for record in records if record["sequence"] < cursor]
+            page = eligible[-limit:]
+            has_older = len(eligible) > len(page)
+            next_cursor = page[0]["sequence"] if has_older and page else None
+            detached = json.loads(json.dumps(page, ensure_ascii=False, allow_nan=False))
             return {"person_id": person_id, "records": detached,
                     "total_memory_references": len(person.memories),
-                    "returned_count": len(detached),
-                    "has_older": len(person.memories) > len(detached)}
+                    "returned_count": len(detached), "has_older": has_older,
+                    "next_before_sequence": next_cursor}
 
     def read_clock(self) -> str:
         """Return the kernel's current timezone-aware world timestamp."""

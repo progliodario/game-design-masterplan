@@ -2352,6 +2352,44 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertEqual(event.payload["nested"]["value"],1)
         self.assertEqual(self.world.people["npc-1"].memories[-1],event.event_id)
 
+    def test_read_memories_pages_older_evidence_without_gaps_or_duplicates(self):
+        for index in range(5):
+            self.world.emit(
+                f"memory.fixture.{index}","pagination_fixture",("npc-1",),
+                {"ordinal":index+1}
+            )
+        latest=self.bridge.read_memories("npc-1",limit=2)
+        self.assertEqual([item["payload"]["ordinal"] for item in latest["records"]],[4,5])
+        self.assertTrue(latest["has_older"])
+        self.assertEqual(latest["next_before_sequence"],latest["records"][0]["sequence"])
+
+        middle=self.bridge.read_memories(
+            "npc-1",limit=2,before_sequence=latest["next_before_sequence"]
+        )
+        self.assertEqual([item["payload"]["ordinal"] for item in middle["records"]],[2,3])
+        self.assertTrue(middle["has_older"])
+        self.assertEqual(middle["next_before_sequence"],middle["records"][0]["sequence"])
+
+        oldest=self.bridge.read_memories(
+            "npc-1",limit=2,before_sequence=middle["next_before_sequence"]
+        )
+        self.assertEqual([item["payload"]["ordinal"] for item in oldest["records"]],[1])
+        self.assertFalse(oldest["has_older"])
+        self.assertIsNone(oldest["next_before_sequence"])
+        combined=[item["event_id"] for page in (latest,middle,oldest) for item in page["records"]]
+        self.assertEqual(len(combined),len(set(combined)))
+        self.assertEqual(len(combined),5)
+
+    def test_read_memories_validates_exclusive_page_cursor(self):
+        for cursor in (-1,True,False,1.5,"2"):
+            with self.subTest(cursor=cursor):
+                with self.assertRaisesRegex(ValueError,"before_sequence"):
+                    self.bridge.read_memories("npc-1",before_sequence=cursor)
+        empty=self.bridge.read_memories("npc-1",before_sequence=0)
+        self.assertEqual(empty["records"],[])
+        self.assertFalse(empty["has_older"])
+        self.assertIsNone(empty["next_before_sequence"])
+
     def test_read_memories_validates_identity_limit_and_missing_event(self):
         for limit in (0,257,True):
             with self.subTest(limit=limit):

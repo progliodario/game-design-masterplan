@@ -158,3 +158,8 @@ Added the seventh idempotent bridge command, `observe_event`, backed by `World.o
 ### 10.11 Memory evidence payload hardening
 
 Centralized JSON-safe detachment for source payloads used by `share_memory` and `observe_event`. Unsupported Python objects, non-finite numeric values and cyclic structures now fail as a stable `ValueError`, which the bridge converts into its ordinary rejected-command receipt. A regression verifies both transfer paths reject malformed evidence without partial memory events. Snapshot schema remains v28.
+
+
+### 10.12 Bounded NPC memory history pagination — reference v1.9
+
+Extended `SimulationBridge.read_memories` with an optional exclusive `before_sequence` cursor and `next_before_sequence` response. The default continues returning the latest bounded page; clients can pass the returned cursor to walk backwards through older evidence. Cursor validation is strict, records remain chronological within pages, and all memory references are checked for dangling IDs even when outside the current page. Two regressions cover multi-page traversal without gaps/duplicates and invalid/empty cursors. No schema migration or mutation.

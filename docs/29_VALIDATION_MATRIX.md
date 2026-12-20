@@ -226,3 +226,14 @@ The bridge memory read is validated as a bounded, locked, read-only DTO over exi
 | Share or observe an event whose payload contains an unsupported object or non-finite number | Return a normal rejected command receipt with a JSON-compatibility reason | Malformed memory evidence test |
 | Reject malformed source evidence | Do not append a partial `npc.memory_shared` or `npc.memory_observed` event | Malformed memory evidence test |
 | Copy a valid source payload | Preserve detached JSON data exactly | Existing communication and observation readback tests |
+
+
+### Bounded NPC memory pagination v1.9
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Read the default memory page | Return the newest bounded records in chronological order | Memory pagination test |
+| Continue with `next_before_sequence` | Return the next older page without gaps or duplicate event IDs | Memory pagination test |
+| Reach the oldest page | Return `has_older=false` and no next cursor | Memory pagination test |
+| Supply a negative, boolean, non-integer or string cursor | Reject the read without changing world state | Memory cursor validation test |
+| Read an older page when any stored memory reference is dangling | Reject instead of silently hiding corrupted history | Existing dangling-reference test |

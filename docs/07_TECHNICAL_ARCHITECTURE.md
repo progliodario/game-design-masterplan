@@ -304,3 +304,8 @@ The reference host command port now distinguishes direct observation from partic
 ## 22. Memory evidence payload validation
 
 Source evidence copied by the memory communication and direct observation commands passes through a shared strict JSON-detachment helper. Non-JSON-compatible payloads fail at the kernel boundary with a stable domain validation error, allowing the bridge to record a rejected command rather than propagate encoder exceptions or emit partial evidence events. Existing snapshots and event payload contracts remain unchanged.
+
+
+## 23. Bounded NPC memory history pagination
+
+The host memory projection now exposes bounded backward pagination over event-log sequence numbers. The latest page remains the default; the returned exclusive cursor retrieves the next older page. This preserves event order, keeps read cost bounded at the returned-record level, and avoids changing the legacy memory reference list or save schema. The bridge validates every reference before returning a page so a dangling older reference cannot remain silently hidden behind a cursor.

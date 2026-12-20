@@ -154,3 +154,8 @@ A seventh host command, `observe_event`, records direct co-located witnessing of
 ## 18. Source evidence payload validation
 
 The two memory-evidence transfer paths share a strict JSON-detachment helper. A malformed source payload (for example a Python object, NaN or a cycle) is rejected as a domain validation error. The bridge records a normal rejected command receipt without appending a partial `npc.memory_shared` or `npc.memory_observed` event. This preserves the existing event-log and snapshot representation; it does not change the evidence semantics or confidence model.
+
+
+## 19. Bounded memory history reads
+
+The memory read model now supports older-page traversal with an exclusive `before_sequence` cursor while retaining the existing newest-page default. Each response exposes `next_before_sequence` only when earlier personal evidence remains. This makes long-running histories accessible in bounded reads without truncating the underlying event-backed memory list or changing retention. Pagination is read-only and uses authoritative event-log sequence numbers; it does not introduce a belief or confidence model.

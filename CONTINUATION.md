@@ -158,3 +158,8 @@ Added `World.observe_event(observer_id, source_event_id)` and the seventh idempo
 ## Memory evidence payload hardening
 
 Centralized JSON-safe detachment for source event payloads in `World.share_memory` and `World.observe_event`. Unsupported objects, NaN/infinity and cyclic payloads are normalized to a stable `ValueError`; `SimulationBridge.dispatch_command` records a normal rejected receipt and emits no partial memory event. One regression exercises both command paths. Snapshot schema remains v28. Current suite inventory: 447 tests (394 kernel, 31 SaveStore, 22 scenarios). Baseline exact-SHA CI #274 and CodeQL #83 passed on `b6944af5482e6cec1be4a9e60cdaccf63fd3fa31` with 446 tests; the new hardening increment awaits verification.
+
+
+## Bounded NPC memory history pagination — reference v1.9
+
+Extended `SimulationBridge.read_memories(person_id, limit=64, before_sequence=None)` with an exclusive event-log cursor. The default still returns the latest bounded page; passing `next_before_sequence` retrieves the next older page. Each page is chronological and detached; cursor validation rejects booleans, negative values, floats and strings. All memory references are checked for dangling IDs, including those outside the selected page. Two regression tests verify multi-page traversal without gaps/duplicates and invalid/empty cursor handling. No schema migration or mutation. Inventory: 449 tests (396 kernel, 31 SaveStore, 22 scenarios). Baseline exact-SHA CI #275 and CodeQL #84 passed on `a1aeaa672cfc9464d9ef0a20b86826e740d36c15` with 447 tests; the two pagination tests await verification.
