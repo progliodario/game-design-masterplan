@@ -40,3 +40,10 @@ The route kernel now supports owned/shared fuel-powered vehicles. A vehicle uses
 ## Dynamic route closures
 
 Route edges can now be closed for an authored reason, either indefinitely or for a configured simulated duration. Closed edges are excluded from shortest-time pathfinding, so journeys use an alternate route when one exists. Temporary closures reopen automatically at their scheduled time; permanent closures require an explicit reopening event. Closure state survives JSON save/load. This is a deterministic incident/roadworks primitive, not a traffic simulation.
+
+
+## Hourly traffic profiles
+
+Each route edge may define an optional hourly traffic profile for car travel. Keys are local simulation-clock hours ("0" through "23"); values are integer permille multipliers, with 1000 representing free-flow conditions. A value of 1500 increases the edge's base car travel time by 50 percent at that hour. Profiles affect car route planning only, compose with weather penalties and are persisted in snapshots. An empty profile preserves the authored base travel time. The demo district includes morning and evening rush-hour profiles on its residential-to-market roads.
+
+This is a deterministic authored congestion approximation. It does not simulate individual vehicles, traffic queues, intersections, signals, accidents, public transport, lane changes or congestion emerging from population density. Route choice uses the traffic profile at departure/planning time; an active journey is not yet rerouted when the hour changes.
