@@ -39,3 +39,8 @@ Only direct single-line journeys are currently planned. There are no transfers, 
 The planner now searches across multiple lines using a time-dependent earliest-arrival search. It can remain aboard the same line across consecutive segments without paying again, or transfer to another line at a shared stop. A fixed configurable transfer buffer (three minutes by default) is added before searching the next departure. Each new boarding incurs that line's fare; total affordability is checked before any fare is collected, so an unaffordable multi-leg trip leaves balances and world time unchanged. The journey result exposes ordered legs, line IDs, transfer count, total wait/ride time and payment transaction IDs.
 
 Passengers may walk to the first stop and from the final stop using the pedestrian route graph. Transfers still require a shared stop node. The model does not yet include walking between separate platforms, station layout, accessibility, fare integration, missed connections caused by disruptions or capacity.
+
+
+## NPC scheduled commutes
+
+NPC schedules can now contain a departure-time entry with `travel_mode: "transit"` and a destination. At that time the NPC plans a multimodal transit journey, pays all boarding fares atomically, and stores the complete plan in its active journey. The journey advances with the world clock and moves the NPC to the destination on arrival. The same completion path can start a linked accepted/preparing work task. Active transit journeys and their fare transaction references survive snapshots. This mode is departure-time based; arrival-deadline feasibility planning for public transit remains future work.

@@ -4,7 +4,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Included systems
 - Stable person, building, product, business and job identifiers, with age/life-stage progression, flexible directed family links, purchased goods carried in personal inventory, weight-based carry limits, person-to-person transfers and consumable effects on daily needs.
-- World clock, daily schedule recurrence, hourly need updates, need-driven NPC activities (eat, drink, shower, sleep, rest and household socializing) and arrival-time-aware NPC commutes.
+- World clock, daily schedule recurrence, hourly need updates, need-driven NPC activities (eat, drink, shower, sleep, rest and household socializing), arrival-time-aware NPC commutes and departure-time public-transit commutes with fares.
 - Hunger, thirst, hygiene, fatigue, stress and social-contact pressure.
 - Home assignment with capacity and occupancy consistency, flexible households, shared finances, residential leases, deposits, monthly rent, arrears, landlord accounts, metered utility bills and appliance-driven electricity consumption.
 - Business accounts, product catalogues, stock purchases, customer sales, opening hours, automatic reorder policies, paid supplier orders, scheduled deliveries, daily operating costs, insolvency recovery and business-funded payroll.
@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**314 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50559665086).
+**319 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50559926808).
 
 ## Run tests
 ```bash
@@ -36,10 +36,10 @@ PYTHONPATH=src python run_demo.py
 
 ## Current limitations
 - SaveStore uses atomic file replacement, checksum validation, one previous-generation backup and rotating local autosaves. It is not yet integrated with an engine UI, cloud sync, encryption or multi-process locking. Schema migrations are implemented sequentially through v26.
-- NPC commute planning uses authored route minutes and fixed modes; hourly car-traffic profiles affect route choice at departure time, but there is no live vehicle counting, emergent congestion, traffic-light logic, crowding, live disruptions or mid-journey rerouting. Cross-midnight arrival windows are not yet modeled. Weather forecasts can schedule deterministic regional state changes; physical climate/front generation and seasonal forecast models remain future work.
+- NPC commute planning supports authored foot/bike/car routes and explicit departure-time transit schedules; arrival-deadline planning for transit and autonomous mode selection are not yet implemented. hourly car-traffic profiles affect route choice at departure time, but there is no live vehicle counting, emergent congestion, traffic-light logic, crowding, live disruptions or mid-journey rerouting. Cross-midnight arrival windows are not yet modeled. Weather forecasts can schedule deterministic regional state changes; physical climate/front generation and seasonal forecast models remain future work.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Jobs not linked to a business still use synthetic employer accounts with a large test balance. Business-linked payroll uses actual business cash.
 - Automatic eviction/legal procedures, property purchase/mortgages, lease negotiation, shared co-tenancy, appliance-driven utility consumption, physical utility networks, deposits held in escrow, taxes and landlord maintenance obligations are not implemented yet.
-- Public transport supports scheduled multi-line journeys with a fixed transfer buffer and a fare per boarding; walking between platforms, fare caps, passes, passenger capacity, fleet positioning, disruptions and real-time tracking remain future work. Vehicle support currently covers fuel-powered cars, motorcycles, vans and trucks; electric drivetrains, component-specific vehicle damage and passenger seating are future work. Road closures are authored events, not a fully autonomous traffic/incident simulation. Trespass detection is a deterministic prototype rule, not a full police/court system. Autonomous activity selection is a first priority planner, not a full long-horizon NPC AI. No UI, rendering, networking, engine integration or packaged game.
+- Public transport supports scheduled multi-line journeys with first/last-mile walking, a fixed transfer buffer, fare per boarding and scheduled NPC commutes; walking between platforms, fare caps, passes, passenger capacity, fleet positioning, disruptions and real-time tracking remain future work. Vehicle support currently covers fuel-powered cars, motorcycles, vans and trucks; electric drivetrains, component-specific vehicle damage and passenger seating are future work. Road closures are authored events, not a fully autonomous traffic/incident simulation. Trespass detection is a deterministic prototype rule, not a full police/court system. Autonomous activity selection is a first priority planner, not a full long-horizon NPC AI. No UI, rendering, networking, engine integration or packaged game.
 
 This prototype validates data rules and exposes design gaps. It must not be mistaken for a playable vertical slice.
