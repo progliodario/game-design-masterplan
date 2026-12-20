@@ -14,11 +14,11 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **449** (396 kernel, 31 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **449 test** sul commit `e467b45b70d5f8f260fc7782863e31470b83f682`.
+- Inventario suite attuale: **452** (399 kernel, 31 SaveStore, 22 scenari).
+- Ultima suite CI registrata: **449 test** sul commit `66c51eae0b737016865125795496bebcb30cb9b5`.
 - Ubuntu: 449 superati; Windows: 448 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #279](https://github.com/progliodario/game-design-masterplan/actions/runs/50630596370) — success; SHA verificato `e467b45b70d5f8f260fc7782863e31470b83f682`.
+- CI: [run #289](https://github.com/progliodario/game-design-masterplan/actions/runs/50631603986) — success; SHA verificato `66c51eae0b737016865125795496bebcb30cb9b5`.
 - CodeQL: [run #88](https://github.com/progliodario/game-design-masterplan/actions/runs/50630596420) — success; SHA `e467b45b70d5f8f260fc7782863e31470b83f682` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
@@ -48,6 +48,7 @@
 - Strict shared JSON-detachment validation for NPC memory source evidence, with rejected-command receipts and no partial transfer/observation events
 - Bounded backward pagination for event-backed NPC memory history using exclusive event-sequence cursors, preserving the latest-page default and validating dangling references
 - Versioned content provenance manifest and dependency-free license metadata validation; initial catalogue intentionally empty
+- Evidence-linked NPC inference hypothesis records with source-event ownership, detached provenance and relay-safe hypothesis status; automatic reasoning and confidence calibration remain unimplemented
 
 ## Ancora incompleto
 
@@ -61,10 +62,11 @@
 
 ## Prossime priorità
 
-1. Extend evidence-backed NPC knowledge with explicit inference and rumour records, calibrated confidence, decay/retention and long-run tests; later add sensory range/occlusion and supported remote channels without omniscience, then connect planning to validated knowledge.
-2. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
-3. Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.
-4. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
+1. Add contradiction-aware NPC knowledge and evidence reconciliation with explicit unresolved/contested states; then test repeated social transmission, rumour variants and bounded propagation without treating repeated reports as independent evidence.
+2. Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.
+3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
+4. Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.
+5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
 
 ## Ripresa rapida
 
