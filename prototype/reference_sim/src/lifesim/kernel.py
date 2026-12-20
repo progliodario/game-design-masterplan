@@ -336,6 +336,10 @@ class Job:
             raise ValueError("invalid required skill")
         if self.business_id is not None and (not isinstance(self.business_id,str) or not self.business_id.strip()):
             raise ValueError("invalid business ID")
+        if (not isinstance(self.active_workers,list)
+                or any(not isinstance(pid,str) or not pid.strip() for pid in self.active_workers)
+                or len(set(self.active_workers))!=len(self.active_workers)):
+            raise ValueError("active job workers must be unique person IDs")
 
 @dataclass
 class Product:
@@ -1583,7 +1587,10 @@ class World:
         self.emit("transport.journey_completed","route_travel",(pid,),{"from":origin,"to":destination_id,"mode":mode,"minutes":route["minutes"],"distance_m":route["distance_m"]})
         return route
     def add_job(self,j):
+        if not isinstance(j,Job): raise ValueError("invalid job")
+        j.__post_init__()
         if j.job_id in self.jobs: raise ValueError("duplicate job ID")
+        if any(pid not in self.people for pid in j.active_workers): raise ValueError("job references unknown active worker")
         if j.business_id and j.business_id not in self.businesses: raise ValueError("unknown employer business")
         self.jobs[j.job_id]=j; self.emit("employment.position_created","business_staffing",(),{"job_id":j.job_id})
     def add_product(self,product):
@@ -2185,6 +2192,8 @@ class World:
         p=self._person(pid)
         if jid not in self.jobs: raise ValueError("unknown job")
         j=self.jobs[jid]
+        j.__post_init__()
+        if j.business_id and j.business_id not in self.businesses: raise ValueError("unknown employer business")
         if j.business_id and self.businesses[j.business_id].status!="active": raise ValueError("employer business is unavailable")
         if j.required_skill and p.skills.get(j.required_skill,0)<j.minimum_skill: raise ValueError("qualification not met")
         if p.job_id and p.job_id in self.jobs and pid in self.jobs[p.job_id].active_workers: self.jobs[p.job_id].active_workers.remove(pid)
@@ -2433,8 +2442,9 @@ class World:
     def create_work_task(self,pid,jid,planned_minutes):
         p=self._person(pid)
         if jid not in self.jobs: raise ValueError("unknown job")
+        job=self.jobs[jid]; job.__post_init__()
         if p.job_id!=jid: raise ValueError("person is not employed in this job")
-        if planned_minutes<=0: raise ValueError("planned duration must be positive")
+        if not isinstance(planned_minutes,int) or isinstance(planned_minutes,bool) or planned_minutes<=0: raise ValueError("planned duration must be positive")
         if self.jobs[jid].wage_cents_per_hour<=0: raise ValueError("paid work tasks require a positive hourly wage")
         job=self.jobs[jid]
         if job.required_skill and p.skills.get(job.required_skill,0)<job.minimum_skill:
@@ -2449,6 +2459,8 @@ class World:
         if task_id not in self.work_tasks: raise ValueError(f"unknown work task: {task_id}")
         task=self.work_tasks[task_id]
         task.__post_init__()
+        if task.job_id not in self.jobs: raise ValueError("work task references unknown job")
+        self.jobs[task.job_id].__post_init__()
         return task
     def _set_work_task_status(self,task,status,cause):
         old=task.status; task.status=status; task.updated_at=self.clock.isoformat()
