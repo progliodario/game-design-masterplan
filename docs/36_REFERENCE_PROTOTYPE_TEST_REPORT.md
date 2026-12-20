@@ -289,3 +289,8 @@ Interactables, storage containers, households, family links, consent requests an
 ## Strict route, weather and appliance record validation
 
 Route graph records reject malformed identifiers, modes, non-integer distance/time, invalid flags and malformed traffic profiles. Weather states reject invalid region/condition, non-finite or out-of-range numeric values, invalid visibility and malformed timestamps; forecasts validate state and timezone-aware effective times. Appliances validate identifier fields, utility-rate mappings, state and usage remainders. Registration and operational entry points revalidate mutable records before route, weather or metering effects. Regression cases extend existing test methods; the test-function inventory and save schema remain unchanged.
+
+
+## Route and weather revalidation at use time
+
+Route lookup now revalidates all route nodes and edges, including endpoint references, before constructing the graph. Weather factors revalidate active weather state and forecast processing validates pending forecasts before applying them. This protects against post-registration mutation without changing simulation formulas or persistence schema. Existing route and weather test methods now include mutation regressions.
