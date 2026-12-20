@@ -331,7 +331,9 @@ distinct_source_root_count counts causal event roots only. It is not a count of 
 | Scenario | Expected result |
 |---|---|
 | Same structured proposition with different wording | Same claim only if all versioned canonical fields match |
-| Same wording but different subject, time or place | Different claim identity where the differing field is material; opposite polarity is stored on separate assertions of the same claim |
+| Same wording but different subject, time, place or object/value | Different claim identity where the differing field is material |
+| Same canonical proposition asserted positively and explicitly denied | Same claim ID with separate assertion records and opposite polarity; contradiction is a candidate only when scopes are compatible |
+| Different state values (for example, open versus closed) | Different claim IDs; any mutual-exclusion comparison requires an explicit domain rule, not generic polarity handling |
 | Same event supports two propositions | Two explicit claim links; event ID remains singular |
 | Two events explicitly describe one incident | Preserve separate event IDs and one explicit incident ID |
 | Similar events have no incident link | Incident relation remains unknown |
