@@ -299,3 +299,8 @@ Route lookup now revalidates all route nodes and edges, including endpoint refer
 ## Strict public-transport line and pass validation
 
 Transit lines now enforce typed IDs, unique stop/day collections, positive integer segment and schedule values, boolean direction/closure flags and consistent closure metadata. Transit passes validate timezone-aware, ordered validity timestamps without leaking parser type errors. Journey planning, line closure/reopening and scheduled closure processing revalidate mutable records before planning or state changes. Regression cases extend existing transit test methods; no new test function or save-schema change.
+
+
+## Strict vehicle and building occupancy validation
+
+Vehicle identifiers and supported type/fuel values are explicitly typed; permitted driver IDs must be a unique list of non-empty strings. Building occupant IDs must be unique, typed and within capacity. Registration and high-impact vehicle operations revalidate mutable records before movement or money transfer; home assignment revalidates the destination building. Regression cases extend existing vehicle and building tests; no new test function or save-schema change.
