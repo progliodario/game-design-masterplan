@@ -304,3 +304,8 @@ Transit lines now enforce typed IDs, unique stop/day collections, positive integ
 ## Strict vehicle and building occupancy validation
 
 Vehicle identifiers and supported type/fuel values are explicitly typed; permitted driver IDs must be a unique list of non-empty strings. Building occupant IDs must be unique, typed and within capacity. Registration and high-impact vehicle operations revalidate mutable records before movement or money transfer; home assignment revalidates the destination building. Regression cases extend existing vehicle and building tests; no new test function or save-schema change.
+
+
+## Strict business catalog, schedule and reorder validation
+
+Business records now validate mapping types and keys for inventory, product/service prices, opening hours and reorder policies. Numeric fields reject booleans and malformed values; settlement dates and clock strings must be canonical. Reorder policies validate thresholds, target stock, unit cost, delivery duration and supplier account. Registration, business lookup and daily settlement revalidate mutable records before economic effects. Existing business test methods now include invalid collection and mutation cases; no new test function or save-schema change.
