@@ -309,3 +309,8 @@ Vehicle identifiers and supported type/fuel values are explicitly typed; permitt
 ## Strict business catalog, schedule and reorder validation
 
 Business records now validate mapping types and keys for inventory, product/service prices, opening hours and reorder policies. Numeric fields reject booleans and malformed values; settlement dates and clock strings must be canonical. Reorder policies validate thresholds, target stock, unit cost, delivery duration and supplier account. Registration, business lookup and daily settlement revalidate mutable records before economic effects. Existing business test methods now include invalid collection and mutation cases; no new test function or save-schema change.
+
+
+## Strict service-order lifecycle validation
+
+Service orders now validate creation timestamps and enforce lifecycle-dependent fields: active/completed orders need an assigned worker and cancelled orders need a refund transaction. The shared order lookup revalidates mutable orders before assignment, progress and cancellation, and service definitions are revalidated before assignment/progress. Existing test methods include malformed timestamp and impossible lifecycle regressions; no new test function or save-schema change.
