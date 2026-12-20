@@ -228,8 +228,8 @@ def main() -> None:
         "Ubuntu and Windows matrix": "os: [ubuntu-latest, windows-latest]",
         "supported Python compatibility matrix": 'python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]',
         "checkout credential hardening": "persist-credentials: false",
-        "Node 24 compatible checkout action": "uses: actions/checkout@v7",
-        "Node 24 compatible Python setup action": "uses: actions/setup-python@v7",
+        "Node 24 compatible checkout action": "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
+        "Node 24 compatible Python setup action": "uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0",
         "full Python syntax compilation": "python -m compileall -q scripts prototype/reference_sim/src prototype/reference_sim/tests prototype/reference_sim/run_demo.py",
         "repository integrity validation": "python scripts/validate_project_integrity.py",
         "complete reference test suite": "python -m unittest discover -s tests -v",
@@ -278,7 +278,7 @@ def main() -> None:
         "github/codeql-action/analyze@v4",
         "build-mode: none",
         "persist-credentials: false",
-        "uses: actions/checkout@v7",
+        "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
         "github.event.pull_request.head.repo.full_name == github.repository",
     )
     if any(fragment not in codeql_workflow for fragment in required_codeql_fragments):

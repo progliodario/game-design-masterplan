@@ -128,8 +128,8 @@
         "contents": "read"
       },
       "action_versions": {
-        "checkout": "v7",
-        "setup_python": "v7"
+        "checkout": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "setup_python": "v7.1.0@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
       },
       "concurrency": "cancel superseded runs for the same workflow/ref"
     },
@@ -162,7 +162,8 @@
         "evidence_commit": "8f555cedaa2c93406c6b0e47d08636b6a888cf6e",
         "conclusion": "success",
         "coverage": "9 Python files and 2 GitHub Actions workflow files"
-      }
+      },
+      "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1"
     },
     "verification_policy": "A successful run on the exact current main commit is required before claiming that commit is verified. CodeQL workflow success means analysis/upload completed; it does not by itself establish that the alerts view is empty or findings have been triaged."
   }

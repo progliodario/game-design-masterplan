@@ -67,7 +67,7 @@ CI must pass on both ubuntu-latest and windows-latest for CPython 3.11–3.15. T
 
 - Keep `.github/workflows/reference-simulation-tests.yml` and `.github/workflows/codeql.yml` least-privileged, bounded by timeouts and concurrency-aware.
 - Preserve the CI matrix across Windows and Ubuntu and all supported CPython minor lines recorded in `project-state.json`.
-- Do not enable automatic dependency-update PR workflows: the repository owner requires direct commits to `main` and no work branches or PRs. Update official action major tags deliberately and verify CI/CodeQL on the resulting `main` commit.
+- Do not enable automatic dependency-update PR workflows: the repository owner requires direct commits to `main` and no work branches or PRs. Pin checkout and setup-python actions to verified full commit SHAs; follow the CodeQL maintainers’ recommendation to use the maintained `v4` major tag. Refresh pins deliberately and verify CI/CodeQL on the resulting `main` commit.
 - Keep CodeQL scheduled and triggered by pushes to `main`, same-repository pull requests, and manual dispatch; do not broaden write permissions to fork-originated PRs.
 - Do not report a security-alert count or zero vulnerabilities from workflow success alone; distinguish scan completion from findings review.
 
