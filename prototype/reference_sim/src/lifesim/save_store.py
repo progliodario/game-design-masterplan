@@ -164,9 +164,33 @@ class SaveStore:
 
     def list_slots(self) -> list[dict]:
         slots = []
+        names_by_casefold: dict[str, set[str]] = {}
+        for candidate in self.root_dir.iterdir():
+            if candidate.name.endswith(".json.bak"):
+                existing = candidate.name[:-len(".json.bak")]
+            elif candidate.name.endswith(".json"):
+                existing = candidate.name[:-len(".json")]
+            else:
+                continue
+            if re.fullmatch(r"[A-Za-z0-9_-]{1,48}", existing):
+                names_by_casefold.setdefault(existing.casefold(), set()).add(existing)
         for path in sorted(self.root_dir.glob("*.json")):
             slot_id = path.stem
             if re.fullmatch(r"[A-Za-z0-9_-]{1,48}", slot_id) is None:
+                continue
+            try:
+                self._validate_slot_id(slot_id)
+            except ValueError:
+                continue
+            has_backup = path.with_name(path.name + ".bak").exists()
+            if len(names_by_casefold.get(slot_id.casefold(), {slot_id})) > 1:
+                slots.append({
+                    "slot_id": slot_id,
+                    "generation": None,
+                    "saved_at": None,
+                    "status": "case_conflict",
+                    "has_backup": has_backup,
+                })
                 continue
             try:
                 envelope, _ = self._read_envelope(path)
@@ -175,10 +199,10 @@ class SaveStore:
                     "generation": envelope["generation"],
                     "saved_at": envelope.get("saved_at"),
                     "status": "valid",
-                    "has_backup": path.with_name(path.name + ".bak").exists(),
+                    "has_backup": has_backup,
                 })
             except SaveIntegrityError:
-                slots.append({"slot_id": slot_id, "generation": None, "saved_at": None, "status": "corrupt", "has_backup": path.with_name(path.name + ".bak").exists()})
+                slots.append({"slot_id": slot_id, "generation": None, "saved_at": None, "status": "corrupt", "has_backup": has_backup})
         return slots
 
     def delete_slot(self, slot_id: str) -> bool:
