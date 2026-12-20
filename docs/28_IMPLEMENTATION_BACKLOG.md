@@ -1,7 +1,7 @@
 # Implementation Backlog / Registro attività di implementazione
 
-**Status:** PROPOSED — prioritized work breakdown.  
-**Important:** this repository currently documents the design. Tasks below are not claims that executable game code already exists.
+**Status:** ACTIVE — prioritized work breakdown.  
+**Scope note:** the repository contains an engine-independent Python reference simulation and automated tests. Completed reference-kernel work is evidence about selected data and system rules only; it is not the selected game engine, a production game build or a playable 3D vertical slice. The backlog below must be read with the prototype progress and limitations in `prototype/reference_sim/README.md` and `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
 
 ## 1. Working rules
 
@@ -92,4 +92,22 @@ A task is done only when:
 
 ## 10. Current state
 
-At the time of this document, the repository is a design/documentation masterplan. The implementation backlog is planned work. No engine decision, packaged build or playable vertical slice is claimed as completed.
+The repository is now both a design masterplan and a working, engine-independent Python reference prototype. The prototype implements and tests selected systems for world time, entity identity, causal events, needs, NPC activities and commutes, relationships, family links, work tasks, business operations, inventories, households, housing, utilities, weather, road routing, vehicles, scheduled public transport, persistent snapshots and local save slots. The latest reference schema is v28; the detailed verified test count is recorded in the test report and CI.
+
+The following are still **not** complete: final engine selection, engine project and build pipeline, playable character controller, rendered world, animation/audio/UI, region streaming, production NPC simulation LOD, Windows/Android packages, device performance qualification and the integrated playable vertical slice. The reference prototype must not be presented as the final game.
+
+### 10.1 Reference-kernel tasks already implemented
+
+The following original backlog goals now have working reference-kernel equivalents and regression tests: B-001 stable person/entity identity, B-002 world clock, B-003 causal event records, B-004 versioned world snapshots and migrations, B-005 snapshot persistence plus local SaveStore slots, D-001 persistent NPC profiles, D-002 needs/schedules, E-001 ledger transactions, E-003 structured work-task lifecycle, E-004 directed relationship dimensions, F-001 simulation weather/time. Their engine-level integration, larger-scale stress tests and vertical-slice acceptance remain open.
+
+### 10.2 Immediate next engineering priorities
+
+1. **Engine feasibility gate:** benchmark at least the leading engine candidate on generic Windows minimum/recommended profiles and the named Android reference device; keep the engine decision PROPOSED until evidence is recorded.
+2. **Executable 3D slice:** establish a clean engine project, player movement/camera, one streamed-or-bounded district, interactable interiors and one Windows build before scaling content.
+3. **Simulation integration:** define the engine-to-kernel boundary, authoritative state ownership, deterministic time advancement and event bridge.
+4. **NPC planning depth:** replace first-priority activity selection with interruptible plans, memory/knowledge provenance and robust replanning; add long-run scenario tests.
+5. **Persistence hardening:** add process-kill/interruption tests, disk-full handling, directory durability checks, platform-specific recovery tests and player-facing slot UI.
+6. **Transit depth:** retain authored schedules for now; later evaluate fare zones, caps, integrated operator settlement, real-time disruptions, capacity and mid-journey replanning as separate proposed tasks.
+7. **Production pipeline:** content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.
+
+Do not begin mass world population or hundreds of deeply simulated jobs before the executable vertical slice and its performance budgets are stable.

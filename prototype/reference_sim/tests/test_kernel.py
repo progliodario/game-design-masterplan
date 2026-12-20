@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, Vehicle, TransitLine
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, Vehicle, TransitLine, TransitPass
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -1609,7 +1609,7 @@ class KernelTests(unittest.TestCase):
         self._traffic_edge()
         data=self.world.snapshot(); data["schema_version"]=24
         restored=World.from_json(json.dumps(data))
-        self.assertEqual(restored.SCHEMA_VERSION,27)
+        self.assertEqual(restored.SCHEMA_VERSION,28)
         self.assertEqual(restored.route_edges["traffic-road"].traffic_by_hour_permille,{})
     def test_traffic_profile_rejects_invalid_hours_and_factors(self):
         with self.assertRaises(ValueError): RouteEdge("bad","a","b",1,1,["car"],traffic_by_hour_permille={"24":1200})
@@ -1628,6 +1628,135 @@ class KernelTests(unittest.TestCase):
             15,8*60,9*60,weekdays if weekdays is not None else [3],fare,"treasury")
         self.world.add_transit_line(line)
         return line
+    def test_transit_pass_purchase_charges_and_records_validity(self):
+        self._transit_fixture()
+        before=self.world.people["npc-1"].money_cents
+        purchased=self.world.buy_transit_pass("npc-1","day-bus",60,["bus"],500,"treasury")
+        self.assertEqual(self.world.people["npc-1"].money_cents,before-500)
+        self.assertEqual(self.world.treasury_cents,500)
+        self.assertEqual(purchased["modes"],["bus"])
+        self.assertEqual(purchased["valid_from"],self.world.clock.isoformat())
+        self.assertEqual(purchased["expires_at"],"2026-01-01T09:02:00+00:00")
+        self.assertEqual(purchased["transaction_id"],"txn-000001")
+
+    def test_active_mode_scoped_transit_pass_waives_boarding_fare(self):
+        self._transit_fixture()
+        self.world.buy_transit_pass("npc-1","bus-pass",60,["bus"],500,"treasury")
+        plan=self.world.plan_transit_journey("npc-1","stop-b")
+        self.assertEqual(plan["fare_cents"],0)
+        self.assertEqual(plan["pass_ids"],["bus-pass"])
+        self.assertEqual(plan["legs"][0]["fare_pass_id"],"bus-pass")
+        before=self.world.people["npc-1"].money_cents
+        result=self.world.travel_public_transport("npc-1","stop-b")
+        self.assertEqual(result["transaction_ids"],[])
+        self.assertIsNone(result["transaction_id"])
+        self.assertEqual(self.world.people["npc-1"].money_cents,before)
+
+    def test_transit_pass_covers_selected_modes_across_transfers(self):
+        self._transfer_transit_fixture()
+        self.world.buy_transit_pass("npc-1","integrated-pass",60,["bus","tram"],700,"treasury")
+        plan=self.world.plan_transit_journey("npc-1","transfer-c")
+        self.assertEqual(plan["fare_cents"],0)
+        self.assertEqual(plan["pass_ids"],["integrated-pass"])
+        self.assertEqual([leg["fare_pass_id"] for leg in plan["legs"] if leg["leg_type"]=="transit"],
+            ["integrated-pass","integrated-pass"])
+
+    def test_transit_pass_does_not_cover_unselected_modes(self):
+        self._transfer_transit_fixture()
+        self.world.buy_transit_pass("npc-1","bus-only",60,["bus"],500,"treasury")
+        plan=self.world.plan_transit_journey("npc-1","transfer-c")
+        self.assertEqual(plan["fare_cents"],300)
+        self.assertEqual(plan["pass_ids"],["bus-only"])
+        transit_legs=[leg for leg in plan["legs"] if leg["leg_type"]=="transit"]
+        self.assertEqual([leg["fare_cents"] for leg in transit_legs],[0,300])
+        self.assertEqual([leg["fare_pass_id"] for leg in transit_legs],["bus-only",None])
+
+    def test_transit_pass_does_not_cover_another_operator(self):
+        self._transfer_transit_fixture()
+        self.world.buy_transit_pass("npc-1","issuer-pass",60,["bus","tram"],500,"treasury")
+        self.world.transit_lines["line-tram"].operator_account="separate-operator"
+        plan=self.world.plan_transit_journey("npc-1","transfer-c")
+        transit_legs=[leg for leg in plan["legs"] if leg["leg_type"]=="transit"]
+        self.assertEqual([leg["fare_cents"] for leg in transit_legs],[0,300])
+        self.assertEqual([leg["fare_pass_id"] for leg in transit_legs],["issuer-pass",None])
+
+    def test_transit_pass_validity_is_checked_at_boarding_time(self):
+        self._transit_fixture()
+        self.world.buy_transit_pass("npc-1","short-pass",10,["bus"],100,"treasury")
+        plan=self.world.plan_transit_journey("npc-1","stop-b")
+        self.assertEqual(plan["pass_ids"],[])
+        self.assertEqual(plan["fare_cents"],200)
+        self.assertIsNone(plan["legs"][0]["fare_pass_id"])
+
+    def test_transit_pass_can_expire_between_transfer_legs(self):
+        self._transfer_transit_fixture()
+        self.world.buy_transit_pass("npc-1","short-bus-pass",25,["bus","tram"],100,"treasury")
+        plan=self.world.plan_transit_journey("npc-1","transfer-c")
+        transit_legs=[leg for leg in plan["legs"] if leg["leg_type"]=="transit"]
+        self.assertEqual([leg["fare_cents"] for leg in transit_legs],[0,300])
+        self.assertEqual([leg["fare_pass_id"] for leg in transit_legs],["short-bus-pass",None])
+
+    def test_transit_pass_selection_prefers_earliest_expiry(self):
+        self._transit_fixture()
+        self.world.buy_transit_pass("npc-1","later-pass",50,["bus"],100,"treasury")
+        self.world.buy_transit_pass("npc-1","earlier-pass",40,["bus"],100,"treasury")
+        plan=self.world.plan_transit_journey("npc-1","stop-b")
+        self.assertEqual(plan["pass_ids"],["earlier-pass"])
+
+    def test_transit_pass_belongs_only_to_its_owner(self):
+        self._transit_fixture()
+        self.world.people["npc-2"].location_id="stop-a"
+        self.world.buy_transit_pass("npc-1","personal-pass",60,["bus"],100,"treasury")
+        plan=self.world.plan_transit_journey("npc-2","stop-b")
+        self.assertEqual(plan["fare_cents"],200)
+        self.assertEqual(plan["pass_ids"],[])
+
+    def test_transit_pass_survives_snapshot_round_trip(self):
+        self._transit_fixture()
+        self.world.buy_transit_pass("npc-1","saved-pass",60,["bus"],100,"treasury")
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.transit_passes["saved-pass"],self.world.transit_passes["saved-pass"])
+        self.assertEqual(restored.snapshot(),self.world.snapshot())
+        self.assertEqual(restored.plan_transit_journey("npc-1","stop-b")["fare_cents"],0)
+
+    def test_transit_pass_schema_v27_migration(self):
+        self._transit_fixture()
+        data=self.world.snapshot()
+        data["schema_version"]=27
+        data.pop("transit_passes",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.SCHEMA_VERSION,28)
+        self.assertEqual(restored.transit_passes,{})
+
+    def test_transit_pass_purchase_is_atomic_when_unaffordable(self):
+        self._transit_fixture()
+        self.world.people["npc-1"].money_cents=400
+        before=len(self.world.transactions)
+        with self.assertRaises(ValueError):
+            self.world.buy_transit_pass("npc-1","unaffordable-pass",60,["bus"],500,"treasury")
+        self.assertNotIn("unaffordable-pass",self.world.transit_passes)
+        self.assertEqual(self.world.people["npc-1"].money_cents,400)
+        self.assertEqual(self.world.treasury_cents,0)
+        self.assertEqual(len(self.world.transactions),before)
+
+    def test_transit_pass_rejects_invalid_duration_modes_and_price(self):
+        self._transit_fixture()
+        before=self.world.people["npc-1"].money_cents
+        with self.assertRaises(ValueError): self.world.buy_transit_pass("npc-1","bad-duration",0,["bus"],100,"treasury")
+        with self.assertRaises(ValueError): self.world.buy_transit_pass("npc-1","bad-mode",60,["helicopter"],100,"treasury")
+        with self.assertRaises(ValueError): self.world.buy_transit_pass("npc-1","bad-price",60,["bus"],0,"treasury")
+        with self.assertRaises(ValueError): self.world.buy_transit_pass("npc-1","empty-modes",60,[],100,"treasury")
+        self.assertEqual(self.world.people["npc-1"].money_cents,before)
+        self.assertEqual(self.world.transit_passes,{})
+
+    def test_transit_pass_snapshot_rejects_unknown_owner(self):
+        self._transit_fixture()
+        data=self.world.snapshot()
+        data["transit_passes"]={"orphan":{"pass_id":"orphan","owner_id":"missing","modes":["bus"],
+            "valid_from":self.world.clock.isoformat(),"expires_at":"2026-01-01T09:00:00+00:00",
+            "price_cents":100,"seller_account":"treasury"}}
+        with self.assertRaises(ValueError): World.from_json(json.dumps(data))
+
     def test_public_transport_waits_for_next_departure_and_charges_fare(self):
         self._transit_fixture()
         plan=self.world.plan_transit_journey("npc-1","stop-b")
@@ -1917,7 +2046,7 @@ class KernelTests(unittest.TestCase):
         self._transit_fixture()
         data=self.world.snapshot(); data["schema_version"]=26
         restored=World.from_json(json.dumps(data))
-        self.assertEqual(restored.SCHEMA_VERSION,27)
+        self.assertEqual(restored.SCHEMA_VERSION,28)
         self.assertFalse(restored.transit_lines["line-1"].closed)
     def test_transit_line_closure_rejects_invalid_reason_and_duration(self):
         self._transit_fixture()
