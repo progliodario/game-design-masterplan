@@ -430,3 +430,6 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 
 
 - Public-transport lines and passes enforce typed identifiers, unique stop/day/mode collections, schedule and fare bounds, consistent closure metadata and ordered timezone-aware validity intervals; mutable records are revalidated before journey planning and service state changes.
+
+
+- Vehicles validate typed identifiers, supported type/fuel, unique permitted-driver IDs and numeric state; buildings validate unique occupants within capacity. Mutable vehicles and buildings are revalidated before registration, movement, refueling, repair and home assignment.
