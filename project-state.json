@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with engine-neutral SimulationBridge v1.1 command and read-model façade; not the final game and contains no 3D presentation",
+    "executable_prototype": "Engine-independent Python reference simulation with engine-neutral SimulationBridge v1.3 persistence service; not the final game and contains no 3D presentation",
     "platforms": [
       "Windows",
       "Android"
@@ -26,8 +26,8 @@
     "paid_dependencies_require_owner_approval": true,
     "engine_simulation_bridge": {
       "contract_version": 1,
-      "api_revision": 2,
-      "status": "Reference façade v1.2 exposes five validated commands, compact person reads and bounded nearby-entity/interaction-option pages; production engine adapter and persistence port remain incomplete",
+      "api_revision": 3,
+      "status": "Reference façade v1.3 exposes five validated commands, detached person/nearby read models and a kernel-owned SimulationPersistence service over SaveStore; production engine adapter remains incomplete",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -35,16 +35,17 @@
         "detached JSON-compatible snapshot",
         "validated idempotent commands: interact, travel, social_interaction, purchase_product, consume_product",
         "compact person read model",
-        "bounded nearby people/interactable pages with stable cursors and access-aware interaction options"
+        "bounded nearby people/interactable pages with stable cursors and access-aware interaction options",
+        "kernel-owned persistence port: save/load/list/delete/autosave via SaveStore, with restored command idempotency"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": false
     }
   },
   "verified_reference_tests": {
-    "total": 419,
+    "total": 427,
     "modules": {
-      "kernel": 366,
+      "kernel": 374,
       "save-store": 31,
       "scenario": 22
     },
@@ -91,7 +92,8 @@
     "Safe orphan SaveStore temp-file reclamation under the shared cross-process advisory lock, with exact filename matching and unrelated-file/symlink preservation tests",
     "SimulationBridge v1.1 validated command port for object interaction, travel, social interaction, purchase and product consumption; SHA-256 request fingerprints and persisted event-log receipts prevent duplicate execution across retries/snapshot restore",
     "SimulationBridge v1.1 compact detached person read model for targeted host/UI refresh",
-    "SimulationBridge v1.2 bounded nearby-entity and interaction-option read model; same-location query, stable typed cursors, detached DTOs and existing access-permission parity"
+    "SimulationBridge v1.2 bounded nearby-entity and interaction-option read model; same-location query, stable typed cursors, detached DTOs and existing access-permission parity",
+    "SimulationBridge v1.3 SimulationPersistence service for detached bridge snapshot save/load, slot listing/deletion and autosave rotation through SaveStore; restored command receipts preserve idempotent retries"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -103,10 +105,9 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "Define a kernel-owned persistence service/port over SaveStore so a future host can save/load slots without duplicating the envelope, checksum, recovery or migration logic.",
-    "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.",
     "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.",
     "Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.",
+    "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
     "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
     "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."
   ],
@@ -230,15 +231,15 @@
   },
   "last_live_reconciliation": {
     "checked_at_utc": "2026-12-20T04:08:00Z",
-    "main_head": "c7d466fe34631d84bbdc430483324da7153ce642",
+    "main_head": "1fa6dafe31bc7babb403bf6d80eb37c35e714146",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50578609308,
+    "ci_run_id": 50578731984,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50578609195,
+    "codeql_latest_known_run_id": 50578731964,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50578609195
+    "codeql_last_completed_successful_run_id": 50578731964
   }
 }

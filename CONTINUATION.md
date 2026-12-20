@@ -82,3 +82,12 @@ Questo non è ancora l'adattatore del motore: mancano comandi di gameplay valida
 ## Obiettivo della continuità
 
 Massimizzare il progresso utile per sessione senza ripetere la ricognizione: usare lo snapshot per orientarsi, i dati live per autorizzare il lavoro, le fonti dettagliate per il task scelto e la CI sullo SHA esatto per verificarlo.
+
+
+## Latest checkpoint — SimulationPersistence v1.3
+
+The live `main` head before this increment was `1fa6dafe31bc7babb403bf6d80eb37c35e714146`. Its CI run #252 (419-test suite, 10/10 matrix jobs) and CodeQL run #61 (Python and GitHub Actions) both completed successfully on that exact SHA.
+
+The reference port is implemented in `prototype/reference_sim/src/lifesim/persistence.py`. It delegates all file semantics to SaveStore and exposes save/load/list/delete/autosave via SimulationBridge snapshots. Loading reconstructs a fresh bridge, including command-receipt idempotency from the event log. Eight focused regression tests were added. The source change is awaiting exact-SHA CI and CodeQL verification; the repository inventory is 427 tests (374 kernel, 31 SaveStore, 22 scenarios), while the preceding verified baseline remains 419 until the new commit's runs pass.
+
+Do not infer production engine integration or platform durability from this Python reference service. Next gate: use the persistence port in a minimal host-facing integration test harness only if it can remain engine-neutral; engine selection and packaged platform benchmarks remain owner-gated.

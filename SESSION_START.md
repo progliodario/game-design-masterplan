@@ -14,7 +14,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **419** (366 kernel, 31 SaveStore, 22 scenari).
+- Inventario suite attuale: **427** (374 kernel, 31 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **419 test** sul commit `c7d466fe34631d84bbdc430483324da7153ce642`.
 - Ubuntu: 419 superati; Windows: 418 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -38,6 +38,7 @@
 - SimulationBridge v1.1 validated command port for object interaction, travel, social interaction, purchase and product consumption; SHA-256 request fingerprints and persisted event-log receipts prevent duplicate execution across retries/snapshot restore
 - SimulationBridge v1.1 compact detached person read model for targeted host/UI refresh
 - SimulationBridge v1.2 bounded nearby-entity and interaction-option read model; same-location query, stable typed cursors, detached DTOs and existing access-permission parity
+- SimulationBridge v1.3 SimulationPersistence service for detached bridge snapshot save/load, slot listing/deletion and autosave rotation through SaveStore; restored command receipts preserve idempotent retries
 
 ## Ancora incompleto
 
@@ -51,12 +52,11 @@
 
 ## Prossime priorità
 
-1. Define a kernel-owned persistence service/port over SaveStore so a future host can save/load slots without duplicating the envelope, checksum, recovery or migration logic.
-2. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.
-3. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.
-4. Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.
-5. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
-6. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
+1. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.
+2. Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.
+3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
+4. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
+5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
 
 ## Ripresa rapida
 

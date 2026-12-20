@@ -2615,3 +2615,89 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertEqual(page["entities"],[])
         self.assertFalse(page["has_more"])
         self.assertIsNone(page["next_cursor"])
+
+
+
+class SimulationPersistenceTests(unittest.TestCase):
+    def setUp(self):
+        from tempfile import TemporaryDirectory
+        from lifesim import SaveStore, SimulationPersistence
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.world = World(datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+        self.world.add_person(Person("persist-player", "Player", money_cents=500))
+        self.bridge = SimulationBridge(self.world)
+        self.persistence = SimulationPersistence(SaveStore(self.temp.name))
+
+    def test_slot_round_trip_restores_world_and_command_idempotency(self):
+        self.world.interactables["lamp"] = Interactable("lamp", "Lamp", "fixture")
+        first = self.bridge.dispatch_command(
+            "persist-command", "persist-player", "interact", "lamp", {"verb": "activate"}
+        )
+        saved = self.persistence.save_slot("manual-1", self.bridge)
+        self.assertEqual(saved["generation"], 1)
+
+        restored = self.persistence.load_slot("manual-1")
+        self.assertEqual(restored.read_clock(), self.bridge.read_clock())
+        self.assertTrue(restored.read_snapshot()["interactables"]["lamp"]["state"]["active"])
+        replay = restored.dispatch_command(
+            "persist-command", "persist-player", "interact", "lamp", {"verb": "activate"}
+        )
+        self.assertTrue(replay.replayed)
+        self.assertEqual(replay.result, first.result)
+
+    def test_missing_slot_raises_file_not_found(self):
+        with self.assertRaises(FileNotFoundError):
+            self.persistence.load_slot("missing")
+
+    def test_slot_listing_returns_detached_metadata(self):
+        self.persistence.save_slot("manual-1", self.bridge)
+        slots = self.persistence.list_slots()
+        self.assertEqual(slots[0]["status"], "valid")
+        slots[0]["status"] = "tampered"
+        self.assertEqual(self.persistence.list_slots()[0]["status"], "valid")
+
+    def test_delete_slot_removes_primary_and_backup(self):
+        self.persistence.save_slot("manual-1", self.bridge)
+        self.persistence.save_slot("manual-1", self.bridge)
+        self.assertTrue(self.persistence.delete_slot("manual-1"))
+        self.assertFalse(self.persistence.delete_slot("manual-1"))
+        self.assertEqual(self.persistence.list_slots(), [])
+
+    def test_autosave_uses_save_store_rotation_and_validation(self):
+        self.persistence.autosave(self.bridge, keep=2)
+        self.bridge.advance_world(1)
+        self.persistence.autosave(self.bridge, keep=2)
+        self.bridge.advance_world(1)
+        self.persistence.autosave(self.bridge, keep=2)
+        slots = self.persistence.list_slots()
+        self.assertEqual([slot["slot_id"] for slot in slots], ["autosave-1", "autosave-2"])
+        self.assertEqual(self.persistence.load_slot("autosave-1").read_clock(), "2026-01-01T08:02:00+00:00")
+
+    def test_corrupt_primary_recovers_through_save_store_backup(self):
+        from pathlib import Path
+        self.persistence.save_slot("manual-1", self.bridge)
+        self.bridge.advance_world(5)
+        self.persistence.save_slot("manual-1", self.bridge)
+        Path(self.temp.name, "manual-1.json").write_text("{broken", encoding="utf-8")
+        restored = self.persistence.load_slot("manual-1")
+        self.assertEqual(restored.read_clock(), "2026-01-01T08:00:00+00:00")
+        self.assertEqual(self.persistence.last_recovery, "backup")
+
+    def test_constructor_and_bridge_arguments_are_type_checked(self):
+        from lifesim import SaveStore, SimulationPersistence
+        with self.assertRaisesRegex(TypeError, "SaveStore"):
+            SimulationPersistence(object())
+        with self.assertRaisesRegex(TypeError, "SimulationBridge"):
+            self.persistence.save_slot("manual-1", object())
+        with self.assertRaisesRegex(TypeError, "SimulationBridge"):
+            self.persistence.autosave(object())
+
+    def test_loaded_bridge_can_advance_and_be_saved_again(self):
+        self.persistence.save_slot("manual-1", self.bridge)
+        restored = self.persistence.load_slot("manual-1")
+        receipt = restored.advance_world(3)
+        self.assertEqual(receipt.advanced_minutes, 3)
+        second = self.persistence.save_slot("manual-1", restored)
+        self.assertEqual(second["generation"], 2)
+        self.assertEqual(self.persistence.load_slot("manual-1").read_clock(), "2026-01-01T08:03:00+00:00")

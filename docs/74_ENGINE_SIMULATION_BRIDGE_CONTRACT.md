@@ -122,3 +122,22 @@ Entities are sorted by stable typed key (`interactable:<id>`, then `person:<id>`
 ## 13. Next implementation step / Prossimo passo
 
 Extend the v1.2 surface with a kernel-owned persistence port. Keep player/NPC actions on the same validated command definitions. Implement an engine-specific adapter only after the open engine benchmark gate is passed and the owner explicitly approves the engine.
+
+
+## 11. Kernel-owned persistence service / Servizio di persistenza del kernel
+
+Reference v1.3 adds `lifesim.persistence.SimulationPersistence`, re-exported from `lifesim`. It accepts an existing `SaveStore` and exposes only engine-neutral slot operations:
+
+- `save_slot(slot_id, bridge) -> dict`: takes a detached snapshot through `SimulationBridge.read_snapshot()`, reconstructs a validated detached `World`, then delegates envelope creation, generation selection, checksum, backup and locking to `SaveStore.save_slot`.
+- `load_slot(slot_id) -> SimulationBridge`: delegates validation, migrations and backup recovery to `SaveStore.load_slot`, then wraps the restored world in a fresh bridge. Persisted command receipts remain in the world event log and rebuild the bridge idempotency cache.
+- `list_slots() -> list[dict]` and `delete_slot(slot_id) -> bool`: delegate slot discovery and deletion to SaveStore; returned metadata is detached.
+- `autosave(bridge, keep=3) -> dict`: captures a detached bridge snapshot and delegates rotation and writing to SaveStore.
+- `last_recovery`: exposes whether the most recent load used the primary or backup.
+
+The service never accepts engine actor state, filesystem paths or raw save-envelope data from a host. It does not duplicate checksum, format-version, recovery, migration, atomic-write or cross-process locking logic. A host must provide the SaveStore instance during composition; the location and lifecycle of its storage root remain host-configuration concerns, not a second persistence implementation.
+
+The port guarantees a consistent point-in-time bridge snapshot under the bridge's own lock. SaveStore then serializes file operations under its directory lock. Concurrent domain mutation must still be routed through the bridge's single-writer contract; this service does not make direct World mutation safe.
+
+## 12. v1.3 persistence acceptance / Accettazione persistenza v1.3
+
+Regression coverage includes slot round-trip, restored command idempotency, missing-slot errors, detached slot metadata, delete semantics, autosave rotation, backup recovery, input type validation and save-after-load continuation. Existing SaveStore fault-injection, locking, checksum and migration tests remain the authority for file-level guarantees.

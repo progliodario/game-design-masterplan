@@ -118,3 +118,8 @@ Do not begin mass world population or hundreds of deeply simulated jobs before t
 A first reversible boundary is now implemented in `prototype/reference_sim/src/lifesim/engine_bridge.py` and specified in [document 74](74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md). It exposes authoritative clock reads, whole-minute advancement, bounded causal-event pages and detached snapshots without binding the kernel to Unreal, Godot or another engine.
 
 Reference façade v1.2 exposes five validated player/NPC commands, compact person reads, and bounded nearby-entity/interaction-option pages. Stable command IDs are fingerprinted and their receipts persisted in the event log, making retries idempotent after snapshot restore. The production engine bridge, kernel-owned persistence port, save-slot UI and packaged host remain incomplete; SaveStore is still used directly by the reference Python prototype.
+
+
+### 10.4 Kernel-owned persistence port — reference v1.3
+
+Implemented in `prototype/reference_sim/src/lifesim/persistence.py` and specified in [document 74](74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md). `SimulationPersistence` exposes save/load/list/delete/autosave through a `SimulationBridge`, while delegating all envelope, checksum, migration, backup recovery, slot naming and cross-process locking behaviour to the existing `SaveStore`. Loading creates a fresh bridge and rebuilds command idempotency from the persisted event log. Eight focused regression tests cover the host-facing lifecycle. This is still a Python reference service, not an engine plugin or production storage qualification.

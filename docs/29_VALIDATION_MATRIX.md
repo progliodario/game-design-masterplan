@@ -29,7 +29,7 @@ Every test report should identify:
 | Weather | Change state | Weather + travel + schedule | Seasonal/regional transitions |
 | Transport | Walk route | Mode + schedule + fare | Disruption and replanning |
 | Save/load | Save and reload | Multi-system transaction | Crash/low-storage recovery |
-| Engine bridge | Read compact person/nearby-entity state and dispatch validated player/NPC actions | Idempotent command retry, stable nearby cursors, access-aware options and event tracing | Kernel persistence port and production engine executor |
+| Engine bridge | Read compact person/nearby-entity state and dispatch validated player/NPC actions | Idempotent command retry, stable nearby cursors, access-aware options and event tracing | Save/load/list/delete/autosave through SimulationPersistence, restored command idempotency and production engine executor |
 
 ## 3. Platform matrix
 
@@ -140,3 +140,16 @@ These are deterministic fault-injection checks, not physical power-loss qualific
 | Concurrent list/load/delete/autosave | Operations share the same exclusive lock and do not observe/interleave partial autosave rotation | Shared lock wrapper and existing slot/autosave regressions |
 
 Advisory-lock behaviour on network filesystems is not qualified. The SaveStore targets local filesystems with working native locks.
+
+
+## 12. Engine-neutral persistence port
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Save a bridge snapshot and load it | World state is restored through SaveStore and exposed as a fresh SimulationBridge | Host persistence round-trip |
+| Retry a command after load | Persisted event-log receipt is restored and the command is not executed twice | Persistence command-idempotency regression |
+| Missing/corrupt slot | Missing slots raise FileNotFoundError; corrupt primaries use the existing SaveStore backup recovery path | Missing-slot and backup-recovery regressions |
+| List/delete/autosave | Metadata is detached; deletion and autosave rotation retain SaveStore semantics | Host slot lifecycle regressions |
+| Save after load and further simulation | New generation contains the advanced restored world | Loaded-bridge continuation regression |
+
+These tests validate the Python reference port only. They do not qualify physical power-loss durability, network filesystems, engine storage APIs or Android platform storage behaviour.

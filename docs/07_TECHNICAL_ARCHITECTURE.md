@@ -264,3 +264,8 @@ The reference host boundary has advanced to contract v1.1. In addition to clock,
 ## 20. Nearby-entity read model
 
 SimulationBridge v1.2 adds bounded, deterministic reads for people and interactables at the same route-node location. The host receives detached IDs/types and only the interaction verbs permitted by the kernel's existing public/owner/permission rules. Stable typed cursors allow pagination; stale cursors are rejected. No geometric proximity or line-of-sight behavior is implied. The production engine adapter and kernel-owned persistence port remain open.
+
+
+## 15. Reference host persistence port — v1.3
+
+The engine-neutral Python reference now includes `SimulationPersistence` over the existing `SaveStore`. A host passes a `SimulationBridge` to save/autosave and receives a new bridge on load; it does not parse save envelopes or own checksum, migration, backup or lock behaviour. Slot listing and deletion are delegated as well. The adapter captures a detached point-in-time snapshot under the bridge lock and reconstructs a validated World before handing it to SaveStore. This preserves the kernel as the owner of authoritative simulation state and the SaveStore as the sole owner of file-level persistence semantics. The production engine integration, storage-root composition and platform durability qualification remain open.
