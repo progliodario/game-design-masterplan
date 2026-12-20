@@ -49,7 +49,7 @@ The primary save is serialized to a temporary file in the same directory. The im
 
 Before replacing a primary file, the implementation validates it. If it is valid, it copies it to a temporary backup and atomically replaces the previous `.bak`. An invalid primary is not promoted over a valid backup. The next generation number is selected from the highest valid primary or backup generation plus one.
 
-This is an atomic-replacement strategy for the file being written. The current prototype does not fsync the containing directory, coordinate concurrent writers, lock across processes, or claim platform-independent power-loss durability.
+This is an atomic-replacement strategy for the file being written. The reference prototype fsyncs the containing directory after replacement on POSIX and serializes cooperating SaveStore processes through one persistent advisory lock file. Windows retains file fsync plus atomic replacement because the standard library exposes no portable directory-fsync operation there. These mechanisms do not establish platform-independent power-loss durability or qualify network filesystems.
 
 ## 6. Loading and recovery / Caricamento e recupero
 
@@ -99,7 +99,7 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 Not yet implemented or proven:
 - engine UI for slot selection, naming, warnings and recovery choices;
 - cloud saves, cross-device synchronization or encryption;
-- multi-process or multi-instance coordination;
+- qualification of advisory-lock behaviour on network filesystems and storage providers;
 - explicit free-space reservation and graceful low-storage handling;
 - systematic process-kill tests at every write boundary;
 - filesystem-specific crash/power-loss qualification on Windows and Android;
@@ -111,7 +111,7 @@ Not yet implemented or proven:
 
 ## Directory-entry durability in the reference implementation
 
-The reference SaveStore now calls directory fsync after successful POSIX atomic replacement. Its regression coverage verifies the file fsync plus the directory fsync call on POSIX. Windows currently retains file fsync and `os.replace`; directory-entry durability is platform-dependent and remains an explicit qualification gap. Process termination, power loss, low-storage behaviour, concurrent writers and target-platform durability still require dedicated fault-injection tests before production claims.
+The reference SaveStore now calls directory fsync after successful POSIX atomic replacement. Its regression coverage verifies the file fsync plus the directory fsync call on POSIX. Windows currently retains file fsync and `os.replace`; directory-entry durability is platform-dependent and remains an explicit qualification gap. Power loss, low-storage behaviour, process interruption at every write boundary, and target-platform durability still require dedicated fault-injection tests before production claims. Existing two-process serialization coverage is a regression baseline, not a filesystem qualification.
 
 
 An additional subprocess regression now terminates the writer after atomic replacement but before directory fsync. The new primary is verified loadable, and deleting it in the test confirms the previous generation remains recoverable from the backup. This checks process termination at both sides of the replacement boundary; it is not a physical power-loss test.

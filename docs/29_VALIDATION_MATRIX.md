@@ -137,7 +137,7 @@ These are deterministic fault-injection checks, not physical power-loss qualific
 |---|---|---|
 | Two processes save the same slot concurrently | Exclusive directory lock serializes generation selection and replacement; generations advance without lost updates | Concurrent subprocess writer test |
 | Writer exits while holding the lock | OS releases the advisory lock; later process can acquire it; persistent lock file is harmless | Process-termination tests plus native lock semantics |
-| Concurrent list/load/delete/autosave | Operations share the same exclusive lock and do not observe/interleave partial autosave rotation | Shared lock wrapper and existing slot/autosave regressions |
+| Concurrent list/load/delete/autosave | Operations share the same exclusive lock and cannot interleave with a cooperating rotation; after a failed rotation, callers may observe the resulting on-disk state and recovery must be assessed separately | Shared lock wrapper and existing slot/autosave regressions |
 
 Advisory-lock behaviour on network filesystems is not qualified. The SaveStore targets local filesystems with working native locks.
 
@@ -387,3 +387,6 @@ The traversal is iterative and memoized only within one read request. This secti
 | POSIX writer lock is acquired | Preserve existing blocking `flock(LOCK_EX)` behavior |
 
 The regression injects twelve `EACCES` responses then success and separately checks immediate propagation of `EBADF`. The Windows path uses `LK_NBLCK`; it retries only the documented contention errno. This does not claim network-filesystem support.
+
+
+The shared advisory lock prevents cooperating SaveStore processes from observing an operation mid-flight. It does not make the multi-file autosave rotation transactional against process termination or I/O errors; fault injection at each rename boundary and an explicit recovery contract remain open.

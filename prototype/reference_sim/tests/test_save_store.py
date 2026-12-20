@@ -149,9 +149,9 @@ store.save_slot("manual-1", world)
         self.assertEqual(result.returncode, 73)
         self.assertEqual(self.store.load_slot("manual-1").clock, original_clock)
         self.assertEqual(self.store.list_slots()[0]["status"], "valid")
-        # A killed writer can leave an orphan temporary file. It is ignored;
-        # automatic cleanup is intentionally avoided while concurrent writers
-        # are not yet coordinated.
+        # A killed writer can leave an orphan temporary file. Read-only load/list
+        # operations leave it untouched; the next save reclaims it while holding
+        # the shared cross-process lock.
         self.assertTrue(any(path.suffix == ".tmp" for path in Path(self.temp.name).iterdir()))
 
     def test_cleanup_orphaned_temps_removes_only_save_store_patterns(self):
