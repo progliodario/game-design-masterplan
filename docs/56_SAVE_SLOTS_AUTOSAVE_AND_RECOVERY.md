@@ -68,6 +68,7 @@ Load order:
 - `autosave(world, keep=3)` snapshots the existing autosave files into a fsynced recovery stage, publishes a journal under the directory lock, rotates the configured slots, writes the new `autosave-1`, then removes the journal to commit. If the process exits during rotation, the next locked SaveStore operation restores the previous complete set before reading or mutating slots.
 - Retention must be an integer from 1 to 10. The default is three autosave slots.
 - Autosaves are local files. No cloud synchronization or remote account is involved.
+- If a process exits while the journal itself is being atomically written, its hidden `.autosave-rotation` temp file is reclaimed by the next explicit orphan-temp cleanup or save operation. Matching is deliberately exact; malformed or similarly named unrelated files are preserved.
 
 ## 8. Verification / Verifica
 
