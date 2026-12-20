@@ -188,3 +188,8 @@ Added `World.contest_memory` and the ninth idempotent host command. It accepts a
 ### 10.17 Bounded NPC rumour lineage — reference v1.10
 
 Extended `share_memory` to retain `root_source_event_id`, ordered `lineage_event_ids` and `transmission_depth`. Relayed communication inherits its original root and appends the immediate source event to the chain; the chain is capped at eight hops. Invalid/duplicate lineage is rejected before any event append, while older shared records without lineage fields receive a conservative two-element fallback on their next relay. Three regressions cover lineage across two people, maximum-depth rejection and malformed stored lineage. Repeated retellings therefore remain traceable to their source rather than being mistaken for independent root events. Semantic distortion and evidence independence remain future work.
+
+
+### 10.18 Sender-authored NPC retelling variants — reference v1.11
+
+Extended the existing in-person share_memory command with an optional structured account (paraphrase, summary or uncertain). The canonical source payload remains detached and unchanged; the ordered retelling history records each reporter and the immediate communication event used as its basis. A relay inherits history, while a new account appends rather than overwrites. The history is capped at eight entries and each account content object at 16 KiB. Four regressions cover source preservation/readback detachment, inheritance and appended variants across a relay chain, malformed input atomicity and malformed stored-history rejection. This does not simulate automatic semantic drift, truth, belief, credibility or independent corroboration. Multi-recipient propagation remains a separate next increment.
