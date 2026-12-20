@@ -2468,6 +2468,104 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertEqual(record["payload"]["root_source_event_id"],source.event_id)
         self.assertEqual(record["payload"]["transmission_depth"],2)
 
+    def test_memory_sharing_records_sender_retelling_without_replacing_source_evidence(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        source=self.world.emit("world.notice","fixture",("player-1",),
+                               {"notice":"bridge closed","detail":{"until":"18:00"}})
+        receipt=self.bridge.dispatch_command(
+            "cmd-retelling-1","player-1","share_memory","npc-1",
+            {"source_event_id":source.event_id,
+             "retelling":{"mode":"paraphrase","content":{"notice":"the bridge may be closed until six"}}}
+        )
+        self.assertTrue(receipt.success)
+        shared=next(event for event in self.world.events if event.event_id==receipt.result["event_id"])
+        self.assertEqual(shared.payload["source_payload"],source.payload)
+        self.assertEqual(shared.payload["root_source_event_id"],source.event_id)
+        self.assertEqual(shared.payload["retelling_history"],[{
+            "reporter_id":"player-1","source_event_id":source.event_id,"mode":"paraphrase",
+            "content":{"notice":"the bridge may be closed until six"}}])
+        record=next(item for item in self.bridge.read_memories("npc-1")["records"]
+                    if item["event_id"]==shared.event_id)
+        self.assertEqual(record["payload"]["source_payload"]["notice"],"bridge closed")
+        self.assertEqual(record["payload"]["retelling_history"][0]["mode"],"paraphrase")
+        record["payload"]["retelling_history"][0]["content"]["notice"]="tampered"
+        self.assertEqual(shared.payload["retelling_history"][0]["content"]["notice"],
+                         "the bridge may be closed until six")
+
+    def test_memory_sharing_inherits_and_extends_retelling_history_across_relay(self):
+        for person_id in ("player-1","npc-1","npc-2"):
+            if person_id not in self.world.people:
+                self.world.add_person(Person(person_id,person_id,location_id="plaza"))
+            else:
+                self.world.people[person_id].location_id="plaza"
+        source=self.world.emit("world.notice","fixture",("player-1",),{"notice":"library open"})
+        first=self.bridge.dispatch_command(
+            "cmd-retelling-2","player-1","share_memory","npc-1",
+            {"source_event_id":source.event_id,
+             "retelling":{"mode":"summary","content":{"notice":"library is open"}}}
+        )
+        first_event=next(event for event in self.world.events if event.event_id==first.result["event_id"])
+        second=self.bridge.dispatch_command(
+            "cmd-retelling-3","npc-1","share_memory","npc-2",
+            {"source_event_id":first_event.event_id}
+        )
+        self.assertTrue(second.success)
+        second_event=next(event for event in self.world.events if event.event_id==second.result["event_id"])
+        self.assertEqual(second_event.payload["root_source_event_id"],source.event_id)
+        self.assertEqual(second_event.payload["retelling_history"],first_event.payload["retelling_history"])
+        third=self.bridge.dispatch_command(
+            "cmd-retelling-4","npc-2","share_memory","player-1",
+            {"source_event_id":second_event.event_id,
+             "retelling":{"mode":"uncertain","content":{"notice":"I am not sure the library is open"}}}
+        )
+        self.assertTrue(third.success)
+        third_event=next(event for event in self.world.events if event.event_id==third.result["event_id"])
+        self.assertEqual(third_event.payload["root_source_event_id"],source.event_id)
+        self.assertEqual(third_event.payload["lineage_event_ids"],
+                         [source.event_id,first_event.event_id,second_event.event_id])
+        self.assertEqual([item["reporter_id"] for item in third_event.payload["retelling_history"]],
+                         ["player-1","npc-2"])
+        self.assertEqual([item["source_event_id"] for item in third_event.payload["retelling_history"]],
+                         [source.event_id,second_event.event_id])
+
+    def test_memory_sharing_rejects_malformed_retelling_without_partial_event(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        source=self.world.emit("world.notice","fixture",("player-1",),{"notice":"test"})
+        invalid=(
+            {"mode":"invented","content":{"notice":"test"}},
+            {"mode":"summary","content":[]},
+            {"mode":"summary","content":{"bad":float("nan")}},
+            {"mode":"summary","content":{"text":"x"*17000}},
+            {"mode":"summary","content":{"notice":"test"},"extra":True},
+        )
+        for index,retelling in enumerate(invalid):
+            with self.subTest(retelling=index):
+                before=len(self.world.events)
+                receipt=self.bridge.dispatch_command(
+                    f"cmd-invalid-retelling-{index}","player-1","share_memory","npc-1",
+                    {"source_event_id":source.event_id,"retelling":retelling}
+                )
+                self.assertFalse(receipt.success)
+                self.assertEqual(len(self.world.events),before)
+                self.assertNotIn(receipt.result.get("event_id"),{event.event_id for event in self.world.events})
+
+    def test_memory_sharing_rejects_malformed_stored_retelling_history(self):
+        for person_id in ("player-1","npc-1","npc-2"):
+            if person_id not in self.world.people:
+                self.world.add_person(Person(person_id,person_id,location_id="plaza"))
+            else:
+                self.world.people[person_id].location_id="plaza"
+        source=self.world.emit("world.notice","fixture",("player-1",),{"notice":"test"})
+        shared=self.world.share_memory("player-1","npc-1",source.event_id)
+        shared.payload["retelling_history"]=[{"reporter_id":"player-1","source_event_id":source.event_id,
+                                              "mode":"paraphrase","content":[]}]
+        before=len(self.world.events)
+        with self.assertRaisesRegex(ValueError,"malformed retelling history"):
+            self.world.share_memory("npc-1","npc-2",shared.event_id)
+        self.assertEqual(len(self.world.events),before)
+
     def test_memory_sharing_stops_after_eight_transmissions(self):
         for index in range(1,10):
             person_id=f"relay-{index}"
