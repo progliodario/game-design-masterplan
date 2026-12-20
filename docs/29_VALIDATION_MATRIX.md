@@ -442,3 +442,6 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 
 
 - Jobs validate active-worker lists and unique person IDs; registration rejects unknown workers and hiring/work-task operations revalidate mutable job records and employer references before employment or payment effects.
+
+
+- Jobs validate active-worker lists and unique person IDs; registration rejects unknown workers and hiring/work-task operations revalidate mutable job records and employer references before employment or payment effects.
