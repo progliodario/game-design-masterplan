@@ -427,3 +427,6 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 
 
 | A later live autosave destination is a directory or special path | Reject the recovery set during preflight before replacing or deleting any earlier target | Multi-entry directory-destination regression verifies the earlier file remains unchanged |
+
+
+- Public-transport lines and passes enforce typed identifiers, unique stop/day/mode collections, schedule and fare bounds, consistent closure metadata and ordered timezone-aware validity intervals; mutable records are revalidated before journey planning and service state changes.
