@@ -283,3 +283,8 @@ Found and fixed a partial-recovery validation edge case: a missing later staged 
 ## Autosave destination-type preflight
 
 Added a second multi-entry recovery regression: when all staged copies exist but a later live destination is a directory, recovery must fail during preflight before replacing an earlier target. The test verifies unchanged earlier target bytes and retention of journal/stage. Current source inventory: 478 tests (417 kernel/bridge, 39 SaveStore, 22 scenarios); CI #421 / CodeQL #230 verified the previous 477-test baseline. New exact-SHA verification is pending.
+
+
+## Autosave journal temporary-file cleanup — implementation pending verification
+
+A focused audit of `_atomic_write` and `_cleanup_orphaned_temps_unlocked` found a filename-pattern gap: publishing `.autosave-rotation.json` creates a temporary path beginning `..autosave-rotation.` (the target stem already starts with a dot), while the general SaveStore pattern accepts only one leading dot. A process killed during journal publication could leave this temp file indefinitely. Added an exact, dedicated pattern for the journal temp and a regression confirming that it is removed under the shared lock, while malformed and similarly named unrelated files are retained. The test inventory is now 479 (417 kernel/bridge, 40 SaveStore, 22 scenarios). Latest completed baseline before this change: CI #424 and CodeQL #233 on `a12d5969ae796914e0c198bd9eeef7928b224bc3` with 478 tests. The new source is awaiting exact-SHA verification; no local tests were run. Physical power-loss, network-filesystem and Android storage qualification remain open.
