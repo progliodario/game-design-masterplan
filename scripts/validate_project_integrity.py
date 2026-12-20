@@ -8,6 +8,8 @@ Run from any working directory with:
 from __future__ import annotations
 
 import ast
+import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -78,6 +80,37 @@ def main() -> None:
         "docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md",
     ])
 
+    # Keep the machine-readable benchmark manifest template aligned with its schema.
+    try:
+        manifest = json.loads(read_text("benchmarks/templates/manifest.template.json"))
+        manifest_schema = json.loads(read_text("benchmarks/templates/manifest.schema.json"))
+    except json.JSONDecodeError as exc:
+        fail(f"benchmark manifest JSON is invalid: {exc}")
+    manifest_keys = set(manifest)
+    schema_keys = set(manifest_schema.get("properties", {}))
+    if manifest_keys != schema_keys:
+        fail("benchmark manifest template keys do not match manifest schema properties")
+    if manifest.get("schema_version") != manifest_schema["properties"]["schema_version"].get("const"):
+        fail("benchmark manifest schema_version does not match schema")
+    for section, values in manifest.items():
+        if isinstance(values, dict):
+            section_schema = manifest_schema["properties"].get(section, {}).get("properties", {})
+            if set(values) != set(section_schema):
+                fail(f"benchmark manifest section {section} does not match schema properties")
+    csv_templates = [
+        "benchmarks/templates/frame-times.csv",
+        "benchmarks/templates/memory.csv",
+        "benchmarks/templates/simulation.csv",
+        "benchmarks/templates/android-thermal.csv",
+    ]
+    for csv_path in csv_templates:
+        try:
+            headers = next(csv.reader([read_text(csv_path).splitlines()[0]]))
+        except (IndexError, StopIteration, csv.Error):
+            fail(f"benchmark CSV template has no valid header: {csv_path}")
+        if not headers or len(headers) != len(set(headers)) or any(not item for item in headers):
+            fail(f"benchmark CSV template has empty or duplicate columns: {csv_path}")
+
     # Every numbered design document must appear exactly once in the README index.
     doc_dir = ROOT / "docs"
     numbered_docs = {
@@ -144,7 +177,7 @@ def main() -> None:
         f"{len(numbered_docs)} numbered documents indexed; "
         f"{total} tests ({counts['kernel']} kernel, {counts['save-store']} save-store, "
         f"{counts['scenario']} scenario); {local_links_checked} local Markdown links verified; "
-        "Linux/Windows summaries in sync."
+        "benchmark manifest/schema and CSV headers consistent; Linux/Windows summaries in sync."
     )
 
 
