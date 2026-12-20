@@ -1876,7 +1876,8 @@ class World:
         if key not in p.completed_schedule_keys: p.completed_schedule_keys.append(key)
         self.emit("transport.journey_completed","scheduled_commute",(p.person_id,),
                   {"from":journey["origin_id"],"to":journey["destination_id"],"mode":journey["mode"],
-                   "minutes":journey["total_minutes"],"schedule_key":key,"arrival_at":self.clock.isoformat()})
+                   "minutes":journey["total_minutes"],"schedule_key":key,"arrival_at":self.clock.isoformat(),
+                   "transit_line_ids":journey.get("transit_line_ids",[])})
         self.emit("npc.schedule_action","scheduled_commitment",(p.person_id,),
                   {"activity":journey["activity"],"time":self.clock.strftime("%H:%M"),
                    "schedule_index":journey["schedule_index"],"location_id":p.location_id,"arrived":True})
@@ -1915,6 +1916,34 @@ class World:
                   {"from":p.location_id,"to":item["destination_id"],"mode":journey["mode"],
                    "minutes":route["minutes"],"schedule_key":key})
         if route["minutes"]==0: self._finish_scheduled_journey(p,journey)
+    def _begin_scheduled_transit_journey(self,p,item,index,key):
+        if p.active_journey is not None or p.current_activity is not None or p.active_vehicle_id is not None:
+            self._miss_scheduled_arrival(p,item,index,key,"person_already_occupied")
+            return
+        try: plan=self.plan_transit_journey(p.person_id,item["destination_id"])
+        except ValueError:
+            self._miss_scheduled_arrival(p,item,index,key,"transit_route_unavailable")
+            return
+        if p.money_cents<plan["fare_cents"]:
+            self._miss_scheduled_arrival(p,item,index,key,"insufficient_transit_fare")
+            return
+        transactions=[]
+        for leg_index,leg in enumerate(plan["legs"]):
+            if leg["leg_type"]=="transit" and leg["fare_cents"]:
+                transactions.append(self.transfer(p.person_id,leg["operator_account"],leg["fare_cents"],
+                    f"scheduled-transit:{p.person_id}:{leg['line_id']}:{leg_index}:{self.clock.isoformat()}"))
+        journey={"schedule_key":key,"schedule_index":index,"origin_id":p.location_id,
+            "destination_id":item["destination_id"],"mode":"transit",
+            "total_minutes":plan["total_minutes"],"remaining_minutes":plan["total_minutes"],
+            "activity":item.get("activity","commute"),"work_task_id":item.get("work_task_id"),
+            "transit_line_ids":plan["line_ids"],"transit_fare_cents":plan["fare_cents"],
+            "transit_transaction_ids":[tx.transaction_id for tx in transactions],"transit_plan":plan}
+        p.active_journey=journey
+        self.emit("transport.journey_started","scheduled_public_transport",(p.person_id,),
+            {"from":p.location_id,"to":item["destination_id"],"mode":"transit",
+             "minutes":plan["total_minutes"],"line_ids":plan["line_ids"],
+             "fare_cents":plan["fare_cents"],"schedule_key":key})
+        if plan["total_minutes"]==0: self._finish_scheduled_journey(p,journey)
     def run_due_schedule(self):
         self._tick_scheduled_journeys()
         due=[]; now=self.clock.strftime("%H:%M"); day=self.clock.date().isoformat()
@@ -1924,9 +1953,12 @@ class World:
                 if key in p.completed_schedule_keys: continue
                 if item.get("arrival_time") is None:
                     if item.get("time")==now:
-                        p.completed_schedule_keys.append(key)
-                        due.append(self.emit("npc.schedule_action","scheduled_commitment",(p.person_id,),
-                            {"activity":item.get("activity","unspecified"),"time":now,"schedule_index":i}))
+                        if item.get("travel_mode")=="transit" and item.get("destination_id"):
+                            self._begin_scheduled_transit_journey(p,item,i,key)
+                        else:
+                            p.completed_schedule_keys.append(key)
+                            due.append(self.emit("npc.schedule_action","scheduled_commitment",(p.person_id,),
+                                {"activity":item.get("activity","unspecified"),"time":now,"schedule_index":i}))
                     continue
                 arrival_text=item.get("arrival_time")
                 destination=item.get("destination_id")

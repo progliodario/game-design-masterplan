@@ -1795,3 +1795,49 @@ class KernelTests(unittest.TestCase):
         plan=self.world.plan_transit_journey("npc-1","walk-destination")
         self.assertEqual(plan["walk_minutes"],10)
         self.assertEqual(plan["total_minutes"],plan["wait_minutes"]+plan["ride_minutes"]+10)
+
+    def _schedule_transit_commute(self,destination="stop-b"):
+        self._transit_fixture()
+        self.world.people["npc-1"].schedule.append({"time":"08:03","activity":"commute","destination_id":destination,"travel_mode":"transit"})
+        return len(self.world.people["npc-1"].schedule)-1
+    def test_scheduled_npc_transit_commute_starts_at_departure_time(self):
+        index=self._schedule_transit_commute()
+        before=self.world.people["npc-1"].money_cents
+        self.world.advance(1)
+        person=self.world.people["npc-1"]
+        self.assertIsNotNone(person.active_journey)
+        self.assertEqual(person.active_journey["mode"],"transit")
+        self.assertEqual(person.active_journey["remaining_minutes"],17)
+        self.assertEqual(person.money_cents,before-200)
+        self.assertEqual(person.location_id,"stop-a")
+        self.assertEqual(person.active_journey["schedule_index"],index)
+    def test_scheduled_npc_transit_commute_arrives_and_completes_schedule(self):
+        index=self._schedule_transit_commute()
+        self.world.advance(1)
+        self.world.advance(17)
+        person=self.world.people["npc-1"]
+        self.assertEqual(person.location_id,"stop-b")
+        self.assertIsNone(person.active_journey)
+        self.assertIn(f"{self.world.clock.date().isoformat()}:{index}",person.completed_schedule_keys)
+    def test_scheduled_transit_journey_survives_snapshot_restore(self):
+        self._schedule_transit_commute()
+        self.world.advance(1)
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.people["npc-1"].active_journey["mode"],"transit")
+        restored.advance(17)
+        self.assertEqual(restored.people["npc-1"].location_id,"stop-b")
+    def test_scheduled_transit_commute_without_fare_is_marked_missed(self):
+        self._schedule_transit_commute()
+        self.world.people["npc-1"].money_cents=100
+        self.world.advance(1)
+        person=self.world.people["npc-1"]
+        self.assertIsNone(person.active_journey)
+        self.assertEqual(person.money_cents,100)
+        self.assertTrue(any(event.kind=="npc.schedule_missed" and event.payload["reason"]=="insufficient_transit_fare" for event in self.world.events))
+    def test_scheduled_transit_commute_without_walking_or_transit_route_is_missed(self):
+        self._schedule_transit_commute()
+        self.world.add_route_node(RouteNode("isolated","Isolated"))
+        self.world.people["npc-1"].location_id="isolated"
+        self.world.advance(1)
+        self.assertIsNone(self.world.people["npc-1"].active_journey)
+        self.assertTrue(any(event.kind=="npc.schedule_missed" and event.payload["reason"]=="transit_route_unavailable" for event in self.world.events))
