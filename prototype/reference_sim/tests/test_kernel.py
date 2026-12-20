@@ -2835,6 +2835,63 @@ class SimulationBridgeCommandTests(unittest.TestCase):
             self.world.contest_memory("player-1",hypothesis.event_id,[counter.event_id])
         self.assertEqual(len(self.world.events),before)
 
+    def test_memory_read_model_deduplicates_convergent_relay_branches_by_root(self):
+        for person_id in ("player-1","npc-1","npc-2","npc-3"):
+            if person_id not in self.world.people:
+                self.world.add_person(Person(person_id,person_id,location_id="plaza"))
+            else:
+                self.world.people[person_id].location_id="plaza"
+        source=self.world.emit("world.notice","fixture",("player-1",),{"notice":"one source"})
+        deliveries=self.world.share_memory_many("player-1",["npc-1","npc-2"],source.event_id)
+        first_branch=self.world.share_memory("npc-1","npc-3",deliveries[0].event_id)
+        second_branch=self.world.share_memory("npc-2","npc-3",deliveries[1].event_id)
+        self.assertNotEqual(first_branch.event_id,second_branch.event_id)
+        self.assertEqual(first_branch.payload["root_source_event_id"],source.event_id)
+        self.assertEqual(second_branch.payload["root_source_event_id"],source.event_id)
+
+        inferred=self.world.infer_memory(
+            "npc-3",[first_branch.event_id,second_branch.event_id],"convergent_relay_pattern"
+        )
+        record=next(item for item in self.bridge.read_memories("npc-3")["records"]
+                    if item["event_id"]==inferred.event_id)
+        self.assertEqual(record["source_root_event_ids"],[source.event_id])
+        self.assertEqual(record["distinct_source_root_count"],1)
+
+    def test_memory_read_model_counts_distinct_original_source_roots(self):
+        first=self.world.emit("shop.closed","fixture",("npc-1",),{"place":"market"})
+        second=self.world.emit("shop.closed","fixture",("npc-1",),{"place":"bakery"})
+        inferred=self.world.infer_memory(
+            "npc-1",[first.event_id,second.event_id],"two_source_pattern"
+        )
+        record=next(item for item in self.bridge.read_memories("npc-1")["records"]
+                    if item["event_id"]==inferred.event_id)
+        self.assertEqual(record["source_root_event_ids"],[first.event_id,second.event_id])
+        self.assertEqual(record["distinct_source_root_count"],2)
+
+    def test_memory_read_model_keeps_hypothesis_and_counter_roots_separate(self):
+        first=self.world.emit("shop.closed","fixture",("npc-1",),{"place":"market"})
+        second=self.world.emit("shop.closed","fixture",("npc-1",),{"place":"bakery"})
+        counter=self.world.emit("shop.opened","fixture",("npc-1",),{"place":"market"})
+        hypothesis=self.world.infer_memory(
+            "npc-1",[first.event_id,second.event_id],"opening_pattern"
+        )
+        contested=self.world.contest_memory("npc-1",hypothesis.event_id,[counter.event_id])
+        record=next(item for item in self.bridge.read_memories("npc-1")["records"]
+                    if item["event_id"]==contested.event_id)
+        self.assertEqual(record["hypothesis_source_root_event_ids"],[first.event_id,second.event_id])
+        self.assertEqual(record["counter_source_root_event_ids"],[counter.event_id])
+        self.assertEqual(record["source_root_event_ids"],[first.event_id,second.event_id,counter.event_id])
+        self.assertEqual(record["distinct_source_root_count"],3)
+        self.assertEqual(record["epistemic_status"],"contested")
+        self.assertEqual(record["resolution_status"],"unresolved")
+
+    def test_memory_read_model_rejects_cyclic_source_lineage(self):
+        source=self.world.emit("world.notice","fixture",("npc-1",),{"notice":"cycle fixture"})
+        shared=self.world.share_memory("npc-1","npc-2",source.event_id)
+        shared.payload["root_source_event_id"]=shared.event_id
+        with self.assertRaisesRegex(ValueError,"source lineage contains a cycle"):
+            self.bridge.read_memories("npc-2")
+
     def test_observe_event_records_direct_same_tick_co_located_evidence(self):
         for person_id in ("player-1","npc-1"):
             self.world.people[person_id].location_id="plaza"
