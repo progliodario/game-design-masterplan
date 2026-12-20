@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.4 host-facing explainable NPC activity read model and v1.3 persistence; not the final game and contains no 3D presentation",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.5 event-backed NPC memory evidence read model and v1.3 persistence; not the final game and contains no 3D presentation",
     "platforms": [
       "Windows",
       "Android"
@@ -26,8 +26,8 @@
     "paid_dependencies_require_owner_approval": true,
     "engine_simulation_bridge": {
       "contract_version": 1,
-      "api_revision": 3,
-      "status": "Reference façade v1.3 exposes five validated commands, detached person/nearby read models and a kernel-owned SimulationPersistence service over SaveStore; production engine adapter remains incomplete",
+      "api_revision": 4,
+      "status": "Reference façade v1.5 exposes five validated commands, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; production engine adapter remains incomplete",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -36,7 +36,8 @@
         "validated idempotent commands: interact, travel, social_interaction, purchase_product, consume_product",
         "compact person read model",
         "bounded nearby people/interactable pages with stable cursors and access-aware interaction options",
-        "kernel-owned persistence port: save/load/list/delete/autosave via SaveStore, with restored command idempotency"
+        "kernel-owned persistence port: save/load/list/delete/autosave via SaveStore, with restored command idempotency",
+        "bounded event-backed NPC memory evidence read model with explicit participant-event provenance"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": false
@@ -96,7 +97,8 @@
     "SimulationBridge v1.3 SimulationPersistence service for detached bridge snapshot save/load, slot listing/deletion and autosave rotation through SaveStore; restored command receipts preserve idempotent retries",
     "NPC personal-activity interruption with causal reason/timing, no premature completion effects and need-driven replanning through the existing activity planner",
     "Read-only explain_autonomous_activity decision trace shared by the planner, exposing ordered candidates, deterministic selection and blocker/unavailable reasons without mutating simulation state",
-    "SimulationBridge v1.4 read_activity_plan locked detached read model for the kernel's deterministic explainable NPC activity selection"
+    "SimulationBridge v1.4 read_activity_plan locked detached read model for the kernel's deterministic explainable NPC activity selection",
+    "Event-backed NPC memory evidence read model with detached causal metadata; no invented observation, confidence or decay"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
