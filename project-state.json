@@ -43,33 +43,33 @@
     }
   },
   "verified_reference_tests": {
-    "total": 440,
+    "total": 442,
     "modules": {
-      "kernel": 387,
+      "kernel": 389,
       "save-store": 31,
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 437,
+      "passed": 440,
       "skipped": 0
     },
     "windows": {
-      "passed": 436,
+      "passed": 439,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 259,
-      "run_id": 50624835490,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50624835490",
-      "evidence_commit": "0e4ad345b9a76aa3f5585ac33db41b7eb9e1c32e",
+      "run_number": 261,
+      "run_id": 50625163911,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50625163911",
+      "evidence_commit": "0a0f555efb9cb9387e11bcf23632c4a133c36e8b",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 437
+      "test_total": 440
     },
-    "note": "Last verified source baseline: CI run #259 and CodeQL run #68 both succeeded on exact SHA 0e4ad345b9a76aa3f5585ac33db41b7eb9e1c32e with 437 tests (384 kernel, 31 SaveStore, 22 scenarios). The current inventory is 440 tests (387 kernel/bridge, 31 SaveStore, 22 scenarios) and awaits exact-SHA CI/CodeQL. CodeQL completion is not alert triage.",
+    "note": "Last verified source baseline: CI run #261 and CodeQL run #70 both succeeded on exact SHA 0a0f555efb9cb9387e11bcf23632c4a133c36e8b with 440 tests (387 kernel, 31 SaveStore, 22 scenarios). The current inventory is 442 tests (389 kernel, 31 SaveStore, 22 scenarios); the v1.5 event-backed NPC memory read model requires exact-SHA CI and CodeQL. CodeQL completion is not alert triage.",
     "tested_python_versions": [
       "3.11",
       "3.12",
@@ -203,20 +203,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 68,
-        "run_id": 50624835535,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50624835535",
-        "evidence_commit": "0e4ad345b9a76aa3f5585ac33db41b7eb9e1c32e",
+        "run_number": 70,
+        "run_id": 50625163934,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50625163934",
+        "evidence_commit": "0a0f555efb9cb9387e11bcf23632c4a133c36e8b",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 68,
-        "run_id": 50624835535,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50624835535",
-        "evidence_commit": "0e4ad345b9a76aa3f5585ac33db41b7eb9e1c32e",
+        "run_number": 70,
+        "run_id": 50625163934,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50625163934",
+        "evidence_commit": "0a0f555efb9cb9387e11bcf23632c4a133c36e8b",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed"
@@ -233,16 +233,16 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-20T12:27:00Z",
-    "main_head": "0e4ad345b9a76aa3f5585ac33db41b7eb9e1c32e",
+    "checked_at_utc": "2026-12-20T12:28:30Z",
+    "main_head": "0a0f555efb9cb9387e11bcf23632c4a133c36e8b",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50624835490,
+    "ci_run_id": 50625163911,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50624835535,
+    "codeql_latest_known_run_id": 50625163934,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50624835535
+    "codeql_last_completed_successful_run_id": 50625163934
   }
 }

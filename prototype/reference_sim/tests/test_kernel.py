@@ -2337,6 +2337,34 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertNotEqual(self.world.people["player-1"].needs["hunger"],100)
         self.assertNotIn("bread",self.world.people["player-1"].inventory)
 
+    def test_read_memories_returns_detached_event_evidence_without_claiming_observation(self):
+        event=self.world.emit("social.greeted","social_interaction",("player-1","npc-1"),
+                              {"topic":"weather","nested":{"value":1}})
+        model=self.bridge.read_memories("npc-1")
+        self.assertEqual(model["person_id"],"npc-1")
+        self.assertEqual(model["returned_count"],1)
+        record=model["records"][0]
+        self.assertEqual(record["event_id"],event.event_id)
+        self.assertEqual(record["provenance"],"participant_event")
+        self.assertIsNone(record["confidence"])
+        self.assertEqual(record["retention"],"event_log_lifetime")
+        record["payload"]["nested"]["value"]=99
+        self.assertEqual(event.payload["nested"]["value"],1)
+        self.assertEqual(self.world.people["npc-1"].memories[-1],event.event_id)
+
+    def test_read_memories_validates_identity_limit_and_missing_event(self):
+        for limit in (0,257,True):
+            with self.subTest(limit=limit):
+                with self.assertRaises(ValueError):
+                    self.bridge.read_memories("npc-1",limit)
+        with self.assertRaisesRegex(ValueError,"unknown person"):
+            self.bridge.read_memories("missing")
+        with self.assertRaisesRegex(ValueError,"non-empty"):
+            self.bridge.read_memories(" ")
+        self.world.people["npc-1"].memories.append("evt-999999")
+        with self.assertRaisesRegex(ValueError,"unknown event"):
+            self.bridge.read_memories("npc-1")
+
     def test_read_person_rejects_unknown_identity(self):
         with self.assertRaisesRegex(ValueError,"unknown person"):
             self.bridge.read_person("missing")

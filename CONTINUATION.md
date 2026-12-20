@@ -119,3 +119,12 @@ Exact commit `0e4ad345b9a76aa3f5585ac33db41b7eb9e1c32e` passed CI run #259 (10/1
 ## Latest host integration increment — activity-plan read model
 
 Added `SimulationBridge.read_activity_plan(person_id)`, a locked, detached JSON-compatible view over `World.explain_autonomous_activity`. The host can inspect candidate priorities, availability reasons and the selected action without triggering side effects or accessing live kernel entities. Three regression tests cover fidelity/non-mutation, unknown or blank identity and nested DTO detachment. Current suite inventory: 440 tests (387 kernel/bridge, 31 SaveStore, 22 scenarios). The 437-test baseline above is verified; the new 440-test source awaits exact-SHA CI and CodeQL.
+
+
+## Verification closeout — host activity-plan read model v1.4
+
+Exact HEAD `0a0f555efb9cb9387e11bcf23632c4a133c36e8b` passed CI run #261 (10/10 matrix jobs, 440 tests) and CodeQL run #70 (Python and GitHub Actions both successful). Windows retains one intentional case-insensitive filename skip. CodeQL success records analysis completion, not alert triage.
+
+## Latest NPC memory increment — event-backed evidence read model v1.5
+
+Added `SimulationBridge.read_memories(person_id, limit=64)` as a bounded, locked and detached projection of existing participant-linked causal events. The DTO preserves causal metadata and labels provenance narrowly as `participant_event`; it does not equate event participation with perception or comprehension. Confidence remains null and retention follows the event-log lifetime. The legacy string event-ID representation and snapshot schema remain unchanged. Two regression tests cover evidence fidelity, detachment, validation and dangling references. Current suite inventory: 442 tests (389 kernel, 31 SaveStore, 22 scenarios); exact-SHA CI and CodeQL for this increment are pending.

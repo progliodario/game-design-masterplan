@@ -134,3 +134,8 @@ The reference kernel now exposes a read-only explanation of autonomous activity 
 - Similar NPCs still show meaningful behavioural variation.
 - Relationship changes are explainable and asymmetric where appropriate.
 - Long-running simulations do not produce impossible needs or infinite loops.
+
+
+## 15. Event-backed memory evidence — reference increment
+
+The reference host bridge now exposes `SimulationBridge.read_memories(person_id, limit=64)`. It projects the NPC's existing participant-linked event IDs into a bounded, detached chronological evidence view. Each record preserves the causal event's timestamp, kind, cause, participants and payload. The provenance label is deliberately narrow (`participant_event`): participation in an event is not proof of conscious perception, comprehension or later recall. Confidence remains unset and retention is currently the event-log lifetime; neither is fabricated by the adapter. Explicit observation, communication, inference, knowledge-sharing and decay rules remain future work. The snapshot schema and legacy `Person.memories: list[str]` representation are unchanged.

@@ -138,3 +138,8 @@ Added a read-only `World.explain_autonomous_activity(person_id)` query. It repor
 ### 10.7 Host read model for explainable NPC activity — reference v1.4
 
 Added `SimulationBridge.read_activity_plan(person_id)`, a locked, detached read-only DTO over the kernel's explainable need planner. Three regression tests cover selected-plan fidelity, non-mutation, unknown/blank IDs and nested-data isolation. The host can inspect the same decision trace the planner uses without receiving live domain objects. This remains a reference Python contract, not an engine plugin.
+
+
+### 10.8 Event-backed NPC memory evidence — reference v1.5
+
+Added `SimulationBridge.read_memories(person_id, limit=64)` as a bounded, locked and detached projection of the person's existing causal-event references. It preserves event sequence, timestamp, kind, cause, participants and payload while explicitly labelling provenance only as `participant_event`; this does not assert conscious observation or understanding. Confidence is null and retention is the current event-log lifetime rather than invented heuristics. Two regression tests cover evidence fidelity, detachment, validation and dangling references. The legacy string-ID memory storage and snapshot schema remain unchanged. Communication/inference knowledge, confidence calibration, decay and long-run memory behaviour remain open.

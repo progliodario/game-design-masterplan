@@ -148,3 +148,8 @@ Regression coverage includes slot round-trip, restored command idempotency, miss
 `read_activity_plan(person_id)` returns a detached JSON-compatible explanation from the kernel's deterministic need-based planner. It reports whether the person is blocked, the six ordered activity candidates, each candidate's availability reason and the selected action. It is read-only: it does not start an activity, consume a product, advance time or append an event. Unknown/blank person IDs are rejected. The bridge serializes this read under its own lock, and returned nested data is detached from authoritative world state.
 
 This read model is intended for future host diagnostics and developer inspection. It does not expose a mutable planner object, create persistent memories, or replace gameplay commands. The underlying explanation is transient and recomputed from current world state on each read.
+
+
+## 19. Event-backed NPC memory read model — reference v1.5
+
+`read_memories(person_id, limit=64)` returns up to 256 most recent event references already associated with that person by the kernel's existing event emission path. Records contain event sequence, identity, timestamp, kind, cause, participants and a detached payload. The adapter labels provenance as `participant_event` only. It does not claim that participation means perception or understanding, and it does not invent confidence, emotional salience or decay. `confidence` is therefore null and `retention` is `event_log_lifetime` until a separately designed knowledge model is implemented. Unknown persons, malformed limits and dangling event references are rejected. Reads are locked, read-only and detached; no schema migration is required.

@@ -284,3 +284,8 @@ The reference kernel can explicitly interrupt an active personal activity with a
 ## 18. Host-facing NPC activity explanation — reference v1.4
 
 The engine-neutral `SimulationBridge.read_activity_plan(person_id)` exposes the kernel's read-only deterministic activity explanation as a detached JSON-compatible DTO. It gives a host the exact priority candidates, availability reasons and selected activity without exposing live entities or triggering side effects. The bridge serializes the read under its lock. This supports a future developer inspector and targeted NPC debugging; it is not a player command, persistent memory store or production engine adapter.
+
+
+## 19. Event-backed NPC memory evidence — reference v1.5
+
+The engine-neutral host read model can now inspect a person's existing event-backed memory references through `SimulationBridge.read_memories`. This is intentionally an evidence projection, not a cognitive model: participant membership is not proof of perception, confidence or understanding. The adapter preserves causal metadata and detached payloads, reports provenance as `participant_event`, and leaves confidence unset. Retention currently follows the event log's lifetime. Explicit perception, communication, inference, knowledge propagation and decay remain unimplemented; the legacy snapshot schema is unchanged.

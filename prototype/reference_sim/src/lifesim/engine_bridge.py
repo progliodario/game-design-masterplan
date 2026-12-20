@@ -395,6 +395,42 @@ class SimulationBridge:
             explanation = self.__world.explain_autonomous_activity(person_id)
             return json.loads(json.dumps(explanation, ensure_ascii=False, allow_nan=False))
 
+    def read_memories(self, person_id: str, limit: int = 64) -> dict[str, Any]:
+        """Return recent participant-linked causal events as detached memory evidence.
+
+        This is an event-backed history projection, not a claim that the NPC
+        consciously observed or understood every event. Provenance is limited
+        to participant membership; confidence and decay are intentionally not
+        inferred until explicit knowledge mechanics exist.
+        """
+        self._required_text(person_id, "person_id")
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 256:
+            raise ValueError("limit must be an integer between 1 and 256")
+        with self.__lock:
+            person = self.__world.people.get(person_id)
+            if person is None:
+                raise ValueError(f"unknown person: {person_id}")
+            event_by_id = {event.event_id: (index + 1, event)
+                           for index, event in enumerate(self.__world.events)}
+            records = []
+            for event_id in person.memories[-limit:]:
+                found = event_by_id.get(event_id)
+                if found is None:
+                    raise ValueError("person memory references an unknown event")
+                sequence, event = found
+                records.append({
+                    "sequence": sequence, "event_id": event.event_id,
+                    "timestamp": event.timestamp, "kind": event.kind,
+                    "cause": event.cause, "participants": list(event.participants),
+                    "payload": event.payload, "provenance": "participant_event",
+                    "confidence": None, "retention": "event_log_lifetime",
+                })
+            detached = json.loads(json.dumps(records, ensure_ascii=False, allow_nan=False))
+            return {"person_id": person_id, "records": detached,
+                    "total_memory_references": len(person.memories),
+                    "returned_count": len(detached),
+                    "has_older": len(person.memories) > len(detached)}
+
     def read_clock(self) -> str:
         """Return the kernel's current timezone-aware world timestamp."""
         with self.__lock:

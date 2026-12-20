@@ -190,3 +190,8 @@ The explanation is a detached, read-only view over current state; it is not pers
 | Host mutates nested candidate/selection DTO fields | Subsequent reads remain unchanged | Bridge detached nested DTO test |
 
 The read is serialized by the bridge lock and does not advance time or emit events.
+
+
+### NPC memory evidence read model v1.5
+
+The bridge memory read is validated as a bounded, locked, read-only DTO over existing participant-linked causal events. Regression coverage verifies event identity and causal metadata, detached nested payloads, explicit non-claims about observation/confidence, input validation and rejection of dangling event references. This does not yet satisfy the full NPC knowledge-provenance requirement: communication/inference channels, confidence calibration, retention/decay and long-run behavioural integration remain open.
