@@ -104,6 +104,18 @@ class SaveStoreTests(unittest.TestCase):
         with self.assertRaises(SaveIntegrityError):
             self.store.load_slot("manual-1")
 
+    def test_corrupt_primary_and_backup_both_raise_integrity_error(self):
+        world = make_world()
+        self.store.save_slot("manual-1", world)
+        world.advance(5)
+        self.store.save_slot("manual-1", world)
+
+        Path(self.temp.name, "manual-1.json").write_text("{broken-primary", encoding="utf-8")
+        Path(self.temp.name, "manual-1.json.bak").write_text("{broken-backup", encoding="utf-8")
+
+        with self.assertRaisesRegex(SaveIntegrityError, "primary and backup are invalid"):
+            self.store.load_slot("manual-1")
+
     def test_checksum_detects_modified_world_data(self):
         self.store.save_slot("manual-1", make_world())
         path = Path(self.temp.name, "manual-1.json")
