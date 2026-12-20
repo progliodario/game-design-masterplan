@@ -634,8 +634,8 @@ class World:
         self.events.append(e)
         for pid in participants: self.people[pid].memories.append(e.event_id)
         return e
-    def share_memory(self,sender_id,recipient_id,source_event_id,channel="in_person"):
-        """Explicitly communicate one remembered event to a co-located person."""
+    def share_memory(self,sender_id,recipient_id,source_event_id,channel="in_person",retelling=None):
+        """Communicate source evidence and optionally attach the sender's account."""
         sender=self._person(sender_id); recipient=self._person(recipient_id)
         if sender_id==recipient_id: raise ValueError("memory sharing requires two different people")
         if not isinstance(source_event_id,str) or not source_event_id.strip():
@@ -666,11 +666,39 @@ class World:
             root=source.payload.get("root_source_event_id",lineage[0])
             if root!=lineage[0]:
                 raise ValueError("shared memory root does not match its source lineage")
+            history=source.payload.get("retelling_history",[])
+            if not isinstance(history,list) or len(history)>8:
+                raise ValueError("shared memory has invalid retelling history")
+            history=_detached_json_copy(history,"retelling history")
+            for item in history:
+                if (not isinstance(item,dict) or set(item)!={"reporter_id","source_event_id","mode","content"}
+                    or not isinstance(item["reporter_id"],str) or not item["reporter_id"].strip()
+                    or not isinstance(item["source_event_id"],str) or not item["source_event_id"].strip()
+                    or item["mode"] not in ("paraphrase","summary","uncertain")
+                    or not isinstance(item["content"],dict)
+                    or len(json.dumps(item["content"],ensure_ascii=False,allow_nan=False).encode("utf-8"))>16384):
+                    raise ValueError("shared memory has malformed retelling history")
         else:
             root=source.event_id
             lineage=[source.event_id]
+            history=[]
         if len(lineage)>8:
             raise ValueError("memory sharing exceeds maximum transmission depth")
+        if retelling is not None:
+            if not isinstance(retelling,dict) or set(retelling)!={"mode","content"}:
+                raise ValueError("retelling must contain only mode and content")
+            mode=retelling["mode"]
+            if mode not in ("paraphrase","summary","uncertain"):
+                raise ValueError("retelling mode must be paraphrase, summary or uncertain")
+            if not isinstance(retelling["content"],dict):
+                raise ValueError("retelling content must be a JSON object")
+            content=_detached_json_copy(retelling["content"],"retelling content")
+            if len(json.dumps(content,ensure_ascii=False,allow_nan=False).encode("utf-8"))>16384:
+                raise ValueError("retelling content exceeds 16384 UTF-8 bytes")
+            if len(history)>=8:
+                raise ValueError("memory sharing exceeds maximum retelling history")
+            history.append({"reporter_id":sender_id,"source_event_id":source.event_id,
+                            "mode":mode,"content":content})
         return self.emit(
             "npc.memory_shared","in_person_memory_sharing",(sender_id,recipient_id),
             {"sender_id":sender_id,"recipient_id":recipient_id,"channel":channel,
@@ -678,7 +706,8 @@ class World:
              "source_timestamp":source.timestamp,"source_cause":source.cause,
              "source_participants":list(source.participants),
              "source_payload":source_payload,"root_source_event_id":root,
-             "lineage_event_ids":lineage,"transmission_depth":len(lineage)},
+             "lineage_event_ids":lineage,"transmission_depth":len(lineage),
+             "retelling_history":history},
         )
     def infer_memory(self,observer_id,source_event_ids,inference_type):
         """Record an explicit, evidence-linked hypothesis without asserting truth."""
