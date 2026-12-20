@@ -221,3 +221,12 @@ The exact preceding checkpoint `29c4d2ac83be1b4eda52d5458c0f28322a21d7cd` passed
 A code-level audit found that recursive source-root resolution could raise `RecursionError` on a valid inference/contestation chain deeper than Python's call-stack limit. The resolver is now iterative depth-first traversal with a request-local memo table. Root order, deduplication, explicit contestation sides and fail-closed cycle/dangling/malformed checks are preserved; no cross-request cache, persisted field, event format or snapshot schema is added.
 
 A regression constructs a 1,100-edge inference chain and requires the original two roots in order. The suite inventory is 470 tests (417 kernel/bridge, 31 SaveStore, 22 scenarios). The implementation and regression are committed; exact-HEAD CI and CodeQL verification are pending. No local tests were run. The next check is the full 10-job CPython 3.11–3.15 × Ubuntu/Windows matrix plus Python/Actions CodeQL on the final SHA.
+
+
+## Iterative NPC evidence graph hardening — verified
+
+The recursive source-root resolver was replaced by iterative depth-first traversal and a request-local memo table. A 1,100-edge inference-chain regression confirms that valid deep evidence no longer depends on Python recursion depth. Existing root order/deduplication and fail-closed malformed, dangling and cyclic reference behavior remain covered; no persisted cache or save-schema change was introduced. Test inventory: 470 (417 kernel/bridge, 31 SaveStore, 22 scenarios).
+
+Exact current HEAD at this checkpoint: `5ba5442eda418e7ea92d08fd2ca0577e3e134173`. CI #405 passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs; Ubuntu 470 passed, Windows 469 passed plus one intentional filesystem-case skip. CodeQL #214 completed successfully for Python and GitHub Actions on the same SHA. No local tests were run. CodeQL workflow success means analysis/upload completed, not that alerts are absent or triaged.
+
+Next safe work: continue independent hardening only where a concrete failure mode and deterministic regression can be identified. The proposed NPC claim/incident semantics remain owner-gated; do not introduce a claim vocabulary, migration, confidence or behaviour policy without approval.

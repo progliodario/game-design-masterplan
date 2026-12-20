@@ -159,3 +159,8 @@ Two regressions extend the reference suite for the new `share_memory_many` opera
 ## Iterative and memoized NPC evidence-graph traversal
 
 One regression extends the reference suite with a 1,100-edge inference chain, beyond the normal Python recursion limit. The memory read model must resolve the two original roots in their original order without `RecursionError`. The implementation uses iterative depth-first traversal and a per-read memo table, preserving fail-closed cycle and malformed-reference handling. The test inventory is now 470 tests: 417 kernel/bridge, 31 SaveStore and 22 scenarios. No persistence or snapshot schema changes.
+
+
+## Exact-SHA verification — iterative evidence graph traversal
+
+CI [#405](https://github.com/progliodario/game-design-masterplan/actions/runs/50654360628) completed successfully on `5ba5442eda418e7ea92d08fd2ca0577e3e134173`: all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs passed. The full suite ran 470 tests on Ubuntu; Windows passed 469 with one intentional case-insensitive filesystem skip. CodeQL [#214](https://github.com/progliodario/game-design-masterplan/actions/runs/50654360619) completed successfully for Python and GitHub Actions on the same exact SHA. Workflow completion does not assert that the CodeQL alerts view is empty or that findings have been triaged. No local tests were run in this session.
