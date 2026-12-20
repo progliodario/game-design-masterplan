@@ -1,0 +1,162 @@
+# NPC Evidence Independence and Source Reliability / Indipendenza delle prove e attendibilità delle fonti
+
+**Status:** PROPOSED — normative design contract for a future reference-kernel increment.  
+**Scope:** conservative epistemic bookkeeping over existing event-backed NPC memory. This document does not implement a truth engine, statistical inference, confidence score or behavioural effect.
+
+## 1. Purpose
+
+NPCs must distinguish what they directly experienced, what another person told them, what they inferred and what remains disputed. Causal source-root reconciliation (SimulationBridge v1.13) prevents convergent retellings of one root event from being counted repeatedly. It does not prove that two different roots are independent.
+
+This contract defines the next safe step: represent known dependencies between evidence records and source identities, while preserving unknown whenever the available history cannot establish independence. More messages must never become automatic proof.
+
+## 2. Epistemic invariants
+
+1. **Evidence is not truth.** An event record proves only that the simulation recorded that event or account.
+2. **Provenance is not perception.** Participation, co-location, delivery and reading are distinct facts. No one implies comprehension, attention or accurate recall.
+3. **A root is not an independent witness.** Different root event IDs may share an observer, author, incident, instrument, upstream report or other cause.
+4. **A retelling is not a new observation.** Paraphrase, summary, uncertainty wording and relay depth do not create independent support.
+5. **Unknown is a first-class result.** Missing dependency metadata must never be treated as independence.
+6. **Contradiction is preserved.** Conflicting accounts remain visible; no majority vote or automatic truth adjudication is permitted.
+7. **Reliability is contextual.** A source's performance on one claim domain, channel or period does not establish universal honesty or competence.
+8. **No silent behavioural effects.** This bookkeeping does not change relationships, schedules, plans, dialogue or actions until a separately specified and tested policy exists.
+
+## 3. Separate identity dimensions
+
+Do not collapse these identities into one source ID:
+
+- **Event identity:** one immutable event-log record.
+- **Root identity:** the earliest causal event resolved by existing lineage rules.
+- **Account identity:** one authored statement or retelling, tied to its author and immediate basis.
+- **Observer identity:** the person or system that claims direct observation.
+- **Incident identity:** the real in-world occurrence being described; it may be absent or unresolved.
+- **Transmission identity:** one communication event and its bounded lineage.
+- **Claim identity:** a normalized proposition about an entity, action, place and time interval.
+- **Dependency identity:** a known shared upstream cause or information path.
+
+Two accounts may have different event IDs and different roots but still share an observer or incident. Two observers may independently observe the same incident; that can be independent observation while remaining evidence about one common incident. Independence must therefore be evaluated relative to a claim and a dependence dimension, not as one global Boolean.
+
+## 4. Dependency relation
+
+Use a three-valued relation for each pair of evidence items and each declared dimension:
+
+- **dependent:** a concrete shared cause or information path is established.
+- **independent:** the relevant observation or acquisition paths are affirmatively distinct under the rules in §5.
+- **unknown:** evidence is insufficient, metadata is absent, identity is ambiguous, or the dimension does not apply.
+
+Never infer independent merely because IDs differ, timestamps differ, people differ, or stories use different wording.
+
+The minimum dependency dimensions are:
+
+| Dimension | dependent example | independent requires | Otherwise |
+|---|---|---|---|
+| causal_root | Same resolved source root | Distinct roots with complete lineage for the claim | unknown |
+| observer | Same observer authored both direct accounts | Distinct identified observers with separately recorded observations | unknown |
+| information_path | One account derives from the other or from a shared relay | Distinct acquisition paths with no known common upstream account | unknown |
+| incident | Both refer to the same incident | Distinct incident identities when the claim is about separate occurrences | unknown |
+| instrument_or_channel | Same recording, sensor, intermediary or single report | Distinct independently acquired channels, where channel independence is relevant | unknown |
+
+A common incident does not automatically make two independent witnesses dependent: it means the reports are correlated with respect to the incident outcome, but their observation paths may be independent. Preserve both facts. Likewise, separate witnesses who all heard one speaker are independent observers of the speaker's statement, but not independent sources for the truth of the underlying claim.
+
+## 5. Conservative independence rules
+
+A pair may be marked independent for a specific claim and dimension only when all required positive facts are recorded:
+
+1. Both evidence records are valid and resolve to their complete available provenance.
+2. Their relevant source/observer identities are distinct and unambiguous.
+3. Neither account cites, copies, relays, summarizes or derives from the other.
+4. No known common upstream source, shared recording, intermediary or coordinated account explains both.
+5. The observation/acquisition mode is suitable for the claim being evaluated.
+6. The time and incident scope are compatible with the independence statement.
+7. No malformed, cyclic, dangling or truncated lineage is present.
+
+If any requirement is unmet, return unknown, unless a concrete shared dependency proves dependent.
+
+Direct observation must remain tied to the existing conservative observation contract. Co-location at a simulation tick is not enough to assert line of sight, hearing, attention, sensory ability or comprehension. A future richer perception system must provide its own explicit observation evidence.
+
+## 6. Common-incident and shared-observer handling
+
+Examples:
+
+- Two NPCs independently witness one public event: distinct observer paths, same incident. They may be independent observers but are not two independent incident occurrences.
+- One NPC tells three friends, who separately retell it: all descendants share an information path and remain dependent on the original account.
+- Two NPCs repeat a rumour from an unknown third party: their observer IDs differ, but information-path independence is unknown.
+- Two cameras record one incident: different instruments do not establish independence if they share a feed, clock failure, operator or corrupted source. Missing facts remain unknown.
+- Two witnesses independently report different details of one incident: retain each claim separately; do not collapse them into one vote or assume contradiction.
+- Two reports concern similar but not provably identical incidents: incident relation is unknown, not same or different.
+
+## 7. Source reliability: design boundary
+
+Reliability must not be a single permanent scalar attached to a person. A future reliability record, if approved for implementation, must be scoped by:
+
+- source identity and source type;
+- claim domain (for example, route condition, schedule, price or personal recollection);
+- acquisition channel and observation mode;
+- relevant time window and evidence population;
+- sample size and known selection bias;
+- calibration method and uncertainty interval;
+- version of the method and provenance of every training/evaluation outcome.
+
+Keep distinct at least:
+
+- **honesty:** whether a source intentionally misrepresents what it believes;
+- **competence:** whether a source can observe or interpret this domain accurately;
+- **recall quality:** whether memory changes or omits details over time;
+- **access:** whether the source could plausibly know the fact;
+- **communication fidelity:** whether a relay preserves the original account.
+
+Do not infer dishonesty from an incorrect claim. Do not infer incompetence from one error. Do not infer reliability from status, wealth, occupation, relationship, personality stereotype or social popularity. A source may be accurate in one domain and poor in another.
+
+No numeric reliability or confidence values are authorized by this document. Calibration data, priors, update rules, minimum sample sizes and uncertainty representation remain open design work.
+
+## 8. Aggregation and unresolved outcomes
+
+Do not sum or multiply evidence weights as if all accounts were independent. Do not use majority vote, root count, source count or repetition count as a confidence score.
+
+A future claim assessment must return an explicit state such as:
+
+- supported: evidence satisfies a separately approved rule;
+- contested: material supporting and counter-evidence both exist;
+- insufficient: evidence does not meet the rule;
+- unknown: dependency, provenance or claim identity cannot be resolved.
+
+Until an approved assessment policy exists, v1.13's existing hypothesis and contestation states remain unchanged. distinct_source_root_count remains provenance metadata only.
+
+## 9. Data and compatibility constraints
+
+The first implementation should be a read-only derived projection over existing event records and lineage metadata. Prefer deterministic, bounded, detached DTOs. Do not add a save-schema migration merely to cache values that can be derived.
+
+If future evidence requires persistent incident, observer or account identifiers, first define stable identity, ownership, lifecycle, migration, deletion and recovery semantics. Do not infer identifiers from display names or free text. Reject malformed, dangling and cyclic references fail-closed. Preserve old records as unknown when required metadata is absent.
+
+Never expose private NPC information through debug/read APIs beyond the existing authorization boundary. Do not store player-identifying data or external personal data.
+
+## 10. Suggested read-model shape (not yet an API commitment)
+
+Illustrative fields: claim_id, evidence_event_id, root_event_ids, observer_ids, incident_ids, dependency.causal_root, dependency.observer, dependency.information_path, dependency.incident, dependency.instrument_or_channel and epistemic_status. This is illustrative only: IDs and fields must be validated against real domain semantics before becoming a public contract. Missing optional fields must not be synthesized as distinct identities.
+
+## 11. Acceptance criteria for a future implementation
+
+- Same-root relay branches are dependent for causal-root and information-path dimensions.
+- Different roots from one observer are not treated as independent observers.
+- Different observers repeating one upstream account are dependent for information path.
+- Different observers with separate direct-observation records can be independent observers when all required provenance is present.
+- Two independent observations of one incident retain a shared incident identity without being collapsed into one observer.
+- Unknown third-party origin yields unknown, never independent.
+- Distinct instruments with a shared feed or operator are not automatically independent.
+- Inference and contestation preserve separate hypothesis-side and counter-evidence provenance.
+- A claim with unresolved dependence remains unresolved; no confidence or truth verdict is fabricated.
+- Invalid, dangling, cyclic and incomplete lineage is rejected or marked unknown according to a documented fail-closed rule.
+- Reads are deterministic, bounded, detached and non-mutating.
+- Existing schema v28 saves load unchanged; no migration is introduced unless separately justified and tested.
+- No relationship, plan, schedule, dialogue or NPC action changes as a side effect.
+- Tests cover pairwise dependencies, convergent relays, common incidents, shared observers, incomplete metadata, malformed graphs and longitudinal replay.
+
+## 12. Work sequencing
+
+1. Define and test claim identity and incident-link semantics.
+2. Define explicit observer/acquisition metadata without retroactively inventing observations.
+3. Implement a read-only dependency classifier with three-valued results.
+4. Add pairwise and graph-level regression tests, including adversarial convergence and incomplete lineage.
+5. Only after owner review, design domain-scoped reliability calibration.
+6. Only after calibration tests, consider confidence/retention and explainable NPC planning integration.
+
+**Current decision:** design contract only. Independence detection, source reliability, confidence calibration, automatic adjudication and behavioural integration are not implemented or approved.
