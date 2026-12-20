@@ -1,16 +1,16 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — GitHub Actions run #137 passed on Ubuntu and Windows with Python 3.11. Ubuntu: 368/368 tests passed. Windows: 367 passed, 1 intentional skip because two filenames differing only by case cannot coexist on that filesystem.  
+**Status:** VERIFIED — GitHub Actions run #141 passed on Ubuntu and Windows with Python 3.11. Ubuntu: 371/371 tests passed. Windows: 370 passed, 1 intentional skip because two filenames differing only by case cannot coexist on that filesystem.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current verified coverage
 
 The GitHub Actions reference simulation suite completed successfully on both operating systems:
 
-- **368 test cases** (327 kernel tests, 19 save-store tests and 22 scenario tests): all 368 passed on Ubuntu; 367 passed and one filesystem-specific test was skipped on Windows.
+- **371 test cases** (327 kernel tests, 22 save-store tests and 22 scenario tests): all 371 passed on Ubuntu; 370 passed and one filesystem-specific test was skipped on Windows.
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run #137: https://github.com/progliodario/game-design-masterplan/actions/runs/50565588515
+- CI run #141: https://github.com/progliodario/game-design-masterplan/actions/runs/50565931641
 
 Coverage includes:
 - duplicate identity rejection;
@@ -42,7 +42,7 @@ Coverage includes:
 - metered electricity/water-style utility accounts, monthly billing, arrears, three-period disconnection, partial/full repayment, reconnection and schema v14-to-v15 migration;
 - appliance-driven utility consumption per simulated minute, deterministic fractional remainders, disconnected-meter behavior and schema v15-to-v16 migration;
 - flexible household membership, shared balances, contributions, organizer-controlled withdrawals, shared utility billing, member changes and schema v16-to-v17 migration;
-- atomic save slots, generation counters, SHA-256 checksums, backup recovery, autosave rotation, path-safe and case-insensitive slot IDs, Windows reserved-device-name rejection, case-collision reporting (with the dual-file collision case tested on case-sensitive filesystems and explicitly skipped where the filesystem cannot represent it), failed atomic-replacement preservation, dual-corruption fail-closed handling and file-based transit-pass persistence;
+- atomic save slots, generation counters, strict envelope metadata checks (integer format version/generation and parseable timezone-aware UTC timestamps), SHA-256 checksums, backup recovery, autosave rotation, path-safe and case-insensitive slot IDs, Windows reserved-device-name rejection, case-collision reporting (with the dual-file collision case tested on case-sensitive filesystems and explicitly skipped where the filesystem cannot represent it), failed atomic-replacement preservation, dual-corruption fail-closed handling and file-based transit-pass persistence;
 - need-driven NPC eating, drinking, showering, sleeping, resting and household socializing, with start_activity enforcing a distinct target from the same household at the same non-null location; invalid missing/self/non-household/remote targets are rejected; work/travel interruption guards and active-activity snapshot restoration;
 - in-person/phone/online social interactions, reciprocal trust thresholds, asymmetric relationship deltas, social/stress need effects and invalid-context rejection;
 - age calculation, birthday life-stage transitions, adult-only partner/spouse links, parent age-gap checks, chosen/adoptive family links, relationship ending and schema v18-to-v19 migration;
@@ -71,7 +71,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The verified result for run #132 is 368 passing tests. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+The verified result for run #141 is 371 passing tests on Ubuntu and 370 passing tests plus one intentional filesystem-specific skip on Windows. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 
