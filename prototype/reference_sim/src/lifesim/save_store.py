@@ -30,10 +30,30 @@ class SaveStore:
     def _validate_slot_id(slot_id: str) -> str:
         if not isinstance(slot_id, str) or re.fullmatch(r"[A-Za-z0-9_-]{1,48}", slot_id) is None:
             raise ValueError("slot ID must contain 1-48 letters, digits, underscores or hyphens")
+        reserved = {"CON", "PRN", "AUX", "NUL"}
+        reserved.update(f"COM{index}" for index in range(1, 10))
+        reserved.update(f"LPT{index}" for index in range(1, 10))
+        if slot_id.upper() in reserved:
+            raise ValueError("slot ID is reserved by Windows and cannot be used portably")
         return slot_id
 
     def _paths(self, slot_id: str) -> tuple[Path, Path]:
         slot_id = self._validate_slot_id(slot_id)
+        existing_names = set()
+        for path in self.root_dir.iterdir():
+            if path.name.endswith(".json.bak"):
+                existing = path.name[:-len(".json.bak")]
+            elif path.name.endswith(".json"):
+                existing = path.name[:-len(".json")]
+            else:
+                continue
+            if re.fullmatch(r"[A-Za-z0-9_-]{1,48}", existing):
+                existing_names.add(existing)
+        matches = [name for name in existing_names if name.casefold() == slot_id.casefold()]
+        if len(matches) > 1:
+            raise ValueError("slot ID collides with existing case-insensitive slot names")
+        if matches:
+            slot_id = matches[0]
         primary = self.root_dir / f"{slot_id}.json"
         return primary, self.root_dir / f"{slot_id}.json.bak"
 
@@ -119,7 +139,7 @@ class SaveStore:
         }
         self._atomic_write(primary, json.dumps(envelope, ensure_ascii=False, sort_keys=True, indent=2))
         self.last_recovery = None
-        return {"slot_id": slot_id, "generation": generation, "checksum": envelope["checksum"]}
+        return {"slot_id": primary.stem, "generation": generation, "checksum": envelope["checksum"]}
 
     def load_slot(self, slot_id: str) -> World:
         primary, backup = self._paths(slot_id)
