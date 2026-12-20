@@ -104,3 +104,12 @@ Release gates should prioritize blockers and critical defects; major defects req
 ## 8. Acceptance
 
 A test area is verified only when repeatable evidence is recorded. “It worked once” is not a validation result. The test matrix must evolve with every new system and supported device.
+
+
+## 9. Public transport fare-product validation
+
+| Area | Action | Systems / state | Required edge cases |
+|---|---|---|---|
+| Transit fare pass | Purchase a time-limited pass | Owner, selected modes, seller ledger, world clock, scheduled boarding, transfer planning and save/load | Insufficient funds are atomic; only selected modes are covered; validity is start-inclusive/expiry-exclusive at boarding time; expiry between transfers; owner-only use; overlapping passes resolve deterministically; schema v27→v28 migration and snapshot round-trip |
+
+These checks validate the reference-kernel proposal. Final-game ticket types, fare zones, caps, discounts and operator settlement need separate approval and design.
