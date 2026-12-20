@@ -330,10 +330,18 @@ class Business:
     service_queue_capacity:int=20
     reorder_policies:dict[str,dict[str,Any]]=field(default_factory=dict)
     def __post_init__(self):
-        if not self.business_id.strip() or not self.name.strip() or not self.sector.strip() or self.cash_cents<0:
+        if (not isinstance(self.business_id,str) or not self.business_id.strip()
+                or not isinstance(self.name,str) or not self.name.strip()
+                or not isinstance(self.sector,str) or not self.sector.strip()
+                or not isinstance(self.cash_cents,int) or isinstance(self.cash_cents,bool) or self.cash_cents<0):
             raise ValueError("invalid business identity or capital")
-        if self.service_capacity<1 or self.service_queue_capacity<1: raise ValueError("business service capacities must be positive")
-        if self.daily_operating_cost_cents<0 or not 0<=self.reputation<=100:
+        if self.owner_id is not None and (not isinstance(self.owner_id,str) or not self.owner_id.strip()):
+            raise ValueError("invalid business owner")
+        if (not isinstance(self.service_capacity,int) or isinstance(self.service_capacity,bool) or self.service_capacity<1
+                or not isinstance(self.service_queue_capacity,int) or isinstance(self.service_queue_capacity,bool) or self.service_queue_capacity<1):
+            raise ValueError("business service capacities must be positive integers")
+        if (not isinstance(self.daily_operating_cost_cents,int) or isinstance(self.daily_operating_cost_cents,bool) or self.daily_operating_cost_cents<0
+                or not isinstance(self.reputation,int) or isinstance(self.reputation,bool) or not 0<=self.reputation<=100):
             raise ValueError("invalid business operating cost or reputation")
         if self.status not in ("active","suspended","insolvent","closed"):
             raise ValueError("invalid business status")

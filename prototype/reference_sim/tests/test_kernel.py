@@ -513,6 +513,24 @@ class KernelTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.world.set_business_price("market-1","product-bread",0)
         with self.assertRaises(ValueError): self.world.sell_product("market-1","npc-2","product-bread",0)
         with self.assertRaises(ValueError): self.world.restock_business("market-1","product-bread",-1,100)
+        for invalid_money in (True,1.5,-1,None,"100"):
+            with self.subTest(cash=invalid_money):
+                with self.assertRaises(ValueError):
+                    Business("bad-cash","Bad","retail",cash_cents=invalid_money)
+        for invalid_cost in (True,1.5,-1,None,"100"):
+            with self.subTest(cost=invalid_cost):
+                with self.assertRaises(ValueError):
+                    Business("bad-cost","Bad","retail",daily_operating_cost_cents=invalid_cost)
+        for invalid_reputation in (True,1.5,-1,101,None):
+            with self.subTest(reputation=invalid_reputation):
+                with self.assertRaises(ValueError):
+                    Business("bad-reputation","Bad","retail",reputation=invalid_reputation)
+        for invalid_capacity in (True,1.5,0,-1,None):
+            with self.subTest(capacity=invalid_capacity):
+                with self.assertRaises(ValueError):
+                    Business("bad-capacity","Bad","retail",service_capacity=invalid_capacity)
+        with self.assertRaises(ValueError):
+            Business("bad-queue","Bad","retail",service_queue_capacity=1.5)
     def test_business_schema_v6_migration(self):
         data=self.world.snapshot(); data["schema_version"]=6
         data.pop("products",None); data.pop("businesses",None); data.pop("treasury_cents",None)

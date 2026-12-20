@@ -259,3 +259,8 @@ The `Job` constructor now rejects malformed job identity/title/employer fields, 
 ## Strict product definition validation
 
 The `Product` constructor now rejects malformed identity/name/category/unit fields, boolean/fractional/negative base prices, and non-mapping need-relief data. Existing need-relief range and integer-weight checks remain unchanged. Regression cases extend the existing product validation test, leaving the 481-test function inventory unchanged. No commerce pricing or save schema semantics changed. Exact-SHA CI/CodeQL verification is tracked by the commit-level workflow results rather than pre-recorded here.
+
+
+## Strict business definition validation
+
+The `Business` constructor now rejects malformed identity/name/sector fields, invalid optional owners, non-integer or negative capital/operating-cost cents, non-integer/out-of-range reputation and non-positive/non-integer service capacities. Existing inventory, prices, status and opening-hours checks remain unchanged. Regression cases extend the existing business validation test, leaving the 481-test function inventory unchanged. No economy balance, service dispatch or save schema semantics changed. Exact-SHA CI/CodeQL verification is tracked by the commit-level workflow results rather than pre-recorded here.

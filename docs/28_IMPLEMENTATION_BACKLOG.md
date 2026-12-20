@@ -273,3 +273,8 @@ The `Job` constructor now requires non-empty string identity/title/employer fiel
 ### 10.34 Strict product definition validation
 
 The `Product` constructor now requires non-empty string identity/name/category/unit fields, a non-negative integer base price in cents and a mapping for need relief. Existing per-need validation and non-negative integer weight validation remain in force. Regression cases extend the existing invalid-need-relief test; no commerce pricing rules, snapshot schema or test-function count changed.
+
+
+### 10.35 Strict business definition validation
+
+The `Business` constructor now requires non-empty string identity/name/sector fields, a valid optional owner, non-negative integer-cent capital and operating costs, integer reputation in 0–100, and positive integer service/queue capacities. Existing inventory, price, status and opening-hours validation remains in place. Regression cases extend the existing business validation test; no economy balance, save schema or test-function count changed.
