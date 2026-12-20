@@ -11,6 +11,7 @@ import ast
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,6 +27,27 @@ def read_text(relative_path: str) -> str:
         return path.read_text(encoding="utf-8")
     except OSError as exc:
         fail(f"cannot read {relative_path}: {exc}")
+
+
+def validate_local_markdown_links(relative_paths: list[str]) -> int:
+    checked = 0
+    root = ROOT.resolve()
+    for relative_path in relative_paths:
+        source = ROOT / relative_path
+        body = read_text(relative_path)
+        for raw_target in re.findall(r"\]\(([^)]+)\)", body):
+            target = urlsplit(raw_target.strip("<>"))
+            if target.scheme or target.netloc or not target.path:
+                continue
+            destination = (source.parent / unquote(target.path)).resolve()
+            try:
+                destination.relative_to(root)
+            except ValueError:
+                fail(f"local Markdown link escapes repository in {relative_path}: {raw_target}")
+            if not destination.exists():
+                fail(f"broken local Markdown link in {relative_path}: {raw_target}")
+            checked += 1
+    return checked
 
 
 def count_test_functions(relative_path: str) -> int:
@@ -46,6 +68,15 @@ def main() -> None:
     prototype_readme = read_text("prototype/reference_sim/README.md")
     report = read_text("docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md")
     workflow = read_text(".github/workflows/reference-simulation-tests.yml")
+
+    local_links_checked = validate_local_markdown_links([
+        "README.md",
+        "docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md",
+        "benchmarks/README.md",
+        "benchmarks/REPORT_TEMPLATE.md",
+        "prototype/reference_sim/README.md",
+        "docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md",
+    ])
 
     # Every numbered design document must appear exactly once in the README index.
     doc_dir = ROOT / "docs"
@@ -112,7 +143,8 @@ def main() -> None:
         "Project integrity OK: "
         f"{len(numbered_docs)} numbered documents indexed; "
         f"{total} tests ({counts['kernel']} kernel, {counts['save-store']} save-store, "
-        f"{counts['scenario']} scenario); Linux/Windows summaries in sync."
+        f"{counts['scenario']} scenario); {local_links_checked} local Markdown links verified; "
+        "Linux/Windows summaries in sync."
     )
 
 
