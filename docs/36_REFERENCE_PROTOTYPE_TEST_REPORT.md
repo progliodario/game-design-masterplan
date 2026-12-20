@@ -7,7 +7,7 @@
 
 The GitHub Actions reference simulation test suite completed successfully:
 
-- **344 tests passed** (310 kernel tests, 12 save-store tests and 22 scenario tests).
+- **351 tests passed** (314 kernel tests, 15 save-store tests and 22 scenario tests).
 - **0 failures**
 - Python standard library only; no third-party dependency.
 - CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50563891778
@@ -41,7 +41,7 @@ Coverage includes:
 - metered electricity/water-style utility accounts, monthly billing, arrears, three-period disconnection, partial/full repayment, reconnection and schema v14-to-v15 migration;
 - appliance-driven utility consumption per simulated minute, deterministic fractional remainders, disconnected-meter behavior and schema v15-to-v16 migration;
 - flexible household membership, shared balances, contributions, organizer-controlled withdrawals, shared utility billing, member changes and schema v16-to-v17 migration;
-- atomic save slots, generation counters, SHA-256 checksums, backup recovery, autosave rotation, path-safe slot IDs and corrupt-save rejection;
+- atomic save slots, generation counters, SHA-256 checksums, backup recovery, autosave rotation, path-safe slot IDs, failed atomic-replacement preservation, dual-corruption fail-closed handling and file-based transit-pass persistence;
 - need-driven NPC eating, drinking, showering, sleeping, resting and household socializing, work/travel interruption guards and active-activity snapshot restoration;
 - in-person/phone/online social interactions, reciprocal trust thresholds, asymmetric relationship deltas, social/stress need effects and invalid-context rejection;
 - age calculation, birthday life-stage transitions, adult-only partner/spouse links, parent age-gap checks, chosen/adoptive family links, relationship ending and schema v18-to-v19 migration;
