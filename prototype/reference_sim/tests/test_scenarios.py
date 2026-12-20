@@ -141,7 +141,7 @@ class DistrictScenarioTests(unittest.TestCase):
         self.assertEqual(world.weather["default"].condition,"rain")
         self.assertEqual(world.weather_forecasts,[])
 
-def test_demo_vehicle_route_has_rush_hour_traffic(self):
+    def test_demo_vehicle_route_has_rush_hour_traffic(self):
         world=build_demo_world()
         world.clock=world.clock.replace(hour=8)
         route=world.find_route("node-residence-a","node-market","car")
