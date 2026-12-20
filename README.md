@@ -130,7 +130,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-**463 test cases in the current suite; CI expects 463 Ubuntu passes and 462 Windows passes plus one platform-appropriate skip**; CI #302 passed all 10 matrix jobs on exact SHA `bb9ad5fb7a43cd7e6eef3f5ae90ac5fea36f8065`. CodeQL #111 passed on that SHA. The content-manifest suite has 11 tests. 406 kernel/bridge, 31 SaveStore and 22 scenario cases.
+**465 test cases in the current suite; CI expects 465 Ubuntu passes and 464 Windows passes plus one platform-appropriate skip**. The latest exact-SHA baseline is CI #318 and CodeQL #127 on `ff2ec1b8c22757fe733f8add4ba2c6b709691052`, which verified the preceding 463-test suite. The two new multi-recipient propagation tests await CI and CodeQL on the current source. The separate content-manifest suite has 11 tests. 412 kernel/bridge, 31 SaveStore and 22 scenario cases.
 
 ## First implementation milestone
 
@@ -155,4 +155,3 @@ NPC knowledge now includes explicit inference hypotheses and counter-evidence re
 
 Social retellings preserve a stable source lineage and are bounded to eight transmissions. Repeated retellings remain traceable to their original root and are not represented as independent evidence.
 
-The reference simulation suite now contains **465 test cases** (412 kernel/bridge, 31 SaveStore, 22 scenarios). The latest successful exact-SHA baseline remains CI #318 and CodeQL #127 on `ff2ec1b8c22757fe733f8add4ba2c6b709691052` with 463 tests; the two new multi-recipient propagation tests await their own CI and CodeQL runs. The separate content-manifest suite has 11 tests.
