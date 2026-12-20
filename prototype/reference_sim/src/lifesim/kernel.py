@@ -6,6 +6,7 @@ from typing import Any
 import json
 import heapq
 import math
+import re
 
 NEEDS=("hunger","thirst","hygiene","energy","stress","social")
 
