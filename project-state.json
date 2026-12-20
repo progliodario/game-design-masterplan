@@ -56,26 +56,26 @@
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 452,
+      "passed": 459,
       "skipped": 0
     },
     "windows": {
-      "passed": 451,
+      "passed": 458,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 294,
-      "run_id": 50632178523,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50632178523",
-      "evidence_commit": "67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2",
+      "run_number": 302,
+      "run_id": 50633138685,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50633138685",
+      "evidence_commit": "bb9ad5fb7a43cd7e6eef3f5ae90ac5fea36f8065",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 452
+      "test_total": 459
     },
-    "note": "Current source inventory is 459 reference tests (406 kernel, 31 SaveStore, 22 scenarios), plus 11 content-manifest tests. Latest completed CI baseline before the three rumour-lineage regressions is run #300 on 132e29a1c388a9d04b7fdd1f8908a3c43ac57829 (456 reference tests); exact-SHA CI for the lineage increment is pending. Windows has one intentional case-insensitive filesystem skip. CodeQL completion is not alert triage."
+    "note": "Exact-HEAD CI run #302 succeeded on bb9ad5fb7a43cd7e6eef3f5ae90ac5fea36f8065 with 459 reference tests (406 kernel, 31 SaveStore, 22 scenarios), plus 11 content-manifest tests. Ubuntu passed 459 reference tests; Windows passed 458 with one intentional case-insensitive filesystem skip. CodeQL run #111 is in progress on the same SHA; CodeQL completion is not alert triage."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -180,13 +180,13 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 294,
-        "run_id": 50632178523,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50632178523",
-        "evidence_commit": "67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2",
+        "run_number": 302,
+        "run_id": 50633138685,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50633138685",
+        "evidence_commit": "bb9ad5fb7a43cd7e6eef3f5ae90ac5fea36f8065",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 452
+        "test_total": 459
       }
     },
     "security_analysis": {
@@ -222,13 +222,11 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 88,
-        "run_id": 50630596420,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50630596420",
-        "evidence_commit": "e467b45b70d5f8f260fc7782863e31470b83f682",
-        "conclusion": "success",
-        "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
-        "status": "completed"
+        "run_number": 111,
+        "run_id": 50633138645,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50633138645",
+        "evidence_commit": "bb9ad5fb7a43cd7e6eef3f5ae90ac5fea36f8065",
+        "status": "in_progress"
       }
     },
     "verification_policy": "A successful run on the exact current main commit is required before claiming that commit is verified. CodeQL workflow success means analysis/upload completed; it does not by itself establish that the alerts view is empty or findings have been triaged.",

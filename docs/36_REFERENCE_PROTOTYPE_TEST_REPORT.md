@@ -139,3 +139,8 @@ Four regressions cover counter-evidence attached only to an owned inference hypo
 ## Bounded NPC rumour lineage
 
 Three regressions verify that social retellings preserve a stable root event and ordered source-event lineage, stop at eight hops without a partial append, and reject malformed or duplicate lineage metadata. Retellings remain traceable communications rather than independent original evidence.
+
+
+## Latest exact-SHA verification — NPC contestation and rumour lineage
+
+CI run [#302](https://github.com/progliodario/game-design-masterplan/actions/runs/50633138685) passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on `bb9ad5fb7a43cd7e6eef3f5ae90ac5fea36f8065`. The 459 reference tests passed on Ubuntu; Windows passed 458 with one intentional case-insensitive filesystem skip. The separate 11-test content-manifest suite and repository-integrity checks also passed. CodeQL run [#111](https://github.com/progliodario/game-design-masterplan/actions/runs/50633138645) is still running on the same SHA.
