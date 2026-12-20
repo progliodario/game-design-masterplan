@@ -314,6 +314,12 @@ class KernelTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.world.advance_work_task(task.task_id,1)
         self.world.accept_work_task(task.task_id); self.world.start_work_task(task.task_id)
         with self.assertRaises(ValueError): self.world.advance_work_task(task.task_id,31)
+        task.planned_minutes=True
+        event_count=len(self.world.events)
+        with self.assertRaises(ValueError):
+            self.world.advance_work_task(task.task_id,1)
+        self.assertEqual(task.elapsed_minutes,0)
+        self.assertEqual(len(self.world.events),event_count)
     def test_work_task_cancel_and_fail_are_terminal(self):
         task=self._hired_task(30); self.world.cancel_work_task(task.task_id)
         with self.assertRaises(ValueError): self.world.accept_work_task(task.task_id)
@@ -1639,6 +1645,21 @@ class KernelTests(unittest.TestCase):
         restored=World.from_json(self.world.to_json())
         self.assertEqual(restored.legal_incidents[result["incident_id"]].fine_cents,1200)
         self.assertEqual(restored._legal_incident_counter,1)
+        incident=self.world.legal_incidents[result["incident_id"]]
+        for invalid_severity in (True,1.5,0,3):
+            with self.subTest(severity=invalid_severity):
+                with self.assertRaises(ValueError):
+                    LegalIncident("bad-severity","npc-1","door","trespass",invalid_severity,100,[],"2026-01-01T08:00:00+00:00")
+        for invalid_witnesses in (None,["npc-2","npc-2"],[""],[1]):
+            with self.subTest(witnesses=invalid_witnesses):
+                with self.assertRaises(ValueError):
+                    LegalIncident("bad-witness","npc-1","door","trespass",1,100,invalid_witnesses,"2026-01-01T08:00:00+00:00")
+        incident.fine_cents=True
+        balance=self.world.people["npc-1"].money_cents
+        with self.assertRaises(ValueError):
+            self.world.pay_legal_fine("npc-1",incident.incident_id)
+        self.assertEqual(self.world.people["npc-1"].money_cents,balance)
+        self.assertEqual(incident.status,"open")
     def test_legal_incident_schema_v20_migration(self):
         data=self.world.snapshot(); data["schema_version"]=20
         data.pop("legal_incidents",None); data["counters"].pop("legal_incident",None)
