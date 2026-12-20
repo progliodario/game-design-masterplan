@@ -562,6 +562,32 @@ SaveStore(sys.argv[1]).list_slots()
         self.assertTrue(journal.exists())
         self.assertTrue(stage.is_dir())
 
+    def test_autosave_rotation_rejects_modified_staged_copy_before_mutating_slots(self):
+        journal, stage = self.store._autosave_rotation_paths()
+        stage.mkdir()
+        staged = stage / "autosave-1.json"
+        staged.write_bytes(b"original-staged-generation")
+        journal.write_text(
+            json.dumps({
+                "version": 2,
+                "files": ["autosave-1.json"],
+                "checksums": {
+                    "autosave-1.json": self.store._file_sha256(staged),
+                },
+            }),
+            encoding="utf-8",
+        )
+        staged.write_bytes(b"tampered-staged-generation")
+        target = Path(self.temp.name, "autosave-1.json")
+        target.write_bytes(b"current-live-generation")
+
+        with self.assertRaisesRegex(SaveIntegrityError, "recovery copy checksum mismatch"):
+            self.store.list_slots()
+
+        self.assertEqual(target.read_bytes(), b"current-live-generation")
+        self.assertTrue(journal.exists())
+        self.assertEqual(staged.read_bytes(), b"tampered-staged-generation")
+
     def test_autosave_rotation_preflights_destination_types_before_mutating_slots(self):
         journal, stage = self.store._autosave_rotation_paths()
         stage.mkdir()
