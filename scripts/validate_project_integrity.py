@@ -218,11 +218,11 @@ def main() -> None:
         fail(f"prototype README test summary must be {expected_platform_counts}")
 
     required_workflow_fragments = {
-        "push validation on main": "  push:\\n    branches: [main]",
+        "push validation on main": "  push:\n    branches: [main]",
         "pull-request validation": "  pull_request:",
         "manual validation": "  workflow_dispatch:",
-        "weekly validation": '  schedule:\\n    - cron: "17 4 * * 1"',
-        "read-only repository permissions": "permissions:\\n  contents: read",
+        "weekly validation": '  schedule:\n    - cron: "17 4 * * 1"',
+        "read-only repository permissions": "permissions:\n  contents: read",
         "concurrency cancellation": "cancel-in-progress: true",
         "bounded CI runtime": "timeout-minutes: 20",
         "Ubuntu and Windows matrix": "os: [ubuntu-latest, windows-latest]",
@@ -241,17 +241,17 @@ def main() -> None:
         fail(f"reference-simulation workflow is missing required safeguards: {missing_workflow_features}")
 
     permissions_match = re.search(
-        r"(?ms)^permissions:\\n(?P<body>(?:[ ]{2,}[^\\n]*\\n)+)",
+        r"(?ms)^permissions:\n(?P<body>(?:[ ]{2,}[^\n]*\n)+)",
         workflow,
     )
     if not permissions_match or [line.strip() for line in permissions_match.group("body").splitlines() if line.strip()] != ["contents: read"]:
         fail("reference-simulation workflow must keep least-privilege contents: read permissions")
 
     required_codeql_fragments = (
-        "  push:\\n    branches: [main]",
+        "  push:\n    branches: [main]",
         "  pull_request:",
         "  workflow_dispatch:",
-        '  schedule:\\n    - cron: "43 5 * * 1"',
+        '  schedule:\n    - cron: "43 5 * * 1"',
         "cancel-in-progress: true",
         "security-events: write",
         "language: [actions, python]",
