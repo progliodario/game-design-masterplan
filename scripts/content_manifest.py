@@ -27,12 +27,18 @@ def validate_manifest(data: object) -> list[str]:
         if FIELDS-set(item): errors.append(f"{p} missing fields: {sorted(FIELDS-set(item))}")
         if set(item)-FIELDS: errors.append(f"{p} unknown fields: {sorted(set(item)-FIELDS)}")
         ident=item.get("id")
-        if not isinstance(ident,str) or not ID.fullmatch(ident):
+        if not isinstance(ident,str):
             errors.append(f"{p}.id must be a lowercase stable identifier")
-        elif ident.casefold() in seen:
-            errors.append(f"{p}.id duplicates assets[{seen[ident.casefold()]}] (case-insensitive)")
         else:
-            seen[ident.casefold()]=i; ids.add(ident)
+            folded=ident.casefold()
+            if folded in seen:
+                errors.append(f"{p}.id duplicates assets[{seen[folded]}] (case-insensitive)")
+            else:
+                seen[folded]=i
+            if not ID.fullmatch(ident):
+                errors.append(f"{p}.id must be a lowercase stable identifier")
+            else:
+                ids.add(ident)
         for key in ("name","category","creator","license_id","version"):
             if not isinstance(item.get(key),str) or not item[key].strip():
                 errors.append(f"{p}.{key} must be a non-empty string")
