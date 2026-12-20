@@ -167,6 +167,10 @@ class SaveStoreTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError,"case-insensitive slot names"):
             self.store.load_slot("CASESLOT")
+        self.assertEqual(
+            [slot["status"] for slot in self.store.list_slots()],
+            ["case_conflict","case_conflict"],
+        )
 
     def test_backup_only_slot_lookup_is_case_insensitive(self):
         world = make_world()
