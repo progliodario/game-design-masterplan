@@ -52,10 +52,10 @@
     }
   },
   "verified_reference_tests": {
-    "total": 480,
+    "total": 481,
     "modules": {
       "kernel": 417,
-      "save-store": 41,
+      "save-store": 42,
       "scenario": 22
     },
     "ubuntu": {
@@ -78,7 +78,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 479
     },
-    "note": "The current source inventory is 480 tests (417 kernel/bridge, 41 SaveStore, 22 scenarios). The latest completed exact-SHA baseline is CI #438 and CodeQL #247 on 96c1b18845840eafcd435851de0d5c1e137ffde2: CI completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs, with 479 tests passing on Ubuntu and 478 passing plus one intentional filesystem-case skip on Windows; both CodeQL analyses succeeded. The next change upgrades new autosave rotation journals to version 2 with per-file SHA-256 digests, validates all staged copies during preflight before mutating live paths, and retains read compatibility for version-1 journals. One focused regression corrupts a staged file after journal publication and proves that recovery fails closed without changing the current live target. The 480-test source inventory is awaiting exact-SHA CI and CodeQL verification. Process interruption and targeted ENOSPC tests do not qualify physical power loss or network filesystems."
+    "note": "The current source inventory is 481 tests (417 kernel/bridge, 42 SaveStore, 22 scenarios). The latest completed exact-SHA baseline is CI #438 and CodeQL #247 on 96c1b18845840eafcd435851de0d5c1e137ffde2: CI completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs, with 479 tests passing on Ubuntu and 478 passing plus one intentional filesystem-case skip on Windows; both CodeQL analyses succeeded. New autosave rotation journals use version 2 with per-file SHA-256 digests and validate every staged copy during the preflight pass before mutating live paths. Version-1 journals remain backward-compatible and have a positive recovery regression. Additional regressions prove modified staged copies fail closed without changing live data. The 481-test source inventory is awaiting exact-SHA CI and CodeQL verification. Process interruption and targeted ENOSPC tests do not qualify physical power loss or network filesystems."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -115,7 +115,8 @@
     "Windows SaveStore advisory-lock acquisition retries documented EACCES contention with LK_NBLCK at 50 ms intervals; unrelated descriptor errors propagate immediately",
     "Journaled autosave rotation recovery: preserve and fsync all existing autosave primary/backup files before mutation; recover the previous complete set under the shared lock after process termination; rollback is idempotent when recovery itself is interrupted.",
     "Narrowly matched orphan cleanup for interrupted autosave journal publication temp files; regression proves exact hidden-name matching and preserves malformed/similarly named unrelated files.",
-    "Version-2 autosave rotation journals record per-staged-file SHA-256 digests; recovery preflights every digest before mutation and remains backward-compatible with version-1 journals. Corrupted staged-copy regression proves fail-closed behaviour."
+    "Version-2 autosave rotation journals record per-staged-file SHA-256 digests; recovery preflights every digest before mutation and remains backward-compatible with version-1 journals. Corrupted staged-copy regression proves fail-closed behaviour.",
+    "Backward-compatible autosave journal format: new v2 journals include per-staged-file SHA-256 digests checked before any live-path mutation; v1 recovery remains supported and is covered by a positive regression."
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
