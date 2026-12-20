@@ -175,8 +175,8 @@ class SaveStore:
         deliberately narrow so unrelated application temp files are untouched.
         """
         patterns = (
-            re.compile(r"^\\.[A-Za-z0-9_-]{1,48}\\.[A-Za-z0-9_-]{8}\\.tmp$"),
-            re.compile(r"^[A-Za-z0-9_-]{1,48}\\.json\\.bak\\.tmp$"),
+            re.compile(r"^\.[A-Za-z0-9_-]{1,48}\.[A-Za-z0-9_-]{8}\.tmp$"),
+            re.compile(r"^[A-Za-z0-9_-]{1,48}\.json\.bak\.tmp$"),
         )
         removed = 0
         for candidate in self.root_dir.iterdir():
