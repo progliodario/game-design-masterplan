@@ -105,3 +105,8 @@ Do not add a paid CI service or cloud dependency without explicit approval.
 - localization coverage is complete for release scope;
 - platform-specific asset budgets are checked;
 - a clean checkout can reproduce the documented build process.
+
+
+## 11. Versioned provenance manifest — first executable gate
+
+The repository now has an initially empty catalogue at `content/manifest.json` and a versioned shape contract at `content/manifest.schema.json`. The standard-library validator checks stable, case-insensitive unique IDs; exact fields; creator/source/license/attribution metadata; review status; Windows/Android platform labels; and resolvable non-self dependencies. Third-party entries require an absolute HTTP(S) source and a specific license identifier rather than placeholders such as unknown or unverified. The catalogue being empty is intentional and does not imply any asset has been authored, imported or approved. Validation is integrated into repository integrity CI; focused validator regressions run separately from the reference-simulation suite. Provenance validation does not replace review of the actual license text or owner approval for paid/restricted content.

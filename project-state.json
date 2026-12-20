@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.7 direct observation provenance, v1.6 explicit NPC memory communication and v1.5 event-backed memory evidence read model, plus v1.3 persistence; not the final game and contains no 3D presentation",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.7 direct observation provenance, v1.6 explicit NPC memory communication and v1.5 event-backed memory evidence read model, plus v1.3 persistence; not the final game and contains no 3D presentation; bounded NPC memory-page buffering",
     "platforms": [
       "Windows",
       "Android"
@@ -53,33 +53,26 @@
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 447,
+      "passed": 449,
       "skipped": 0
     },
     "windows": {
-      "passed": 446,
+      "passed": 448,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 275,
-      "run_id": 50629221365,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50629221365",
-      "evidence_commit": "a1aeaa672cfc9464d9ef0a20b86826e740d36c15",
+      "run_number": 279,
+      "run_id": 50630596370,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50630596370",
+      "evidence_commit": "e467b45b70d5f8f260fc7782863e31470b83f682",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 447
+      "test_total": 449
     },
-    "note": "Last verified source baseline: CI run #275 and CodeQL run #84 both succeeded on exact SHA a1aeaa672cfc9464d9ef0a20b86826e740d36c15 with 447 tests (394 kernel, 31 SaveStore, 22 scenarios). Current suite inventory is 449 tests (396 kernel, 31 SaveStore, 22 scenarios); two memory-pagination/cursor regressions await exact-SHA CI and CodeQL. Ubuntu passed 447; Windows passed 446 with one intentional case-insensitive filesystem skip. CodeQL completion is not alert triage.",
-    "tested_python_versions": [
-      "3.11",
-      "3.12",
-      "3.13",
-      "3.14",
-      "3.15"
-    ]
+    "note": "Exact-HEAD CI run #279 and CodeQL run #88 both succeeded on e467b45b70d5f8f260fc7782863e31470b83f682 with 449 reference tests (396 kernel, 31 SaveStore, 22 scenarios). Ubuntu passed 449; Windows passed 448 with one intentional case-insensitive filesystem skip. CodeQL completion is not alert triage."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -104,7 +97,8 @@
     "SimulationBridge v1.6 explicit in-person NPC memory communication command with causal source-event evidence, communication provenance and idempotent retries",
     "SimulationBridge v1.7 direct same-tick co-located event observation command with causal source evidence, observation provenance and idempotent retries",
     "Strict shared JSON-detachment validation for NPC memory source evidence, with rejected-command receipts and no partial transfer/observation events",
-    "Bounded backward pagination for event-backed NPC memory history using exclusive event-sequence cursors, preserving the latest-page default and validating dangling references"
+    "Bounded backward pagination for event-backed NPC memory history using exclusive event-sequence cursors, preserving the latest-page default and validating dangling references",
+    "Versioned content provenance manifest and dependency-free license metadata validation; initial catalogue intentionally empty"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -116,10 +110,9 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.",
     "Extend evidence-backed NPC knowledge with explicit inference and rumour records, calibrated confidence, decay/retention and long-run tests; later add sensory range/occlusion and supported remote channels without omniscience, then connect planning to validated knowledge.",
     "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
-    "Prepare content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.",
+    "Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.",
     "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."
   ],
   "resume_protocol": [
@@ -179,13 +172,13 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 271,
-        "run_id": 50628114487,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50628114487",
-        "evidence_commit": "d39b5842bf561ed528f477a96a3d8efad4629af8",
+        "run_number": 279,
+        "run_id": 50630596370,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50630596370",
+        "evidence_commit": "e467b45b70d5f8f260fc7782863e31470b83f682",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 444
+        "test_total": 449
       }
     },
     "security_analysis": {
@@ -211,20 +204,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 80,
-        "run_id": 50628114488,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50628114488",
-        "evidence_commit": "d39b5842bf561ed528f477a96a3d8efad4629af8",
+        "run_number": 88,
+        "run_id": 50630596420,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50630596420",
+        "evidence_commit": "e467b45b70d5f8f260fc7782863e31470b83f682",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 80,
-        "run_id": 50628114488,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50628114488",
-        "evidence_commit": "d39b5842bf561ed528f477a96a3d8efad4629af8",
+        "run_number": 88,
+        "run_id": 50630596420,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50630596420",
+        "evidence_commit": "e467b45b70d5f8f260fc7782863e31470b83f682",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed"
@@ -241,16 +234,16 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-20T14:09:00Z",
-    "main_head": "a1aeaa672cfc9464d9ef0a20b86826e740d36c15",
+    "checked_at_utc": "2026-12-20T13:22:00Z",
+    "main_head": "e467b45b70d5f8f260fc7782863e31470b83f682",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50629221365,
+    "ci_run_id": 50630596370,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50629221332,
+    "codeql_latest_known_run_id": 50630596420,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50629221332
+    "codeql_last_completed_successful_run_id": 50630596420
   }
 }

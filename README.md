@@ -136,6 +136,10 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 A small but dense, original test district in which the player can move, enter public and private spaces, meet persistent NPCs, work or earn money, form relationships, use transport, experience a day/night and weather cycle, save and reload, and observe consequences. This is a technical and systemic proof, not a reduction of the intended final world.
 
+## Content provenance and licensing
+
+The [content catalogue](content/README.md) defines a versioned provenance and license manifest with a dependency-free validator. It is intentionally empty until real content is authored or imported; an empty catalogue is not evidence that any asset is approved.
+
 ## Engine evaluation and benchmark evidence
 
 The engine decision remains open until comparable packaged builds have been measured on the Windows and Android target profiles. The procedure, fixed workload, mandatory gates and approval rules are defined in the numbered engine benchmark execution plan.

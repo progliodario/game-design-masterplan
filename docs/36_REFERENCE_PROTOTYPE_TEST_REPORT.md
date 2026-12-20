@@ -119,3 +119,8 @@ Eight regression tests cover `SimulationPersistence`: save/load round-trip and i
 ## Bounded NPC memory pagination follow-up
 
 The existing memory-pagination regression now also appends a new event after the newest page has been read. It verifies that the older-page cursor remains anchored to the original event sequence, the historical traversal contains no duplicate or omitted records, and a fresh latest-page query includes the appended event. The test count remains 449 because this extends an existing test method. The read implementation now buffers at most the requested page of detached DTOs; constructing the event-ID index and validating every memory reference remain proportional to the world log and personal history, respectively. No memory retention, confidence, save compatibility or NPC-belief semantics were changed.
+
+
+## Content provenance validator
+
+A separate standard-library test suite covers the versioned content manifest independently of the 449 reference-simulation tests. Ten tests cover empty-catalogue handling, valid original and third-party records, case-insensitive duplicate IDs, unverified license placeholders, invalid third-party source URLs, unresolved/self dependencies, unknown fields, unsupported platforms and strict schema-version types. The repository-integrity gate also validates the checked-in manifest on every CI matrix job. The manifest is intentionally empty; no asset import or license approval is claimed.

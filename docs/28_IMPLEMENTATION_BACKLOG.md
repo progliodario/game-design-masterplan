@@ -168,3 +168,8 @@ Extended `SimulationBridge.read_memories` with an optional exclusive `before_seq
 ### 10.13 Bounded intermediate memory for history pagination
 
 Optimized `SimulationBridge.read_memories` to retain only the newest eligible page while scanning the person's references. Detached DTO buffering is now bounded by the requested `limit` instead of growing with the full personal history; the world event-ID index and full dangling-reference validation remain proportional to their source collections. Extended the existing pagination regression to append a new event between page requests and prove that previously issued exclusive cursors still return the same older history while a fresh latest-page read sees the append. No new test case or save-schema change is introduced.
+
+
+### 10.14 Content provenance manifest and validation gate — A-005 reference implementation
+
+Added an initially empty `content/manifest.json`, a versioned JSON Schema contract, and a dependency-free validator. It enforces stable case-insensitive unique IDs, required provenance/license/review metadata, supported platforms and dependency integrity; third-party assets require a traceable HTTP(S) source and a specific license identifier. Ten focused unit tests cover valid original/third-party records and malformed IDs, license placeholders, source URLs, dependencies, platforms and types. The validator is part of repository integrity CI. The catalogue remains empty; no imported asset or license approval is claimed.

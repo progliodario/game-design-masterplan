@@ -238,3 +238,17 @@ The bridge memory read is validated as a bounded, locked, read-only DTO over exi
 | Append evidence between page requests | Preserve the existing older-page cursor; expose the new event only in a fresh latest-page read | Memory pagination test |
 | Supply a negative, boolean, non-integer or string cursor | Reject the read without changing world state | Memory cursor validation test |
 | Read an older page when any stored memory reference is dangling | Reject instead of silently hiding corrupted history | Existing dangling-reference test |
+
+
+## 16. Content provenance and license manifest
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Empty initial catalogue | Validate successfully without implying that assets exist | Empty manifest test |
+| Original or procedural record | Require stable ID, creator, license, attribution, status, platform and version metadata | Valid original asset test |
+| Third-party record | Require an absolute HTTP(S) source and a specific verified license identifier | Third-party source/license tests |
+| Duplicate ID differing only by case | Reject to prevent cross-platform collisions | Duplicate stable ID test |
+| Unknown dependency or self-reference | Reject the invalid graph edge | Dependency validation test |
+| Unknown field, unsupported platform or invalid type | Reject rather than silently ignore metadata | Strict record-shape tests |
+
+The manifest is provenance evidence, not a license grant or substitute for reviewing the actual license text. The initial catalogue contains zero assets.
