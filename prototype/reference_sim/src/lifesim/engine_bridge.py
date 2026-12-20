@@ -483,6 +483,49 @@ class SimulationBridge:
                 raise ValueError(f"unknown person: {person_id}")
             event_by_id = {event.event_id: (index + 1, event)
                            for index, event in enumerate(self.__world.events)}
+
+            def resolve_source_roots(event_id: str, active: frozenset[str] = frozenset()) -> list[str]:
+                if event_id in active:
+                    raise ValueError("memory evidence source lineage contains a cycle")
+                found_event = event_by_id.get(event_id)
+                if found_event is None:
+                    raise ValueError("memory evidence references an unknown source event")
+                source_event = found_event[1]
+                payload = source_event.payload
+                next_active = active | {event_id}
+
+                if source_event.kind == "npc.memory_shared":
+                    root_id = payload.get("root_source_event_id", payload.get("source_event_id"))
+                    if not isinstance(root_id, str) or not root_id.strip():
+                        raise ValueError("shared memory has invalid root source lineage")
+                    return resolve_source_roots(root_id, next_active)
+
+                if source_event.kind == "npc.memory_observed":
+                    source_ids = [payload.get("source_event_id")]
+                elif source_event.kind == "npc.memory_inferred":
+                    source_ids = payload.get("source_event_ids")
+                    if not isinstance(source_ids, list) or not 2 <= len(source_ids) <= 8:
+                        raise ValueError("inferred memory has invalid source evidence")
+                elif source_event.kind == "npc.memory_contested":
+                    hypothesis_id = payload.get("hypothesis_event_id")
+                    counter_ids = payload.get("counter_event_ids")
+                    if (not isinstance(hypothesis_id, str) or not hypothesis_id.strip()
+                            or not isinstance(counter_ids, list) or not 1 <= len(counter_ids) <= 8):
+                        raise ValueError("contested memory has invalid source evidence")
+                    source_ids = [hypothesis_id, *counter_ids]
+                else:
+                    return [event_id]
+
+                if (any(not isinstance(item, str) or not item.strip() for item in source_ids)
+                        or len(source_ids) != len(set(source_ids))):
+                    raise ValueError("memory evidence contains invalid or duplicate source IDs")
+                roots: list[str] = []
+                for source_id in source_ids:
+                    for root_id in resolve_source_roots(source_id, next_active):
+                        if root_id not in roots:
+                            roots.append(root_id)
+                return roots
+
             cursor = len(self.__world.events) + 1 if before_sequence is None else before_sequence
             # Keep only the newest eligible page while still validating every
             # stored reference, including records older than the returned page.
@@ -495,7 +538,8 @@ class SimulationBridge:
                 sequence, event = found
                 if sequence >= cursor:
                     continue
-                page.append({
+                source_root_ids = resolve_source_roots(event.event_id)
+                record = {
                     "sequence": sequence, "event_id": event.event_id,
                     "timestamp": event.timestamp, "kind": event.kind,
                     "cause": event.cause, "participants": list(event.participants),
@@ -507,8 +551,22 @@ class SimulationBridge:
                                    "participant_event"),
                     "epistemic_status": event.payload.get("epistemic_status"),
                     "resolution_status": event.payload.get("resolution_status"),
+                    "source_root_event_ids": source_root_ids,
+                    "distinct_source_root_count": len(source_root_ids),
                     "confidence": None, "retention": "event_log_lifetime",
-                })
+                }
+                if event.kind == "npc.memory_contested":
+                    hypothesis_id = event.payload["hypothesis_event_id"]
+                    counter_ids = event.payload["counter_event_ids"]
+                    hypothesis_roots = resolve_source_roots(hypothesis_id)
+                    counter_roots: list[str] = []
+                    for counter_id in counter_ids:
+                        for root_id in resolve_source_roots(counter_id):
+                            if root_id not in counter_roots:
+                                counter_roots.append(root_id)
+                    record["hypothesis_source_root_event_ids"] = hypothesis_roots
+                    record["counter_source_root_event_ids"] = counter_roots
+                page.append(record)
                 eligible_count += 1
                 if len(page) > limit:
                     page.pop(0)
