@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, Vehicle
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, Vehicle, TransitLine
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -1617,3 +1617,89 @@ class KernelTests(unittest.TestCase):
         with self.assertRaises(ValueError): RouteEdge("bad","a","b",1,1,["car"],traffic_by_hour_permille={"8":True})
     def test_traffic_profile_rejects_non_numeric_hour_key(self):
         with self.assertRaises(ValueError): RouteEdge("bad","a","b",1,1,["car"],traffic_by_hour_permille={"rush":1500})
+
+    def _transit_fixture(self,clock=None,weekdays=None,fare=200):
+        if clock is not None: self.world.clock=clock
+        for stop in ("stop-a","stop-b","stop-c"):
+            self.world.add_route_node(RouteNode(stop,stop))
+        self.world.people["npc-1"].location_id="stop-a"
+        line=TransitLine("line-1","District Bus","bus",["stop-a","stop-b","stop-c"],[5,7],
+            15,8*60,9*60,weekdays if weekdays is not None else [3],fare,"treasury")
+        self.world.add_transit_line(line)
+        return line
+    def test_public_transport_waits_for_next_departure_and_charges_fare(self):
+        self._transit_fixture()
+        plan=self.world.plan_transit_journey("npc-1","stop-b")
+        self.assertEqual((plan["wait_minutes"],plan["ride_minutes"],plan["total_minutes"]),(13,5,18))
+        before=self.world.people["npc-1"].money_cents
+        result=self.world.travel_public_transport("npc-1","stop-b")
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:20")
+        self.assertEqual(self.world.people["npc-1"].location_id,"stop-b")
+        self.assertEqual(self.world.people["npc-1"].money_cents,before-200)
+        self.assertIsNotNone(result["transaction_id"])
+    def test_transit_departure_at_intermediate_stop_includes_schedule_offset(self):
+        self.world.clock=self.world.clock.replace(hour=8,minute=7)
+        self._transit_fixture(clock=self.world.clock)
+        self.world.people["npc-1"].location_id="stop-b"
+        plan=self.world.plan_transit_journey("npc-1","stop-c")
+        self.assertEqual(plan["wait_minutes"],13)
+        self.assertEqual(plan["ride_minutes"],7)
+    def test_bidirectional_transit_service_supports_reverse_direction(self):
+        self._transit_fixture()
+        self.world.people["npc-1"].location_id="stop-c"
+        plan=self.world.plan_transit_journey("npc-1","stop-a")
+        self.assertEqual(plan["ride_minutes"],12)
+    def test_one_way_transit_service_rejects_reverse_direction(self):
+        self._transit_fixture()
+        line=self.world.transit_lines["line-1"]
+        line.bidirectional=False
+        self.world.people["npc-1"].location_id="stop-c"
+        with self.assertRaises(ValueError): self.world.plan_transit_journey("npc-1","stop-a")
+    def test_transit_waits_until_service_starts(self):
+        self.world.clock=self.world.clock.replace(hour=7,minute=50)
+        self._transit_fixture(clock=self.world.clock)
+        plan=self.world.plan_transit_journey("npc-1","stop-b")
+        self.assertEqual(plan["wait_minutes"],10)
+    def test_transit_skips_non_service_days(self):
+        self._transit_fixture(weekdays=[4])
+        plan=self.world.plan_transit_journey("npc-1","stop-b")
+        self.assertEqual(plan["departure_at"][:10],"2026-01-02")
+    def test_transit_fare_zero_does_not_create_payment(self):
+        self._transit_fixture(fare=0)
+        before=len(self.world.transactions)
+        result=self.world.travel_public_transport("npc-1","stop-b")
+        self.assertIsNone(result["transaction_id"])
+        self.assertEqual(len(self.world.transactions),before)
+    def test_transit_rejects_insufficient_fare(self):
+        self._transit_fixture(fare=3000)
+        before=self.world.clock
+        with self.assertRaises(ValueError): self.world.travel_public_transport("npc-1","stop-b")
+        self.assertEqual(self.world.clock,before)
+        self.assertEqual(self.world.people["npc-1"].location_id,"stop-a")
+    def test_transit_line_survives_snapshot_round_trip(self):
+        self._transit_fixture()
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.transit_lines["line-1"],self.world.transit_lines["line-1"])
+        self.assertEqual(restored.snapshot(),self.world.snapshot())
+    def test_transit_schema_v25_migration(self):
+        self._transit_fixture()
+        data=self.world.snapshot(); data["schema_version"]=25
+        data.pop("transit_lines",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.transit_lines,{})
+    def test_transit_line_requires_valid_stops_and_schedule(self):
+        with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",["a"],[],10,0,60,[0],100,"treasury")
+        with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",["a","a"],[5],10,0,60,[0],100,"treasury")
+        with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",["a","b"],[0],10,0,60,[0],100,"treasury")
+        with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",["a","b"],[5],0,0,60,[0],100,"treasury")
+    def test_transit_line_rejects_invalid_weekdays_fare_and_departure_window(self):
+        with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",["a","b"],[5],10,60,30,[0],100,"treasury")
+        with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",["a","b"],[5],10,60,90,[7],100,"treasury")
+        with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",["a","b"],[5],10,60,90,[0],-1,"treasury")
+    def test_transit_line_rejects_unknown_stops(self):
+        with self.assertRaises(ValueError):
+            self.world.add_transit_line(TransitLine("line","Line","bus",["missing-a","missing-b"],[5],10,0,60,[0],100,"treasury"))
+    def test_transit_planner_rejects_unknown_line_and_destination(self):
+        self._transit_fixture()
+        with self.assertRaises(ValueError): self.world.plan_transit_journey("npc-1","stop-b","missing")
+        with self.assertRaises(ValueError): self.world.plan_transit_journey("npc-1","missing")

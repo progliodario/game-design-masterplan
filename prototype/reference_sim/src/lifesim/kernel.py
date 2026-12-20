@@ -383,6 +383,41 @@ class Vehicle:
             raise ValueError("vehicle wear remainder is invalid")
 
 @dataclass
+class TransitLine:
+    line_id:str
+    name:str
+    mode:str
+    stop_ids:list[str]
+    segment_minutes:list[int]
+    headway_minutes:int
+    first_departure_minute:int
+    last_departure_minute:int
+    service_weekdays:list[int]
+    fare_cents:int
+    operator_account:str
+    bidirectional:bool=True
+    def __post_init__(self):
+        if not self.line_id.strip() or not self.name.strip() or not self.operator_account.strip():
+            raise ValueError("transit line identifiers are required")
+        if self.mode not in ("bus","tram","metro","train","ferry"):
+            raise ValueError("unsupported public transport mode")
+        if len(self.stop_ids)<2 or len(set(self.stop_ids))!=len(self.stop_ids) or any(not x.strip() for x in self.stop_ids):
+            raise ValueError("transit line requires unique stops")
+        if len(self.segment_minutes)!=len(self.stop_ids)-1 or any(not isinstance(x,int) or isinstance(x,bool) or x<=0 for x in self.segment_minutes):
+            raise ValueError("transit segment times must be positive integers")
+        if not isinstance(self.headway_minutes,int) or isinstance(self.headway_minutes,bool) or self.headway_minutes<=0:
+            raise ValueError("transit headway must be positive minutes")
+        if not isinstance(self.first_departure_minute,int) or isinstance(self.first_departure_minute,bool) or not 0<=self.first_departure_minute<1440:
+            raise ValueError("first departure must be a minute of day")
+        if not isinstance(self.last_departure_minute,int) or isinstance(self.last_departure_minute,bool) or not self.first_departure_minute<=self.last_departure_minute<1440:
+            raise ValueError("last departure must follow first departure within the day")
+        if not self.service_weekdays or any(not isinstance(x,int) or isinstance(x,bool) or not 0<=x<=6 for x in self.service_weekdays):
+            raise ValueError("service weekdays must be values from 0 to 6")
+        if not isinstance(self.fare_cents,int) or isinstance(self.fare_cents,bool) or self.fare_cents<0:
+            raise ValueError("transit fare cannot be negative")
+        if not isinstance(self.bidirectional,bool): raise ValueError("bidirectional flag must be boolean")
+
+@dataclass
 class RouteNode:
     node_id:str
     name:str
@@ -498,11 +533,11 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=25
+    SCHEMA_VERSION=26
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.households:dict[str,Household]={}; self.family_links:dict[str,FamilyLink]={}; self.consent_requests:dict[str,ConsentRequest]={}; self.legal_incidents:dict[str,LegalIncident]={}; self.vehicles:dict[str,Vehicle]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.households:dict[str,Household]={}; self.family_links:dict[str,FamilyLink]={}; self.consent_requests:dict[str,ConsentRequest]={}; self.legal_incidents:dict[str,LegalIncident]={}; self.vehicles:dict[str,Vehicle]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.transit_lines:dict[str,TransitLine]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
         self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0; self._family_link_counter=0; self._consent_counter=0; self._legal_incident_counter=0
@@ -750,6 +785,71 @@ class World:
         for edge in sorted(self.route_edges.values(),key=lambda x:x.edge_id):
             if edge.closed and edge.closed_until and self.clock>=datetime.fromisoformat(edge.closed_until):
                 self.reopen_route(edge.edge_id,"scheduled_reopening")
+    def add_transit_line(self,line):
+        if not isinstance(line,TransitLine) or line.line_id in self.transit_lines: raise ValueError("invalid or duplicate transit line")
+        if any(stop not in self.route_nodes for stop in line.stop_ids): raise ValueError("transit line references unknown stop")
+        self._account_balance(line.operator_account)
+        self.transit_lines[line.line_id]=line
+        self.emit("transport.transit_line_added","transit_network_initialization",(),{"line_id":line.line_id,"mode":line.mode,"stops":line.stop_ids})
+        return line
+    def _next_transit_departure(self,line,origin_index,direction):
+        if direction==1:
+            offset=sum(line.segment_minutes[:origin_index])
+        else:
+            offset=sum(line.segment_minutes[origin_index:])
+        now=self.clock
+        for day_offset in range(8):
+            service_date=now.date()+timedelta(days=day_offset)
+            if service_date.weekday() not in line.service_weekdays: continue
+            terminal_minute=line.first_departure_minute
+            while terminal_minute<=line.last_departure_minute:
+                departure=datetime.combine(service_date,datetime.min.time(),tzinfo=now.tzinfo)+timedelta(minutes=terminal_minute+offset)
+                if departure>=now: return departure
+                terminal_minute+=line.headway_minutes
+        return None
+    def plan_transit_journey(self,person_id,destination_id,line_id=None):
+        person=self._person(person_id)
+        if person.location_id is None: raise ValueError("person has no starting transit stop")
+        if person.location_id==destination_id: raise ValueError("person is already at the destination")
+        if destination_id not in self.route_nodes: raise ValueError("unknown transit destination")
+        candidates=[]
+        lines=[self.transit_lines[line_id]] if line_id in self.transit_lines else list(self.transit_lines.values()) if line_id is None else []
+        if not lines: raise ValueError("unknown transit line")
+        for line in lines:
+            if person.location_id not in line.stop_ids or destination_id not in line.stop_ids: continue
+            origin_index=line.stop_ids.index(person.location_id)
+            destination_index=line.stop_ids.index(destination_id)
+            if destination_index>origin_index: direction=1
+            elif destination_index<origin_index and line.bidirectional: direction=-1
+            else: continue
+            departure=self._next_transit_departure(line,origin_index,direction)
+            if departure is None: continue
+            if direction==1:
+                ride_minutes=sum(line.segment_minutes[origin_index:destination_index])
+            else:
+                ride_minutes=sum(line.segment_minutes[destination_index:origin_index])
+            wait_minutes=max(0,math.ceil((departure-self.clock).total_seconds()/60))
+            arrival=departure+timedelta(minutes=ride_minutes)
+            candidates.append({"line_id":line.line_id,"mode":line.mode,"from":person.location_id,"to":destination_id,
+                "departure_at":departure.isoformat(),"arrival_at":arrival.isoformat(),"wait_minutes":wait_minutes,
+                "ride_minutes":ride_minutes,"total_minutes":wait_minutes+ride_minutes,"fare_cents":line.fare_cents,
+                "operator_account":line.operator_account})
+        if not candidates: raise ValueError("no direct public transport service available for this journey")
+        return min(candidates,key=lambda x:(x["arrival_at"],x["fare_cents"],x["line_id"]))
+    def travel_public_transport(self,person_id,destination_id,line_id=None):
+        plan=self.plan_transit_journey(person_id,destination_id,line_id)
+        person=self._person(person_id)
+        tx=None
+        if plan["fare_cents"]:
+            tx=self.transfer(person_id,plan["operator_account"],plan["fare_cents"],f"transit:{plan['line_id']}:{self.clock.isoformat()}")
+        origin=person.location_id
+        self.advance(plan["total_minutes"])
+        person.location_id=destination_id
+        self.emit("transport.transit_journey_completed","scheduled_public_transport",(person_id,),
+            {"line_id":plan["line_id"],"mode":plan["mode"],"from":origin,"to":destination_id,
+             "wait_minutes":plan["wait_minutes"],"ride_minutes":plan["ride_minutes"],"fare_cents":plan["fare_cents"],
+             "transaction_id":tx.transaction_id if tx else None})
+        return {**plan,"transaction_id":tx.transaction_id if tx else None}
     def find_route(self,start_id,end_id,mode="walk"):
         if start_id not in self.route_nodes or end_id not in self.route_nodes: raise ValueError("unknown route endpoint")
         if start_id==end_id: return {"nodes":[start_id],"distance_m":0,"minutes":0}
@@ -1899,6 +1999,7 @@ class World:
           "service_orders":{k:asdict(v) for k,v in sorted(self.service_orders.items())},
           "restock_orders":{k:asdict(v) for k,v in sorted(self.restock_orders.items())},
           "treasury_cents":self.treasury_cents,"interactables":{k:asdict(v) for k,v in sorted(self.interactables.items())},"route_nodes":{k:asdict(v) for k,v in sorted(self.route_nodes.items())},"route_edges":{k:asdict(v) for k,v in sorted(self.route_edges.items())},
+          "transit_lines":{k:asdict(v) for k,v in sorted(self.transit_lines.items())},
           "weather":{k:asdict(v) for k,v in sorted(self.weather.items())},
           "weather_forecasts":[asdict(v) for v in self.weather_forecasts],
           "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
@@ -1945,6 +2046,8 @@ class World:
         if d.get("schema_version")==22: d["schema_version"]=23
         if d.get("schema_version")==23: d["schema_version"]=24
         if d.get("schema_version")==24: d["schema_version"]=25
+        if d.get("schema_version")==25:
+            d["schema_version"]=26; d.setdefault("transit_lines",{})
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -1958,7 +2061,7 @@ class World:
         w.vehicles={k:Vehicle(**v) for k,v in d.get("vehicles",{}).items()}
         w.utility_accounts={k:UtilityAccount(**v) for k,v in d.get("utility_accounts",{}).items()}
         w.appliances={k:Appliance(**v) for k,v in d.get("appliances",{}).items()}
-        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
+        w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.transit_lines={k:TransitLine(**v) for k,v in d.get("transit_lines",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
@@ -1967,6 +2070,9 @@ class World:
     def _validate_references(self):
         for edge_id,edge in self.route_edges.items():
             if edge_id!=edge.edge_id or edge.start_id not in self.route_nodes or edge.end_id not in self.route_nodes: raise ValueError("invalid route edge reference")
+        for line_id,line in self.transit_lines.items():
+            if line_id!=line.line_id or any(stop not in self.route_nodes for stop in line.stop_ids): raise ValueError("invalid transit line stop reference")
+            self._account_balance(line.operator_account)
         for node_id,node in self.route_nodes.items():
             if node_id!=node.node_id or (node.building_id is not None and node.building_id not in self.buildings): raise ValueError("invalid route node building reference")
         for appliance_id,appliance in self.appliances.items():
