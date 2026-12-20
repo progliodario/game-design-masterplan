@@ -182,6 +182,27 @@ class FamilyLink:
         if not isinstance(self.active,bool): raise ValueError("family link active flag must be boolean")
 
 @dataclass
+class ConsentRequest:
+    request_id:str
+    requester_id:str
+    recipient_id:str
+    interaction_type:str
+    channel:str
+    created_at:str
+    expires_at:str
+    status:str="pending"
+    def __post_init__(self):
+        if not self.request_id.strip() or not self.requester_id.strip() or not self.recipient_id.strip() or self.requester_id==self.recipient_id:
+            raise ValueError("invalid consent request participants")
+        if self.interaction_type not in ("affection","kiss","intimate_contact") or self.channel not in ("in_person","phone","online"):
+            raise ValueError("unsupported consent interaction or channel")
+        created=datetime.fromisoformat(self.created_at); expires=datetime.fromisoformat(self.expires_at)
+        if created.tzinfo is None or expires.tzinfo is None or expires<=created:
+            raise ValueError("consent request timestamps must be ordered and timezone-aware")
+        if self.status not in ("pending","accepted","declined","withdrawn","completed","expired"):
+            raise ValueError("invalid consent request status")
+
+@dataclass
 class Job:
     job_id:str
     title:str
@@ -402,14 +423,14 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=19
+    SCHEMA_VERSION=20
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.households:dict[str,Household]={}; self.family_links:dict[str,FamilyLink]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.households:dict[str,Household]={}; self.family_links:dict[str,FamilyLink]={}; self.consent_requests:dict[str,ConsentRequest]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
-        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0; self._family_link_counter=0
+        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0; self._family_link_counter=0; self._consent_counter=0
     def _person(self,pid):
         if pid not in self.people: raise ValueError(f"unknown person: {pid}")
         return self.people[pid]
@@ -1196,6 +1217,76 @@ class World:
     def get_family_links(self,person_id,active_only=True):
         self._person(person_id)
         return [link for link in self.family_links.values() if person_id in (link.source_person_id,link.target_person_id) and (link.active or not active_only)]
+    def request_consent(self,requester_id,recipient_id,interaction_type="affection",channel="in_person"):
+        requester=self._person(requester_id); recipient=self._person(recipient_id)
+        if requester_id==recipient_id: raise ValueError("consent request requires two different people")
+        if self.age_years(requester_id)<18 or self.age_years(recipient_id)<18:
+            raise ValueError("consent-based intimate interactions are restricted to adults")
+        if interaction_type not in ("affection","kiss","intimate_contact") or channel not in ("in_person","phone","online"):
+            raise ValueError("unsupported consent interaction or channel")
+        if interaction_type in ("kiss","intimate_contact") and channel!="in_person":
+            raise ValueError("physical affection requires an in-person context")
+        if channel=="in_person" and (requester.location_id is None or requester.location_id!=recipient.location_id):
+            raise ValueError("in-person consent requires co-location")
+        self._consent_counter+=1
+        request=ConsentRequest(f"consent-{self._consent_counter:06d}",requester_id,recipient_id,interaction_type,channel,
+                               self.clock.isoformat(),(self.clock+timedelta(minutes=30)).isoformat())
+        self.consent_requests[request.request_id]=request
+        self.emit("consent.requested","consent_request",(requester_id,recipient_id),
+                  {"request_id":request.request_id,"interaction_type":interaction_type,"channel":channel,"expires_at":request.expires_at})
+        return request
+    def respond_to_consent(self,recipient_id,request_id,accepted):
+        self._person(recipient_id)
+        if not isinstance(accepted,bool): raise ValueError("consent response must be boolean")
+        if request_id not in self.consent_requests: raise ValueError("unknown consent request")
+        request=self.consent_requests[request_id]
+        if request.recipient_id!=recipient_id: raise ValueError("only the recipient can respond to consent")
+        if request.status!="pending": raise ValueError("consent request is no longer pending")
+        if self.clock>=datetime.fromisoformat(request.expires_at):
+            request.status="expired"
+            self.emit("consent.expired","consent_timeout",(request.requester_id,request.recipient_id),{"request_id":request_id})
+            raise ValueError("consent request has expired")
+        request.status="accepted" if accepted else "declined"
+        self.emit("consent.responded","consent_response",(request.requester_id,request.recipient_id),
+                  {"request_id":request_id,"accepted":accepted})
+        return request.status
+    def withdraw_consent(self,person_id,request_id):
+        self._person(person_id)
+        if request_id not in self.consent_requests: raise ValueError("unknown consent request")
+        request=self.consent_requests[request_id]
+        if person_id not in (request.requester_id,request.recipient_id): raise ValueError("only a participant can withdraw consent")
+        if request.status not in ("pending","accepted"): raise ValueError("consent can no longer be withdrawn")
+        request.status="withdrawn"
+        self.emit("consent.withdrawn","consent_withdrawal",(request.requester_id,request.recipient_id),{"request_id":request_id,"by":person_id})
+        return request.status
+    def complete_consensual_interaction(self,requester_id,request_id):
+        self._person(requester_id)
+        if request_id not in self.consent_requests: raise ValueError("unknown consent request")
+        request=self.consent_requests[request_id]
+        if request.requester_id!=requester_id or request.status!="accepted":
+            raise ValueError("an accepted request from this requester is required")
+        if self.clock>=datetime.fromisoformat(request.expires_at):
+            request.status="expired"
+            self.emit("consent.expired","consent_timeout",(request.requester_id,request.recipient_id),{"request_id":request_id})
+            raise ValueError("consent request has expired")
+        if self.age_years(request.requester_id)<18 or self.age_years(request.recipient_id)<18:
+            raise ValueError("both participants must remain adults")
+        if request.channel=="in_person":
+            if self.people[request.requester_id].location_id is None or self.people[request.requester_id].location_id!=self.people[request.recipient_id].location_id:
+                raise ValueError("participants are no longer co-located")
+        request.status="completed"
+        self.set_relationship(request.requester_id,request.recipient_id,"affection",
+                              min(100,self.relationship_value(request.requester_id,request.recipient_id,"affection")+5))
+        self.set_relationship(request.recipient_id,request.requester_id,"affection",
+                              min(100,self.relationship_value(request.recipient_id,request.requester_id,"affection")+3))
+        self.emit("consent.interaction_completed","mutual_consent",(request.requester_id,request.recipient_id),
+                  {"request_id":request_id,"interaction_type":request.interaction_type,"channel":request.channel})
+        return request.status
+    def _expire_consent_requests(self):
+        for request in sorted(self.consent_requests.values(),key=lambda x:x.request_id):
+            if request.status in ("pending","accepted") and self.clock>=datetime.fromisoformat(request.expires_at):
+                request.status="expired"
+                self.emit("consent.expired","consent_timeout",(request.requester_id,request.recipient_id),{"request_id":request.request_id})
     def relationship_value(self,source_id,target_id,dimension,default=None):
         self._person(source_id); self._person(target_id)
         if source_id==target_id: raise ValueError("self relationships are not supported")
@@ -1574,6 +1665,7 @@ class World:
             if self.clock.hour==0 and self.clock.minute==0: self._update_life_stages()
             self._tick_appliances()
             self._tick_autonomous_activities()
+            self._expire_consent_requests()
             if self.clock.minute%15==0: self.plan_autonomous_activities()
             self._process_weather_forecasts()
             self._process_restock_deliveries()
@@ -1592,6 +1684,7 @@ class World:
           "leases":{k:asdict(v) for k,v in sorted(self.leases.items())},
           "households":{k:asdict(v) for k,v in sorted(self.households.items())},
           "family_links":{k:asdict(v) for k,v in sorted(self.family_links.items())},
+          "consent_requests":{k:asdict(v) for k,v in sorted(self.consent_requests.items())},
           "utility_accounts":{k:asdict(v) for k,v in sorted(self.utility_accounts.items())},
           "appliances":{k:asdict(v) for k,v in sorted(self.appliances.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
@@ -1606,7 +1699,7 @@ class World:
           "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
-          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter,"service_order":self._service_order_counter,"restock_order":self._restock_order_counter,"lease":self._lease_counter,"family_link":self._family_link_counter}}
+          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter,"service_order":self._service_order_counter,"restock_order":self._restock_order_counter,"lease":self._lease_counter,"family_link":self._family_link_counter,"consent":self._consent_counter}}
     def to_json(self): return json.dumps(self.snapshot(),ensure_ascii=False,sort_keys=True,indent=2)
     @classmethod
     def from_json(cls,source):
@@ -1638,6 +1731,8 @@ class World:
         if d.get("schema_version")==17: d["schema_version"]=18
         if d.get("schema_version")==18:
             d["schema_version"]=19; d.setdefault("family_links",{}); d.setdefault("counters",{}).setdefault("family_link",0)
+        if d.get("schema_version")==19:
+            d["schema_version"]=20; d.setdefault("consent_requests",{}); d.setdefault("counters",{}).setdefault("consent",0)
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -1646,13 +1741,14 @@ class World:
         w.leases={k:Lease(**v) for k,v in d.get("leases",{}).items()}
         w.households={k:Household(**v) for k,v in d.get("households",{}).items()}
         w.family_links={k:FamilyLink(**v) for k,v in d.get("family_links",{}).items()}
+        w.consent_requests={k:ConsentRequest(**v) for k,v in d.get("consent_requests",{}).items()}
         w.utility_accounts={k:UtilityAccount(**v) for k,v in d.get("utility_accounts",{}).items()}
         w.appliances={k:Appliance(**v) for k,v in d.get("appliances",{}).items()}
         w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
-        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0); w._lease_counter=d["counters"].get("lease",0); w._family_link_counter=d["counters"].get("family_link",0)
+        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0); w._lease_counter=d["counters"].get("lease",0); w._family_link_counter=d["counters"].get("family_link",0); w._consent_counter=d["counters"].get("consent",0)
         w._validate_references(); return w
     def _validate_references(self):
         for node_id,node in self.route_nodes.items():
@@ -1660,6 +1756,9 @@ class World:
         for appliance_id,appliance in self.appliances.items():
             if appliance_id!=appliance.appliance_id or appliance.building_id not in self.buildings or appliance.owner_id not in self.people: raise ValueError("invalid appliance reference")
             for utility_type in appliance.utility_usage_milliunits_per_hour: self._utility_account_for(appliance.building_id,utility_type)
+        for request_id,request in self.consent_requests.items():
+            if request_id!=request.request_id or request.requester_id not in self.people or request.recipient_id not in self.people: raise ValueError("invalid consent request reference")
+            if self.age_years(request.requester_id)<18 or self.age_years(request.recipient_id)<18: raise ValueError("consent request contains a minor")
         for link_id,link in self.family_links.items():
             if link_id!=link.link_id or link.source_person_id not in self.people or link.target_person_id not in self.people: raise ValueError("invalid family link reference")
             if link.relation_type in ("partner","spouse") and (self.age_years(link.source_person_id)<18 or self.age_years(link.target_person_id)<18): raise ValueError("partner/spouse family link contains a minor")

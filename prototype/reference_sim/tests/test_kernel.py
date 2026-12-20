@@ -1233,4 +1233,63 @@ class KernelTests(unittest.TestCase):
         second=restored.add_family_link("npc-1","npc-2","chosen_family")
         self.assertNotEqual(first.link_id,second.link_id)
         self.assertEqual(second.link_id,"family-link-000002")
+    def _adult_consent_fixture(self):
+        self.world.people["npc-1"].location_id="same-place"
+        self.world.people["npc-2"].location_id="same-place"
+    def test_minors_cannot_request_consent_for_intimate_interactions(self):
+        self.world.add_person(Person("teen","Teen",birth_date="2010-01-01",location_id="same-place"))
+        self.world.people["npc-1"].location_id="same-place"
+        with self.assertRaises(ValueError): self.world.request_consent("npc-1","teen","kiss")
+    def test_adult_consent_request_starts_pending(self):
+        self._adult_consent_fixture()
+        request=self.world.request_consent("npc-1","npc-2","kiss")
+        self.assertEqual(request.status,"pending")
+        self.assertEqual(request.interaction_type,"kiss")
+    def test_only_recipient_can_respond_to_consent(self):
+        self._adult_consent_fixture(); request=self.world.request_consent("npc-1","npc-2")
+        with self.assertRaises(ValueError): self.world.respond_to_consent("npc-1",request.request_id,True)
+    def test_accepted_consent_can_be_completed_once(self):
+        self._adult_consent_fixture(); request=self.world.request_consent("npc-1","npc-2","kiss")
+        self.world.respond_to_consent("npc-2",request.request_id,True)
+        self.assertEqual(self.world.complete_consensual_interaction("npc-1",request.request_id),"completed")
+        self.assertEqual(self.world.relationship_value("npc-1","npc-2","affection"),5)
+        with self.assertRaises(ValueError): self.world.complete_consensual_interaction("npc-1",request.request_id)
+    def test_declined_consent_cannot_be_completed(self):
+        self._adult_consent_fixture(); request=self.world.request_consent("npc-1","npc-2")
+        self.world.respond_to_consent("npc-2",request.request_id,False)
+        with self.assertRaises(ValueError): self.world.complete_consensual_interaction("npc-1",request.request_id)
+    def test_consent_request_expires_after_thirty_simulated_minutes(self):
+        self._adult_consent_fixture(); request=self.world.request_consent("npc-1","npc-2")
+        self.world.advance(30)
+        self.assertEqual(request.status,"expired")
+        with self.assertRaises(ValueError): self.world.respond_to_consent("npc-2",request.request_id,True)
+    def test_consent_can_be_withdrawn_by_either_participant(self):
+        self._adult_consent_fixture(); request=self.world.request_consent("npc-1","npc-2")
+        self.world.respond_to_consent("npc-2",request.request_id,True)
+        self.assertEqual(self.world.withdraw_consent("npc-1",request.request_id),"withdrawn")
+        with self.assertRaises(ValueError): self.world.complete_consensual_interaction("npc-1",request.request_id)
+    def test_physical_affection_requires_in_person_channel_and_co_location(self):
+        with self.assertRaises(ValueError): self.world.request_consent("npc-1","npc-2","kiss",channel="online")
+        self.world.people["npc-1"].location_id="one"; self.world.people["npc-2"].location_id="two"
+        with self.assertRaises(ValueError): self.world.request_consent("npc-1","npc-2","intimate_contact",channel="in_person")
+    def test_remote_affection_request_can_use_online_channel(self):
+        request=self.world.request_consent("npc-1","npc-2","affection",channel="online")
+        self.world.respond_to_consent("npc-2",request.request_id,True)
+        self.assertEqual(self.world.complete_consensual_interaction("npc-1",request.request_id),"completed")
+    def test_consent_request_survives_snapshot_round_trip(self):
+        self._adult_consent_fixture(); request=self.world.request_consent("npc-1","npc-2")
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.consent_requests[request.request_id].status,"pending")
+        self.assertEqual(restored._consent_counter,1)
+    def test_consent_does_not_force_romantic_relationship_label(self):
+        self._adult_consent_fixture(); request=self.world.request_consent("npc-1","npc-2","affection")
+        self.world.respond_to_consent("npc-2",request.request_id,True)
+        self.world.complete_consensual_interaction("npc-1",request.request_id)
+        self.assertEqual(self.world.relationship_value("npc-1","npc-2","romance"),0)
+    def test_consent_schema_v19_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=19
+        data.pop("consent_requests",None); data["counters"].pop("consent",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.consent_requests,{})
+
 if __name__=="__main__": unittest.main()
