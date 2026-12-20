@@ -2886,8 +2886,9 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertEqual(record["resolution_status"],"unresolved")
 
     def test_memory_read_model_rejects_cyclic_source_lineage(self):
+        self.world.add_person(Person("npc-3","Second reader"))
         source=self.world.emit("world.notice","fixture",("npc-1",),{"notice":"cycle fixture"})
-        shared=self.world.share_memory("npc-1","npc-2",source.event_id)
+        shared=self.world.share_memory("npc-1","npc-3",source.event_id)
         shared.payload["root_source_event_id"]=shared.event_id
         with self.assertRaisesRegex(ValueError,"source lineage contains a cycle"):
             self.bridge.read_memories("npc-2")
