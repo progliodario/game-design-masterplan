@@ -1171,4 +1171,66 @@ class KernelTests(unittest.TestCase):
     def test_social_interaction_rejects_self_target(self):
         with self.assertRaises(ValueError): self.world.social_interaction("npc-1","npc-1","greet",channel="online")
 
+    def test_age_years_respects_birthday_boundary(self):
+        self.world.add_person(Person("child","Child",birth_date="2012-06-02"))
+        self.assertEqual(self.world.age_years("child"),13)
+        self.world.clock=datetime(2026,6,2,0,0,tzinfo=timezone.utc)
+        self.assertEqual(self.world.age_years("child"),14)
+    def test_person_life_stage_is_set_at_creation(self):
+        self.world.add_person(Person("child","Child",birth_date="2015-01-01"))
+        self.world.add_person(Person("elder","Elder",birth_date="1950-01-01"))
+        self.assertEqual(self.world.people["child"].life_stage,"child")
+        self.assertEqual(self.world.people["elder"].life_stage,"elder")
+    def test_life_stage_changes_on_birthday_tick(self):
+        self.world.add_person(Person("child","Child",birth_date="2013-01-02"))
+        self.assertEqual(self.world.people["child"].life_stage,"child")
+        self.world.clock=datetime(2026,1,1,23,59,tzinfo=timezone.utc)
+        self.world.advance(1)
+        self.assertEqual(self.world.people["child"].life_stage,"teen")
+        self.assertTrue(any(e.kind=="life_stage.changed" for e in self.world.events))
+    def test_parent_link_requires_adult_age_gap(self):
+        self.world.add_person(Person("parent","Parent",birth_date="1980-01-01"))
+        self.world.add_person(Person("child","Child",birth_date="2010-01-01"))
+        link=self.world.add_family_link("parent","child","parent")
+        self.assertEqual(link.relation_type,"parent")
+    def test_parent_link_rejects_insufficient_age_difference(self):
+        self.world.add_person(Person("parent","Parent",birth_date="2000-01-01"))
+        self.world.add_person(Person("child","Child",birth_date="2010-01-01"))
+        with self.assertRaises(ValueError): self.world.add_family_link("parent","child","parent")
+    def test_partner_and_spouse_links_require_adults(self):
+        self.world.add_person(Person("teen","Teen",birth_date="2010-01-01"))
+        with self.assertRaises(ValueError): self.world.add_family_link("npc-1","teen","partner")
+        self.world.add_family_link("npc-1","npc-2","spouse")
+    def test_guardian_must_be_an_adult(self):
+        self.world.add_person(Person("child","Child",birth_date="2012-01-01"))
+        with self.assertRaises(ValueError): self.world.add_family_link("child","npc-2","guardian")
+    def test_family_structure_supports_chosen_and_adoptive_links(self):
+        self.world.add_person(Person("parent","Parent",birth_date="1980-01-01"))
+        self.world.add_person(Person("child","Child",birth_date="2010-01-01"))
+        self.world.add_family_link("parent","child","adoptive_parent")
+        self.world.add_family_link("npc-1","parent","chosen_family")
+        self.assertEqual(len(self.world.get_family_links("child")),1)
+    def test_family_link_can_be_ended_by_a_participant(self):
+        link=self.world.add_family_link("npc-1","npc-2","sibling")
+        self.assertTrue(self.world.remove_family_link("npc-2",link.link_id))
+        self.assertFalse(self.world.get_family_links("npc-1"))
+        self.assertEqual(len(self.world.get_family_links("npc-1",active_only=False)),1)
+    def test_family_links_survive_snapshot_round_trip(self):
+        link=self.world.add_family_link("npc-1","npc-2","sibling")
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.family_links[link.link_id],link)
+        self.assertEqual(restored.snapshot(),self.world.snapshot())
+    def test_family_link_schema_v18_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=18
+        data.pop("family_links",None); data["counters"].pop("family_link",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.family_links,{})
+    def test_invalid_family_relation_type_is_rejected(self):
+        with self.assertRaises(ValueError): self.world.add_family_link("npc-1","npc-2","roommate")
+    def test_family_link_counter_survives_snapshot_and_stays_unique(self):
+        first=self.world.add_family_link("npc-1","npc-2","sibling")
+        restored=World.from_json(self.world.to_json())
+        second=restored.add_family_link("npc-1","npc-2","chosen_family")
+        self.assertNotEqual(first.link_id,second.link_id)
+        self.assertEqual(second.link_id,"family-link-000002")
 if __name__=="__main__": unittest.main()

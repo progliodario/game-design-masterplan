@@ -1,7 +1,7 @@
 """Engine-independent reference kernel; not a playable game."""
 from __future__ import annotations
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 import json
 import heapq
@@ -38,8 +38,12 @@ class Person:
     carry_capacity_grams:int=20000
     household_id:str|None=None
     current_activity:dict[str,Any]|None=None
+    birth_date:str="2000-01-01"
+    life_stage:str="adult"
     def __post_init__(self):
         if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
+        date.fromisoformat(self.birth_date)
+        if self.life_stage not in ("infant","child","teen","adult","elder"): raise ValueError("invalid life stage")
         for key in NEEDS: self.needs.setdefault(key,0)
         if self.needs["energy"]==0 and self.energy!=100: self.needs["energy"]=100-self.energy
         if any(not 0<=int(v)<=100 for v in self.needs.values()): raise ValueError("needs must be in range 0..100")
@@ -161,6 +165,21 @@ class Household:
             raise ValueError("household requires unique members and an organizer who is a member")
         if not isinstance(self.shared_money_cents,int) or isinstance(self.shared_money_cents,bool) or self.shared_money_cents<0:
             raise ValueError("household shared funds must be non-negative integer cents")
+
+@dataclass
+class FamilyLink:
+    link_id:str
+    source_person_id:str
+    target_person_id:str
+    relation_type:str
+    created_at:str
+    active:bool=True
+    def __post_init__(self):
+        allowed={"parent","guardian","adoptive_parent","step_parent","sibling","partner","spouse","chosen_family","caregiver","dependent","extended_relative"}
+        if not self.link_id.strip() or not self.source_person_id.strip() or not self.target_person_id.strip() or self.source_person_id==self.target_person_id or self.relation_type not in allowed:
+            raise ValueError("invalid family link")
+        datetime.fromisoformat(self.created_at)
+        if not isinstance(self.active,bool): raise ValueError("family link active flag must be boolean")
 
 @dataclass
 class Job:
@@ -383,14 +402,14 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=18
+    SCHEMA_VERSION=19
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.households:dict[str,Household]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.households:dict[str,Household]={}; self.family_links:dict[str,FamilyLink]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
-        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0
+        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0; self._family_link_counter=0
     def _person(self,pid):
         if pid not in self.people: raise ValueError(f"unknown person: {pid}")
         return self.people[pid]
@@ -404,6 +423,10 @@ class World:
         return e
     def add_person(self,p):
         if p.person_id in self.people: raise ValueError(f"duplicate person ID: {p.person_id}")
+        born=date.fromisoformat(p.birth_date); today=self.clock.date()
+        age=today.year-born.year-((today.month,today.day)<(born.month,born.day))
+        if age<0: raise ValueError("person birth date is in the future")
+        p.life_stage=self.life_stage_for_age(age)
         self.people[p.person_id]=p; self.emit("person.created","character_creation",(p.person_id,),{"name":p.name})
     def add_building(self,b):
         if b.building_id in self.buildings: raise ValueError("duplicate building ID")
@@ -1123,6 +1146,56 @@ class World:
         p=self._person(pid)
         if need not in NEEDS: raise ValueError("unknown need")
         self.set_need(pid,need,max(0,p.needs[need]-amount),cause)
+    def age_years(self,person_id):
+        person=self._person(person_id); born=date.fromisoformat(person.birth_date); today=self.clock.date()
+        return today.year-born.year-((today.month,today.day)<(born.month,born.day))
+    @staticmethod
+    def life_stage_for_age(age):
+        if age<0: raise ValueError("age cannot be negative")
+        if age<2: return "infant"
+        if age<13: return "child"
+        if age<18: return "teen"
+        if age<65: return "adult"
+        return "elder"
+    def _update_life_stages(self):
+        for person in sorted(self.people.values(),key=lambda x:x.person_id):
+            age=self.age_years(person.person_id)
+            if age<0: raise ValueError("person birth date is in the future")
+            stage=self.life_stage_for_age(age)
+            if stage!=person.life_stage:
+                old=person.life_stage; person.life_stage=stage
+                self.emit("life_stage.changed","birthday_or_aging",(person.person_id,),{"from":old,"to":stage,"age_years":age})
+    def add_family_link(self,source_person_id,target_person_id,relation_type):
+        source=self._person(source_person_id); target=self._person(target_person_id)
+        if source_person_id==target_person_id: raise ValueError("family link requires two people")
+        allowed={"parent","guardian","adoptive_parent","step_parent","sibling","partner","spouse","chosen_family","caregiver","dependent","extended_relative"}
+        if relation_type not in allowed: raise ValueError("unsupported family relation type")
+        source_age=self.age_years(source_person_id); target_age=self.age_years(target_person_id)
+        if source_age<0 or target_age<0: raise ValueError("birth date cannot be in the future")
+        if relation_type in ("partner","spouse") and (source_age<18 or target_age<18):
+            raise ValueError("partner and spouse links require both people to be adults")
+        if relation_type in ("parent","adoptive_parent","step_parent") and source_age<target_age+16:
+            raise ValueError("parent link requires an age difference of at least 16 years")
+        if relation_type=="guardian" and source_age<18: raise ValueError("guardian must be an adult")
+        self._family_link_counter+=1
+        link=FamilyLink(f"family-link-{self._family_link_counter:06d}",source_person_id,target_person_id,relation_type,self.clock.isoformat())
+        self.family_links[link.link_id]=link
+        self.emit("family.link_created","family_relationship_change",(source_person_id,target_person_id),
+                  {"link_id":link.link_id,"relation_type":relation_type})
+        return link
+    def remove_family_link(self,actor_person_id,link_id):
+        self._person(actor_person_id)
+        if link_id not in self.family_links: raise ValueError("unknown family link")
+        link=self.family_links[link_id]
+        if actor_person_id not in (link.source_person_id,link.target_person_id): raise ValueError("only a participant can end this family link")
+        if not link.active: return False
+        link.active=False
+        self.emit("family.link_ended","family_relationship_change",(link.source_person_id,link.target_person_id),
+                  {"link_id":link_id,"relation_type":link.relation_type})
+        return True
+    def get_family_links(self,person_id,active_only=True):
+        self._person(person_id)
+        return [link for link in self.family_links.values() if person_id in (link.source_person_id,link.target_person_id) and (link.active or not active_only)]
     def relationship_value(self,source_id,target_id,dimension,default=None):
         self._person(source_id); self._person(target_id)
         if source_id==target_id: raise ValueError("self relationships are not supported")
@@ -1498,6 +1571,7 @@ class World:
         if minutes<0: raise ValueError("world time cannot move backwards")
         for _ in range(minutes):
             self.clock+=timedelta(minutes=1)
+            if self.clock.hour==0 and self.clock.minute==0: self._update_life_stages()
             self._tick_appliances()
             self._tick_autonomous_activities()
             if self.clock.minute%15==0: self.plan_autonomous_activities()
@@ -1517,6 +1591,7 @@ class World:
           "containers":{k:asdict(v) for k,v in sorted(self.containers.items())},
           "leases":{k:asdict(v) for k,v in sorted(self.leases.items())},
           "households":{k:asdict(v) for k,v in sorted(self.households.items())},
+          "family_links":{k:asdict(v) for k,v in sorted(self.family_links.items())},
           "utility_accounts":{k:asdict(v) for k,v in sorted(self.utility_accounts.items())},
           "appliances":{k:asdict(v) for k,v in sorted(self.appliances.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
@@ -1531,7 +1606,7 @@ class World:
           "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
-          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter,"service_order":self._service_order_counter,"restock_order":self._restock_order_counter,"lease":self._lease_counter}}
+          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter,"service_order":self._service_order_counter,"restock_order":self._restock_order_counter,"lease":self._lease_counter,"family_link":self._family_link_counter}}
     def to_json(self): return json.dumps(self.snapshot(),ensure_ascii=False,sort_keys=True,indent=2)
     @classmethod
     def from_json(cls,source):
@@ -1561,6 +1636,8 @@ class World:
         if d.get("schema_version")==16:
             d["schema_version"]=17; d.setdefault("households",{})
         if d.get("schema_version")==17: d["schema_version"]=18
+        if d.get("schema_version")==18:
+            d["schema_version"]=19; d.setdefault("family_links",{}); d.setdefault("counters",{}).setdefault("family_link",0)
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -1568,13 +1645,14 @@ class World:
         w.containers={k:StorageContainer(**v) for k,v in d.get("containers",{}).items()}
         w.leases={k:Lease(**v) for k,v in d.get("leases",{}).items()}
         w.households={k:Household(**v) for k,v in d.get("households",{}).items()}
+        w.family_links={k:FamilyLink(**v) for k,v in d.get("family_links",{}).items()}
         w.utility_accounts={k:UtilityAccount(**v) for k,v in d.get("utility_accounts",{}).items()}
         w.appliances={k:Appliance(**v) for k,v in d.get("appliances",{}).items()}
         w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
-        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0); w._lease_counter=d["counters"].get("lease",0)
+        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0); w._lease_counter=d["counters"].get("lease",0); w._family_link_counter=d["counters"].get("family_link",0)
         w._validate_references(); return w
     def _validate_references(self):
         for node_id,node in self.route_nodes.items():
@@ -1582,6 +1660,9 @@ class World:
         for appliance_id,appliance in self.appliances.items():
             if appliance_id!=appliance.appliance_id or appliance.building_id not in self.buildings or appliance.owner_id not in self.people: raise ValueError("invalid appliance reference")
             for utility_type in appliance.utility_usage_milliunits_per_hour: self._utility_account_for(appliance.building_id,utility_type)
+        for link_id,link in self.family_links.items():
+            if link_id!=link.link_id or link.source_person_id not in self.people or link.target_person_id not in self.people: raise ValueError("invalid family link reference")
+            if link.relation_type in ("partner","spouse") and (self.age_years(link.source_person_id)<18 or self.age_years(link.target_person_id)<18): raise ValueError("partner/spouse family link contains a minor")
         for household_id,household in self.households.items():
             if household_id!=household.household_id or household.building_id not in self.buildings or household.organizer_id not in household.member_ids: raise ValueError("invalid household reference")
             for person_id in household.member_ids:
