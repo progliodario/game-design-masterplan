@@ -435,9 +435,11 @@ class TransitPass:
     seller_account:str
     def __post_init__(self):
         supported={"bus","tram","metro","train","ferry"}
-        if not self.pass_id.strip() or not self.owner_id.strip() or not self.seller_account.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.pass_id,self.owner_id,self.seller_account)):
             raise ValueError("transit pass identifiers are required")
-        if not isinstance(self.modes,list) or not self.modes or len(set(self.modes))!=len(self.modes) or any(mode not in supported for mode in self.modes):
+        if (not isinstance(self.modes,list) or not self.modes
+                or any(not isinstance(mode,str) or mode not in supported for mode in self.modes)
+                or len(set(self.modes))!=len(self.modes)):
             raise ValueError("transit pass requires unique supported modes")
         if not isinstance(self.price_cents,int) or isinstance(self.price_cents,bool) or self.price_cents<=0:
             raise ValueError("transit pass price must be positive cents")
@@ -828,9 +830,10 @@ class World:
             raise ValueError("transit pass duration must be positive minutes")
         if not isinstance(modes,(list,tuple,set)):
             raise ValueError("transit pass modes must be a collection")
-        normalized_modes=sorted(set(modes))
-        if not normalized_modes or any(not isinstance(mode,str) or mode not in ("bus","tram","metro","train","ferry") for mode in normalized_modes):
+        supported_modes={"bus","tram","metro","train","ferry"}
+        if not modes or any(not isinstance(mode,str) or mode not in supported_modes for mode in modes):
             raise ValueError("transit pass requires supported public transport modes")
+        normalized_modes=sorted(set(modes))
         if not isinstance(price_cents,int) or isinstance(price_cents,bool) or price_cents<=0:
             raise ValueError("transit pass price must be positive cents")
         self._account_balance(seller_account)
