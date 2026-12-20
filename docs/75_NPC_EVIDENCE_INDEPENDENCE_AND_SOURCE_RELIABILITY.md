@@ -46,8 +46,8 @@ Do not collapse these identities into one source ID:
 - **Observer identity:** the person or system that claims direct observation.
 - **Incident identity:** the real in-world occurrence being described; it may be absent or unresolved.
 - **Transmission identity:** one communication event and its bounded lineage.
-- **Claim identity:** a normalized proposition about an entity, action, place and time interval.
-- **Dependency identity:** a known shared upstream cause or information path.
+- **Claim identity:** a normalized, versioned structured proposition; its canonical fields and assertion-polarity boundary are defined by [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md).
+- **Dependency identity:** a known shared upstream cause or information path; it is not a substitute for an explicit claim or incident link.
 
 Two accounts may have different event IDs and different roots but still share an observer or incident. Two observers may independently observe the same incident; that can be independent observation while remaining evidence about one common incident. Independence must therefore be evaluated relative to a claim and a dependence dimension, not as one global Boolean. The current reference kernel has no separate stable incident identity: a shared source event ID identifies the same event instance only. It must not be silently promoted to an incident ID or used to merge distinct event records.
 
