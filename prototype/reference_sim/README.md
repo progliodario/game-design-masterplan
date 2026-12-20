@@ -14,14 +14,14 @@ Engine-independent Python reference prototype for validating core simulation rul
 - Contextual object interactions, persistent storage containers with public/private/restricted access, ownership and granted permissions, adult-only revocable consent requests for non-explicit affection, and abstract trespass detection with witness/security response and fines.
 - JSON snapshot round-trip with schema and reference validation.
 - Atomic file-based manual save slots, SHA-256 integrity checks, previous-generation backup recovery and rotating autosaves.
-- Route graph with mode-aware shortest-time pathfinding, player travel, persistent NPC journeys, temporary/permanent road closures with timed reopening, owned/shared motor vehicles, driver permissions, fuel consumption and refueling.
+- Route graph with mode-aware shortest-time pathfinding, player travel, persistent NPC journeys, temporary/permanent road closures with timed reopening, owned/shared motor vehicles, driver permissions, fuel consumption, refueling, odometers, condition wear and paid repairs.
 - Regional weather states (temperature, rain/snow, wind and visibility) that alter travel times by transport mode.
 - Scheduled regional weather transitions applied on the simulation clock and persisted across saves.
 - Deterministic sample district scenario.
 
 ## Test status
 
-**269 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50558141093).
+**275 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50558294808).
 
 ## Run tests
 ```bash

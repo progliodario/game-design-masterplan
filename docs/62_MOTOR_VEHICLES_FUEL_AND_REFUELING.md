@@ -31,3 +31,8 @@ Only fuel-powered motor vehicles are implemented. Electric vehicles, vehicle dam
 - Vehicle state survives save/load.
 - Weather affects drive time without changing distance-based fuel use.
 - The demo includes a car that can travel from a residence to the market.
+
+
+## Wear and maintenance
+
+Vehicle odometers now accumulate driven distance. Condition wear is accumulated across trips, with one condition point lost per 100 km in this prototype tuning model. Authorized owners/drivers can purchase condition restoration from a provider account; the repair payment uses the shared transaction ledger and condition cannot exceed 100. Odometer and fractional wear remainder persist in schema v24.
