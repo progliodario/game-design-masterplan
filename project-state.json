@@ -44,14 +44,14 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 216,
-      "run_id": 50573780191,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191",
-      "evidence_commit": "373d13e4afc10e19d3b7c97b304679536fdc1339",
+      "run_number": 227,
+      "run_id": 50574286574,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50574286574",
+      "evidence_commit": "638eb71b2bfb4d709f148b2d9bc4894136948474",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)"
     },
-    "note": "The current suite inventory is 380 tests (327 kernel, 31 save-store, 22 scenario). The last fully verified baseline remains run #216 on 373d13e4afc10e19d3b7c97b304679536fdc1339 with 378 tests; two new orphan-temp cleanup regressions are present in the current source and await exact-SHA CI. Cleanup is restricted to exact SaveStore temp patterns while holding the shared advisory lock, preserves unrelated names and symlinks, and is not qualified for network filesystems or external writers bypassing the lock. CodeQL run #25 completed on the previous verified commit; alert triage was not independently reviewed. This is software fault injection, not physical power-loss qualification.",
+    "note": "Verified: CI run #227 passed all 10 jobs on 638eb71b2bfb4d709f148b2d9bc4894136948474. Current suite: 380 tests (327 kernel, 31 save-store, 22 scenario); Ubuntu 380/380, Windows 379 passed plus one intentional case-filesystem skip. The two orphan-temp cleanup regressions are included. CodeQL run #36 completed successfully on the same commit for Python and GitHub Actions; alert triage was not independently reviewed. Cleanup uses exact SaveStore temp patterns under the shared advisory lock; network filesystems and external writers bypassing the lock are not qualified. This is software fault injection, not physical power-loss qualification.",
     "tested_python_versions": [
       "3.11",
       "3.12",
@@ -145,10 +145,10 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 207,
-        "run_id": 50572176539,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50572176539",
-        "evidence_commit": "acdabcd28bf34e3af9b0f962eaa82bb1a9396198",
+        "run_number": 227,
+        "run_id": 50574286574,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50574286574",
+        "evidence_commit": "638eb71b2bfb4d709f148b2d9bc4894136948474",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)"
       }
@@ -176,10 +176,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 16,
-        "run_id": 50572176501,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50572176501",
-        "evidence_commit": "acdabcd28bf34e3af9b0f962eaa82bb1a9396198",
+        "run_number": 36,
+        "run_id": 50574286546,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50574286546",
+        "evidence_commit": "638eb71b2bfb4d709f148b2d9bc4894136948474",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
