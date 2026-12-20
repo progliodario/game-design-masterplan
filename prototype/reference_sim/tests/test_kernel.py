@@ -761,11 +761,32 @@ class KernelTests(unittest.TestCase):
         order=next(iter(self.world.restock_orders.values()))
         self.assertEqual(order.status,"in_transit")
         self.assertEqual(order.quantity,5)
+        for invalid_quantity in (True,1.5,0,-1,None,"5"):
+            with self.subTest(quantity=invalid_quantity):
+                with self.assertRaises(ValueError):
+                    RestockOrder("bad-order","market-1","product-bread",invalid_quantity,100,"treasury",
+                                 "2026-01-01T00:00:00+00:00","2026-01-01T00:30:00+00:00")
+        for invalid_cost in (True,1.5,0,-1,None):
+            with self.subTest(unit_cost=invalid_cost):
+                with self.assertRaises(ValueError):
+                    RestockOrder("bad-cost","market-1","product-bread",1,invalid_cost,"treasury",
+                                 "2026-01-01T00:00:00+00:00","2026-01-01T00:30:00+00:00")
+        for invalid_timestamp in ("not-a-date",None,"2026-01-01T00:00:00"):
+            with self.subTest(timestamp=invalid_timestamp):
+                with self.assertRaises(ValueError):
+                    RestockOrder("bad-time","market-1","product-bread",1,100,"treasury",
+                                 invalid_timestamp,"2026-01-01T00:30:00+00:00")
     def test_auto_restock_delivery_occurs_at_exact_simulated_time(self):
         business=self._market_business(stock=5,cash=10000)
         self.world.set_reorder_policy("market-1","product-bread",3,8,100,30)
         self.world.sell_product("market-1","npc-2","product-bread",2)
         self.world.advance(29); self.assertEqual(business.inventory["product-bread"],3)
+        order=next(iter(self.world.restock_orders.values()))
+        order.quantity=True
+        with self.assertRaises(ValueError):
+            self.world._process_restock_deliveries()
+        self.assertEqual(business.inventory["product-bread"],3)
+        order.quantity=5
         self.world.advance(1); self.assertEqual(business.inventory["product-bread"],8)
         self.assertEqual(next(iter(self.world.restock_orders.values())).status,"delivered")
     def test_auto_restock_does_not_duplicate_in_transit_orders(self):
@@ -1040,6 +1061,23 @@ class KernelTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.world.create_lease("lease-home","npc-2","npc-1",10000,500)
         self.assertIsNone(self.world.people["npc-2"].home_id)
         self.assertEqual(self.world.people["npc-1"].money_cents,2500)
+        for invalid_value in (True,1.5,-1,None,"100"):
+            with self.subTest(rent=invalid_value):
+                with self.assertRaises(ValueError):
+                    Lease("bad-lease","home","tenant","landlord",invalid_value,0,"2026-01-01","2026-01")
+        for invalid_month in ("2026-13","2026-1","2026-00","nonsense"):
+            with self.subTest(month=invalid_month):
+                with self.assertRaises(ValueError):
+                    Lease("bad-month","home","tenant","landlord",100,0,"2026-01-01",invalid_month)
+        for invalid_date in ("2026-02-30","2026-1-01",None):
+            with self.subTest(start_date=invalid_date):
+                with self.assertRaises(ValueError):
+                    Lease("bad-date","home","tenant","landlord",100,0,invalid_date,"2026-01")
+        lease=self._lease_fixture()
+        lease.monthly_rent_cents=True
+        with self.assertRaises(ValueError):
+            self.world.settle_monthly_rent()
+        self.assertEqual(lease.last_settled_month,"2026-01")
 
     def test_rent_is_not_charged_again_in_lease_start_month(self):
         lease=self._lease_fixture()
