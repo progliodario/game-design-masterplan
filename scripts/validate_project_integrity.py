@@ -228,6 +228,8 @@ def main() -> None:
         "Ubuntu and Windows matrix": "os: [ubuntu-latest, windows-latest]",
         "supported Python compatibility matrix": 'python-version: ["3.10", "3.11", "3.12", "3.13"]',
         "checkout credential hardening": "persist-credentials: false",
+        "Node 24 compatible checkout action": "uses: actions/checkout@v7",
+        "Node 24 compatible Python setup action": "uses: actions/setup-python@v7",
         "full Python syntax compilation": "python -m compileall -q scripts prototype/reference_sim/src prototype/reference_sim/tests prototype/reference_sim/run_demo.py",
         "repository integrity validation": "python scripts/validate_project_integrity.py",
         "complete reference test suite": "python -m unittest discover -s tests -v",
@@ -259,6 +261,7 @@ def main() -> None:
         "github/codeql-action/analyze@v4",
         "build-mode: none",
         "persist-credentials: false",
+        "uses: actions/checkout@v7",
         "github.event.pull_request.head.repo.full_name == github.repository",
     )
     if any(fragment not in codeql_workflow for fragment in required_codeql_fragments):
@@ -269,7 +272,8 @@ def main() -> None:
         f"{len(numbered_docs)} numbered documents indexed; "
         f"{total} tests ({counts['kernel']} kernel, {counts['save-store']} save-store, "
         f"{counts['scenario']} scenario); {local_links_checked} local Markdown links verified; "
-        "benchmark manifest/schema and CSV headers consistent; Linux/Windows summaries in sync."
+        "benchmark manifest/schema and CSV headers consistent; Linux/Windows summaries in sync; "
+        "CI matrix and CodeQL workflow contracts verified."
     )
 
 
