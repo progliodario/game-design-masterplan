@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from lifesim import World, SaveStore, SaveIntegrityError
+from lifesim import World, SaveStore, SaveIntegrityError, Person, RouteNode, TransitLine
 
 
 def make_world():
@@ -26,6 +26,28 @@ class SaveStoreTests(unittest.TestCase):
         self.assertEqual(restored.snapshot(), world.snapshot())
         self.assertEqual(result["generation"], 1)
         self.assertEqual(self.store.last_recovery, "primary")
+
+    def test_transit_pass_survives_atomic_file_save_and_load(self):
+        world = make_world()
+        person = Person("npc-1", "Ada", money_cents=1000)
+        person.location_id = "stop-a"
+        world.add_person(person)
+        world.add_route_node(RouteNode("stop-a", "Stop A"))
+        world.add_route_node(RouteNode("stop-b", "Stop B"))
+        world.add_transit_line(TransitLine(
+            "line-1", "City Bus", "bus", ["stop-a", "stop-b"], [5],
+            15, 8 * 60, 9 * 60, [3], 200, "treasury"
+        ))
+        world.buy_transit_pass("npc-1", "saved-bus-pass", 60, ["bus"], 300, "treasury")
+
+        self.store.save_slot("transit-pass", world)
+        restored = self.store.load_slot("transit-pass")
+
+        self.assertEqual(restored.transit_passes["saved-bus-pass"],
+                         world.transit_passes["saved-bus-pass"])
+        plan = restored.plan_transit_journey("npc-1", "stop-b")
+        self.assertEqual(plan["fare_cents"], 0)
+        self.assertEqual(plan["pass_ids"], ["saved-bus-pass"])
 
     def test_overwrite_increments_generation_and_creates_backup(self):
         world = make_world()
