@@ -93,7 +93,7 @@ def main() -> None:
         fail("project state must declare the main-only branch policy")
     if "CONTINUATION.md" not in readme or "AGENTS.md" not in readme or "project-state.json" not in readme:
         fail("README must link the complete project continuation entry point")
-    if "chat history" not in continuation.lower() or "direttamente su main" not in continuation.lower():
+    if ("chat history" not in continuation.lower() and "conversazioni precedenti" not in continuation.lower()) or "direttamente su main" not in continuation.lower():
         fail("CONTINUATION.md must explain repository-only handoff and direct-main workflow")
     if "Do not rely on chat history" not in agent_instructions:
         fail("AGENTS.md must state that the repository is the durable project memory")
