@@ -28,3 +28,8 @@ The simulation may know that a target is restricted while the player character d
 - unsupported verbs fail without state mutation;
 - target state and permissions survive save/load;
 - denied attempts generate traceable events.
+
+
+## Detected unauthorized access
+
+The reference kernel adds an optional `attempt_access` path on top of ordinary access permissions. If a private/restricted interaction is denied, the system computes a deterministic detection score from the interactable's security level and nearby witnesses. A detected attempt creates a persistent trespass/unauthorized-entry incident with an abstract fine. The person can pay the fine through the shared transaction ledger. This is a game-system model, not real-world guidance.

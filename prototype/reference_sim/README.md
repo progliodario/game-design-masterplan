@@ -11,7 +11,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 - Business service catalogues, prepaid bookings, FIFO queue dispatch, business/worker capacity limits, qualified worker assignment, material consumption, timed delivery, cancellation refunds and persistent service orders.
 - Skill-gated hiring and structured work-task lifecycle (offer, acceptance, preparation, active work, pause/resume, submission, approval, failure/cancellation, exactly-once payment and skill growth).
 - Directed relationship dimensions, context-aware social interactions (greeting, conversation, compliments, help, arguments, apologies, favors and invitations) and causal event history.
-- Contextual object interactions, persistent storage containers with public/private/restricted access, ownership and granted permissions, and adult-only revocable consent requests for non-explicit affection.
+- Contextual object interactions, persistent storage containers with public/private/restricted access, ownership and granted permissions, adult-only revocable consent requests for non-explicit affection, and abstract trespass detection with witness/security response and fines.
 - JSON snapshot round-trip with schema and reference validation.
 - Atomic file-based manual save slots, SHA-256 integrity checks, previous-generation backup recovery and rotating autosaves.
 - Route graph with mode-aware shortest-time pathfinding, player travel and persistent NPC journeys with arrival deadlines.
@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**233 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50557341560).
+**245 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50557615166).
 
 ## Run tests
 ```bash
@@ -40,6 +40,6 @@ PYTHONPATH=src python run_demo.py
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Jobs not linked to a business still use synthetic employer accounts with a large test balance. Business-linked payroll uses actual business cash.
 - Automatic eviction/legal procedures, property purchase/mortgages, lease negotiation, shared co-tenancy, appliance-driven utility consumption, physical utility networks, deposits held in escrow, taxes and landlord maintenance obligations are not implemented yet.
-- Autonomous activity selection is a first deterministic priority planner, not a full long-horizon NPC AI. No UI, rendering, networking, engine integration or packaged game.
+- Trespass detection is a deterministic prototype rule, not a full police/court system. Autonomous activity selection is a first priority planner, not a full long-horizon NPC AI. No UI, rendering, networking, engine integration or packaged game.
 
 This prototype validates data rules and exposes design gaps. It must not be mistaken for a playable vertical slice.

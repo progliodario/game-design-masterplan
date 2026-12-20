@@ -78,6 +78,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 58. [Social interactions and relationship changes](docs/58_SOCIAL_INTERACTIONS_AND_RELATIONSHIP_CHANGES.md)
 59. [Age, life stages and family links](docs/59_AGE_LIFE_STAGES_AND_FAMILY_LINKS.md)
 60. [Adult consent and intimate interaction boundaries](docs/60_ADULT_CONSENT_AND_INTIMATE_INTERACTIONS.md)
+61. [Trespass detection and legal incidents](docs/61_TRESPASS_DETECTION_AND_LEGAL_INCIDENTS.md)
 
 ## Status vocabulary
 
@@ -108,7 +109,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-The reference prototype now validates a data-level district with residents, homes, daily schedules, needs, asymmetric relationships, access-controlled interactions, persistent storage containers, personal inventory and carrying capacity, flexible households and shared finances, business commerce and automatic replenishment, prepaid services and FIFO dispatch, residential leases, deposits, monthly rent, metered utility bills and appliance-driven consumption, regional weather and scheduled transitions, NPC commutes and JSON snapshot round-trips, atomic manual save slots, checksum verification, backup recovery, rotating autosaves and need-driven NPC activities, context-aware social interactions, asymmetric relationship changes, age progression, life stages, flexible family links and revocable adult-only consent requests. **233 automated tests passed** in GitHub Actions, including the demo district's cross-system economy, housing, storage and utility workflows, plus age/family and adult-consent validation ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50557341560)). This is not a packaged game and does not establish Windows/Android performance.
+The reference prototype now validates a data-level district with residents, homes, daily schedules, needs, asymmetric relationships, access-controlled interactions, persistent storage containers, personal inventory and carrying capacity, flexible households and shared finances, business commerce and automatic replenishment, prepaid services and FIFO dispatch, residential leases, deposits, monthly rent, metered utility bills and appliance-driven consumption, regional weather and scheduled transitions, NPC commutes and JSON snapshot round-trips, atomic manual save slots, checksum verification, backup recovery, rotating autosaves and need-driven NPC activities, context-aware social interactions, asymmetric relationship changes, age progression, life stages, flexible family links and revocable adult-only consent requests, abstract trespass detection, witness/security response and legal fines. **245 automated tests passed** in GitHub Actions, including the demo district's cross-system economy, housing, storage and utility workflows, plus age/family and adult-consent validation ([latest CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50557615166)). This is not a packaged game and does not establish Windows/Android performance.
 
 ## First implementation milestone
 
