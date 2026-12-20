@@ -2,7 +2,7 @@ import json
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, Vehicle, TransitLine, TransitPass, SimulationBridge
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, ServiceOrder, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, Vehicle, TransitLine, TransitPass, SimulationBridge
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
