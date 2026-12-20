@@ -320,7 +320,3 @@ Service orders now validate creation timestamps and enforce lifecycle-dependent 
 
 Job records now validate active-worker collection type, unique non-empty person IDs and existing job fields. Registration rejects unknown workers; hiring and work-task creation revalidate mutable jobs and employer references, and work-task lookup validates its referenced job before progress/payment. Existing tests include malformed worker collections and mutation-after-registration regressions; no new test function or save-schema change.
 
-
-## Strict job and worker-registration validation
-
-Job records now validate active-worker collection type and unique non-empty person IDs. Registration, hiring and work-task paths already revalidate mutable job records and employer references; regression cases now cover malformed worker collections and mutation-after-registration. Existing test methods are extended; no new test function or save-schema change.
