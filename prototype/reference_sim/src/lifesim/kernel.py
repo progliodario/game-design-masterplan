@@ -370,11 +370,19 @@ class Service:
     minimum_skill:int=0
     materials:dict[str,int]=field(default_factory=dict)
     def __post_init__(self):
-        if not self.service_id.strip() or not self.name.strip() or not self.category.strip() or self.duration_minutes<=0:
+        if (not isinstance(self.service_id,str) or not self.service_id.strip()
+                or not isinstance(self.name,str) or not self.name.strip()
+                or not isinstance(self.category,str) or not self.category.strip()
+                or not isinstance(self.duration_minutes,int) or isinstance(self.duration_minutes,bool) or self.duration_minutes<=0):
             raise ValueError("invalid service definition")
-        if not 0<=self.minimum_skill<=100: raise ValueError("invalid service skill threshold")
-        if any(not isinstance(q,int) or isinstance(q,bool) or q<=0 for q in self.materials.values()):
-            raise ValueError("service material quantities must be positive integers")
+        if self.required_skill is not None and (not isinstance(self.required_skill,str) or not self.required_skill.strip()):
+            raise ValueError("invalid service required skill")
+        if not isinstance(self.minimum_skill,int) or isinstance(self.minimum_skill,bool) or not 0<=self.minimum_skill<=100:
+            raise ValueError("invalid service skill threshold")
+        if not isinstance(self.materials,dict):
+            raise ValueError("service materials must be a mapping")
+        if any(not isinstance(material,str) or not material.strip() or not isinstance(q,int) or isinstance(q,bool) or q<=0 for material,q in self.materials.items()):
+            raise ValueError("service material quantities must be positive integers with non-empty product IDs")
 
 @dataclass
 class ServiceOrder:
@@ -390,11 +398,16 @@ class ServiceOrder:
     payment_transaction_id:str|None=None
     refund_transaction_id:str|None=None
     def __post_init__(self):
-        if not self.order_id.strip() or not self.service_id.strip() or not self.business_id.strip() or not self.customer_id.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.order_id,self.service_id,self.business_id,self.customer_id)):
             raise ValueError("service order identifiers are required")
-        if self.price_cents<=0 or self.elapsed_minutes<0: raise ValueError("invalid service order amount or progress")
-        if self.status not in ("queued","in_progress","completed","cancelled"):
+        if (not isinstance(self.price_cents,int) or isinstance(self.price_cents,bool) or self.price_cents<=0
+                or not isinstance(self.elapsed_minutes,int) or isinstance(self.elapsed_minutes,bool) or self.elapsed_minutes<0):
+            raise ValueError("invalid service order amount or progress")
+        if not isinstance(self.status,str) or self.status not in ("queued","in_progress","completed","cancelled"):
             raise ValueError("invalid service order status")
+        for field_name,value in (("assigned worker",self.assigned_worker_id),("payment transaction",self.payment_transaction_id),("refund transaction",self.refund_transaction_id)):
+            if value is not None and (not isinstance(value,str) or not value.strip()):
+                raise ValueError(f"invalid service order {field_name} ID")
 
 @dataclass
 class Interactable:
