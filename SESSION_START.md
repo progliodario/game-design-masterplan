@@ -14,7 +14,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **469** (416 kernel, 31 SaveStore, 22 scenari).
+- Inventario suite attuale: **470** (417 kernel, 31 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **469 test** sul commit `77f9781e4ca61982897b3f8209574f9b3fa0eb79`.
 - Ubuntu: 469 superati; Windows: 468 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -54,6 +54,7 @@
 - Sender-authored NPC retelling variants with detached original source evidence, ordered reporter/source-event history, bounded relay inheritance and atomic validation
 - Bounded multi-recipient NPC memory fan-out with full recipient preflight, separate idempotent delivery events, shared root lineage and convergent branch provenance
 - Causal source-root reconciliation in NPC memory read DTOs: recursively resolves communication, observation, inference and contestation evidence; deduplicates convergent branches; keeps hypothesis and counter-evidence roots separate
+- Iterative, request-local memoized NPC evidence source-root traversal, with deep-chain regression coverage and unchanged persistence schema
 
 ## Ancora incompleto
 

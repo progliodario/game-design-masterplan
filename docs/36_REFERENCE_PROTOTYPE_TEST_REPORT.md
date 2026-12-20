@@ -154,3 +154,8 @@ Four additional regressions verify detached preservation of the original source 
 ## Bounded multi-recipient NPC memory propagation
 
 Two regressions extend the reference suite for the new `share_memory_many` operation. The fan-out test checks the full eight-recipient limit, per-recipient memory readback, copied sender-authored retelling history, idempotent retry and later convergence of two branches while preserving their shared root and distinct immediate lineage. The rejection test verifies that remote, duplicate, self, undersized and oversized recipient sets cannot produce a partial delivery. The current suite inventory is 465 tests (412 kernel/bridge, 31 SaveStore, 22 scenarios). CI #336 on `884a73a34c1d960f8156272940959aba603c3157` exposed a stale report count before the full suite ran; the count is corrected here and awaits exact-SHA CI verification.
+
+
+## Iterative and memoized NPC evidence-graph traversal
+
+One regression extends the reference suite with a 1,100-edge inference chain, beyond the normal Python recursion limit. The memory read model must resolve the two original roots in their original order without `RecursionError`. The implementation uses iterative depth-first traversal and a per-read memo table, preserving fail-closed cycle and malformed-reference handling. The test inventory is now 470 tests: 417 kernel/bridge, 31 SaveStore and 22 scenarios. No persistence or snapshot schema changes.

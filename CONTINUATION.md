@@ -214,3 +214,10 @@ A cross-document audit of documents 19, 28, 29, 75 and 76 against the current ke
 Document 75 §6 now states this distinction in its shared-occurrence example. Document 76 §4 already prohibits inferring incident identity from shared causal roots, participants, location, timestamps or event kinds; validation-matrix section 23 already says the same-source-event observation case must not infer a general incident ID. This is a documentation precision correction only; no runtime behavior or tests changed.
 
 The exact preceding checkpoint `29c4d2ac83be1b4eda52d5458c0f28322a21d7cd` passed CI #399 (10/10) and CodeQL #208 (Python and Actions both successful). The follow-up documentation commit `3c7612f5066909cc6604048628dc20dac60f964a` is the current HEAD; its CI #400 and CodeQL #209 are pending/in progress and must be checked against this exact SHA. No local tests were run. No project-state or generated SESSION_START edit is needed because no implementation status or priority changed.
+
+
+## Iterative NPC evidence graph hardening
+
+A code-level audit found that recursive source-root resolution could raise `RecursionError` on a valid inference/contestation chain deeper than Python's call-stack limit. The resolver is now iterative depth-first traversal with a request-local memo table. Root order, deduplication, explicit contestation sides and fail-closed cycle/dangling/malformed checks are preserved; no cross-request cache, persisted field, event format or snapshot schema is added.
+
+A regression constructs a 1,100-edge inference chain and requires the original two roots in order. The suite inventory is 470 tests (417 kernel/bridge, 31 SaveStore, 22 scenarios). The implementation and regression are committed; exact-HEAD CI and CodeQL verification are pending. No local tests were run. The next check is the full 10-job CPython 3.11–3.15 × Ubuntu/Windows matrix plus Python/Actions CodeQL on the final SHA.

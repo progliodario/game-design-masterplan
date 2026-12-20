@@ -27,7 +27,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 12,
-      "status": "Reference façade v1.13 exposes ten validated commands and detached person/nearby/activity-plan/memory read models; memory records include recursively resolved causal source roots, with separate hypothesis/counter-evidence roots for contestation; production engine adapter remains incomplete",
+      "status": "Reference façade v1.13 exposes ten validated commands and detached person/nearby/activity-plan/memory read models; memory records include recursively resolved causal source roots, with separate hypothesis/counter-evidence roots for contestation; production engine adapter remains incomplete; source-root projection uses iterative depth-first traversal with request-local memoization for deep evidence graphs",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -52,9 +52,9 @@
     }
   },
   "verified_reference_tests": {
-    "total": 469,
+    "total": 470,
     "modules": {
-      "kernel": 416,
+      "kernel": 417,
       "save-store": 31,
       "scenario": 22
     },
@@ -110,7 +110,8 @@
     "Bounded NPC social-retelling lineage with stable root event identity, ordered transmission history and an eight-hop cap",
     "Sender-authored NPC retelling variants with detached original source evidence, ordered reporter/source-event history, bounded relay inheritance and atomic validation",
     "Bounded multi-recipient NPC memory fan-out with full recipient preflight, separate idempotent delivery events, shared root lineage and convergent branch provenance",
-    "Causal source-root reconciliation in NPC memory read DTOs: recursively resolves communication, observation, inference and contestation evidence; deduplicates convergent branches; keeps hypothesis and counter-evidence roots separate"
+    "Causal source-root reconciliation in NPC memory read DTOs: recursively resolves communication, observation, inference and contestation evidence; deduplicates convergent branches; keeps hypothesis and counter-evidence roots separate",
+    "Iterative, request-local memoized NPC evidence source-root traversal, with deep-chain regression coverage and unchanged persistence schema"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",

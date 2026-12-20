@@ -360,3 +360,18 @@ The normative prerequisite is [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_L
 | Dependency read model is queried repeatedly | Return deterministic, bounded, detached and non-mutating results | Projection determinism/detachment tests |
 
 The normative design contract is [document 75](75_NPC_EVIDENCE_INDEPENDENCE_AND_SOURCE_RELIABILITY.md). These are future implementation acceptance criteria, not claims that the classifier or reliability model already exists. No numeric confidence, automatic adjudication, NPC behavioural effect or save-schema migration is authorized by the current design.
+
+
+## 25. NPC evidence graph traversal depth and convergence
+
+| Scenario | Expected result |
+|---|---|
+| A valid inference chain exceeds Python's normal recursion limit | Resolve without `RecursionError`; preserve ordered root IDs |
+| Multiple memory records converge on the same evidence subgraph in one read | Reuse request-local memoized roots; return the same detached values |
+| A source graph contains a back-edge/cycle | Reject with the existing fail-closed cycle error |
+| A source ID is missing or malformed | Reject with the existing fail-closed validation error |
+| Contestation references hypothesis and counter-evidence | Preserve separate ordered root lists and their existing combined projection |
+| A subsequent read occurs after new evidence is appended | Recompute from the current event log; no cross-request cache or stale result |
+| Existing save is loaded | No schema migration or persisted cache is required |
+
+The traversal is iterative and memoized only within one read request. This section validates implementation robustness, not independence, confidence or truth.
