@@ -2885,6 +2885,25 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertEqual(record["epistemic_status"],"contested")
         self.assertEqual(record["resolution_status"],"unresolved")
 
+    def test_memory_read_model_resolves_deep_inference_chain_without_recursion(self):
+        first=self.world.emit("world.notice","fixture",(),{"notice":"first root"})
+        second=self.world.emit("world.notice","fixture",(),{"notice":"second root"})
+        previous=self.world.emit(
+            "npc.memory_inferred","fixture",(),
+            {"source_event_ids":[first.event_id,second.event_id]},
+        )
+        for _ in range(1100):
+            previous=self.world.emit(
+                "npc.memory_inferred","fixture",(),
+                {"source_event_ids":[previous.event_id,second.event_id]},
+            )
+        self.world.people["npc-1"].memories.append(previous.event_id)
+
+        record=next(item for item in self.bridge.read_memories("npc-1")["records"]
+                    if item["event_id"]==previous.event_id)
+        self.assertEqual(record["source_root_event_ids"],[first.event_id,second.event_id])
+        self.assertEqual(record["distinct_source_root_count"],2)
+
     def test_memory_read_model_rejects_cyclic_source_lineage(self):
         self.world.people["npc-1"].location_id="plaza"
         self.world.add_person(Person("npc-3","Second reader",location_id="plaza"))
