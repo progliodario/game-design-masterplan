@@ -562,6 +562,23 @@ SaveStore(sys.argv[1]).list_slots()
         self.assertTrue(journal.exists())
         self.assertTrue(stage.is_dir())
 
+    def test_autosave_rotation_recovers_legacy_version_one_journal(self):
+        journal, stage = self.store._autosave_rotation_paths()
+        stage.mkdir()
+        (stage / "autosave-1.json").write_bytes(b"legacy-original-generation")
+        journal.write_text(
+            json.dumps({"version": 1, "files": ["autosave-1.json"]}),
+            encoding="utf-8",
+        )
+        target = Path(self.temp.name, "autosave-1.json")
+        target.write_bytes(b"partially-rotated-generation")
+
+        self.store.list_slots()
+
+        self.assertEqual(target.read_bytes(), b"legacy-original-generation")
+        self.assertFalse(journal.exists())
+        self.assertFalse(stage.exists())
+
     def test_autosave_rotation_rejects_modified_staged_copy_before_mutating_slots(self):
         journal, stage = self.store._autosave_rotation_paths()
         stage.mkdir()
