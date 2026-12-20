@@ -126,6 +126,11 @@ class Building:
                 or not isinstance(self.capacity,int) or isinstance(self.capacity,bool) or self.capacity<1
                 or not isinstance(self.condition,int) or isinstance(self.condition,bool) or not 0<=self.condition<=100):
             raise ValueError("invalid building")
+        if (not isinstance(self.occupants,list)
+                or any(not isinstance(pid,str) or not pid.strip() for pid in self.occupants)
+                or len(set(self.occupants))!=len(self.occupants)
+                or len(self.occupants)>self.capacity):
+            raise ValueError("building occupants must be unique person IDs within capacity")
 
 @dataclass
 class StorageContainer:
@@ -527,10 +532,16 @@ class Vehicle:
     odometer_m:int=0
     wear_remainder_m:int=0
     def __post_init__(self):
-        if not self.vehicle_id.strip() or not self.name.strip() or not self.owner_account.strip() or not self.location_id.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.vehicle_id,self.name,self.owner_account,self.location_id)):
             raise ValueError("vehicle identifiers are required")
-        if self.vehicle_type not in ("car","motorcycle","van","truck"): raise ValueError("unsupported motor vehicle type")
-        if self.fuel_type not in ("petrol","diesel"): raise ValueError("unsupported fuel type")
+        if not isinstance(self.vehicle_type,str) or self.vehicle_type not in ("car","motorcycle","van","truck"):
+            raise ValueError("unsupported motor vehicle type")
+        if not isinstance(self.fuel_type,str) or self.fuel_type not in ("petrol","diesel"):
+            raise ValueError("unsupported fuel type")
+        if (not isinstance(self.permitted_driver_ids,list)
+                or any(not isinstance(pid,str) or not pid.strip() for pid in self.permitted_driver_ids)
+                or len(set(self.permitted_driver_ids))!=len(self.permitted_driver_ids)):
+            raise ValueError("permitted vehicle drivers must be unique person IDs")
         if not isinstance(self.fuel_capacity_ml,int) or isinstance(self.fuel_capacity_ml,bool) or self.fuel_capacity_ml<=0:
             raise ValueError("vehicle fuel capacity must be positive")
         if not isinstance(self.fuel_ml,int) or isinstance(self.fuel_ml,bool) or not 0<=self.fuel_ml<=self.fuel_capacity_ml:
@@ -1041,12 +1052,16 @@ class World:
         p.life_stage=self.life_stage_for_age(age)
         self.people[p.person_id]=p; self.emit("person.created","character_creation",(p.person_id,),{"name":p.name})
     def add_building(self,b):
+        if not isinstance(b,Building): raise ValueError("invalid building")
+        b.__post_init__()
         if b.building_id in self.buildings: raise ValueError("duplicate building ID")
+        if any(pid not in self.people for pid in b.occupants): raise ValueError("building occupants reference unknown people")
         self.buildings[b.building_id]=b; self.emit("building.created","world_initialization",(),{"building_id":b.building_id})
     def assign_home(self,pid,bid):
         p=self._person(pid)
         if bid not in self.buildings: raise ValueError("unknown building")
         b=self.buildings[bid]
+        b.__post_init__()
         if p.home_id==bid: return
         if len(b.occupants)>=b.capacity: raise ValueError("no residential capacity")
         if p.home_id and pid in self.buildings[p.home_id].occupants: self.buildings[p.home_id].occupants.remove(pid)
@@ -1061,7 +1076,9 @@ class World:
         self.interactables[target.target_id]=target
         self.emit("world.interactable_added","world_initialization",(),{"target_id":target.target_id})
     def add_vehicle(self,vehicle):
-        if not isinstance(vehicle,Vehicle) or vehicle.vehicle_id in self.vehicles: raise ValueError("invalid or duplicate vehicle")
+        if not isinstance(vehicle,Vehicle): raise ValueError("invalid or duplicate vehicle")
+        vehicle.__post_init__()
+        if vehicle.vehicle_id in self.vehicles: raise ValueError("invalid or duplicate vehicle")
         if vehicle.location_id not in self.route_nodes: raise ValueError("vehicle requires a valid route location")
         self._account_balance(vehicle.owner_account)
         if any(pid not in self.people for pid in vehicle.permitted_driver_ids): raise ValueError("unknown permitted vehicle driver")
@@ -1079,6 +1096,7 @@ class World:
         person=self._person(person_id)
         if vehicle_id not in self.vehicles: raise ValueError("unknown vehicle")
         vehicle=self.vehicles[vehicle_id]
+        vehicle.__post_init__()
         if not self._can_drive_vehicle(person_id,vehicle): raise ValueError("person is not authorized to drive this vehicle")
         if vehicle.condition<=0: raise ValueError("vehicle is not operational")
         if person.location_id is None or person.location_id!=vehicle.location_id: raise ValueError("person must be at the vehicle location")
@@ -1104,6 +1122,7 @@ class World:
         self._person(person_id)
         if vehicle_id not in self.vehicles: raise ValueError("unknown vehicle")
         vehicle=self.vehicles[vehicle_id]
+        vehicle.__post_init__()
         if not self._can_drive_vehicle(person_id,vehicle): raise ValueError("person is not authorized to refuel this vehicle")
         if not isinstance(fuel_ml,int) or isinstance(fuel_ml,bool) or fuel_ml<=0 or vehicle.fuel_ml+fuel_ml>vehicle.fuel_capacity_ml:
             raise ValueError("refuel amount exceeds tank capacity or is invalid")
@@ -1118,6 +1137,7 @@ class World:
         self._person(person_id)
         if vehicle_id not in self.vehicles: raise ValueError("unknown vehicle")
         vehicle=self.vehicles[vehicle_id]
+        vehicle.__post_init__()
         if not self._can_drive_vehicle(person_id,vehicle): raise ValueError("person is not authorized to repair this vehicle")
         if not isinstance(condition_points,int) or isinstance(condition_points,bool) or condition_points<=0 or vehicle.condition+condition_points>100:
             raise ValueError("repair amount must restore condition by 1-100 points without exceeding 100")
