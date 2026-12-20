@@ -126,3 +126,9 @@ The reference prototype now validates a data-level district with residents, home
 ## First implementation milestone
 
 A small but dense, original test district in which the player can move, enter public and private spaces, meet persistent NPCs, work or earn money, form relationships, use transport, experience a day/night and weather cycle, save and reload, and observe consequences. This is a technical and systemic proof, not a reduction of the intended final world.
+
+## Engine evaluation and benchmark evidence
+
+The engine decision remains open until comparable packaged builds have been measured on the Windows and Android target profiles. The procedure, fixed workload, mandatory gates and approval rules are defined in [the engine benchmark execution plan](docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md).
+
+Use the [benchmark evidence guide](benchmarks/README.md) and [standard benchmark report template](benchmarks/REPORT_TEMPLATE.md) for every measured run. No engine benchmark result or final engine selection is currently claimed.
