@@ -2445,6 +2445,96 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertTrue(replay.replayed)
         self.assertEqual(len(self.world.events),events)
 
+    def test_multi_recipient_memory_fanout_preserves_per_recipient_lineage_and_converges(self):
+        recipient_ids=["npc-1","npc-2","npc-3"]
+        for person_id in ["player-1",*recipient_ids]:
+            if person_id not in self.world.people:
+                self.world.add_person(Person(person_id,person_id,location_id="plaza"))
+            else:
+                self.world.people[person_id].location_id="plaza"
+        source=self.world.emit("world.notice","fixture",("player-1",),{"notice":"bridge closed"})
+        receipt=self.bridge.dispatch_command(
+            "cmd-fanout","player-1","share_memory_many",None,
+            {"recipient_ids":recipient_ids,"source_event_id":source.event_id,
+             "retelling":{"mode":"summary","content":{"notice":"bridge likely closed"}}}
+        )
+        self.assertTrue(receipt.success)
+        self.assertEqual(receipt.result["recipient_ids"],recipient_ids)
+        self.assertEqual(len(receipt.result["event_ids"]),3)
+        self.assertEqual(len(set(receipt.result["event_ids"])),3)
+        self.assertEqual(receipt.emitted_event_count,3)
+        fanout_events=[next(event for event in self.world.events if event.event_id==event_id)
+                       for event_id in receipt.result["event_ids"]]
+        for recipient_id,event in zip(recipient_ids,fanout_events):
+            self.assertEqual(event.kind,"npc.memory_shared")
+            self.assertEqual(event.payload["recipient_id"],recipient_id)
+            self.assertEqual(event.payload["root_source_event_id"],source.event_id)
+            self.assertEqual(event.payload["lineage_event_ids"],[source.event_id])
+            self.assertEqual(event.payload["retelling_history"][0]["reporter_id"],"player-1")
+            record=next(item for item in self.bridge.read_memories(recipient_id)["records"]
+                        if item["event_id"]==event.event_id)
+            self.assertEqual(record["provenance"],"communication")
+        count=len(self.world.events)
+        replay=self.bridge.dispatch_command(
+            "cmd-fanout","player-1","share_memory_many",None,
+            {"recipient_ids":recipient_ids,"source_event_id":source.event_id,
+             "retelling":{"mode":"summary","content":{"notice":"bridge likely closed"}}}
+        )
+        self.assertTrue(replay.replayed)
+        self.assertEqual(len(self.world.events),count)
+
+        first_relay=self.bridge.dispatch_command(
+            "cmd-fanout-branch-1","npc-1","share_memory","npc-3",
+            {"source_event_id":fanout_events[0].event_id}
+        )
+        second_relay=self.bridge.dispatch_command(
+            "cmd-fanout-branch-2","npc-2","share_memory","npc-3",
+            {"source_event_id":fanout_events[1].event_id}
+        )
+        self.assertTrue(first_relay.success)
+        self.assertTrue(second_relay.success)
+        converged=self.bridge.read_memories("npc-3")["records"]
+        branch_records=[item for item in converged
+                        if item["event_id"] in {first_relay.result["event_id"],second_relay.result["event_id"]}]
+        self.assertEqual(len(branch_records),2)
+        self.assertEqual({item["payload"]["root_source_event_id"] for item in branch_records},{source.event_id})
+        self.assertEqual(
+            {tuple(item["payload"]["lineage_event_ids"]) for item in branch_records},
+            {(source.event_id,fanout_events[0].event_id),(source.event_id,fanout_events[1].event_id)}
+        )
+
+    def test_multi_recipient_memory_fanout_rejects_all_targets_before_any_delivery(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        self.world.add_person(Person("npc-2","Remote neighbour",location_id="remote"))
+        source=self.world.emit("world.notice","fixture",("player-1",),{"notice":"road closed"})
+        before=len(self.world.events)
+        receipt=self.bridge.dispatch_command(
+            "cmd-fanout-invalid-location","player-1","share_memory_many",None,
+            {"recipient_ids":["npc-1","npc-2"],"source_event_id":source.event_id}
+        )
+        self.assertFalse(receipt.success)
+        self.assertEqual(receipt.status,"rejected")
+        self.assertEqual(receipt.emitted_event_count,0)
+        appended=self.world.events[before:]
+        self.assertEqual(len(appended),1)
+        self.assertEqual(appended[0].kind,"bridge.command_recorded")
+        self.assertFalse(any(event.kind=="npc.memory_shared" for event in appended))
+
+        for command_id,recipient_ids in (
+            ("cmd-fanout-duplicate",["npc-1","npc-1"]),
+            ("cmd-fanout-self",["npc-1","player-1"]),
+            ("cmd-fanout-short",["npc-1"]),
+        ):
+            before=len(self.world.events)
+            rejected=self.bridge.dispatch_command(
+                command_id,"player-1","share_memory_many",None,
+                {"recipient_ids":recipient_ids,"source_event_id":source.event_id}
+            )
+            self.assertFalse(rejected.success)
+            self.assertEqual(rejected.emitted_event_count,0)
+            self.assertFalse(any(event.kind=="npc.memory_shared" for event in self.world.events[before:]))
+
     def test_memory_sharing_tracks_root_lineage_across_social_relay(self):
         for person_id in ("player-1","npc-1"):
             self.world.people[person_id].location_id="plaza"
