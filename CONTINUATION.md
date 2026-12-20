@@ -88,6 +88,11 @@ Massimizzare il progresso utile per sessione senza ripetere la ricognizione: usa
 
 The live `main` head before this increment was `1fa6dafe31bc7babb403bf6d80eb37c35e714146`. Its CI run #252 (419-test suite, 10/10 matrix jobs) and CodeQL run #61 (Python and GitHub Actions) both completed successfully on that exact SHA.
 
-The reference port is implemented in `prototype/reference_sim/src/lifesim/persistence.py`. It delegates all file semantics to SaveStore and exposes save/load/list/delete/autosave via SimulationBridge snapshots. Loading reconstructs a fresh bridge, including command-receipt idempotency from the event log. Eight focused regression tests were added. The source change is awaiting exact-SHA CI and CodeQL verification; the repository inventory is 427 tests (374 kernel, 31 SaveStore, 22 scenarios), while the preceding verified baseline remains 419 until the new commit's runs pass.
+The reference port is implemented in `prototype/reference_sim/src/lifesim/persistence.py`. It delegates all file semantics to SaveStore and exposes save/load/list/delete/autosave via SimulationBridge snapshots. Loading reconstructs a fresh bridge, including command-receipt idempotency from the event log. Eight focused regression tests were added. Exact-SHA verification completed: CI run #254 passed all 10 matrix jobs with 427 tests; CodeQL run #63 completed Python and GitHub Actions analysis on the same commit. The verified inventory is 427 tests (374 kernel, 31 SaveStore, 22 scenarios).
 
 Do not infer production engine integration or platform durability from this Python reference service. Next gate: use the persistence port in a minimal host-facing integration test harness only if it can remain engine-neutral; engine selection and packaged platform benchmarks remain owner-gated.
+
+
+## Verification closeout — v1.3
+
+Exact HEAD `d13e97308e9cf9a56a845865af43f7b26aa22e3d` is verified by CI run #254 (10/10 jobs, 427 tests) and CodeQL run #63 (Python and GitHub Actions both successful). The only Windows skip remains the intentional case-only filename collision test on a case-insensitive filesystem. CodeQL success records analysis completion, not alert triage.
