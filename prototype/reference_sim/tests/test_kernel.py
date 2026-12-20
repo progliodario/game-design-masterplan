@@ -1520,3 +1520,46 @@ class KernelTests(unittest.TestCase):
         data=self.world.snapshot(); data["schema_version"]=22
         restored=World.from_json(json.dumps(data))
         self.assertEqual(restored.route_edges,{})
+
+    def test_vehicle_odometer_increases_with_distance(self):
+        vehicle=self._vehicle_fixture()
+        self.world.drive_vehicle("npc-1","car-1","vehicle-destination")
+        self.assertEqual(vehicle.odometer_m,10000)
+    def test_vehicle_condition_wear_accumulates_over_multiple_trips(self):
+        self.world.add_route_node(RouteNode("vehicle-home","Home"))
+        self.world.add_route_node(RouteNode("vehicle-destination","Destination"))
+        self.world.add_route_edge(RouteEdge("vehicle-road","vehicle-home","vehicle-destination",50000,20,["car"]))
+        self.world.people["npc-1"].location_id="vehicle-home"
+        vehicle=Vehicle("car-1","Car","car","npc-1","vehicle-home",50000,50000,100)
+        self.world.add_vehicle(vehicle)
+        self.world.drive_vehicle("npc-1","car-1","vehicle-destination")
+        self.assertEqual(vehicle.condition,100)
+        self.world.drive_vehicle("npc-1","car-1","vehicle-home")
+        self.assertEqual(vehicle.condition,99)
+        self.assertEqual(vehicle.odometer_m,100000)
+    def test_vehicle_repair_restores_condition_and_pays_provider(self):
+        vehicle=self._vehicle_fixture()
+        vehicle.condition=80
+        self.world.add_business(Business("garage","Garage","repair",cash_cents=1000))
+        before=self.world.people["npc-1"].money_cents
+        self.world.repair_vehicle("npc-1","car-1",10,"business:garage",50)
+        self.assertEqual(vehicle.condition,90)
+        self.assertEqual(self.world.people["npc-1"].money_cents,before-500)
+        self.assertEqual(self.world.businesses["garage"].cash_cents,1500)
+    def test_vehicle_repair_rejects_restoration_above_maximum(self):
+        vehicle=self._vehicle_fixture()
+        with self.assertRaises(ValueError): self.world.repair_vehicle("npc-1","car-1",1,"treasury",100)
+    def test_vehicle_repair_requires_authorized_person(self):
+        self._vehicle_fixture(owner="npc-2")
+        with self.assertRaises(ValueError): self.world.repair_vehicle("npc-1","car-1",10,"treasury",100)
+    def test_vehicle_odometer_and_wear_remainder_survive_snapshot(self):
+        self.world.add_route_node(RouteNode("vehicle-home","Home"))
+        self.world.add_route_node(RouteNode("vehicle-destination","Destination"))
+        self.world.add_route_edge(RouteEdge("vehicle-road","vehicle-home","vehicle-destination",50000,20,["car"]))
+        self.world.people["npc-1"].location_id="vehicle-home"
+        vehicle=Vehicle("car-1","Car","car","npc-1","vehicle-home",50000,50000,100)
+        self.world.add_vehicle(vehicle)
+        self.world.drive_vehicle("npc-1","car-1","vehicle-destination")
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.vehicles["car-1"].odometer_m,50000)
+        self.assertEqual(restored.vehicles["car-1"].wear_remainder_m,50000)

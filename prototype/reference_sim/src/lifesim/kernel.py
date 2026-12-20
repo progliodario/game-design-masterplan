@@ -360,6 +360,8 @@ class Vehicle:
     passenger_capacity:int=4
     permitted_driver_ids:list[str]=field(default_factory=list)
     fuel_type:str="petrol"
+    odometer_m:int=0
+    wear_remainder_m:int=0
     def __post_init__(self):
         if not self.vehicle_id.strip() or not self.name.strip() or not self.owner_account.strip() or not self.location_id.strip():
             raise ValueError("vehicle identifiers are required")
@@ -375,6 +377,10 @@ class Vehicle:
             raise ValueError("vehicle condition must be from 0 to 100")
         if not isinstance(self.passenger_capacity,int) or isinstance(self.passenger_capacity,bool) or self.passenger_capacity<1:
             raise ValueError("vehicle passenger capacity must be positive")
+        if not isinstance(self.odometer_m,int) or isinstance(self.odometer_m,bool) or self.odometer_m<0:
+            raise ValueError("vehicle odometer must be non-negative")
+        if not isinstance(self.wear_remainder_m,int) or isinstance(self.wear_remainder_m,bool) or not 0<=self.wear_remainder_m<100000:
+            raise ValueError("vehicle wear remainder is invalid")
 
 @dataclass
 class RouteNode:
@@ -486,7 +492,7 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=23
+    SCHEMA_VERSION=24
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
@@ -563,9 +569,12 @@ class World:
         finally:
             person.active_vehicle_id=None
         person.location_id=destination_id; vehicle.location_id=destination_id
+        vehicle.odometer_m+=route["distance_m"]
+        wear,vehicle.wear_remainder_m=divmod(vehicle.wear_remainder_m+route["distance_m"],100000)
+        vehicle.condition=max(0,vehicle.condition-wear)
         self.emit("transport.vehicle_journey_completed","vehicle_route_travel",(person_id,),
                   {"vehicle_id":vehicle_id,"from":origin,"to":destination_id,"distance_m":route["distance_m"],
-                   "minutes":route["minutes"],"fuel_used_ml":fuel_needed,"fuel_remaining_ml":vehicle.fuel_ml})
+                   "minutes":route["minutes"],"fuel_used_ml":fuel_needed,"fuel_remaining_ml":vehicle.fuel_ml,"odometer_m":vehicle.odometer_m,"condition":vehicle.condition})
         return {**route,"fuel_used_ml":fuel_needed,"fuel_remaining_ml":vehicle.fuel_ml}
     def refuel_vehicle(self,person_id,vehicle_id,fuel_ml,provider_account,price_cents_per_litre):
         self._person(person_id)
@@ -580,6 +589,20 @@ class World:
         tx=self.transfer(person_id,provider_account,cost,f"vehicle-refuel:{vehicle_id}")
         vehicle.fuel_ml+=fuel_ml
         self.emit("transport.vehicle_refueled","fuel_purchase",(person_id,),{"vehicle_id":vehicle_id,"fuel_ml":fuel_ml,"cost_cents":cost,"transaction_id":tx.transaction_id})
+        return tx
+    def repair_vehicle(self,person_id,vehicle_id,condition_points,provider_account,price_cents_per_point):
+        self._person(person_id)
+        if vehicle_id not in self.vehicles: raise ValueError("unknown vehicle")
+        vehicle=self.vehicles[vehicle_id]
+        if not self._can_drive_vehicle(person_id,vehicle): raise ValueError("person is not authorized to repair this vehicle")
+        if not isinstance(condition_points,int) or isinstance(condition_points,bool) or condition_points<=0 or vehicle.condition+condition_points>100:
+            raise ValueError("repair amount must restore condition by 1-100 points without exceeding 100")
+        if not isinstance(price_cents_per_point,int) or isinstance(price_cents_per_point,bool) or price_cents_per_point<=0:
+            raise ValueError("repair price must be positive cents per condition point")
+        cost=condition_points*price_cents_per_point
+        tx=self.transfer(person_id,provider_account,cost,f"vehicle-repair:{vehicle_id}")
+        vehicle.condition+=condition_points
+        self.emit("transport.vehicle_repaired","vehicle_maintenance",(person_id,),{"vehicle_id":vehicle_id,"condition_points":condition_points,"condition":vehicle.condition,"cost_cents":cost,"transaction_id":tx.transaction_id})
         return tx
     def attempt_access(self,person_id,target_id,action="open"):
         person=self._person(person_id)
@@ -1913,6 +1936,7 @@ class World:
         if d.get("schema_version")==21:
             d["schema_version"]=22; d.setdefault("vehicles",{})
         if d.get("schema_version")==22: d["schema_version"]=23
+        if d.get("schema_version")==23: d["schema_version"]=24
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
