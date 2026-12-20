@@ -78,7 +78,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 469
     },
-    "note": "The current 469-test suite (416 kernel/bridge, 31 SaveStore, 22 scenarios) is verified by CI #367 on exact SHA 77f9781e4ca61982897b3f8209574f9b3fa0eb79: Ubuntu 469 passed; Windows 468 passed plus one intentional filesystem-case skip. CodeQL #176 completed Python and GitHub Actions analysis on the same SHA. Causal source-root counts describe distinct event roots only; they do not prove independent witnesses, confidence or truth."
+    "note": "The current 470-test suite (417 kernel/bridge, 31 SaveStore, 22 scenarios) is inventoried in project-state and SESSION_START. The latest recorded exact-SHA baseline remains CI #367 on 77f9781e4ca61982897b3f8209574f9b3fa0eb79 with 469 tests: Ubuntu 469 passed; Windows 468 passed plus one intentional filesystem-case skip. CodeQL #176 completed Python and GitHub Actions analysis on the same SHA. Causal source-root counts describe distinct event roots only; they do not prove independent witnesses, confidence or truth."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
