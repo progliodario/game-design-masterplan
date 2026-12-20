@@ -249,6 +249,33 @@ def main() -> None:
     if latest_ci.get("conclusion") != "success" or not latest_ci.get("url") or not latest_ci.get("evidence_commit"):
         fail("project-state latest verified CI evidence is incomplete")
 
+    # A recorded baseline is useful only when CI and CodeQL prove the same exact source commit.
+    latest_codeql = project_state["automation"].get("security_analysis", {}).get("last_verified_run", {})
+    if (
+        latest_codeql.get("conclusion") != "success"
+        or latest_codeql.get("evidence_commit") != latest_ci.get("evidence_commit")
+        or not latest_codeql.get("url")
+    ):
+        fail("latest verified CI and CodeQL baselines must both succeed on the same exact commit")
+
+    # Keep every prominent current-status summary synchronized with the machine-readable baseline.
+    verification_sha = latest_ci["evidence_commit"]
+    verification_markers = (
+        f"#{latest_ci['run_number']}",
+        f"#{latest_codeql['run_number']}",
+        verification_sha,
+    )
+    readme_status = readme.split("## Current executable status", 1)[1].split("\n## ", 1)[0]
+    prototype_status = prototype_readme.split("## Test status", 1)[1].split("\n## ", 1)[0]
+    report_header = "\n".join(report.splitlines()[:4])
+    for label, section in (
+        ("README current executable status", readme_status),
+        ("prototype README test status", prototype_status),
+        ("test report verification header", report_header),
+    ):
+        if any(marker not in section for marker in verification_markers):
+            fail(f"{label} is stale relative to the project-state exact-SHA baseline")
+
     report_match = re.search(
         r"\*\*(\d+) test cases\*\* \((\d+) kernel tests, (\d+) save-store tests and (\d+) scenario tests\)",
         report,
