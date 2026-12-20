@@ -69,7 +69,7 @@ Load order:
 - Retention must be an integer from 1 to 10. The default is three autosave slots.
 - Autosaves are local files. No cloud synchronization or remote account is involved.
 - If a process exits while the journal itself is being atomically written, its hidden `.autosave-rotation` temp file is reclaimed by the next explicit orphan-temp cleanup or save operation. Matching is deliberately exact; malformed or similarly named unrelated files are preserved.
-- New autosave rotations publish journal version 2 with a SHA-256 digest for every staged original. Recovery verifies every staged file against the manifest in the complete preflight pass before changing any live target. Version-1 journals remain readable for compatibility with a journal left by an earlier application version; they retain their prior existence/type validation because they contain no staged-file digests.
+- New autosave rotations publish journal version 2 with a SHA-256 digest for every staged original. Recovery verifies every staged file against the manifest in the complete preflight pass before changing any live target. Version-1 journals remain readable for compatibility with a journal left by an earlier application version; they retain their prior existence/type validation because they contain no staged-file digests. A positive recovery regression constructs a v1 journal, restores its original staged bytes, and verifies cleanup of journal and stage. Version-2 staged-file digests detect accidental staged-copy corruption; they are not an authentication mechanism against an actor able to rewrite both the journal and staged files.
 
 ## 8. Verification / Verifica
 
