@@ -47,7 +47,7 @@
       "run_number": 179,
       "run_id": 50568578481,
       "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50568578481",
-      "evidence_commit": "b015ce1f94fbcc208872612c48852c2168b30eb6",
+      "evidence_commit": "b015ce1f94fbcc208872835f84d675b18ebd5606",
       "conclusion": "success"
     },
     "note": "Historical verified evidence at authoring time. On every resume inspect current main HEAD and latest CI; do not assume this describes later commits."
