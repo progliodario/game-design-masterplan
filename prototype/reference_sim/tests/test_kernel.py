@@ -264,6 +264,15 @@ class KernelTests(unittest.TestCase):
         route=self.world.find_route("a","d","walk")
         self.assertEqual(route["nodes"],["a","c","d"])
         self.assertEqual(route["minutes"],4)
+        for invalid in (True,1.5,-1,None):
+            with self.subTest(distance=invalid):
+                with self.assertRaises(ValueError): RouteEdge("bad","a","b",invalid,1,["walk"])
+        for modes in (None,[],["walk","walk"],[1]):
+            with self.subTest(modes=modes):
+                with self.assertRaises(ValueError): RouteEdge("bad","a","b",1,1,modes)
+        edge=self.world.route_edges["ab"]
+        edge.traffic_by_hour_permille=None
+        with self.assertRaises(ValueError): self.world.add_route_edge(edge)
     def test_travel_updates_location_and_world_time(self):
         self.world.add_route_node(RouteNode("home","Home"))
         self.world.add_route_node(RouteNode("shop","Shop"))
@@ -424,6 +433,13 @@ class KernelTests(unittest.TestCase):
     def test_invalid_weather_values_are_rejected(self):
         with self.assertRaises(ValueError): WeatherState("bad","volcanic",20,0,0,1000)
         with self.assertRaises(ValueError): WeatherState("bad","rain",20,500,0,1000)
+        for invalid in (True,float("nan"),float("inf"),-81,61):
+            with self.subTest(temperature=invalid):
+                with self.assertRaises(ValueError): WeatherState("bad","clear",invalid,0,0,1000)
+        with self.assertRaises(ValueError): WeatherState("bad","clear",18,0,0,True)
+        state=WeatherState("default","clear")
+        state.visibility_m=True
+        with self.assertRaises(ValueError): self.world.set_weather(state)
 
     def test_weather_forecast_applies_at_exact_simulated_time(self):
         self.world.add_route_node(RouteNode("forecast-a","A",region_id="forecast"))
@@ -1247,6 +1263,13 @@ class KernelTests(unittest.TestCase):
     def test_appliance_rejects_invalid_consumption_rates(self):
         with self.assertRaises(ValueError): Appliance("bad","Bad","home","npc-1",{"electricity":0})
         with self.assertRaises(ValueError): Appliance("bad","Bad","home","npc-1",{"electricity":-1})
+        for rates,remainders in ((None,{}),({"electricity":True},{}),({"electricity":100},None),({"electricity":100},{"water":0})):
+            with self.subTest(rates=rates,remainders=remainders):
+                with self.assertRaises(ValueError): Appliance("bad","Bad","home","npc-1",rates,usage_remainders=remainders)
+        account,appliance=self._appliance_fixture(1200,False)
+        appliance.utility_usage_milliunits_per_hour=None
+        with self.assertRaises(ValueError): self.world.set_appliance_state("fridge-1",True)
+        self.assertFalse(appliance.is_on)
     def test_appliance_schema_v15_migration(self):
         data=self.world.snapshot(); data["schema_version"]=15
         data.pop("appliances",None)
