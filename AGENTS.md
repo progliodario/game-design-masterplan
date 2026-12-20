@@ -1,0 +1,73 @@
+# Agent instructions — LIFE SIMULATION WORLD
+
+These instructions apply to every automated assistant, coding agent and human contributor working from this repository.
+
+## Mandatory first read
+
+Before planning or editing, read:
+1. CONTINUATION.md
+2. project-state.json
+3. README.md
+4. The relevant detailed requirements, decision, architecture, backlog, validation and implementation files.
+
+The repository is the durable project memory. Do not rely on chat history being available.
+
+## Repository workflow
+
+- The only working branch is main.
+- Commit directly to main.
+- Do not create branches, draft branches, forks for task work, or pull requests unless the owner explicitly changes this instruction.
+- Before work, inspect the live default branch, HEAD SHA, branch list, open PRs, working tree if using a checkout, and recent CI runs.
+- Never delete tags or rewrite commit history as part of routine cleanup.
+- Do not leave temporary cleanup workflows, credentials, generated binaries, caches or unreviewed artifacts in the repository.
+- Make small, coherent commits with descriptive messages.
+
+## Decision authority
+
+- docs/06_DECISION_LOG.md is the canonical record of project decisions.
+- Preserve the distinctions OPEN, PROPOSED, APPROVED, IMPLEMENTED and VERIFIED.
+- A proposal, technical recommendation, prototype implementation or benchmark plan is not owner approval.
+- Unreal Engine 5.9 is a proposed candidate only. Do not call it selected or approved without an explicit decision.
+- Creative direction, scope-changing choices, spending and paid dependencies require owner approval.
+- Initial product priorities are Windows and Android; single-player first.
+- Keep requirements and design documentation aligned in Italian and English.
+
+## Hardware, cost and privacy constraints
+
+- Do not use the owner's personal computer specifications to define game requirements or performance tiers. Define generic Windows minimum/recommended profiles independently.
+- The project target is zero spending. No paid assets, tools, services, plugins, APIs or subscriptions without explicit approval.
+- Do not commit credentials, tokens, private keys, personal data or device-identifying data.
+- Do not invent physical-device benchmark results, FPS, thermal measurements, build artifacts or test outcomes.
+
+## Engineering rules
+
+- The Python reference simulation is engine-independent design/logic evidence, not the final game, not a 3D build and not proof of platform performance.
+- Read existing implementation and tests before changing behavior.
+- Add regression tests for bug fixes and acceptance tests for new behavior.
+- Preserve save compatibility; schema/envelope changes need migration and recovery analysis.
+- Keep simulation state authoritative and presentation/engine adapters separate unless an approved architecture decision says otherwise.
+- Prefer deterministic, reproducible tests and local/offline workflows.
+- Update relevant requirements, design docs, backlog, validation matrix and test report whenever implementation status changes.
+- Avoid claiming a feature is complete merely because its design document exists.
+
+## Required verification
+
+From repository root:
+
+    python scripts/validate_project_integrity.py
+
+Reference suite:
+
+    cd prototype/reference_sim
+    PYTHONPATH=src python -m unittest discover -s tests -v
+
+CI must pass on both ubuntu-latest and windows-latest. A platform-specific skip must be explained and intentional. Verify the run for the exact final commit SHA.
+
+## Handoff quality
+
+At the end of each substantial work session:
+- update CONTINUATION.md and project-state.json if current status, evidence, constraints or next priorities changed;
+- ensure all links and status counters remain valid;
+- verify there is still only main and no unintended open PR;
+- leave exact test/CI evidence and unresolved limitations in repository files;
+- do not make the next assistant reconstruct state from commit archaeology or chat history.
