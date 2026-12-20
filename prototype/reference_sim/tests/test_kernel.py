@@ -1749,3 +1749,49 @@ class KernelTests(unittest.TestCase):
         self._transfer_transit_fixture()
         plan=self.world.plan_transit_journey("npc-1","transfer-c")
         self.assertEqual([(leg["from"],leg["to"]) for leg in plan["legs"]],[("transfer-a","transfer-b"),("transfer-b","transfer-c")])
+
+    def test_public_transport_walks_to_stop_before_boarding(self):
+        self._transit_fixture()
+        self.world.add_route_node(RouteNode("walk-origin","Walk origin"))
+        self.world.add_route_edge(RouteEdge("walk-to-stop","walk-origin","stop-a",400,4,["walk"]))
+        self.world.people["npc-1"].location_id="walk-origin"
+        plan=self.world.plan_transit_journey("npc-1","stop-b")
+        self.assertEqual((plan["walk_minutes"],plan["wait_minutes"],plan["ride_minutes"],plan["total_minutes"]),(4,9,5,18))
+        self.assertEqual(plan["legs"][0]["leg_type"],"walk")
+    def test_public_transport_walks_from_last_stop_to_destination(self):
+        self._transit_fixture()
+        self.world.add_route_node(RouteNode("walk-destination","Walk destination"))
+        self.world.add_route_edge(RouteEdge("walk-from-stop","stop-b","walk-destination",600,6,["walk"]))
+        plan=self.world.plan_transit_journey("npc-1","walk-destination")
+        self.assertEqual((plan["wait_minutes"],plan["ride_minutes"],plan["walk_minutes"],plan["total_minutes"]),(13,5,6,24))
+        self.assertEqual(plan["legs"][-1]["leg_type"],"walk")
+    def test_public_transport_supports_first_and_last_mile_walking(self):
+        self._transit_fixture()
+        self.world.add_route_node(RouteNode("walk-origin","Walk origin"))
+        self.world.add_route_node(RouteNode("walk-destination","Walk destination"))
+        self.world.add_route_edge(RouteEdge("walk-to-stop","walk-origin","stop-a",400,4,["walk"]))
+        self.world.add_route_edge(RouteEdge("walk-from-stop","stop-b","walk-destination",600,6,["walk"]))
+        self.world.people["npc-1"].location_id="walk-origin"
+        result=self.world.travel_public_transport("npc-1","walk-destination")
+        self.assertEqual(result["walk_minutes"],10)
+        self.assertEqual(result["total_minutes"],24)
+        self.assertEqual(self.world.people["npc-1"].location_id,"walk-destination")
+    def test_public_transport_requires_walkable_access_to_a_stop(self):
+        self._transit_fixture()
+        self.world.add_route_node(RouteNode("isolated-origin","Isolated origin"))
+        self.world.people["npc-1"].location_id="isolated-origin"
+        with self.assertRaises(ValueError): self.world.plan_transit_journey("npc-1","stop-b")
+    def test_public_transport_requires_walkable_egress_from_a_stop(self):
+        self._transit_fixture()
+        self.world.add_route_node(RouteNode("isolated-destination","Isolated destination"))
+        with self.assertRaises(ValueError): self.world.plan_transit_journey("npc-1","isolated-destination")
+    def test_public_transport_total_time_includes_access_and_egress(self):
+        self._transit_fixture()
+        self.world.add_route_node(RouteNode("walk-origin","Walk origin"))
+        self.world.add_route_node(RouteNode("walk-destination","Walk destination"))
+        self.world.add_route_edge(RouteEdge("walk-to-stop","walk-origin","stop-a",400,4,["walk"]))
+        self.world.add_route_edge(RouteEdge("walk-from-stop","stop-b","walk-destination",600,6,["walk"]))
+        self.world.people["npc-1"].location_id="walk-origin"
+        plan=self.world.plan_transit_journey("npc-1","walk-destination")
+        self.assertEqual(plan["walk_minutes"],10)
+        self.assertEqual(plan["total_minutes"],plan["wait_minutes"]+plan["ride_minutes"]+10)

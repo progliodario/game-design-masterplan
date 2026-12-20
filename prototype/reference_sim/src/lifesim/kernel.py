@@ -809,26 +809,56 @@ class World:
         return None
     def plan_transit_journey(self,person_id,destination_id,line_id=None,transfer_minutes=3):
         person=self._person(person_id)
-        if person.location_id is None: raise ValueError("person has no starting transit stop")
+        if person.location_id is None: raise ValueError("person has no starting location")
         if person.location_id==destination_id: raise ValueError("person is already at the destination")
         if destination_id not in self.route_nodes: raise ValueError("unknown transit destination")
         if not isinstance(transfer_minutes,int) or isinstance(transfer_minutes,bool) or transfer_minutes<0:
             raise ValueError("transfer time must be a non-negative integer")
         if line_id is not None and line_id not in self.transit_lines: raise ValueError("unknown transit line")
         lines=[self.transit_lines[line_id]] if line_id is not None else sorted(self.transit_lines.values(),key=lambda x:x.line_id)
+        stop_ids=sorted({stop for line in lines for stop in line.stop_ids})
         start_state=(person.location_id,None,0)
         best={start_state:(self.clock,0)}
         previous={}
         counter=0
         queue=[(self.clock,0,counter,start_state)]
+        # First-mile walking creates candidate boarding states at reachable stops.
+        for stop_id in stop_ids:
+            if stop_id==person.location_id: continue
+            try: access_route=self.find_route(person.location_id,stop_id,"walk")
+            except ValueError: continue
+            if access_route["minutes"]<=0: continue
+            access_arrival=self.clock+timedelta(minutes=access_route["minutes"])
+            access_state=(stop_id,None,0)
+            candidate=(access_arrival,0)
+            if candidate<best.get(access_state,(datetime.max.replace(tzinfo=self.clock.tzinfo),10**18)):
+                best[access_state]=candidate
+                previous[access_state]=(start_state,{"leg_type":"walk","mode":"walk","from":person.location_id,"to":stop_id,
+                    "walk_minutes":access_route["minutes"],"wait_minutes":0,"ride_minutes":0,"fare_cents":0,
+                    "route_nodes":access_route["nodes"]})
+                counter+=1
+                heapq.heappush(queue,(access_arrival,0,counter,access_state))
         destination_state=None
+        destination_egress=None
+        destination_cost=None
         while queue:
             arrival_so_far,fare_so_far,_,state=heapq.heappop(queue)
             if best.get(state)!=(arrival_so_far,fare_so_far): continue
+            if destination_cost is not None and arrival_so_far>destination_cost[0]: break
             stop_id,last_line_id,last_direction=state
-            if stop_id==destination_id:
-                destination_state=state
-                break
+            # A passenger may walk from any reached transit stop to the final destination.
+            if last_line_id is not None:
+                try: egress_route=self.find_route(stop_id,destination_id,"walk")
+                except ValueError: egress_route=None
+                if egress_route is not None:
+                    final_arrival=arrival_so_far+timedelta(minutes=egress_route["minutes"])
+                    candidate=(final_arrival,fare_so_far)
+                    if destination_cost is None or candidate<destination_cost:
+                        destination_cost=candidate
+                        destination_state=state
+                        destination_egress=({"leg_type":"walk","mode":"walk","from":stop_id,"to":destination_id,
+                            "walk_minutes":egress_route["minutes"],"wait_minutes":0,"ride_minutes":0,"fare_cents":0,
+                            "route_nodes":egress_route["nodes"]} if egress_route["minutes"] else None)
             for line in lines:
                 if stop_id not in line.stop_ids: continue
                 stop_index=line.stop_ids.index(stop_id)
@@ -845,10 +875,10 @@ class World:
                     next_arrival=departure+timedelta(minutes=ride_minutes)
                     wait_minutes=max(0,math.ceil((departure-arrival_so_far).total_seconds()/60))
                     boarding_fare=0 if continuing else line.fare_cents
-                    leg={"line_id":line.line_id,"mode":line.mode,"from":stop_id,"to":line.stop_ids[next_index],
+                    leg={"leg_type":"transit","line_id":line.line_id,"mode":line.mode,"from":stop_id,"to":line.stop_ids[next_index],
                          "departure_at":departure.isoformat(),"arrival_at":next_arrival.isoformat(),
                          "wait_minutes":wait_minutes,"transfer_minutes":transfer_minutes if last_line_id is not None and not continuing else 0,
-                         "ride_minutes":ride_minutes,"fare_cents":boarding_fare,
+                         "ride_minutes":ride_minutes,"walk_minutes":0,"fare_cents":boarding_fare,
                          "operator_account":line.operator_account,"direction":direction}
                     next_state=(line.stop_ids[next_index],line.line_id,direction)
                     next_fare=fare_so_far+boarding_fare
@@ -866,20 +896,24 @@ class World:
             legs.append(leg)
             cursor=prior
         legs.reverse()
-        wait_total=sum(leg["wait_minutes"] for leg in legs)
-        ride_total=sum(leg["ride_minutes"] for leg in legs)
-        fare_total=sum(leg["fare_cents"] for leg in legs)
+        if destination_egress is not None: legs.append(destination_egress)
+        transit_legs=[leg for leg in legs if leg["leg_type"]=="transit"]
+        wait_total=sum(leg["wait_minutes"] for leg in transit_legs)
+        ride_total=sum(leg["ride_minutes"] for leg in transit_legs)
+        walk_total=sum(leg["walk_minutes"] for leg in legs)
+        fare_total=sum(leg["fare_cents"] for leg in transit_legs)
         line_ids=[]
-        for leg in legs:
+        for leg in transit_legs:
             if not line_ids or line_ids[-1]!=leg["line_id"]: line_ids.append(leg["line_id"])
-        modes=list(dict.fromkeys(leg["mode"] for leg in legs))
-        first_departure=legs[0]["departure_at"]
-        final_arrival=legs[-1]["arrival_at"]
+        modes=list(dict.fromkeys(leg["mode"] for leg in transit_legs))
+        first_departure=transit_legs[0]["departure_at"]
+        final_arrival=(destination_cost[0]).isoformat()
         return {"from":person.location_id,"to":destination_id,"legs":legs,"line_ids":line_ids,
             "line_id":line_ids[0] if len(line_ids)==1 else None,
             "mode":modes[0] if len(modes)==1 else "mixed",
             "departure_at":first_departure,"arrival_at":final_arrival,
-            "wait_minutes":wait_total,"ride_minutes":ride_total,"total_minutes":wait_total+ride_total,
+            "wait_minutes":wait_total,"ride_minutes":ride_total,"walk_minutes":walk_total,
+            "total_minutes":wait_total+ride_total+walk_total,
             "fare_cents":fare_total,"transfer_count":max(0,len(line_ids)-1)}
     def travel_public_transport(self,person_id,destination_id,line_id=None,transfer_minutes=3):
         plan=self.plan_transit_journey(person_id,destination_id,line_id,transfer_minutes)
@@ -887,7 +921,7 @@ class World:
         if person.money_cents<plan["fare_cents"]: raise ValueError("insufficient funds for complete transit journey")
         transactions=[]
         for index,leg in enumerate(plan["legs"]):
-            if leg["fare_cents"]:
+            if leg["leg_type"]=="transit" and leg["fare_cents"]:
                 tx=self.transfer(person_id,leg["operator_account"],leg["fare_cents"],
                     f"transit:{person_id}:{leg['line_id']}:{index}:{self.clock.isoformat()}")
                 transactions.append(tx)
@@ -897,8 +931,8 @@ class World:
         self.emit("transport.transit_journey_completed","scheduled_public_transport",(person_id,),
             {"line_ids":plan["line_ids"],"from":origin,"to":destination_id,
              "wait_minutes":plan["wait_minutes"],"ride_minutes":plan["ride_minutes"],
-             "transfer_count":plan["transfer_count"],"fare_cents":plan["fare_cents"],
-             "transaction_ids":[tx.transaction_id for tx in transactions]})
+             "walk_minutes":plan["walk_minutes"],"transfer_count":plan["transfer_count"],
+             "fare_cents":plan["fare_cents"],"transaction_ids":[tx.transaction_id for tx in transactions]})
         return {**plan,"transaction_ids":[tx.transaction_id for tx in transactions],
             "transaction_id":transactions[0].transaction_id if len(transactions)==1 else None}
     def find_route(self,start_id,end_id,mode="walk"):
