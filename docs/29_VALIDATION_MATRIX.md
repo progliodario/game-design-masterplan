@@ -436,3 +436,6 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 
 
 - Businesses validate catalog, price, opening-hour and reorder-policy mappings, typed keys, non-boolean numeric invariants, canonical dates/times and supplier account identifiers; mutable business records are revalidated before lookup-driven transactions and daily settlement.
+
+
+- Service orders validate timezone-aware creation timestamps and lifecycle-dependent assignment/refund fields; mutable orders and service definitions are revalidated before assignment, progress and cancellation.
