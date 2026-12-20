@@ -50,7 +50,7 @@ class KernelTests(unittest.TestCase):
         person=self._scheduled_walk_commute_fixture()
         person.active_vehicle_id="car-1"
 
-        self.world.run_due_schedule()
+        self.world.advance(1)
 
         self.assertEqual(person.active_vehicle_id,"car-1")
         self.assertIsNone(person.active_journey)
