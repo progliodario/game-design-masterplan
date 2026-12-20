@@ -130,7 +130,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-**465 test cases in the current suite; CI expects 465 Ubuntu passes and 464 Windows passes plus one platform-appropriate skip**. The latest exact-SHA baseline is CI #318 and CodeQL #127 on `ff2ec1b8c22757fe733f8add4ba2c6b709691052`, which verified the preceding 463-test suite. The two new multi-recipient propagation tests await CI and CodeQL on the current source. The separate content-manifest suite has 11 tests. 412 kernel/bridge, 31 SaveStore and 22 scenario cases.
+**465 test cases verified on the current exact-SHA baseline**: CI [#338](https://github.com/progliodario/game-design-masterplan/actions/runs/50644250274) passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on `dc3c64c8018d18b01b16a4b543a31b77de3f3083`; Ubuntu passed 465 and Windows passed 464 with one intentional filesystem-case skip. CodeQL [#147](https://github.com/progliodario/game-design-masterplan/actions/runs/50644250275) completed Python and GitHub Actions analysis on the same SHA. The separate content-manifest suite has 11 tests. 412 kernel/bridge, 31 SaveStore and 22 scenario cases.
 
 ## First implementation milestone
 
