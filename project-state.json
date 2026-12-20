@@ -52,10 +52,10 @@
     }
   },
   "verified_reference_tests": {
-    "total": 477,
+    "total": 478,
     "modules": {
       "kernel": 417,
-      "save-store": 38,
+      "save-store": 39,
       "scenario": 22
     },
     "ubuntu": {
