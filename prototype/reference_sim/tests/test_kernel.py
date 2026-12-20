@@ -2891,11 +2891,11 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         shared=self.world.share_memory("npc-1","npc-3",source.event_id)
         shared.payload["root_source_event_id"]=shared.event_id
         with self.assertRaisesRegex(ValueError,"source lineage contains a cycle"):
-            self.bridge.read_memories("npc-2")
+            self.bridge.read_memories("npc-3")
         shared.payload["root_source_event_id"]=source.event_id
         shared.payload["lineage_event_ids"]=[source.event_id,source.event_id]
         with self.assertRaisesRegex(ValueError,"malformed source lineage"):
-            self.bridge.read_memories("npc-2")
+            self.bridge.read_memories("npc-3")
 
     def test_observe_event_records_direct_same_tick_co_located_evidence(self):
         for person_id in ("player-1","npc-1"):
