@@ -111,6 +111,14 @@ class KernelTests(unittest.TestCase):
     def test_need_satisfaction_is_bounded(self):
         self.world.satisfy_need("npc-1","hunger",100)
         self.assertEqual(self.world.people["npc-1"].needs["hunger"],0)
+        for invalid in ({"hunger":True},{"hunger":1.5},{"hunger":"10"},{"unknown_need":10},None):
+            with self.subTest(needs=invalid):
+                with self.assertRaises(ValueError):
+                    Person("invalid-needs","Invalid",needs=invalid)
+        for invalid_energy in (True,1.5,-1,101):
+            with self.subTest(energy=invalid_energy):
+                with self.assertRaises(ValueError):
+                    Person("invalid-energy","Invalid",energy=invalid_energy)
     def test_directed_relationship(self):
         self.world.set_relationship("npc-1","npc-2","trust",70)
         self.assertEqual(self.world.relationships[("npc-1","npc-2","trust")],70)

@@ -97,9 +97,14 @@ class Person:
         _validate_person_schedule(self.schedule)
         date.fromisoformat(self.birth_date)
         if self.life_stage not in ("infant","child","teen","adult","elder"): raise ValueError("invalid life stage")
+        if not isinstance(self.needs,dict) or any(not isinstance(key,str) or key not in NEEDS for key in self.needs):
+            raise ValueError("person needs must contain only known need names")
+        if not isinstance(self.energy,int) or isinstance(self.energy,bool) or not 0<=self.energy<=100:
+            raise ValueError("person energy must be an integer in range 0..100")
+        if any(not isinstance(value,int) or isinstance(value,bool) or not 0<=value<=100 for value in self.needs.values()):
+            raise ValueError("needs must be integer values in range 0..100")
         for key in NEEDS: self.needs.setdefault(key,0)
         if self.needs["energy"]==0 and self.energy!=100: self.needs["energy"]=100-self.energy
-        if any(not 0<=int(v)<=100 for v in self.needs.values()): raise ValueError("needs must be in range 0..100")
         if not isinstance(self.carry_capacity_grams,int) or isinstance(self.carry_capacity_grams,bool) or self.carry_capacity_grams<=0: raise ValueError("person carry capacity must be a positive integer")
         if any(not isinstance(q,int) or isinstance(q,bool) or q<0 for q in self.inventory.values()): raise ValueError("person inventory quantities must be non-negative integers")
         self.energy=100-self.needs["energy"]
