@@ -78,7 +78,7 @@ Required invariant checks:
 - job wages are non-negative integer cents and minimum-skill thresholds are integers in 0–100;
 - product identity/category/unit fields are non-empty strings and base prices are non-negative integer cents;
 - business capital/operating costs are non-negative integer cents, reputation is integer 0–100 and service capacities are positive integers;
-- service duration/progress and service-order prices use strict non-boolean integers; material and optional order identifiers are validated before use;
+- service duration/progress and service-order prices use strict non-boolean integers; material and optional order identifiers are validated before use, and service definitions are revalidated at registration;
 - no NPC with invalid home/work references;
 - building capacity is a positive integer and condition is an integer in 0–100;
 - no relationship edge referencing a missing person;
