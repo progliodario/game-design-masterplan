@@ -72,7 +72,7 @@
 2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
 3. Leggere `CONTINUATION.md` solo se serve dettaglio di consegna; aprire decision log, requisiti, architettura, backlog, specifiche, codice e test soltanto per l'attività scelta.
 4. Scegliere un'attività pronta e ad alto valore; ispezionare dipendenze e criteri di accettazione prima di modificare.
-5. Fare una modifica coerente, aggiungere test, eseguire integrity + suite completa e aggiornare i documenti pertinenti.
+5. Fare una modifica coerente e contenuta, aggiungere test, eseguire integrity + suite completa e aggiornare i documenti pertinenti.
 6. Committare soltanto con il flusso autorizzato; proteggere gli aggiornamenti con expected SHA.
 7. Verificare CI e CodeQL sullo SHA esatto del codice; dichiarare onestamente i run ancora in corso.
 8. Aggiornare `project-state.json` e `CONTINUATION.md` solo quando cambia lo stato operativo. Rigenerare questo file con `python scripts/project_snapshot.py --write`.
