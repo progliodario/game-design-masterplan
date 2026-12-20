@@ -294,3 +294,8 @@ Route graph records reject malformed identifiers, modes, non-integer distance/ti
 ## Route and weather revalidation at use time
 
 Route lookup now revalidates all route nodes and edges, including endpoint references, before constructing the graph. Weather factors revalidate active weather state and forecast processing validates pending forecasts before applying them. This protects against post-registration mutation without changing simulation formulas or persistence schema. Existing route and weather test methods now include mutation regressions.
+
+
+## Strict public-transport line and pass validation
+
+Transit lines now enforce typed IDs, unique stop/day collections, positive integer segment and schedule values, boolean direction/closure flags and consistent closure metadata. Transit passes validate timezone-aware, ordered validity timestamps without leaking parser type errors. Journey planning, line closure/reopening and scheduled closure processing revalidate mutable records before planning or state changes. Regression cases extend existing transit test methods; no new test function or save-schema change.
