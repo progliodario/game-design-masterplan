@@ -1,16 +1,13 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** PENDING — the current suite contains 377 test cases (327 kernel, 28 save-store, 22 scenario). Exact-SHA CI on the commit introducing the three new SaveStore fault-injection tests must pass across all 10 OS/Python jobs before this baseline is VERIFIED. Previous 373-test baseline: run #209, commit `862339027fa3abdb9e96e92dc8886f03da4c8b56`.  
+**Status:** VERIFIED — GitHub Actions run #213 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on commit `bfb8ee4ed0c526ac2d073c146f96ed372b667511`: Ubuntu 377/377 passed; Windows 376 passed with one intentional case-filesystem skip. CodeQL run #22 also completed successfully on the same commit for Python and GitHub Actions; scan completion does not mean zero alerts.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current suite inventory and verified baseline
 
-The current suite contains **377 test cases** (327 kernel tests, 28 save-store tests and 22 scenario tests). The four new SaveStore fault-injection cases are pending exact-SHA CI on their introducing commit; the prior verified baseline remains 373 tests (run #209, commit `862339027fa3abdb9e96e92dc8886f03da4c8b56`).
-
-Expected CI outcome for the current inventory: 377 passes on Ubuntu; 376 passes and one filesystem-specific skip on Windows. These are expected counts, not a verification claim.
+The current suite contains **377 test cases** (327 kernel tests, 28 save-store tests and 22 scenario tests). The four new SaveStore fault-injection cases are verified on the exact source commit. Run #213: https://github.com/progliodario/game-design-masterplan/actions/runs/50573356950 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 377/377; Windows: 376 passed and one intentional filesystem-specific skip.
 
 - Python standard library only; no third-party dependency.
-- Previous baseline CI run #209: https://github.com/progliodario/game-design-masterplan/actions/runs/50572837779 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful).
 
 Coverage includes:
 - duplicate identity rejection;
@@ -71,7 +68,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The 376-test suite's exact-SHA CI result is pending. The prior 373-test baseline passed on Ubuntu and had one intentional filesystem-specific skip on Windows for each supported Python minor version. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+Run #213 verified all 377 tests on Ubuntu and 376 tests plus one intentional filesystem-specific skip on Windows for each supported Python minor version. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 

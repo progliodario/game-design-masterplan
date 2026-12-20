@@ -36,13 +36,13 @@ La repository contiene un masterplan di design esteso e un prototipo di simulazi
 All'ultima verifica documentata:
 - branch remoto unico: main;
 - nessuna PR aperta;
-- test di riferimento: **373** (327 kernel, 24 save-store, 22 scenari);
-- Ubuntu: 373 superati;
-- Windows: 372 superati e 1 skip intenzionale per il test che richiede due nomi file distinti con sola differenza di maiuscole/minuscole;
+- test di riferimento: **377** (327 kernel, 28 save-store, 22 scenari);
+- Ubuntu: 377 superati;
+- Windows: 376 superati e 1 skip intenzionale per il test che richiede due nomi file distinti con sola differenza di maiuscole/minuscole;
 - Compatibilità verificata: CPython 3.11, 3.12, 3.13, 3.14 e 3.15 su Ubuntu e Windows (10 job completati con successo). Python 3.10 è stato rimosso perché ha raggiunto EOL il 2026-10-01.
 - Ogni job esegue compilazione, integrity check, suite completa da 373 test e smoke test dello scenario deterministico; Windows ha uno skip intenzionale per il test che richiede due file con sola differenza di maiuscole/minuscole.
-- Ultima evidenza CI: [GitHub Actions #207](https://github.com/progliodario/game-design-masterplan/actions/runs/50572176539), SUCCESS, commit `acdabcd28bf34e3af9b0f962eaa82bb1a9396198`.
-- Ultima analisi CodeQL: [GitHub Actions #16](https://github.com/progliodario/game-design-masterplan/actions/runs/50572176501), SUCCESS su Python e GitHub Actions. Un esito success indica che l’analisi è terminata e i risultati sono stati caricati; non equivale a dichiarare che non esistano alert o che siano stati tutti triagiati.
+- Ultima evidenza CI: [GitHub Actions #213](https://github.com/progliodario/game-design-masterplan/actions/runs/50573356950), SUCCESS, commit `bfb8ee4ed0c526ac2d073c146f96ed372b667511`.
+- Ultima analisi CodeQL: [GitHub Actions #22](https://github.com/progliodario/game-design-masterplan/actions/runs/50573356875), SUCCESS su Python e GitHub Actions. Un esito success indica che l’analisi è terminata e i risultati sono stati caricati; non equivale a dichiarare che non esistano alert o che siano stati tutti triagiati.
 - Per qualsiasi commit successivo, verificare sempre il run sullo SHA esatto corrente prima di dichiararlo VERIFIED.
 
 Questi numeri sono un **baseline storico verificato**, non una garanzia sullo stato corrente: controllare sempre la CI dopo ogni nuova modifica e usare il risultato più recente completato.
@@ -114,7 +114,7 @@ Su Windows PowerShell, per la suite:
 
 ## Latest engineering continuation note
 
-The reference SaveStore now requests POSIX directory-entry durability by fsyncing its save directory after `os.replace`. The existing save/load round-trip regression verifies both file and directory fsync calls on POSIX; Windows currently retains file fsync plus atomic replacement because the Python standard library does not expose a portable directory-fsync path there. This does not establish power-loss safety or production durability. Remaining persistence work: process-kill/interruption fault injection, disk-full handling, Windows/Android qualification, concurrent-writer policy and tests, then player-facing slot UI. Check live Actions for the commit that contains this note before treating it as VERIFIED.
+The reference SaveStore now requests POSIX directory-entry durability after `os.replace`. Run #213 verified 377 tests on Ubuntu and 376 plus one intentional skip on Windows across CPython 3.11–3.15. Fault injection covers ENOSPC before replacement, process exit before replacement, process exit after replacement but before directory fsync, and a directory-fsync error after replacement. This does not establish physical power-loss safety. Remaining persistence work: multi-process writer policy/locking, safe stale-temp reclamation, Windows/Android qualification and player-facing slot UI.
 
 
 ## SaveStore fault-injection continuation
@@ -125,3 +125,8 @@ The SaveStore suite now includes deterministic ENOSPC injection during temporary
 ## Additional SaveStore interruption boundary
 
 A fourth new fault-injection regression terminates a subprocess immediately after `os.replace` and before directory fsync. It verifies that the new primary remains loadable and that the previous generation remains recoverable from the backup. The expanded suite inventory is 377 tests (327 kernel, 28 save-store, 22 scenario); this latest addition awaits exact-SHA CI. This still does not simulate physical power loss or establish platform-level storage guarantees.
+
+
+## Latest exact-SHA handoff
+
+The current verified implementation commit is `bfb8ee4ed0c526ac2d073c146f96ed372b667511`. CI run #213 and CodeQL run #22 both completed successfully on that exact SHA. CI: 377 Ubuntu passes; 376 Windows passes and one intentional filesystem-specific skip. The 28 SaveStore tests include fault injection at four failure points. The engine remains OPEN; Unreal Engine 5.9 remains PROPOSED only. Keep the remaining concurrency and platform durability work separate from claims about production crash safety.
