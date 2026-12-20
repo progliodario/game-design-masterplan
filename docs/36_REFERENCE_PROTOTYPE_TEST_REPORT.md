@@ -1,6 +1,6 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Latest completed exact-SHA verification:** CI run [#421](https://github.com/progliodario/game-design-masterplan/actions/runs/50659238329) passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on `5e30e44ad51b29bdc1534b5daa2473ed353f9ec7` with 477 tests (Ubuntu 477 passed; Windows 476 passed plus one intentional case-insensitive filesystem skip). CodeQL run [#230](https://github.com/progliodario/game-design-masterplan/actions/runs/50659238278) completed both Python and GitHub Actions analysis on the same SHA. CodeQL completion does not mean zero alerts or completed triage.  
+**Latest completed exact-SHA verification:** CI run [#424](https://github.com/progliodario/game-design-masterplan/actions/runs/50659771616) passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on `a12d5969ae796914e0c198bd9eeef7928b224bc3` with 478 tests (Ubuntu 478 passed; Windows 477 passed plus one intentional case-insensitive filesystem skip). CodeQL run [#233](https://github.com/progliodario/game-design-masterplan/actions/runs/50659771874) completed both Python and GitHub Actions analysis on the same SHA. CodeQL completion does not mean zero alerts or completed triage.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current suite inventory and pre-change verification baseline
@@ -214,3 +214,8 @@ A complete journal preflight now validates all listed staged copies and all dest
 ## Destination-type preflight — pending verification
 
 Added a second multi-entry regression for a non-regular live destination. Even with valid staged copies, a directory at a later autosave target must be rejected during preflight before any earlier target is replaced. The test verifies the earlier file remains unchanged and journal/stage are retained. Current source inventory is 478 tests (417 kernel/bridge, 39 SaveStore, 22 scenarios). CI #421 and CodeQL #230 verified the previous 477-test baseline on exact SHA `5e30e44ad51b29bdc1534b5daa2473ed353f9ec7`; the new test awaits exact-SHA verification. No local tests were run.
+
+
+## Orphan autosave-journal temp cleanup — awaiting exact-SHA verification
+
+A fault-path audit found that `_atomic_write` for `.autosave-rotation.json` uses a hidden temporary basename beginning with two dots (`..autosave-rotation.`), which did not match the existing general SaveStore temp pattern. A process termination during journal publication could therefore leave an otherwise harmless orphan that automatic cleanup never reclaimed. Added one narrowly scoped filename pattern and a regression that verifies the exact eight-character temp token is reclaimed while malformed and similarly named files remain. The source inventory is now 479 tests (417 kernel/bridge, 40 SaveStore, 22 scenarios). The latest completed baseline is CI #424 / CodeQL #233 on `a12d5969ae796914e0c198bd9eeef7928b224bc3` with 478 tests; the 479-test source is awaiting its own exact-SHA CI and CodeQL runs. No local tests were run.
