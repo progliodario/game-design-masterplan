@@ -1123,6 +1123,59 @@ class World:
         p=self._person(pid)
         if need not in NEEDS: raise ValueError("unknown need")
         self.set_need(pid,need,max(0,p.needs[need]-amount),cause)
+    def relationship_value(self,source_id,target_id,dimension,default=None):
+        self._person(source_id); self._person(target_id)
+        if source_id==target_id: raise ValueError("self relationships are not supported")
+        baseline={"trust":50,"respect":50,"familiarity":0,"affection":0,"romance":0,"rivalry":0}
+        return self.relationships.get((source_id,target_id,dimension),baseline.get(dimension,0) if default is None else default)
+    def _adjust_need(self,person_id,need,delta,cause):
+        if need not in NEEDS or not isinstance(delta,int) or isinstance(delta,bool): raise ValueError("invalid need adjustment")
+        person=self._person(person_id); old=person.needs[need]
+        person.needs[need]=max(0,min(100,old+delta))
+        if need=="energy": person.energy=100-person.needs["energy"]
+        self.emit("needs.adjusted",cause,(person_id,),{"need":need,"from":old,"to":person.needs[need]})
+        return person.needs[need]
+    def social_interaction(self,actor_id,target_id,action_id,channel="in_person"):
+        actor=self._person(actor_id); target=self._person(target_id)
+        if actor_id==target_id: raise ValueError("social interaction requires two different people")
+        if channel not in ("in_person","phone","online"): raise ValueError("unsupported social channel")
+        if channel=="in_person" and (actor.location_id is None or actor.location_id!=target.location_id):
+            raise ValueError("in-person interaction requires both people at the same location")
+        actions={
+            "greet":{"threshold":0,"actor":{"familiarity":2},"target":{"familiarity":1,"trust":1},"social":3,"stress":0},
+            "small_talk":{"threshold":15,"actor":{"familiarity":4,"trust":1},"target":{"familiarity":3,"trust":1},"social":8,"stress":-2},
+            "compliment":{"threshold":0,"actor":{"affection":3,"respect":1},"target":{"affection":1,"respect":1},"social":4,"stress":-1},
+            "offer_help":{"threshold":0,"actor":{"trust":4,"respect":2},"target":{"trust":5,"respect":2},"social":5,"stress":-2},
+            "argue":{"threshold":0,"actor":{"trust":-5,"affection":-3},"target":{"trust":-7,"affection":-4},"social":0,"stress":8},
+            "apologize":{"threshold":20,"actor":{"trust":3,"affection":2},"target":{"trust":2},"social":3,"stress":-3},
+            "ask_favor":{"threshold":45,"actor":{"trust":1},"target":{"trust":1},"social":2,"stress":0},
+            "invite":{"threshold":25,"actor":{"familiarity":2,"affection":1},"target":{"familiarity":1},"social":4,"stress":-1},
+            "decline":{"threshold":0,"actor":{"trust":-1},"target":{"trust":-1},"social":0,"stress":1},
+        }
+        if action_id not in actions: raise ValueError("unknown social action")
+        action=actions[action_id]
+        trust=self.relationship_value(target_id,actor_id,"trust")
+        accepted=action_id in ("greet","argue","decline") or trust>=action["threshold"]
+        actor_deltas=action["actor"] if accepted else {}
+        target_deltas=action["target"] if accepted else {"trust":-1}
+        for dimension,delta in actor_deltas.items():
+            value=max(0,min(100,self.relationship_value(actor_id,target_id,dimension)+delta))
+            self.set_relationship(actor_id,target_id,dimension,value)
+        for dimension,delta in target_deltas.items():
+            value=max(0,min(100,self.relationship_value(target_id,actor_id,dimension)+delta))
+            self.set_relationship(target_id,actor_id,dimension,value)
+        if accepted and action["social"]:
+            self.satisfy_need(actor_id,"social",action["social"],"social_interaction")
+            self.satisfy_need(target_id,"social",action["social"],"social_interaction")
+        stress_delta=action["stress"] if accepted else (2 if action_id=="ask_favor" else 1)
+        if stress_delta:
+            self._adjust_need(actor_id,"stress",stress_delta,"social_interaction")
+            self._adjust_need(target_id,"stress",stress_delta,"social_interaction")
+        event=self.emit("social.interaction_resolved","social_interaction",(actor_id,target_id),
+                        {"action_id":action_id,"channel":channel,"accepted":accepted,
+                         "target_trust_before":trust,"threshold":action["threshold"],
+                         "actor_deltas":actor_deltas,"target_deltas":target_deltas})
+        return {"accepted":accepted,"event_id":event.event_id,"action_id":action_id,"channel":channel}
     def set_relationship(self,a,b,dimension,value):
         self._person(a); self._person(b)
         if a==b or not dimension.strip() or not 0<=value<=100: raise ValueError("invalid relationship")

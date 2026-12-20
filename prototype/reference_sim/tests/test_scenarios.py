@@ -69,6 +69,13 @@ class DistrictScenarioTests(unittest.TestCase):
         self.assertEqual(world.utility_accounts["meter-marta-electricity"].arrears_cents,0)
         self.assertEqual(world.households["household-marta"].shared_money_cents,49760)
 
+    def test_demo_residents_can_build_familiarity_through_conversation(self):
+        world=build_demo_world()
+        result=world.social_interaction("resident-ada","resident-luca","small_talk")
+        self.assertTrue(result["accepted"])
+        self.assertGreater(world.relationship_value("resident-ada","resident-luca","familiarity"),0)
+        self.assertGreater(world.relationship_value("resident-luca","resident-ada","familiarity"),0)
+
     def test_demo_npc_autonomy_starts_sleep_at_home(self):
         world=build_demo_world()
         world.people["resident-ada"].needs["energy"]=80

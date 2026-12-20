@@ -34,3 +34,8 @@ Only salient exchanges need durable memories. A character should remember commit
 - Relationship changes are tied to meaningful events.
 - Player can decline or end interaction.
 - Localized text fits UI constraints.
+
+
+## Implemented interaction subset
+
+The reference kernel now resolves a first deterministic set of social actions: greet, small talk, compliment, offer help, argue, apologize, ask a favor, invite and decline. In-person actions require co-location; phone and online channels work remotely. Acceptance for some actions depends on the target's trust toward the actor. Relationship changes are directional, and positive/negative outcomes adjust social and stress needs. This is a systems prototype, not authored branching dialogue or a complete social AI.

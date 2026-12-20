@@ -1113,4 +1113,62 @@ class KernelTests(unittest.TestCase):
         restored=World.from_json(json.dumps(data))
         self.assertIsNone(restored.people["npc-1"].current_activity)
 
+    def test_in_person_greeting_builds_asymmetric_familiarity(self):
+        self.world.people["npc-1"].location_id="same-place"; self.world.people["npc-2"].location_id="same-place"
+        result=self.world.social_interaction("npc-1","npc-2","greet")
+        self.assertTrue(result["accepted"])
+        self.assertEqual(self.world.relationship_value("npc-1","npc-2","familiarity"),2)
+        self.assertEqual(self.world.relationship_value("npc-2","npc-1","familiarity"),1)
+    def test_in_person_interaction_requires_shared_location(self):
+        with self.assertRaises(ValueError): self.world.social_interaction("npc-1","npc-2","small_talk")
+    def test_phone_and_online_interactions_work_remotely(self):
+        result=self.world.social_interaction("npc-1","npc-2","small_talk",channel="phone")
+        self.assertTrue(result["accepted"])
+        self.assertEqual(self.world.relationship_value("npc-1","npc-2","familiarity"),4)
+    def test_compliment_improves_affection_and_reduces_social_need(self):
+        self.world.people["npc-1"].location_id="same"; self.world.people["npc-2"].location_id="same"
+        before=self.world.people["npc-1"].needs["social"]
+        self.world.social_interaction("npc-1","npc-2","compliment")
+        self.assertEqual(self.world.relationship_value("npc-1","npc-2","affection"),3)
+        self.assertLess(self.world.people["npc-1"].needs["social"],before)
+    def test_offer_help_builds_trust_and_respect(self):
+        result=self.world.social_interaction("npc-1","npc-2","offer_help",channel="online")
+        self.assertTrue(result["accepted"])
+        self.assertEqual(self.world.relationship_value("npc-1","npc-2","trust"),54)
+        self.assertEqual(self.world.relationship_value("npc-2","npc-1","trust"),55)
+    def test_argument_reduces_trust_and_increases_stress(self):
+        before=self.world.people["npc-1"].needs["stress"]
+        self.world.social_interaction("npc-1","npc-2","argue",channel="phone")
+        self.assertEqual(self.world.relationship_value("npc-1","npc-2","trust"),45)
+        self.assertEqual(self.world.relationship_value("npc-2","npc-1","trust"),43)
+        self.assertEqual(self.world.people["npc-1"].needs["stress"],min(100,before+8))
+    def test_apology_requires_minimum_target_trust(self):
+        self.world.set_relationship("npc-2","npc-1","trust",10)
+        result=self.world.social_interaction("npc-1","npc-2","apologize",channel="online")
+        self.assertFalse(result["accepted"])
+        self.assertEqual(self.world.relationship_value("npc-1","npc-2","trust"),50)
+        self.assertEqual(self.world.relationship_value("npc-2","npc-1","trust"),9)
+    def test_apology_is_accepted_when_target_trust_is_sufficient(self):
+        self.world.set_relationship("npc-2","npc-1","trust",40)
+        result=self.world.social_interaction("npc-1","npc-2","apologize",channel="online")
+        self.assertTrue(result["accepted"])
+        self.assertEqual(self.world.relationship_value("npc-1","npc-2","trust"),53)
+    def test_favor_request_uses_reciprocal_trust(self):
+        self.world.set_relationship("npc-2","npc-1","trust",20)
+        result=self.world.social_interaction("npc-1","npc-2","ask_favor",channel="phone")
+        self.assertFalse(result["accepted"])
+        self.world.set_relationship("npc-2","npc-1","trust",70)
+        result=self.world.social_interaction("npc-1","npc-2","ask_favor",channel="phone")
+        self.assertTrue(result["accepted"])
+    def test_argument_changes_both_directions_asymmetrically(self):
+        self.world.set_relationship("npc-2","npc-1","trust",80)
+        self.world.social_interaction("npc-1","npc-2","argue",channel="online")
+        self.assertEqual(self.world.relationship_value("npc-1","npc-2","trust"),45)
+        self.assertEqual(self.world.relationship_value("npc-2","npc-1","trust"),73)
+    def test_social_interaction_rejects_unknown_action_and_channel(self):
+        with self.assertRaises(ValueError): self.world.social_interaction("npc-1","npc-2","unknown",channel="online")
+        with self.assertRaises(ValueError): self.world.social_interaction("npc-1","npc-2","greet",channel="carrier_pigeon")
+    def test_social_interaction_rejects_self_target(self):
+        with self.assertRaises(ValueError): self.world.social_interaction("npc-1","npc-1","greet",channel="online")
+
 if __name__=="__main__": unittest.main()
