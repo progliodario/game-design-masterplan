@@ -14,7 +14,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **465** (412 kernel, 31 SaveStore, 22 scenari).
+- Inventario suite attuale: **469** (416 kernel, 31 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **465 test** sul commit `dc3c64c8018d18b01b16a4b543a31b77de3f3083`.
 - Ubuntu: 465 superati; Windows: 464 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -53,6 +53,7 @@
 - Bounded NPC social-retelling lineage with stable root event identity, ordered transmission history and an eight-hop cap
 - Sender-authored NPC retelling variants with detached original source evidence, ordered reporter/source-event history, bounded relay inheritance and atomic validation
 - Bounded multi-recipient NPC memory fan-out with full recipient preflight, separate idempotent delivery events, shared root lineage and convergent branch provenance
+- Causal source-root reconciliation in NPC memory read DTOs: recursively resolves communication, observation, inference and contestation evidence; deduplicates convergent branches; keeps hypothesis and counter-evidence roots separate
 
 ## Ancora incompleto
 
@@ -66,7 +67,7 @@
 
 ## Prossime priorità
 
-1. Define evidence reconciliation rules for when independent corroboration, counter-evidence and source reliability can change a contested state; retain an unresolved outcome when evidence is insufficient.
+1. Define conservative semantics for genuinely independent evidence and source reliability, including shared observers, common incidents and dependent accounts; preserve unresolved outcomes when independence cannot be established.
 2. Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.
 3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
 4. Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.
