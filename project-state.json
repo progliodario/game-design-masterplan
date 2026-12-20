@@ -26,8 +26,8 @@
     "paid_dependencies_require_owner_approval": true,
     "engine_simulation_bridge": {
       "contract_version": 1,
-      "api_revision": 6,
-      "status": "Reference façade v1.7 exposes seven validated commands, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; production engine adapter remains incomplete",
+      "api_revision": 7,
+      "status": "Reference façade v1.8 exposes seven validated commands, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; production engine adapter remains incomplete",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -39,16 +39,17 @@
         "kernel-owned persistence port: save/load/list/delete/autosave via SaveStore, with restored command idempotency",
         "bounded event-backed NPC memory evidence read model with explicit participant-event provenance",
         "explicit in-person NPC memory communication with detached source-event evidence and communication provenance",
-        "explicit same-tick co-located NPC event observation with detached source evidence and observation provenance"
+        "explicit same-tick co-located NPC event observation with detached source evidence and observation provenance",
+        "explicit evidence-linked NPC inference hypotheses via infer_memory; two-to-eight owned source events, hypothesis status and relay-safe provenance"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": false
     }
   },
   "verified_reference_tests": {
-    "total": 449,
+    "total": 452,
     "modules": {
-      "kernel": 396,
+      "kernel": 399,
       "save-store": 31,
       "scenario": 22
     },
@@ -64,15 +65,15 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 279,
-      "run_id": 50630596370,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50630596370",
-      "evidence_commit": "e467b45b70d5f8f260fc7782863e31470b83f682",
+      "run_number": 289,
+      "run_id": 50631603986,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50631603986",
+      "evidence_commit": "66c51eae0b737016865125795496bebcb30cb9b5",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 449
     },
-    "note": "Exact-HEAD CI run #279 and CodeQL run #88 both succeeded on e467b45b70d5f8f260fc7782863e31470b83f682 with 449 reference tests (396 kernel, 31 SaveStore, 22 scenarios). Ubuntu passed 449; Windows passed 448 with one intentional case-insensitive filesystem skip. CodeQL completion is not alert triage."
+    "note": "Exact-HEAD CI run #289 and CodeQL run #98 both succeeded on 66c51eae0b737016865125795496bebcb30cb9b5 with 449 reference tests (396 kernel, 31 SaveStore, 22 scenarios), plus 11 content-manifest tests. Ubuntu passed 449 reference tests; Windows passed 448 with one intentional case-insensitive filesystem skip. CodeQL completion is not alert triage. The three evidence-linked inference regressions in the new 452-test source are pending exact-SHA verification."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -98,7 +99,8 @@
     "SimulationBridge v1.7 direct same-tick co-located event observation command with causal source evidence, observation provenance and idempotent retries",
     "Strict shared JSON-detachment validation for NPC memory source evidence, with rejected-command receipts and no partial transfer/observation events",
     "Bounded backward pagination for event-backed NPC memory history using exclusive event-sequence cursors, preserving the latest-page default and validating dangling references",
-    "Versioned content provenance manifest and dependency-free license metadata validation; initial catalogue intentionally empty"
+    "Versioned content provenance manifest and dependency-free license metadata validation; initial catalogue intentionally empty",
+    "Evidence-linked NPC inference hypothesis records with source-event ownership, detached provenance and relay-safe hypothesis status; automatic reasoning and confidence calibration remain unimplemented"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -110,7 +112,8 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "Extend evidence-backed NPC knowledge with explicit inference and rumour records, calibrated confidence, decay/retention and long-run tests; later add sensory range/occlusion and supported remote channels without omniscience, then connect planning to validated knowledge.",
+    "Add contradiction-aware NPC knowledge and evidence reconciliation with explicit unresolved/contested states; then test repeated social transmission, rumour variants and bounded propagation without treating repeated reports as independent evidence.",
+    "Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.",
     "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
     "Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.",
     "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."

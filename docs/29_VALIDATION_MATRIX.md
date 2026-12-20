@@ -252,3 +252,15 @@ The bridge memory read is validated as a bounded, locked, read-only DTO over exi
 | Unknown field, unsupported platform or invalid type | Reject rather than silently ignore metadata | Strict record-shape tests |
 
 The manifest is provenance evidence, not a license grant or substitute for reviewing the actual license text. The initial catalogue contains zero assets.
+
+
+## 17. Evidence-linked NPC inference
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| NPC infers from two to eight distinct events it already remembers | Append an `npc.memory_inferred` event containing detached source evidence and explicit hypothesis status | Inference evidence/readback test |
+| Fewer than two, duplicate, unknown or unowned source events | Reject without fabricating a hypothesis | Inference validation test |
+| Retry the same stable command ID | Return the prior receipt without appending another inference | Inference idempotency test |
+| Share an inferred hypothesis in person | Recipient receives communication provenance while the nested source remains explicitly a hypothesis | Inference relay test |
+
+Inference records are authored hypotheses, not truth claims or a calibrated probability. No automatic reasoning or plan/relationship changes are implied.

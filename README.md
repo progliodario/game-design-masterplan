@@ -130,7 +130,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-**449 test cases in the current suite; CI expects 449 Ubuntu passes and 448 Windows passes plus one platform-appropriate skip**; latest verified baseline before the content-manifest increment: CI #279 and CodeQL #88 completed on exact SHA `e467b45b70d5f8f260fc7782863e31470b83f682` with 449 reference tests. The content-provenance validator has a separate 11-test suite and is covered by the current CI run. 396 kernel/bridge, 31 SaveStore and 22 scenario cases.
+**452 test cases in the current suite; CI expects 452 Ubuntu passes and 451 Windows passes plus one platform-appropriate skip**; latest verified source baseline: CI #289 and CodeQL #98 completed on exact SHA `66c51eae0b737016865125795496bebcb30cb9b5` with 449 reference tests, plus 11 content-manifest tests. Three evidence-linked inference regressions are pending exact-SHA verification. 399 kernel/bridge, 31 SaveStore and 22 scenario cases.
 
 ## First implementation milestone
 
@@ -147,4 +147,4 @@ The engine decision remains open until comparable packaged builds have been meas
 Use the [benchmark evidence guide](benchmarks/README.md) and [standard benchmark report template](benchmarks/REPORT_TEMPLATE.md) for every measured run. No engine benchmark result or final engine selection is currently claimed.
 
 
-The engine-neutral SimulationBridge also exposes `read_activity_plan(person_id)`, a locked, detached read-only explanation of the NPC activity planner for future host diagnostics. It does not start actions or mutate simulation state.
+The engine-neutral SimulationBridge also exposes `read_activity_plan(person_id)`, a locked, detached read-only explanation of the NPC activity planner for future host diagnostics. It does not start actions or mutate simulation state. NPC knowledge includes explicit evidence-linked inference hypotheses via `infer_memory`; source provenance is retained and hypotheses can be communicated without being promoted to facts. Automatic reasoning and confidence calibration remain future work.

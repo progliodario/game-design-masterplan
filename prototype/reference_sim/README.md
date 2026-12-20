@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**449 test cases in the current suite; CI expects 449 Ubuntu passes and 448 Windows passes plus one intentional case-filesystem skip on Windows**; CI run #275 and CodeQL run #84 verified the previous 447-test source on `a1aeaa672cfc9464d9ef0a20b86826e740d36c15`; the two memory-pagination/cursor regressions await exact-SHA verification.
+**452 test cases in the current suite; CI expects 452 Ubuntu passes and 451 Windows passes plus one intentional case-filesystem skip on Windows**; the three evidence-linked NPC inference regressions are pending exact-SHA verification on the current commit.
 
 ## Run tests
 ```bash
@@ -98,3 +98,6 @@ The kernel now rejects malformed source payloads through a shared JSON-detachmen
 ## Bounded NPC memory history pagination (reference v1.9)
 
 `read_memories(person_id, limit=64, before_sequence=None)` keeps its default latest-page behaviour and adds an exclusive event-log cursor for reading older records. Responses expose `next_before_sequence` only when older evidence remains; each page is chronological and detached. See [the bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).
+
+
+The NPC memory evidence path supports explicit `infer_memory` hypotheses backed by two to eight remembered events. The resulting evidence retains source IDs and detached event metadata and is labelled `inference`; an in-person share preserves the nested hypothesis status. This is an explicit provenance record, not automatic reasoning or a calibrated confidence model.

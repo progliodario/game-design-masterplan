@@ -173,3 +173,8 @@ Optimized `SimulationBridge.read_memories` to retain only the newest eligible pa
 ### 10.14 Content provenance manifest and validation gate — A-005 reference implementation
 
 Added an initially empty `content/manifest.json`, a versioned JSON Schema contract, and a dependency-free validator. It enforces stable case-insensitive unique IDs, required provenance/license/review metadata, supported platforms and dependency integrity; third-party assets require a traceable HTTP(S) source and a specific license identifier. Eleven focused unit tests cover valid original/third-party records and malformed IDs, license placeholders, source URLs, dependencies, platforms and types. The validator is part of repository integrity CI. The catalogue remains empty; no imported asset or license approval is claimed.
+
+
+### 10.15 Evidence-linked NPC inference hypotheses — reference increment
+
+Added `World.infer_memory` and the eighth idempotent host command, `infer_memory`. It accepts two to eight distinct event IDs already held by the NPC, captures detached causal source evidence, and emits `npc.memory_inferred` with an explicit hypothesis status. `read_memories` exposes `inference` provenance. Existing `share_memory` can relay an inference, retaining the original inference event kind/status inside the communication evidence. Three regressions cover source ownership/validation, idempotent inference, detached evidence and relay without upgrading a hypothesis to fact. No save-schema migration; automatic inference, confidence calibration, contradiction resolution and behavioural integration remain open.

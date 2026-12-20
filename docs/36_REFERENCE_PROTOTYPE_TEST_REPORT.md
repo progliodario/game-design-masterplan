@@ -124,3 +124,8 @@ The existing memory-pagination regression now also appends a new event after the
 ## Content provenance validator
 
 A separate standard-library test suite covers the versioned content manifest independently of the 449 reference-simulation tests. Eleven tests cover empty-catalogue handling, valid original and third-party records, case-insensitive duplicate IDs, unverified license placeholders, invalid third-party source URLs, unresolved/self dependencies, unknown fields, unsupported platforms and strict schema-version types. The repository-integrity gate also validates the checked-in manifest on every CI matrix job. The manifest is intentionally empty; no asset import or license approval is claimed.
+
+
+## Evidence-linked NPC inference
+
+The suite adds three regressions for explicit inference records: two-to-eight owned source events, rejection of duplicate/unknown/unowned evidence, detached source metadata, inference provenance, stable-command idempotency, and in-person relay that preserves the nested hypothesis status instead of promoting it to fact. The new host operation is `infer_memory`; it does not add a save-schema field. Automatic inference, confidence calibration, contradiction resolution and behavioural integration remain outside this increment.
