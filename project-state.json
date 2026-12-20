@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.8 direct observation and evidence-linked inference provenance, v1.6 explicit NPC memory communication and v1.5 event-backed memory evidence read model, plus v1.3 persistence; not the final game and contains no 3D presentation; bounded NPC memory-page buffering",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.9 direct observation and evidence-linked inference provenance, v1.6 explicit NPC memory communication and v1.5 event-backed memory evidence read model, plus v1.3 persistence; not the final game and contains no 3D presentation; bounded NPC memory-page buffering",
     "platforms": [
       "Windows",
       "Android"
@@ -26,21 +26,22 @@
     "paid_dependencies_require_owner_approval": true,
     "engine_simulation_bridge": {
       "contract_version": 1,
-      "api_revision": 7,
-      "status": "Reference façade v1.8 exposes eight validated commands, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; production engine adapter remains incomplete",
+      "api_revision": 8,
+      "status": "Reference façade v1.9 exposes eight validated commands, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; production engine adapter remains incomplete",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
         "bounded causal-event paging",
         "detached JSON-compatible snapshot",
-        "validated idempotent commands: interact, travel, social_interaction, share_memory, observe_event, purchase_product, consume_product",
+        "validated idempotent commands: interact, travel, social_interaction, share_memory, observe_event, infer_memory, contest_memory, purchase_product, consume_product",
         "compact person read model",
         "bounded nearby people/interactable pages with stable cursors and access-aware interaction options",
         "kernel-owned persistence port: save/load/list/delete/autosave via SaveStore, with restored command idempotency",
         "bounded event-backed NPC memory evidence read model with explicit participant-event provenance",
         "explicit in-person NPC memory communication with detached source-event evidence and communication provenance",
         "explicit same-tick co-located NPC event observation with detached source evidence and observation provenance",
-        "explicit evidence-linked NPC inference hypotheses via infer_memory; two-to-eight owned source events, hypothesis status and relay-safe provenance"
+        "explicit evidence-linked NPC inference hypotheses via infer_memory; two-to-eight owned source events, hypothesis status and relay-safe provenance",
+        "explicit NPC counter-evidence and unresolved contestation via contest_memory; one-to-eight owned counter-events, detached two-sided evidence and relay-safe contested status"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": false
@@ -100,7 +101,8 @@
     "Strict shared JSON-detachment validation for NPC memory source evidence, with rejected-command receipts and no partial transfer/observation events",
     "Bounded backward pagination for event-backed NPC memory history using exclusive event-sequence cursors, preserving the latest-page default and validating dangling references",
     "Versioned content provenance manifest and dependency-free license metadata validation; initial catalogue intentionally empty",
-    "Evidence-linked NPC inference hypothesis records with source-event ownership, detached provenance and relay-safe hypothesis status; automatic reasoning and confidence calibration remain unimplemented"
+    "Evidence-linked NPC inference hypothesis records with source-event ownership, detached provenance and relay-safe hypothesis status; automatic reasoning and confidence calibration remain unimplemented",
+    "Explicit NPC counter-evidence and unresolved contestation records with detached two-sided provenance; neither side is automatically adjudicated"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -112,7 +114,8 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "Add contradiction-aware NPC knowledge and evidence reconciliation with explicit unresolved/contested states; then test repeated social transmission, rumour variants and bounded propagation without treating repeated reports as independent evidence.",
+    "Add source-lineage-aware rumour transmission and bounded social propagation; repeated retellings must not count as independent evidence and transformations must remain auditable.",
+    "Define evidence reconciliation rules for when independent corroboration, counter-evidence and source reliability can change a contested state; retain an unresolved outcome when evidence is insufficient.",
     "Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.",
     "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
     "Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.",

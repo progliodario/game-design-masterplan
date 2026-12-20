@@ -264,3 +264,16 @@ The manifest is provenance evidence, not a license grant or substitute for revie
 | Share an inferred hypothesis in person | Recipient receives communication provenance while the nested source remains explicitly a hypothesis | Inference relay test |
 
 Inference records are authored hypotheses, not truth claims or a calibrated probability. No automatic reasoning or plan/relationship changes are implied.
+
+
+## 18. NPC counter-evidence and unresolved contestation
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| NPC contests an inference with one to eight distinct remembered counter-events | Append a detached `npc.memory_contested` record retaining both sides | Contestation readback test |
+| Unknown, duplicate, unowned or non-hypothesis evidence | Reject without fabricating a contestation | Contestation validation test |
+| Malformed counter-evidence payload | Reject without partial event append | Contestation atomicity test |
+| Retry the same stable command ID | Replay the existing receipt without another event | Contestation idempotency test |
+| Share a contestation in person | Recipient sees contested/unresolved status preserved in nested source evidence | Contestation relay test |
+
+Contestation means evidence is in tension, not that either side has been proven. Resolution and confidence remain unset.

@@ -130,7 +130,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-**452 test cases in the current suite; CI expects 452 Ubuntu passes and 451 Windows passes plus one platform-appropriate skip**; latest exact-SHA CI #294 passed all 10 matrix jobs on `67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2`; CodeQL #103 is pending on that SHA. The separate content-manifest suite has 11 tests. 399 kernel/bridge, 31 SaveStore and 22 scenario cases.
+**456 test cases in the current suite; CI expects 456 Ubuntu passes and 455 Windows passes plus one platform-appropriate skip**; latest verified source baseline: CI #297 passed all 10 matrix jobs on `d853a5393e6541ba662c3d6d6e07ebefcc75e793` with 452 reference tests; four contestation regressions await exact-SHA verification. The content-manifest suite has 11 tests. 403 kernel/bridge, 31 SaveStore and 22 scenario cases.
 
 ## First implementation milestone
 
@@ -148,3 +148,6 @@ Use the [benchmark evidence guide](benchmarks/README.md) and [standard benchmark
 
 
 The engine-neutral SimulationBridge also exposes `read_activity_plan(person_id)`, a locked, detached read-only explanation of the NPC activity planner for future host diagnostics. It does not start actions or mutate simulation state. NPC knowledge includes explicit evidence-linked inference hypotheses via `infer_memory`; source provenance is retained and hypotheses can be communicated without being promoted to facts. Automatic reasoning and confidence calibration remain future work.
+
+
+NPC knowledge now includes explicit inference hypotheses and counter-evidence records. Contested knowledge preserves both evidence sides, remains unresolved until further rules exist, and can be communicated without promoting either account to fact.

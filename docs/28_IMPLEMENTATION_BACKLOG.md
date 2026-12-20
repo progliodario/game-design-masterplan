@@ -178,3 +178,8 @@ Added an initially empty `content/manifest.json`, a versioned JSON Schema contra
 ### 10.15 Evidence-linked NPC inference hypotheses — reference increment
 
 Added `World.infer_memory` and the eighth idempotent host command, `infer_memory`. It accepts two to eight distinct event IDs already held by the NPC, captures detached causal source evidence, and emits `npc.memory_inferred` with an explicit hypothesis status. `read_memories` exposes `inference` provenance. Existing `share_memory` can relay an inference, retaining the original inference event kind/status inside the communication evidence. Three regressions cover source ownership/validation, idempotent inference, detached evidence and relay without upgrading a hypothesis to fact. No save-schema migration; automatic inference, confidence calibration, contradiction resolution and behavioural integration remain open.
+
+
+### 10.16 Explicit NPC counter-evidence and unresolved contestation — reference v1.9
+
+Added `World.contest_memory` and the ninth idempotent host command. It accepts an owned inference hypothesis and one to eight distinct counter-evidence events already held by the same NPC. The new `npc.memory_contested` event stores detached evidence on both sides and explicit `epistemic_status=contested`, `resolution_status=unresolved`; the original hypothesis remains immutable. The memory read model labels `contestation` provenance. Four regressions cover source ownership/type/shape, malformed evidence without partial append, readback/idempotency and communication relay without automatic resolution. No schema migration; evidence weighting, confidence, automatic adjudication and behavioural integration remain open.

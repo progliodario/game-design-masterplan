@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**452 test cases in the current suite; CI expects 452 Ubuntu passes and 451 Windows passes plus one intentional case-filesystem skip on Windows**; CI #294 passed all 10 matrix jobs on exact SHA `67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2`. CodeQL #103 is pending on the same SHA.
+**456 test cases in the current suite; CI expects 456 Ubuntu passes and 455 Windows passes plus one intentional case-filesystem skip on Windows**; the four counter-evidence/contestation regressions await exact-SHA verification.
 
 ## Run tests
 ```bash
@@ -101,3 +101,6 @@ The kernel now rejects malformed source payloads through a shared JSON-detachmen
 
 
 The NPC memory evidence path supports explicit `infer_memory` hypotheses backed by two to eight remembered events. The resulting evidence retains source IDs and detached event metadata and is labelled `inference`; an in-person share preserves the nested hypothesis status. This is an explicit provenance record, not automatic reasoning or a calibrated confidence model.
+
+
+NPC knowledge also supports explicit counter-evidence through `contest_memory`. A held inference can be marked contested by one to eight distinct remembered events; the event preserves both sides, reports `resolution_status=unresolved`, and can be shared without promoting either account to fact. This is an evidence record, not automatic adjudication.

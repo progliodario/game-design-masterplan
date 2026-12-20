@@ -129,3 +129,8 @@ A separate standard-library test suite covers the versioned content manifest ind
 ## Evidence-linked NPC inference
 
 The suite adds three regressions for explicit inference records: two-to-eight owned source events, rejection of duplicate/unknown/unowned evidence, detached source metadata, inference provenance, stable-command idempotency, and in-person relay that preserves the nested hypothesis status instead of promoting it to fact. The new host operation is `infer_memory`; it does not add a save-schema field. Automatic inference, confidence calibration, contradiction resolution and behavioural integration remain outside this increment.
+
+
+## Explicit NPC counter-evidence and contestation
+
+Four regressions cover counter-evidence attached only to an owned inference hypothesis, detached preservation of both evidence sides, rejection of duplicate/unknown/unowned/non-hypothesis inputs, malformed payload atomicity, read-model status/provenance, idempotent retries and communication relay preserving the unresolved contested status. The new bridge operation is `contest_memory`; no save-schema migration is introduced and no automatic truth adjudication or confidence calibration is implied.
