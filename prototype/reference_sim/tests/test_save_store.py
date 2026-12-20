@@ -152,6 +152,38 @@ store.save_slot("manual-1", world)
         # are not yet coordinated.
         self.assertTrue(any(path.suffix == ".tmp" for path in Path(self.temp.name).iterdir()))
 
+    def test_cleanup_orphaned_temps_removes_only_save_store_patterns(self):
+        root = Path(self.temp.name)
+        abandoned_primary = root / ".manual-1.abcdefgh.tmp"
+        abandoned_backup = root / "manual-1.json.bak.tmp"
+        unrelated_temp = root / "unrelated.tmp"
+        malformed_temp = root / ".manual-1.short.tmp"
+        for path in (abandoned_primary, abandoned_backup, unrelated_temp, malformed_temp):
+            path.write_text("orphan", encoding="utf-8")
+
+        removed = self.store.cleanup_orphaned_temps()
+
+        self.assertEqual(removed, 2)
+        self.assertFalse(abandoned_primary.exists())
+        self.assertFalse(abandoned_backup.exists())
+        self.assertTrue(unrelated_temp.exists())
+        self.assertTrue(malformed_temp.exists())
+        self.assertEqual(self.store.cleanup_orphaned_temps(), 0)
+
+    def test_save_automatically_reclaims_abandoned_temp_files_under_lock(self):
+        root = Path(self.temp.name)
+        abandoned_primary = root / ".manual-1.abcdefgh.tmp"
+        abandoned_backup = root / "manual-1.json.bak.tmp"
+        abandoned_primary.write_text("interrupted primary write", encoding="utf-8")
+        abandoned_backup.write_text("interrupted backup copy", encoding="utf-8")
+
+        result = self.store.save_slot("manual-1", make_world())
+
+        self.assertEqual(result["generation"], 1)
+        self.assertFalse(abandoned_primary.exists())
+        self.assertFalse(abandoned_backup.exists())
+        self.assertEqual(self.store.load_slot("manual-1").clock, make_world().clock)
+
     def test_concurrent_process_writers_serialize_slot_generations(self):
         self.store.save_slot("manual-1", make_world())
         script = """
