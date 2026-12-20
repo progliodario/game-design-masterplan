@@ -1862,12 +1862,12 @@ class KernelTests(unittest.TestCase):
         self.world.people["npc-1"].location_id="walk-origin"
         self.world.people["npc-1"].schedule.append({"time":"08:02","arrival_time":"08:20",
             "destination_id":"stop-b","travel_mode":"transit"})
-        self.world.advance(9)
+        self.world.advance(8)
         self.assertIsNone(self.world.people["npc-1"].active_journey)
         self.world.advance(1)
         self.assertIsNotNone(self.world.people["npc-1"].active_journey)
-        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:12")
-        self.world.advance(8)
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:11")
+        self.world.advance(9)
         self.assertEqual(self.world.people["npc-1"].location_id,"stop-b")
         self.assertEqual(self.world.clock.strftime("%H:%M"),"08:20")
     def test_scheduled_transit_arrival_deadline_missed_when_no_service_fits(self):
