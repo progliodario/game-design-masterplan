@@ -123,8 +123,11 @@ These checks validate the reference-kernel proposal. Final-game ticket types, fa
 | Abrupt process termination after file fsync but before `os.replace` | Previous primary remains loadable; orphan temporary file is ignored by slot discovery | Subprocess crash regression |
 | Abrupt process termination after `os.replace` but before directory fsync | New primary and previous-generation backup remain loadable | Post-replacement subprocess crash regression |
 | Directory fsync failure after successful `os.replace` | Caller receives the durability error; the new primary may already be committed and must be re-inspected, not treated as rolled back | Post-replacement failure regression |
+| Orphan primary temp left by abrupt termination | Next save or explicit cleanup removes only the exact SaveStore-generated temp filename while holding the directory lock | Exact-pattern cleanup and automatic-save cleanup regressions |
+| Orphan backup-copy temp left by abrupt termination | Cleanup removes `<slot>.json.bak.tmp` under the same lock | Exact-pattern cleanup regression |
+| Unrelated or malformed `.tmp` file / symlink | Leave untouched; never sweep arbitrary temp files | Negative-pattern cleanup assertions |
 
-These are deterministic fault-injection checks, not physical power-loss qualification. Stale temporary-file reclamation is deferred until concurrent-writer ownership can be distinguished safely.
+These are deterministic fault-injection checks, not physical power-loss qualification. Cleanup safety depends on all writers using the same advisory lock and on local-filesystem lock semantics; network filesystems and external writers that bypass SaveStore are not qualified.
 
 
 ## 11. Cross-process SaveStore coordination
