@@ -227,12 +227,14 @@ class Appliance:
     is_on:bool=False
     usage_remainders:dict[str,int]=field(default_factory=dict)
     def __post_init__(self):
-        if not self.appliance_id.strip() or not self.name.strip() or not self.building_id.strip() or not self.owner_id.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.appliance_id,self.name,self.building_id,self.owner_id)):
             raise ValueError("appliance identifiers are required")
         if not isinstance(self.is_on,bool): raise ValueError("appliance state must be boolean")
-        if not self.utility_usage_milliunits_per_hour or any(not utility.strip() or not isinstance(rate,int) or isinstance(rate,bool) or rate<=0 for utility,rate in self.utility_usage_milliunits_per_hour.items()):
+        if (not isinstance(self.utility_usage_milliunits_per_hour,dict) or not self.utility_usage_milliunits_per_hour
+                or any(not isinstance(utility,str) or not utility.strip() or not isinstance(rate,int) or isinstance(rate,bool) or rate<=0 for utility,rate in self.utility_usage_milliunits_per_hour.items())):
             raise ValueError("appliance utility consumption rates must be positive integers")
-        if any(utility not in self.utility_usage_milliunits_per_hour or not isinstance(value,int) or isinstance(value,bool) or not 0<=value<60 for utility,value in self.usage_remainders.items()):
+        if (not isinstance(self.usage_remainders,dict)
+                or any(not isinstance(utility,str) or utility not in self.utility_usage_milliunits_per_hour or not isinstance(value,int) or isinstance(value,bool) or not 0<=value<60 for utility,value in self.usage_remainders.items())):
             raise ValueError("invalid appliance consumption remainder")
 
 @dataclass
@@ -617,7 +619,10 @@ class RouteNode:
     region_id:str="default"
     building_id:str|None=None
     def __post_init__(self):
-        if not self.node_id.strip(): raise ValueError("route node ID is required")
+        if any(not isinstance(value,str) or not value.strip() for value in (self.node_id,self.name,self.node_type,self.region_id)):
+            raise ValueError("route node identifiers and labels are required")
+        if self.building_id is not None and (not isinstance(self.building_id,str) or not self.building_id.strip()):
+            raise ValueError("route node building ID is invalid")
 
 @dataclass
 class RouteEdge:
@@ -633,12 +638,26 @@ class RouteEdge:
     closed_until:str|None=None
     traffic_by_hour_permille:dict[str,int]=field(default_factory=dict)
     def __post_init__(self):
-        if not self.edge_id.strip() or self.distance_m<0 or self.travel_minutes<0 or not self.modes:
-            raise ValueError("invalid route edge")
-        if not isinstance(self.closed,bool): raise ValueError("route closure flag must be boolean")
+        if any(not isinstance(value,str) or not value.strip() for value in (self.edge_id,self.start_id,self.end_id)):
+            raise ValueError("invalid route edge identifiers")
+        if (not isinstance(self.distance_m,int) or isinstance(self.distance_m,bool) or self.distance_m<0
+                or not isinstance(self.travel_minutes,int) or isinstance(self.travel_minutes,bool) or self.travel_minutes<0):
+            raise ValueError("route distance and travel time must be non-negative integers")
+        if (not isinstance(self.modes,list) or not self.modes
+                or any(not isinstance(mode,str) or not mode.strip() for mode in self.modes)
+                or len(set(self.modes))!=len(self.modes)):
+            raise ValueError("route edge requires unique non-empty transport modes")
+        if not isinstance(self.bidirectional,bool) or not isinstance(self.closed,bool):
+            raise ValueError("route direction and closure flags must be boolean")
+        if self.closure_reason is not None and (not isinstance(self.closure_reason,str) or not self.closure_reason.strip()):
+            raise ValueError("route closure reason is invalid")
         if self.closed_until is not None:
-            instant=datetime.fromisoformat(self.closed_until)
+            if not isinstance(self.closed_until,str): raise ValueError("route reopening time must be timezone-aware")
+            try: instant=datetime.fromisoformat(self.closed_until)
+            except ValueError: raise ValueError("route reopening time must be timezone-aware") from None
             if instant.tzinfo is None: raise ValueError("route reopening time must be timezone-aware")
+        if not isinstance(self.traffic_by_hour_permille,dict):
+            raise ValueError("traffic profile must be a mapping")
         for hour,factor in self.traffic_by_hour_permille.items():
             if not isinstance(hour,str) or not hour.isdigit() or not 0<=int(hour)<=23:
                 raise ValueError("traffic profile hours must be strings from 0 to 23")
@@ -655,12 +674,18 @@ class WeatherState:
     visibility_m:int=10000
     updated_at:str=""
     def __post_init__(self):
-        if not self.region_id.strip() or self.condition not in ("clear","cloudy","rain","snow","storm","fog"):
+        if not isinstance(self.region_id,str) or not self.region_id.strip() or not isinstance(self.condition,str) or self.condition not in ("clear","cloudy","rain","snow","storm","fog"):
             raise ValueError("invalid weather region or condition")
-        if not -80<=self.temperature_c<=60 or not 0<=self.precipitation_mm_per_hour<=200:
-            raise ValueError("weather temperature or precipitation outside supported range")
-        if not 0<=self.wind_kph<=300 or not 0<=self.visibility_m<=100000:
-            raise ValueError("weather wind or visibility outside supported range")
+        for field_name,value,lower,upper in (("temperature",self.temperature_c,-80,60),("precipitation",self.precipitation_mm_per_hour,0,200),("wind",self.wind_kph,0,300)):
+            if not isinstance(value,(int,float)) or isinstance(value,bool) or not lower<=value<=upper:
+                raise ValueError(f"weather {field_name} outside supported range")
+        if not isinstance(self.visibility_m,int) or isinstance(self.visibility_m,bool) or not 0<=self.visibility_m<=100000:
+            raise ValueError("weather visibility outside supported range")
+        if not isinstance(self.updated_at,str): raise ValueError("weather update timestamp must be a string")
+        if self.updated_at:
+            try: updated=datetime.fromisoformat(self.updated_at)
+            except ValueError: raise ValueError("weather update timestamp is invalid") from None
+            if updated.tzinfo is None: raise ValueError("weather update timestamp must be timezone-aware")
 
 @dataclass
 class WeatherForecast:
@@ -668,8 +693,14 @@ class WeatherForecast:
     effective_at:str
     state:WeatherState
     def __post_init__(self):
-        instant=datetime.fromisoformat(self.effective_at)
-        if instant.tzinfo is None or not self.region_id.strip() or self.state.region_id!=self.region_id:
+        if not isinstance(self.region_id,str) or not self.region_id.strip() or not isinstance(self.state,WeatherState):
+            raise ValueError("invalid weather forecast region or state")
+        self.state.__post_init__()
+        if not isinstance(self.effective_at,str):
+            raise ValueError("invalid weather forecast timestamp")
+        try: instant=datetime.fromisoformat(self.effective_at)
+        except ValueError: raise ValueError("invalid weather forecast timestamp") from None
+        if instant.tzinfo is None or self.state.region_id!=self.region_id:
             raise ValueError("invalid weather forecast region or timestamp")
 
 @dataclass
@@ -1141,16 +1172,21 @@ class World:
         self.emit("interaction.completed","contextual_interaction",(pid,),{"target_id":target_id,"action":action})
         return True
     def add_route_node(self,node):
+        if not isinstance(node,RouteNode): raise ValueError("invalid route node")
+        node.__post_init__()
         if node.node_id in self.route_nodes: raise ValueError("duplicate route node")
         self.route_nodes[node.node_id]=node
         self.emit("transport.node_added","world_initialization",(),{"node_id":node.node_id})
     def add_route_edge(self,edge):
+        if not isinstance(edge,RouteEdge): raise ValueError("invalid route edge")
+        edge.__post_init__()
         if edge.edge_id in self.route_edges: raise ValueError("duplicate route edge")
         if edge.start_id not in self.route_nodes or edge.end_id not in self.route_nodes: raise ValueError("route edge endpoint missing")
         self.route_edges[edge.edge_id]=edge
         self.emit("transport.edge_added","world_initialization",(),{"edge_id":edge.edge_id})
     def set_weather(self,state):
         if not isinstance(state,WeatherState): raise ValueError("weather state object required")
+        state.__post_init__()
         self.weather[state.region_id]=state
         state.updated_at=self.clock.isoformat()
         self.emit("environment.weather_changed","weather_system",(),{"region_id":state.region_id,
@@ -1165,6 +1201,7 @@ class World:
         if not isinstance(instant,datetime) or instant.tzinfo is None or instant<=self.clock:
             raise ValueError("weather change must have a future timezone-aware timestamp")
         forecast=WeatherForecast(region_id,instant.isoformat(),state)
+        forecast.__post_init__()
         if any(x.region_id==region_id and x.effective_at==forecast.effective_at for x in self.weather_forecasts):
             raise ValueError("duplicate weather forecast for region and time")
         self.weather_forecasts.append(forecast)
@@ -1710,7 +1747,9 @@ class World:
         if len(matches)!=1: raise ValueError("building needs exactly one matching utility meter")
         return matches[0]
     def add_appliance(self,appliance):
-        if not isinstance(appliance,Appliance) or appliance.appliance_id in self.appliances:
+        if not isinstance(appliance,Appliance): raise ValueError("invalid or duplicate appliance")
+        appliance.__post_init__()
+        if appliance.appliance_id in self.appliances:
             raise ValueError("invalid or duplicate appliance")
         if appliance.building_id not in self.buildings or appliance.owner_id not in self.people:
             raise ValueError("appliance requires an existing building and owner")
@@ -1725,6 +1764,7 @@ class World:
         if appliance_id not in self.appliances: raise ValueError("unknown appliance")
         if not isinstance(is_on,bool): raise ValueError("appliance state must be boolean")
         appliance=self.appliances[appliance_id]
+        appliance.__post_init__()
         if is_on:
             for utility_type in appliance.utility_usage_milliunits_per_hour:
                 if self._utility_account_for(appliance.building_id,utility_type).status=="disconnected":
@@ -1734,6 +1774,7 @@ class World:
                   {"appliance_id":appliance_id,"from":old,"to":is_on})
     def _tick_appliances(self):
         for appliance in sorted(self.appliances.values(),key=lambda x:x.appliance_id):
+            appliance.__post_init__()
             if not appliance.is_on: continue
             for utility_type,rate in appliance.utility_usage_milliunits_per_hour.items():
                 account=self._utility_account_for(appliance.building_id,utility_type)
