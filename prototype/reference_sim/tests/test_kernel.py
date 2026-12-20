@@ -1671,6 +1671,15 @@ class KernelTests(unittest.TestCase):
         self.assertEqual([leg["fare_cents"] for leg in transit_legs],[0,300])
         self.assertEqual([leg["fare_pass_id"] for leg in transit_legs],["bus-only",None])
 
+    def test_transit_pass_does_not_cover_another_operator(self):
+        self._transfer_transit_fixture()
+        self.world.buy_transit_pass("npc-1","issuer-pass",60,["bus","tram"],500,"treasury")
+        self.world.transit_lines["line-tram"].operator_account="separate-operator"
+        plan=self.world.plan_transit_journey("npc-1","transfer-c")
+        transit_legs=[leg for leg in plan["legs"] if leg["leg_type"]=="transit"]
+        self.assertEqual([leg["fare_cents"] for leg in transit_legs],[0,300])
+        self.assertEqual([leg["fare_pass_id"] for leg in transit_legs],["issuer-pass",None])
+
     def test_transit_pass_validity_is_checked_at_boarding_time(self):
         self._transit_fixture()
         self.world.buy_transit_pass("npc-1","short-pass",10,["bus"],100,"treasury")
