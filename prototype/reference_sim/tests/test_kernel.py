@@ -18,6 +18,45 @@ class KernelTests(unittest.TestCase):
     def test_schedule_runs_once_per_day(self):
         self.world.advance(30); self.world.advance(24*60)
         self.assertEqual(len([e for e in self.world.events if e.kind=="npc.schedule_action"]),2)
+
+    def _scheduled_walk_commute_fixture(self):
+        self.world.clock=self.world.clock.replace(hour=8,minute=14)
+        self.world.add_building(Building("home","Home","residential",capacity=1))
+        self.world.assign_home("npc-1","home")
+        self.world.add_route_node(RouteNode("walk-home","Home","residential",building_id="home"))
+        self.world.add_route_node(RouteNode("walk-work","Work","workplace"))
+        self.world.add_route_edge(RouteEdge("walk-commute","walk-home","walk-work",1500,15,["walk"]))
+        person=self.world.people["npc-1"]
+        person.location_id="walk-home"
+        person.schedule=[{"arrival_time":"08:30","destination_id":"walk-work","activity":"work","travel_mode":"walk"}]
+        return person
+
+    def test_scheduled_walk_commute_does_not_overlap_autonomous_activity(self):
+        person=self._scheduled_walk_commute_fixture()
+        person.needs["energy"]=90
+
+        # At 08:15 the need planner starts sleep, exactly when the 15-minute
+        # walking commute would otherwise have to depart for its 08:30 arrival.
+        self.world.advance(1)
+
+        self.assertIsNotNone(person.current_activity)
+        self.assertEqual(person.current_activity["activity_id"],"sleep")
+        self.assertIsNone(person.active_journey)
+        missed=[event for event in self.world.events if event.kind=="npc.schedule_missed"]
+        self.assertEqual(missed[-1].payload["reason"],"person_already_occupied")
+        self.assertIn(f"{self.world.clock.date().isoformat()}:0",person.completed_schedule_keys)
+
+    def test_scheduled_walk_commute_does_not_start_while_in_vehicle(self):
+        person=self._scheduled_walk_commute_fixture()
+        person.active_vehicle_id="car-1"
+
+        self.world.advance(1)
+
+        self.assertEqual(person.active_vehicle_id,"car-1")
+        self.assertIsNone(person.active_journey)
+        missed=[event for event in self.world.events if event.kind=="npc.schedule_missed"]
+        self.assertEqual(missed[-1].payload["reason"],"person_already_occupied")
+
     def test_hourly_needs_increase(self):
         before=self.world.people["npc-1"].needs["hunger"]
         self.world.advance(60)
