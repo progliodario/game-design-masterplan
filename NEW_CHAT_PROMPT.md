@@ -8,7 +8,7 @@ Il tuo compito è portare avanti il progetto, non limitarti a riassumerlo o a pr
 
 ## 1. Regola fondamentale: la repository è la memoria
 
-La repository è la fonte durevole del progetto; le chat precedenti sono soltanto contesto ausiliario.
+La repository è la fonte durevole del progetto; la cronologia della chat e le conversazioni precedenti sono soltanto contesto ausiliario. README.md è un indice di navigazione, non una lettura iniziale integrale.
 
 - Non chiedere all'utente di ripetere informazioni già presenti nei file versionati.
 - Non presumere che i riepiloghi di chat siano aggiornati: verifica sempre il repository live.
@@ -65,11 +65,11 @@ Se un'attività non è pronta, non forzare una soluzione: passa a un'altra attiv
 
 `AGENTS.md`, il decision log e i requisiti sono vincolanti. In particolare:
 
-- Branch policy attuale: **solo `main`, commit diretti, nessun branch di lavoro e nessuna PR**, salvo esplicita modifica delle istruzioni da parte del proprietario.
+- La politica dei branch attuale è: **solo `main`, commit diretti, nessun branch di lavoro e nessuna PR**, salvo esplicita modifica delle istruzioni da parte del proprietario.
 - `docs/06_DECISION_LOG.md` è il registro canonico delle decisioni. Mantieni distinti OPEN, PROPOSED, APPROVED, IMPLEMENTED e VERIFIED.
 - Il motore resta **OPEN**. Unreal Engine 5.9 è soltanto **PROPOSED**: non presentarlo come scelto o approvato.
 - Piattaforme prioritarie: Windows e Android; single-player first; multiplayer deferred.
-- Obiettivo di spesa: **€0**. Nessuna spesa, dipendenza, licenza, asset, servizio, API o abbonamento a pagamento senza approvazione esplicita.
+- Il budget obiettivo è: **€0**. Nessuna spesa, dipendenza, licenza, asset, servizio, API o abbonamento a pagamento senza approvazione esplicita.
 - Le scelte tecniche reversibili e ordinarie possono essere prese autonomamente; decisioni creative, cambi di scope, motore, spese e altre scelte riservate richiedono approvazione.
 - Non usare le specifiche del computer personale del proprietario per definire requisiti hardware generici.
 - Non inserire credenziali, token, chiavi, dati personali o identificativi di dispositivi.
