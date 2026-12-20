@@ -391,22 +391,43 @@ class Business:
         if (not isinstance(self.daily_operating_cost_cents,int) or isinstance(self.daily_operating_cost_cents,bool) or self.daily_operating_cost_cents<0
                 or not isinstance(self.reputation,int) or isinstance(self.reputation,bool) or not 0<=self.reputation<=100):
             raise ValueError("invalid business operating cost or reputation")
-        if self.status not in ("active","suspended","insolvent","closed"):
+        if not isinstance(self.status,str) or self.status not in ("active","suspended","insolvent","closed"):
             raise ValueError("invalid business status")
-        if any(not isinstance(q,int) or isinstance(q,bool) or q<0 for q in self.inventory.values()):
-            raise ValueError("inventory quantities must be non-negative integers")
-        if any(not isinstance(v,int) or isinstance(v,bool) or v<=0 for v in self.prices.values()):
-            raise ValueError("business prices must be positive integer cents")
-        if any(not isinstance(v,int) or isinstance(v,bool) or v<=0 for v in self.service_prices.values()):
-            raise ValueError("service prices must be positive integer cents")
+        for field_name,mapping in (("inventory",self.inventory),("prices",self.prices),("service prices",self.service_prices),
+                                   ("opening hours",self.opening_hours),("reorder policies",self.reorder_policies)):
+            if not isinstance(mapping,dict): raise ValueError(f"business {field_name} must be a mapping")
+        if any(not isinstance(pid,str) or not pid.strip() or not isinstance(q,int) or isinstance(q,bool) or q<0 for pid,q in self.inventory.items()):
+            raise ValueError("inventory quantities must be non-negative integers keyed by product IDs")
+        if any(not isinstance(pid,str) or not pid.strip() or not isinstance(v,int) or isinstance(v,bool) or v<=0 for pid,v in self.prices.items()):
+            raise ValueError("business prices must be positive integer cents keyed by product IDs")
+        if any(not isinstance(sid,str) or not sid.strip() or not isinstance(v,int) or isinstance(v,bool) or v<=0 for sid,v in self.service_prices.items()):
+            raise ValueError("service prices must be positive integer cents keyed by service IDs")
+        if self.last_settlement_date is not None:
+            if not isinstance(self.last_settlement_date,str): raise ValueError("business settlement date must be an ISO date")
+            try: settled=date.fromisoformat(self.last_settlement_date)
+            except ValueError: raise ValueError("business settlement date must be an ISO date") from None
+            if settled.isoformat()!=self.last_settlement_date: raise ValueError("business settlement date must be an ISO date")
         for weekday,intervals in self.opening_hours.items():
-            if str(weekday) not in ("0","1","2","3","4","5","6") or not isinstance(intervals,list): raise ValueError("invalid business opening-hours weekday")
+            if not isinstance(weekday,(str,int)) or isinstance(weekday,bool) or str(weekday) not in ("0","1","2","3","4","5","6") or not isinstance(intervals,list):
+                raise ValueError("invalid business opening-hours weekday")
             for interval in intervals:
                 if not isinstance(interval,list) or len(interval)!=2: raise ValueError("invalid business opening interval")
-                try:
-                    datetime.strptime(interval[0],"%H:%M"); datetime.strptime(interval[1],"%H:%M")
-                except (TypeError,ValueError): raise ValueError("business opening hours must use HH:MM")
+                for clock_value in interval:
+                    if not isinstance(clock_value,str): raise ValueError("business opening hours must use HH:MM")
+                    try: parsed=datetime.strptime(clock_value,"%H:%M")
+                    except ValueError: raise ValueError("business opening hours must use HH:MM") from None
+                    if parsed.strftime("%H:%M")!=clock_value: raise ValueError("business opening hours must use zero-padded HH:MM")
                 if interval[0]==interval[1]: raise ValueError("business opening interval cannot have zero duration")
+        for product_id,policy in self.reorder_policies.items():
+            if not isinstance(product_id,str) or not product_id.strip() or not isinstance(policy,dict):
+                raise ValueError("business reorder policies must be mappings keyed by product IDs")
+            values=(policy.get("reorder_point"),policy.get("target_stock"),policy.get("unit_cost_cents"),policy.get("delivery_minutes"))
+            if any(not isinstance(value,int) or isinstance(value,bool) for value in values):
+                raise ValueError("business reorder policy values must be integers")
+            reorder_point,target_stock,unit_cost,delivery=values
+            supplier=policy.get("supplier_account")
+            if reorder_point<0 or target_stock<=reorder_point or unit_cost<=0 or delivery<=0 or not isinstance(supplier,str) or not supplier.strip():
+                raise ValueError("invalid business reorder policy")
 
 @dataclass
 class Service:
@@ -1559,7 +1580,9 @@ class World:
         self.emit("economy.product_added","catalog_management",(),{"product_id":product.product_id,"category":product.category})
         return product
     def add_business(self,business):
-        if not isinstance(business,Business) or business.business_id in self.businesses: raise ValueError("invalid or duplicate business")
+        if not isinstance(business,Business): raise ValueError("invalid or duplicate business")
+        business.__post_init__()
+        if business.business_id in self.businesses: raise ValueError("invalid or duplicate business")
         if business.owner_id and business.owner_id not in self.people: raise ValueError("unknown business owner")
         if any(pid not in self.products for pid in business.inventory) or any(pid not in self.products for pid in business.prices):
             raise ValueError("business references unknown product")
@@ -1569,7 +1592,9 @@ class World:
         return business
     def _business(self,business_id):
         if business_id not in self.businesses: raise ValueError(f"unknown business: {business_id}")
-        return self.businesses[business_id]
+        business=self.businesses[business_id]
+        business.__post_init__()
+        return business
     def set_business_price(self,business_id,product_id,price_cents):
         business=self._business(business_id)
         if business.status!="active": raise ValueError("business is not active")
@@ -2021,6 +2046,7 @@ class World:
     def settle_business_day(self):
         settled=[]; day=self.clock.date().isoformat()
         for business in sorted(self.businesses.values(),key=lambda x:x.business_id):
+            business.__post_init__()
             if business.last_settlement_date==day: continue
             business.last_settlement_date=day
             if business.status!="active" or business.daily_operating_cost_cents==0: continue
