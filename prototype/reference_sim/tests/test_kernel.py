@@ -533,6 +533,13 @@ class KernelTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.world.sell_product("market-1","npc-2","product-bread")
         self.world.set_business_status("market-1","active","reopened")
         self.world.sell_product("market-1","npc-2","product-bread")
+        business=self.world.businesses["market-1"]
+        business.inventory=None
+        balance=self.world.people["npc-2"].money_cents
+        events=len(self.world.events)
+        with self.assertRaises(ValueError): self.world.sell_product("market-1","npc-2","product-bread")
+        self.assertEqual(self.world.people["npc-2"].money_cents,balance)
+        self.assertEqual(len(self.world.events),events)
     def test_business_linked_job_pays_wages_from_business_account(self):
         business=self._market_business(cash=10000)
         self.world.add_job(Job("market-job","Clerk","Market",1000,business_id="market-1"))
@@ -552,6 +559,9 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(restored.treasury_cents,self.world.treasury_cents)
         self.assertEqual(restored.snapshot(),self.world.snapshot())
     def test_business_rejects_invalid_price_and_quantity(self):
+        for inventory,prices,hours,policies in ((None,{}, {},{}),({},None,{},{}),({}, {},None,{}),({}, {}, {},None),({"bread":True},{},{},{}),({}, {}, {"7":[["09:00","17:00"]]},{}),({}, {}, {},{"bread":None})):
+            with self.subTest(inventory=inventory,prices=prices,hours=hours,policies=policies):
+                with self.assertRaises(ValueError): Business("invalid","Invalid","retail",inventory=inventory,prices=prices,opening_hours=hours,reorder_policies=policies)
         self._market_business()
         with self.assertRaises(ValueError): self.world.set_business_price("market-1","product-bread",0)
         with self.assertRaises(ValueError): self.world.sell_product("market-1","npc-2","product-bread",0)
