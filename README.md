@@ -101,6 +101,7 @@ Fast path / Avvio rapido: [SESSION_START.md](SESSION_START.md) → [AGENTS.md](A
 73. [Engine benchmark execution plan](docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md)
 74. [Engine simulation bridge contract / Contratto del bridge di simulazione](docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md)
 75. [NPC evidence independence and source reliability](docs/75_NPC_EVIDENCE_INDEPENDENCE_AND_SOURCE_RELIABILITY.md)
+76. [NPC claim identity and incident-link semantics](docs/76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md)
 
 ## Status vocabulary
 
