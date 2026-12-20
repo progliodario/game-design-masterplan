@@ -1,11 +1,11 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — GitHub Actions run #240 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on commit `ea5c3e2f928dd47709c56fc221b10255b900ab72`: Ubuntu 380/380 passed; Windows 379 passed with one intentional case-filesystem skip. CodeQL run #36 completed successfully on its own evidence SHA `638eb71b2bfb4d709f148b2d9bc4894136948474` for Python and GitHub Actions; it is not the same commit as CI #240. The newer CodeQL run #49 on the current line is pending. Scan completion does not mean zero alerts.  
+**Status:** VERIFIED — GitHub Actions run #241 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on commit `87434e07fcd5f9772330f6fc60ae68ef26d87a1d`: Ubuntu 380/380 passed; Windows 379 passed with one intentional case-filesystem skip. CodeQL run #50 completed both Python and GitHub Actions analysis successfully on the same commit. Scan completion does not mean zero alerts or completed triage.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current suite inventory and verified baseline
 
-The current suite contains **380 test cases** (327 kernel tests, 31 save-store tests and 22 scenario tests). The four SaveStore fault-injection cases, cross-process writer serialization and two orphan-temp reclamation regressions are verified on the exact source commit. Run #240: https://github.com/progliodario/game-design-masterplan/actions/runs/50575800184 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 380/380; Windows: 379 passed and one intentional filesystem-specific skip. Run #216: https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 378/378; Windows: 377 passed and one intentional filesystem-specific skip.
+The current suite contains **380 test cases** (327 kernel tests, 31 save-store tests and 22 scenario tests). The four SaveStore fault-injection cases, cross-process writer serialization and two orphan-temp reclamation regressions are verified on the exact source commit. Run #241: https://github.com/progliodario/game-design-masterplan/actions/runs/50575879237 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 380/380; Windows: 379 passed and one intentional filesystem-specific skip. Run #216: https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 378/378; Windows: 377 passed and one intentional filesystem-specific skip.
 
 - Python standard library only; no third-party dependency.
 
