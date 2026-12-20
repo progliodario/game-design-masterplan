@@ -70,6 +70,7 @@ def main() -> None:
     prototype_readme = read_text("prototype/reference_sim/README.md")
     report = read_text("docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md")
     workflow = read_text(".github/workflows/reference-simulation-tests.yml")
+    codeql_workflow = read_text(".github/workflows/codeql.yml")
     continuation = read_text("CONTINUATION.md")
     agent_instructions = read_text("AGENTS.md")
     try:
@@ -216,8 +217,52 @@ def main() -> None:
     if tuple(map(int, prototype_match.groups())) != expected_platform_counts:
         fail(f"prototype README test summary must be {expected_platform_counts}")
 
-    if "ubuntu-latest" not in workflow or "windows-latest" not in workflow:
-        fail("reference-simulation workflow must test both Ubuntu and Windows")
+    required_workflow_fragments = {
+        "push validation on main": "  push:\\n    branches: [main]",
+        "pull-request validation": "  pull_request:",
+        "manual validation": "  workflow_dispatch:",
+        "weekly validation": '  schedule:\\n    - cron: "17 4 * * 1"',
+        "read-only repository permissions": "permissions:\\n  contents: read",
+        "concurrency cancellation": "cancel-in-progress: true",
+        "bounded CI runtime": "timeout-minutes: 20",
+        "Ubuntu and Windows matrix": "os: [ubuntu-latest, windows-latest]",
+        "supported Python compatibility matrix": 'python-version: ["3.10", "3.11", "3.12", "3.13"]',
+        "checkout credential hardening": "persist-credentials: false",
+        "full Python syntax compilation": "python -m compileall -q scripts prototype/reference_sim/src prototype/reference_sim/tests prototype/reference_sim/run_demo.py",
+        "repository integrity validation": "python scripts/validate_project_integrity.py",
+        "complete reference test suite": "python -m unittest discover -s tests -v",
+        "sample district smoke test": "python run_demo.py",
+    }
+    missing_workflow_features = [
+        label for label, fragment in required_workflow_fragments.items()
+        if fragment not in workflow
+    ]
+    if missing_workflow_features:
+        fail(f"reference-simulation workflow is missing required safeguards: {missing_workflow_features}")
+
+    permissions_match = re.search(
+        r"(?ms)^permissions:\\n(?P<body>(?:[ ]{2,}[^\\n]*\\n)+)",
+        workflow,
+    )
+    if not permissions_match or [line.strip() for line in permissions_match.group("body").splitlines() if line.strip()] != ["contents: read"]:
+        fail("reference-simulation workflow must keep least-privilege contents: read permissions")
+
+    required_codeql_fragments = (
+        "  push:\\n    branches: [main]",
+        "  pull_request:",
+        "  workflow_dispatch:",
+        '  schedule:\\n    - cron: "43 5 * * 1"',
+        "cancel-in-progress: true",
+        "security-events: write",
+        "language: [actions, python]",
+        "github/codeql-action/init@v4",
+        "github/codeql-action/analyze@v4",
+        "build-mode: none",
+        "persist-credentials: false",
+        "github.event.pull_request.head.repo.full_name == github.repository",
+    )
+    if any(fragment not in codeql_workflow for fragment in required_codeql_fragments):
+        fail("CodeQL workflow is missing a required trigger, language, security permission or fork-safety safeguard")
 
     print(
         "Project integrity OK: "
