@@ -7,7 +7,7 @@
 
 The GitHub Actions reference simulation test suite completed successfully:
 
-- **221 tests passed**
+- **233 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
 - CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50556909981
@@ -45,6 +45,7 @@ Coverage includes:
 - need-driven NPC eating, drinking, showering, sleeping, resting and household socializing, work/travel interruption guards and active-activity snapshot restoration;
 - in-person/phone/online social interactions, reciprocal trust thresholds, asymmetric relationship deltas, social/stress need effects and invalid-context rejection;
 - age calculation, birthday life-stage transitions, adult-only partner/spouse links, parent age-gap checks, chosen/adoptive family links, relationship ending and schema v18-to-v19 migration;
+- adult-only consent requests, recipient-controlled acceptance/decline, withdrawal, expiry, in-person co-location checks, one-time completion and schema v19-to-v20 migration;
 - snapshot round-trip and schema/reference rejection;
 - contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;
 - sample district population and cross-system scenario continuity.
@@ -57,7 +58,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The expected result is 221 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
+The expected result is 233 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
 
 ## 3. What this does not verify
 

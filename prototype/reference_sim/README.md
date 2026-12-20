@@ -11,7 +11,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 - Business service catalogues, prepaid bookings, FIFO queue dispatch, business/worker capacity limits, qualified worker assignment, material consumption, timed delivery, cancellation refunds and persistent service orders.
 - Skill-gated hiring and structured work-task lifecycle (offer, acceptance, preparation, active work, pause/resume, submission, approval, failure/cancellation, exactly-once payment and skill growth).
 - Directed relationship dimensions, context-aware social interactions (greeting, conversation, compliments, help, arguments, apologies, favors and invitations) and causal event history.
-- Contextual object interactions and persistent storage containers with public/private/restricted access, ownership and granted permissions.
+- Contextual object interactions, persistent storage containers with public/private/restricted access, ownership and granted permissions, and adult-only revocable consent requests for non-explicit affection.
 - JSON snapshot round-trip with schema and reference validation.
 - Atomic file-based manual save slots, SHA-256 integrity checks, previous-generation backup recovery and rotating autosaves.
 - Route graph with mode-aware shortest-time pathfinding, player travel and persistent NPC journeys with arrival deadlines.
@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**221 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50556909981).
+**233 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50556909981).
 
 ## Run tests
 ```bash

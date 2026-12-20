@@ -31,3 +31,6 @@ There is no full dialogue tree, natural-language conversation model, personality
 - Positive and negative outcomes affect social/stress needs as specified.
 - Both participants receive the causal event in their memory.
 - The demo district can build familiarity through a conversation.
+
+
+The prototype has a separate consent request flow for non-explicit affection. It requires both participants to be adults, allows the recipient to accept or decline, permits either participant to withdraw, and expires after 30 simulated minutes. This consent mechanism does not automatically create a romance label.

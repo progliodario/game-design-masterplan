@@ -35,3 +35,6 @@ The prototype does not yet simulate birth, pregnancy, fertility, child developme
 - Household membership and family links remain separate.
 - Directed family links can represent chosen and adoptive relationships.
 - Links and counters survive save/load without identifier collisions.
+
+
+Partner/spouse family links require both people to be adults. The separate consent-request system also requires both participants to be adults before an affection request can be created.
