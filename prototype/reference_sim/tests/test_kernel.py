@@ -2954,7 +2954,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
     def test_supported_commands_are_explicit_and_versioned(self):
         self.assertEqual(self.bridge.CONTRACT_VERSION,1)
         self.assertEqual(self.bridge.SUPPORTED_COMMANDS,{
-            "interact","travel","social_interaction","share_memory","observe_event","infer_memory","contest_memory","purchase_product","consume_product"
+            "interact","travel","social_interaction","share_memory","share_memory_many","observe_event","infer_memory","contest_memory","purchase_product","consume_product"
         })
 
     def test_interaction_command_executes_and_replay_does_not_duplicate_events(self):
