@@ -2,7 +2,7 @@ import json
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, ServiceOrder, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, LegalIncident, Vehicle, TransitLine, TransitPass, SimulationBridge
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, ServiceOrder, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, FamilyLink, ConsentRequest, UtilityAccount, Interactable, StorageContainer, LegalIncident, Vehicle, TransitLine, TransitPass, SimulationBridge
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -246,6 +246,11 @@ class KernelTests(unittest.TestCase):
         target=Interactable("lamp-1","Lamp","fixture")
         self.world.add_interactable(target)
         self.world.interact("npc-1","lamp-1","activate")
+        target.state=None
+        event_count=len(self.world.events)
+        with self.assertRaises(ValueError): self.world.interact("npc-1","lamp-1","inspect")
+        self.assertEqual(len(self.world.events),event_count)
+        target.state={"active":True}
         restored=World.from_json(self.world.to_json())
         self.assertTrue(restored.interactables["lamp-1"].state["active"])
 
@@ -987,6 +992,14 @@ class KernelTests(unittest.TestCase):
     def test_storage_container_requires_valid_location_owner_and_capacity(self):
         with self.assertRaises(ValueError): StorageContainer("bad","Bad","missing","npc-1",0)
         with self.assertRaises(ValueError): self.world.add_storage_container(StorageContainer("bad","Bad","missing","npc-1",1000))
+        for inventory,grants in ((None,[]),({"bread":True},[]),({},[None]),({},["npc-1","npc-1"])):
+            with self.subTest(inventory=inventory,grants=grants):
+                with self.assertRaises(ValueError): StorageContainer("invalid","Invalid","home","npc-1",1000,inventory=inventory,granted_person_ids=grants)
+        self.world.add_building(Building("storage-home","Storage Home","residential",capacity=1))
+        container=StorageContainer("valid","Valid","storage-home","npc-1",1000)
+        self.world.add_storage_container(container)
+        container.inventory=None
+        with self.assertRaises(ValueError): self.world.container_weight_grams("valid")
     def test_storage_schema_v12_migration(self):
         data=self.world.snapshot(); data["schema_version"]=12
         data.pop("containers",None)
@@ -1122,6 +1135,9 @@ class KernelTests(unittest.TestCase):
         self.world.record_utility_usage("electricity-1",1000)
         self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc); self.world.advance(1)
         self.assertEqual(account.arrears_cents,500); self.assertEqual(account.status,"arrears")
+        account.last_billed_month="2026-13"
+        with self.assertRaises(ValueError): self.world.settle_utility_bills()
+        self.assertEqual(account.arrears_cents,500)
     def test_utility_arrears_can_be_paid_partially_and_cleared(self):
         account=self._utility_fixture(balance=100,rate=500)
         self.world.people["npc-2"].money_cents=0
@@ -1266,6 +1282,10 @@ class KernelTests(unittest.TestCase):
         self.world.clock=datetime(2026,1,31,23,59,tzinfo=timezone.utc); self.world.advance(1)
         self.assertEqual(self.world.households["house-1"].shared_money_cents,900)
         self.assertEqual(self.world.people["npc-3"].money_cents,1100)
+        household=self.world.households["house-1"]
+        household.member_ids=[None]
+        with self.assertRaises(ValueError): self.world.add_household_member("npc-1","house-1","npc-3")
+        self.assertEqual(self.world.people["npc-3"].household_id,None)
     def test_household_organizer_can_add_and_remove_members(self):
         household=self._household_fixture()
         self.world.add_household_member("npc-1","house-1","npc-3")
@@ -1507,6 +1527,11 @@ class KernelTests(unittest.TestCase):
         restored=World.from_json(self.world.to_json())
         self.assertEqual(restored.family_links[link.link_id],link)
         self.assertEqual(restored.snapshot(),self.world.snapshot())
+        for timestamp in ("not-a-date","2026-01-01T00:00:00",None):
+            with self.subTest(timestamp=timestamp):
+                with self.assertRaises(ValueError): FamilyLink("bad","npc-1","npc-2","sibling",timestamp)
+        link.active="yes"
+        with self.assertRaises(ValueError): self.world.remove_family_link("npc-1",link.link_id)
     def test_family_link_schema_v18_migration(self):
         data=self.world.snapshot(); data["schema_version"]=18
         data.pop("family_links",None); data["counters"].pop("family_link",None)
@@ -1569,6 +1594,12 @@ class KernelTests(unittest.TestCase):
         restored=World.from_json(self.world.to_json())
         self.assertEqual(restored.consent_requests[request.request_id].status,"pending")
         self.assertEqual(restored._consent_counter,1)
+        for channel in (None,"invalid"):
+            with self.subTest(channel=channel):
+                with self.assertRaises(ValueError): ConsentRequest("bad","npc-1","npc-2","affection",channel,"2026-01-01T08:00:00+00:00","2026-01-01T08:30:00+00:00")
+        request.expires_at="invalid"
+        with self.assertRaises(ValueError): self.world.respond_to_consent("npc-2",request.request_id,True)
+        self.assertEqual(request.status,"pending")
     def test_consent_does_not_force_romantic_relationship_label(self):
         self._adult_consent_fixture(); request=self.world.request_consent("npc-1","npc-2","affection")
         self.world.respond_to_consent("npc-2",request.request_id,True)
