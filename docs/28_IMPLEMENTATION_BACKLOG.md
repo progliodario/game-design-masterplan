@@ -300,3 +300,7 @@ Interactables, storage containers, households, family links, consent requests an
 ### 10.40 Strict route, weather and appliance record validation
 
 Route nodes and edges now validate identifiers, labels, endpoint/mode collections, non-boolean integer distances and durations, direction/closure flags and traffic profiles. Weather states and forecasts validate bounded finite numeric values, visibility, region IDs and timezone-aware timestamps. Appliances validate IDs, usage-rate mappings, state and remainder mappings. World registration, weather application and appliance operations revalidate mutable records before route, environment, or utility effects. Regression cases extend existing tests; no new test function or save-schema change.
+
+### 10.41 Route and weather revalidation at use time
+
+Route lookup now revalidates every registered node and edge and confirms endpoint references before building the path graph. Weather-derived route calculations revalidate active weather states, and pending forecasts are revalidated before they can be applied. This closes mutation-after-registration gaps without changing route costs, weather formulas, event schemas or save versions. Regression cases extend existing route and weather tests.
