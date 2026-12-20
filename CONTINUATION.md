@@ -77,7 +77,7 @@ Limiti ancora aperti: semantica dei lock su filesystem di rete, durabilità spec
 
 Il kernel espone ora una facciata di riferimento engine-neutral v1 in `lifesim.engine_bridge.SimulationBridge`: lettura del clock autorevole, avanzamento a minuti interi, paginazione del log causale e snapshot JSON scollegati dagli oggetti interni. I 15 test dedicati coprono versione del contratto, validazione, cursori e continuità dopo restore, copie indipendenti e serializzazione delle chiamate concorrenti.
 
-Questo non è ancora l'adattatore del motore: mancano comandi di gameplay validati, read model compatti, port di persistenza e progetto 3D. Il motore resta OPEN; Unreal 5.9 è PROPOSED. Inventario corrente: 395 test (342 kernel, 31 SaveStore, 22 scenari). La baseline registrata prima di questa modifica è CI #245 (380 test) e CodeQL #54 sul commit 03408954ff1b9be79aa9af7a1ab2cec0bd31f78a; per verificare la nuova suite usare i run con head SHA esattamente uguale al nuovo commit.
+Questo non è ancora l'adattatore del motore: mancano comandi di gameplay validati, read model compatti, port di persistenza e progetto 3D. Il motore resta OPEN; Unreal 5.9 è PROPOSED. Inventario corrente: 413 test (360 kernel, 31 SaveStore, 22 scenari). La baseline registrata prima di questa modifica è CI #245 (380 test) e CodeQL #54 sul commit 03408954ff1b9be79aa9af7a1ab2cec0bd31f78a; per verificare la nuova suite usare i run con head SHA esattamente uguale al nuovo commit.
 
 ## Obiettivo della continuità
 

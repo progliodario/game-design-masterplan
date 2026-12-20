@@ -85,6 +85,30 @@ A production adapter is a separate task and must additionally prove:
 5. save/load through the kernel persistence service;
 6. a reproducible Windows and Android packaged vertical slice under the benchmark plan in [document 73](73_ENGINE_BENCHMARK_EXECUTION_PLAN.md).
 
-## 9. Next implementation step / Prossimo passo
 
-Extend this read/clock façade with a validated command port for the small set of player actions actually required by [the vertical-slice specification](13_VERTICAL_SLICE_SPEC.md) and [the interaction verb catalogue](26_INTERACTION_VERB_CATALOGUE.md). Define compact, stable read models for nearby people/objects before adding high-volume polling. Keep SaveStore behind a kernel-owned persistence port. Implement an engine-specific adapter only after the open engine benchmark gate is passed and the owner explicitly approves the engine.
+
+## 10. Host command port and compact person reads / Porta comandi e letture compatte
+
+Contract v1.1 adds a deliberately small command allowlist that reuses existing kernel actions without duplicating domain rules:
+
+| Command | Target | Arguments | Kernel operation |
+|---|---|---|---|
+| `interact` | interactable ID | `verb` | `World.interact` |
+| `travel` | destination node ID | optional `mode` (default `walk`) | `World.travel` |
+| `social_interaction` | person ID | `action_id`, optional `channel` | `World.social_interaction` |
+| `purchase_product` | business ID | `product_id`, optional positive `quantity` | `World.sell_product` |
+| `consume_product` | product ID | optional positive `quantity` | `World.consume_product` |
+
+`dispatch_command(command_id, actor_id, action, target_id, arguments)` validates a stable 1–128 character command ID and JSON-compatible argument object. Unknown/extra/missing arguments and kernel precondition failures are recorded as rejected command results. A domain denial (such as a private door remaining closed, or a social request not being accepted) is a completed command with a negative outcome, not a transport/validation failure.
+
+Every command ID is bound to a SHA-256 fingerprint of the actor, action, target and normalized arguments. The kernel event log records the receipt in `bridge.command_recorded`; on bridge construction the cache is restored from that log. Retrying the same ID and exact request returns the prior receipt without repeating side effects, including after `World.to_json()/from_json()`. Reusing an ID for a different request is rejected. Rejected attempts are also idempotent: use a new ID after preconditions change.
+
+The receipt distinguishes processing status (`completed` or `rejected`) from the action's domain `success` and includes the domain event sequence range. The bridge's command-record event follows the domain events and is itself visible to event consumers. Command IDs must be unique for a world save; hosts should create one per intentional player action and retain it across transport retries.
+
+`read_person(person_id)` returns a compact detached read model with location, balance, needs, inventory, capacity, active activity/journey and stable identity. It intentionally omits the complete persistent profile and is suitable for targeted UI refreshes rather than full snapshot polling.
+
+This is still a reference Python contract. The cache is durable only because command receipts are appended to the world's existing event log and world snapshots include that log. A production engine adapter must preserve the same event-log/save contract. Save-slot operations remain owned by `SaveStore`; v1.1 does not add engine-side save/load or expose live mutable domain entities.
+
+## 11. Next implementation step / Prossimo passo
+
+Extend the v1.1 surface with compact nearby-entity/interaction-option read models and a kernel-owned persistence port. Keep player/NPC actions on the same validated command definitions. Implement an engine-specific adapter only after the open engine benchmark gate is passed and the owner explicitly approves the engine.

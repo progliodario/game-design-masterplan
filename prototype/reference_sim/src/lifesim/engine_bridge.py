@@ -7,7 +7,8 @@ kernel entities or mutable persistence internals.
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+import hashlib
 import json
 import re
 from threading import RLock
@@ -50,6 +51,23 @@ class EventPage:
     has_more: bool
 
 
+@dataclass(frozen=True)
+class CommandReceipt:
+    """Persisted result of one validated host command."""
+
+    command_id: str
+    action: str
+    status: str
+    success: bool
+    result: dict[str, Any]
+    error_code: str | None
+    error_message: str | None
+    first_event_sequence: int | None
+    last_event_sequence: int | None
+    emitted_event_count: int
+    replayed: bool = False
+
+
 class SimulationBridge:
     """Versioned, engine-neutral read/clock façade over one authoritative World.
 
@@ -62,12 +80,16 @@ class SimulationBridge:
     CONTRACT_VERSION = 1
     MAX_EVENT_PAGE_SIZE = 4096
     _EVENT_ID = re.compile(r"^evt-(\d+)$")
+    _COMMAND_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
+    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "social_interaction", "purchase_product", "consume_product"})
 
     def __init__(self, world: World):
         if not isinstance(world, World):
             raise TypeError("SimulationBridge requires a World instance")
         self.__world = world
         self.__lock = RLock()
+        self.__command_cache: dict[str, tuple[str, CommandReceipt]] = {}
+        self._restore_command_cache()
 
     @staticmethod
     def _require_non_negative_integer(value: int, field_name: str) -> None:
@@ -92,6 +114,219 @@ class SimulationBridge:
             participants=tuple(event.participants),
             payload=deepcopy(event.payload),
         )
+
+    @staticmethod
+    def _required_text(value: Any, field_name: str) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{field_name} must be a non-empty string")
+        return value
+
+    @staticmethod
+    def _validate_command_arguments(arguments: Any) -> dict[str, Any]:
+        if arguments is None:
+            return {}
+        if not isinstance(arguments, dict) or any(not isinstance(key, str) for key in arguments):
+            raise ValueError("command arguments must be a JSON object with string keys")
+        try:
+            return json.loads(json.dumps(
+                arguments, ensure_ascii=False, sort_keys=True, allow_nan=False
+            ))
+        except (TypeError, ValueError):
+            raise ValueError("command arguments must contain only JSON-compatible values") from None
+
+    @classmethod
+    def _command_fingerprint(
+        cls, actor_id: str, action: str, target_id: str | None,
+        arguments: dict[str, Any],
+    ) -> str:
+        canonical = json.dumps(
+            {"actor_id": actor_id, "action": action, "target_id": target_id,
+             "arguments": arguments},
+            ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+        )
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+    def _restore_command_cache(self) -> None:
+        """Rebuild idempotency state from command records in the world event log."""
+        for event in self.__world.events:
+            if event.kind != "bridge.command_recorded" or event.cause != "simulation_bridge_command":
+                continue
+            payload = event.payload
+            try:
+                command_id = self._required_text(payload["command_id"], "stored command_id")
+                fingerprint = payload["fingerprint"]
+                raw_receipt = payload["receipt"]
+                if self._COMMAND_ID.fullmatch(command_id) is None:
+                    raise ValueError("invalid stored command ID")
+                if not isinstance(fingerprint, str) or re.fullmatch(r"[0-9a-f]{64}", fingerprint) is None:
+                    raise ValueError("invalid stored command fingerprint")
+                if not isinstance(raw_receipt, dict):
+                    raise ValueError("invalid stored command receipt")
+                receipt = CommandReceipt(**raw_receipt)
+                if receipt.command_id != command_id or not isinstance(receipt.result, dict):
+                    raise ValueError("stored command receipt identity does not match")
+                if receipt.replayed:
+                    receipt = CommandReceipt(**{**asdict(receipt), "replayed": False})
+            except (KeyError, TypeError, ValueError):
+                raise ValueError("world contains an invalid persisted bridge command record") from None
+            previous = self.__command_cache.get(command_id)
+            if previous is not None and previous != (fingerprint, receipt):
+                raise ValueError("world contains conflicting records for one bridge command ID")
+            self.__command_cache[command_id] = (fingerprint, receipt)
+
+    @staticmethod
+    def _check_argument_keys(
+        arguments: dict[str, Any], required: set[str],
+        optional: set[str] | frozenset[str] = frozenset(),
+    ) -> None:
+        keys = set(arguments)
+        missing = required - keys
+        unexpected = keys - required - optional
+        if missing:
+            raise ValueError(f"missing command arguments: {', '.join(sorted(missing))}")
+        if unexpected:
+            raise ValueError(f"unexpected command arguments: {', '.join(sorted(unexpected))}")
+
+    def _execute_command(
+        self, actor_id: str, action: str, target_id: str | None,
+        arguments: dict[str, Any],
+    ) -> tuple[dict[str, Any], bool]:
+        if action == "interact":
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, {"verb"})
+            verb = self._required_text(arguments["verb"], "verb")
+            result = bool(self.__world.interact(actor_id, target_id, verb))
+            return {"success": result, "verb": verb, "target_id": target_id}, result
+
+        if action == "travel":
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, set(), {"mode"})
+            mode = arguments.get("mode", "walk")
+            self._required_text(mode, "mode")
+            route = self.__world.travel(actor_id, target_id, mode)
+            return {"destination_id": target_id, "mode": mode, "route": route}, True
+
+        if action == "social_interaction":
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, {"action_id"}, {"channel"})
+            action_id = self._required_text(arguments["action_id"], "action_id")
+            channel = arguments.get("channel", "in_person")
+            self._required_text(channel, "channel")
+            outcome = self.__world.social_interaction(
+                actor_id, target_id, action_id, channel=channel
+            )
+            return outcome, bool(outcome.get("accepted"))
+
+        if action == "purchase_product":
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, {"product_id"}, {"quantity"})
+            product_id = self._required_text(arguments["product_id"], "product_id")
+            quantity = arguments.get("quantity", 1)
+            transaction = self.__world.sell_product(
+                target_id, actor_id, product_id, quantity
+            )
+            return {"transaction": asdict(transaction)}, True
+
+        if action == "consume_product":
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, set(), {"quantity"})
+            quantity = arguments.get("quantity", 1)
+            remaining = self.__world.consume_product(actor_id, target_id, quantity)
+            return {"product_id": target_id, "remaining_quantity": remaining}, True
+
+        raise ValueError(f"unsupported host command: {action}")
+
+    def dispatch_command(
+        self, command_id: str, actor_id: str, action: str,
+        target_id: str | None = None, arguments: dict[str, Any] | None = None,
+    ) -> CommandReceipt:
+        """Execute one allowlisted gameplay command exactly once per stable ID.
+
+        Reusing an ID with the same request returns its recorded receipt, including
+        after restoring a World snapshot. Reusing the ID for a different request
+        raises ValueError. Rejected domain preconditions are recorded too, so a
+        retry cannot become a different action merely because world state changed.
+        """
+        self._required_text(command_id, "command_id")
+        if self._COMMAND_ID.fullmatch(command_id) is None:
+            raise ValueError("command_id must match the stable 1-128 character ID format")
+        self._required_text(actor_id, "actor_id")
+        self._required_text(action, "action")
+        if target_id is not None:
+            self._required_text(target_id, "target_id")
+        normalized_arguments = self._validate_command_arguments(arguments)
+        fingerprint = self._command_fingerprint(
+            actor_id, action, target_id, normalized_arguments
+        )
+
+        with self.__lock:
+            cached = self.__command_cache.get(command_id)
+            if cached is not None:
+                previous_fingerprint, previous_receipt = cached
+                if previous_fingerprint != fingerprint:
+                    raise ValueError("command_id has already been used for a different request")
+                return CommandReceipt(**{**asdict(previous_receipt), "replayed": True})
+
+            first_before = len(self.__world.events)
+            try:
+                result, success = self._execute_command(
+                    actor_id, action, target_id, normalized_arguments
+                )
+                status = "completed"
+                error_code = None
+                error_message = None
+            except ValueError as error:
+                result = {}
+                success = False
+                status = "rejected"
+                error_code = "precondition_failed"
+                error_message = str(error)
+
+            after_action = len(self.__world.events)
+            emitted = after_action - first_before
+            receipt = CommandReceipt(
+                command_id=command_id,
+                action=action,
+                status=status,
+                success=success,
+                result=deepcopy(result),
+                error_code=error_code,
+                error_message=error_message,
+                first_event_sequence=first_before + 1 if emitted else None,
+                last_event_sequence=after_action if emitted else None,
+                emitted_event_count=emitted,
+            )
+            self.__world.emit(
+                "bridge.command_recorded", "simulation_bridge_command", (),
+                {"command_id": command_id, "fingerprint": fingerprint,
+                 "receipt": asdict(receipt)},
+            )
+            self.__command_cache[command_id] = (fingerprint, receipt)
+            return CommandReceipt(**{**asdict(receipt), "result": deepcopy(receipt.result)})
+
+    def read_person(self, person_id: str) -> dict[str, Any]:
+        """Return a compact detached host read model for one persistent person."""
+        self._required_text(person_id, "person_id")
+        with self.__lock:
+            person = self.__world.people.get(person_id)
+            if person is None:
+                raise ValueError(f"unknown person: {person_id}")
+            model = {
+                "person_id": person.person_id,
+                "name": person.name,
+                "money_cents": person.money_cents,
+                "location_id": person.location_id,
+                "needs": person.needs,
+                "energy": person.energy,
+                "inventory": person.inventory,
+                "carry_capacity_grams": person.carry_capacity_grams,
+                "job_id": person.job_id,
+                "household_id": person.household_id,
+                "current_activity": person.current_activity,
+                "active_journey": person.active_journey,
+                "active_vehicle_id": person.active_vehicle_id,
+            }
+            return json.loads(json.dumps(model, ensure_ascii=False, allow_nan=False))
 
     def read_clock(self) -> str:
         """Return the kernel's current timezone-aware world timestamp."""

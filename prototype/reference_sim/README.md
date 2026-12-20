@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**395 test cases in the current suite; CI expects 395 Ubuntu passes and 394 Windows passes plus one intentional case-filesystem skip on Windows**; verified by GitHub Actions run #241 on commit `87434e07fcd5f9772330f6fc60ae68ef26d87a1d` (all 10 jobs passed); including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip. [View CI run #240](https://github.com/progliodario/game-design-masterplan/actions/runs/50575879237).
+**413 test cases in the current suite; CI expects 413 Ubuntu passes and 412 Windows passes plus one intentional case-filesystem skip on Windows**; verified by GitHub Actions run #241 on commit `87434e07fcd5f9772330f6fc60ae68ef26d87a1d` (all 10 jobs passed); including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip. [View CI run #240](https://github.com/progliodario/game-design-masterplan/actions/runs/50575879237).
 
 ## Run tests
 ```bash
@@ -63,3 +63,8 @@ After acquiring the directory-wide advisory lock, SaveStore can remove abandoned
 ## Engine-neutral host boundary (reference v1)
 
 `lifesim.engine_bridge.SimulationBridge` exposes the authoritative world clock, bounded event pages, whole-minute world advancement and detached JSON-compatible snapshots. The bridge serializes calls and returns copied DTOs; it does not expose live kernel entities. The engine decision remains open. This reference façade is not an engine plugin, gameplay command API, packaged build or proof of a playable 3D integration. See [the bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).
+
+
+## Host command port and compact read model (reference v1.1)
+
+The bridge now maps five player/NPC actions directly to existing kernel methods: object interaction, travel, social interaction, purchase and product consumption. Stable command IDs, SHA-256 request fingerprints and persisted event-log receipts make identical retries idempotent, including after world snapshot restore. A compact `read_person` model supports targeted UI refresh. These additions do not select or integrate an engine; SaveStore and the production host adapter remain future work. See [the bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).

@@ -2316,3 +2316,229 @@ class SimulationBridgeTests(unittest.TestCase):
         self.assertEqual(self.world.clock.strftime("%H:%M"),"08:04")
         self.assertEqual(sum(receipt.emitted_event_count for receipt in receipts),4)
         self.assertEqual(len(self.bridge.read_events(limit=10).events),4)
+
+
+class SimulationBridgeCommandTests(unittest.TestCase):
+    def setUp(self):
+        self.world=World(datetime(2026,1,1,8,0,tzinfo=timezone.utc))
+        self.world.add_person(Person("player-1","Player",money_cents=1000))
+        self.world.add_person(Person("npc-1","Neighbour",money_cents=500))
+        self.bridge=SimulationBridge(self.world)
+
+    def test_read_person_returns_compact_detached_host_model(self):
+        model=self.bridge.read_person("player-1")
+        self.assertEqual(model["person_id"],"player-1")
+        self.assertEqual(model["money_cents"],1000)
+        self.assertIn("needs",model)
+        self.assertIn("inventory",model)
+        self.assertNotIn("memories",model)
+        model["needs"]["hunger"]=100
+        model["inventory"]["bread"]=99
+        self.assertNotEqual(self.world.people["player-1"].needs["hunger"],100)
+        self.assertNotIn("bread",self.world.people["player-1"].inventory)
+
+    def test_read_person_rejects_unknown_identity(self):
+        with self.assertRaisesRegex(ValueError,"unknown person"):
+            self.bridge.read_person("missing")
+
+    def test_dispatch_rejects_malformed_command_ids_and_arguments(self):
+        for command_id in ("", "with spaces", "x"*129, "../unsafe"):
+            with self.subTest(command_id=command_id):
+                with self.assertRaises(ValueError):
+                    self.bridge.dispatch_command(command_id,"player-1","interact")
+        with self.assertRaisesRegex(ValueError,"JSON object"):
+            self.bridge.dispatch_command("bad-json","player-1","interact",arguments=["not","an","object"])
+        before=len(self.world.events)
+        with self.assertRaisesRegex(ValueError,"JSON-compatible"):
+            self.bridge.dispatch_command("bad-nan","player-1","interact",arguments={"value":float("nan")})
+        self.assertEqual(len(self.world.events),before)
+
+    def test_supported_commands_are_explicit_and_versioned(self):
+        self.assertEqual(self.bridge.CONTRACT_VERSION,1)
+        self.assertEqual(self.bridge.SUPPORTED_COMMANDS,{
+            "interact","travel","social_interaction","purchase_product","consume_product"
+        })
+
+    def test_interaction_command_executes_and_replay_does_not_duplicate_events(self):
+        self.world.interactables["lamp"]=Interactable("lamp","Lamp","fixture")
+        before=len(self.world.events)
+        first=self.bridge.dispatch_command("cmd-lamp","player-1","interact","lamp",{"verb":"activate"})
+        self.assertEqual(first.status,"completed")
+        self.assertTrue(first.success)
+        self.assertFalse(first.replayed)
+        self.assertTrue(self.world.interactables["lamp"].state["active"])
+        after=len(self.world.events)
+        self.assertEqual(first.emitted_event_count,1)
+        second=self.bridge.dispatch_command("cmd-lamp","player-1","interact","lamp",{"verb":"activate"})
+        self.assertTrue(second.replayed)
+        self.assertEqual(len(self.world.events),after)
+        self.assertEqual(second.first_event_sequence,first.first_event_sequence)
+        self.assertEqual(len(self.world.events),before+2)
+
+    def test_private_interaction_is_a_recorded_domain_denial(self):
+        self.world.interactables["private-door"]=Interactable(
+            "private-door","Private door","door","private",owner_id="npc-1"
+        )
+        receipt=self.bridge.dispatch_command(
+            "cmd-denied","player-1","interact","private-door",{"verb":"open"}
+        )
+        self.assertEqual(receipt.status,"completed")
+        self.assertFalse(receipt.success)
+        self.assertEqual(self.world.interactables["private-door"].state["open"],False)
+        self.assertEqual(self.world.events[receipt.last_event_sequence-1].kind,"interaction.denied")
+
+    def test_command_id_cannot_be_reused_for_a_different_request(self):
+        self.world.interactables["lamp"]=Interactable("lamp","Lamp","fixture")
+        self.bridge.dispatch_command("cmd-unique","player-1","interact","lamp",{"verb":"activate"})
+        with self.assertRaisesRegex(ValueError,"different request"):
+            self.bridge.dispatch_command("cmd-unique","player-1","interact","lamp",{"verb":"deactivate"})
+
+    def test_command_idempotency_survives_snapshot_restore(self):
+        self.world.interactables["lamp"]=Interactable("lamp","Lamp","fixture")
+        first=self.bridge.dispatch_command("cmd-persist","player-1","interact","lamp",{"verb":"activate"})
+        restored=World.from_json(self.world.to_json())
+        restored_bridge=SimulationBridge(restored)
+        event_count=len(restored.events)
+        replay=restored_bridge.dispatch_command("cmd-persist","player-1","interact","lamp",{"verb":"activate"})
+        self.assertTrue(replay.replayed)
+        self.assertEqual(replay.result,first.result)
+        self.assertEqual(len(restored.events),event_count)
+        self.assertTrue(restored.interactables["lamp"].state["active"])
+
+    def test_travel_command_uses_kernel_route_and_authoritative_clock(self):
+        self.world.add_route_node(RouteNode("origin","Origin"))
+        self.world.add_route_node(RouteNode("destination","Destination"))
+        self.world.add_route_edge(RouteEdge("road","origin","destination",500,5,["walk"]))
+        self.world.people["player-1"].location_id="origin"
+        receipt=self.bridge.dispatch_command("cmd-travel","player-1","travel","destination",{"mode":"walk"})
+        self.assertEqual(receipt.status,"completed")
+        self.assertTrue(receipt.success)
+        self.assertEqual(self.world.people["player-1"].location_id,"destination")
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:05")
+        self.assertEqual(receipt.result["route"]["minutes"],5)
+
+    def test_travel_command_retry_does_not_repeat_time_or_journey(self):
+        self.world.add_route_node(RouteNode("origin","Origin"))
+        self.world.add_route_node(RouteNode("destination","Destination"))
+        self.world.add_route_edge(RouteEdge("road","origin","destination",500,5,["walk"]))
+        self.world.people["player-1"].location_id="origin"
+        first=self.bridge.dispatch_command("cmd-travel-once","player-1","travel","destination")
+        events=len(self.world.events)
+        clock=self.world.clock
+        second=self.bridge.dispatch_command("cmd-travel-once","player-1","travel","destination")
+        self.assertTrue(second.replayed)
+        self.assertEqual(self.world.clock,clock)
+        self.assertEqual(len(self.world.events),events)
+        self.assertEqual(first.result,second.result)
+
+    def test_social_command_uses_shared_kernel_relationship_rules(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        receipt=self.bridge.dispatch_command(
+            "cmd-greet","player-1","social_interaction","npc-1",
+            {"action_id":"greet","channel":"in_person"}
+        )
+        self.assertEqual(receipt.status,"completed")
+        self.assertTrue(receipt.success)
+        self.assertGreater(self.world.relationship_value("player-1","npc-1","familiarity"),0)
+        self.assertGreater(self.world.relationship_value("npc-1","player-1","trust"),0)
+
+    def test_social_rejection_is_a_completed_command_with_negative_outcome(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        self.world.set_relationship("npc-1","player-1","trust",0)
+        receipt=self.bridge.dispatch_command(
+            "cmd-invite","player-1","social_interaction","npc-1",
+            {"action_id":"apologize","channel":"in_person"}
+        )
+        self.assertEqual(receipt.status,"completed")
+        self.assertFalse(receipt.success)
+        self.assertEqual(receipt.result["accepted"],False)
+
+    def test_purchase_command_records_transaction_and_is_idempotent(self):
+        self.world.add_product(Product("bread","Bread","food","loaf",100))
+        self.world.add_business(Business(
+            "market","Market","retail",cash_cents=1000,
+            inventory={"bread":3},prices={"bread":100}
+        ))
+        first=self.bridge.dispatch_command(
+            "cmd-buy","player-1","purchase_product","market",
+            {"product_id":"bread","quantity":1}
+        )
+        self.assertEqual(first.status,"completed")
+        self.assertTrue(first.success)
+        self.assertEqual(first.result["transaction"]["amount_cents"],100)
+        self.assertEqual(self.world.people["player-1"].money_cents,900)
+        self.assertEqual(self.world.people["player-1"].inventory["bread"],1)
+        event_count=len(self.world.events)
+        transaction_count=len(self.world.transactions)
+        replay=self.bridge.dispatch_command(
+            "cmd-buy","player-1","purchase_product","market",
+            {"product_id":"bread","quantity":1}
+        )
+        self.assertTrue(replay.replayed)
+        self.assertEqual(len(self.world.events),event_count)
+        self.assertEqual(len(self.world.transactions),transaction_count)
+
+    def test_consume_command_applies_existing_need_relief_once(self):
+        self.world.add_product(Product("meal","Meal","food","portion",100,{"hunger":20}))
+        self.world.people["player-1"].inventory["meal"]=2
+        before=self.world.people["player-1"].needs["hunger"]
+        receipt=self.bridge.dispatch_command(
+            "cmd-eat","player-1","consume_product","meal",{"quantity":1}
+        )
+        self.assertEqual(receipt.status,"completed")
+        self.assertTrue(receipt.success)
+        self.assertEqual(self.world.people["player-1"].inventory["meal"],1)
+        self.assertEqual(self.world.people["player-1"].needs["hunger"],max(0,before-20))
+        event_count=len(self.world.events)
+        replay=self.bridge.dispatch_command(
+            "cmd-eat","player-1","consume_product","meal",{"quantity":1}
+        )
+        self.assertTrue(replay.replayed)
+        self.assertEqual(len(self.world.events),event_count)
+        self.assertEqual(self.world.people["player-1"].inventory["meal"],1)
+
+    def test_precondition_rejection_is_persisted_and_not_retried_as_success(self):
+        self.world.add_product(Product("meal","Meal","food","portion",100,{"hunger":20}))
+        failed=self.bridge.dispatch_command("cmd-no-meal","player-1","consume_product","meal")
+        self.assertEqual(failed.status,"rejected")
+        self.assertFalse(failed.success)
+        self.assertEqual(failed.error_code,"precondition_failed")
+        self.world.people["player-1"].inventory["meal"]=1
+        event_count=len(self.world.events)
+        replay=self.bridge.dispatch_command("cmd-no-meal","player-1","consume_product","meal")
+        self.assertTrue(replay.replayed)
+        self.assertEqual(replay.status,"rejected")
+        self.assertEqual(len(self.world.events),event_count)
+        self.assertEqual(self.world.people["player-1"].inventory["meal"],1)
+
+    def test_unknown_command_is_rejected_and_recorded(self):
+        before=len(self.world.events)
+        receipt=self.bridge.dispatch_command("cmd-unknown","player-1","teleport","somewhere")
+        self.assertEqual(receipt.status,"rejected")
+        self.assertEqual(receipt.error_code,"precondition_failed")
+        self.assertEqual(len(self.world.events),before+1)
+
+    def test_concurrent_retries_execute_one_command_once(self):
+        self.world.interactables["lamp"]=Interactable("lamp","Lamp","fixture")
+        before=len(self.world.events)
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            receipts=list(executor.map(
+                lambda _: self.bridge.dispatch_command(
+                    "cmd-concurrent","player-1","interact","lamp",{"verb":"activate"}
+                ),
+                range(8)
+            ))
+        self.assertEqual(sum(not item.replayed for item in receipts),1)
+        self.assertEqual(len(self.world.events),before+2)
+        self.assertTrue(self.world.interactables["lamp"].state["active"])
+
+    def test_bad_arguments_are_recorded_as_rejections(self):
+        self.world.interactables["lamp"]=Interactable("lamp","Lamp","fixture")
+        receipt=self.bridge.dispatch_command(
+            "cmd-extra","player-1","interact","lamp",{"verb":"activate","extra":1}
+        )
+        self.assertEqual(receipt.status,"rejected")
+        self.assertIn("unexpected command arguments",receipt.error_message)
+        self.assertFalse(self.world.interactables["lamp"].state.get("active",False))

@@ -5,12 +5,13 @@
 
 ## 1. Current suite inventory and pre-change verification baseline
 
-The current suite contains **395 test cases** (342 kernel tests, 31 save-store tests and 22 scenario tests). The 15 new kernel tests exercise the engine-neutral SimulationBridge v1 contract. The previous 380-test baseline is verified by run #245: https://github.com/progliodario/game-design-masterplan/actions/runs/50576782587 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). The expanded 395-test suite must be judged from the CI run whose head SHA matches the commit that adds these tests. Run #216: https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 378/378; Windows: 377 passed and one intentional filesystem-specific skip.
+The current suite contains **413 test cases** (360 kernel tests, 31 save-store tests and 22 scenario tests). The 18 new kernel tests exercise validated player/NPC commands, compact person read models, fingerprinted retries and command-receipt restoration. The previous 395-test baseline is verified by run #247: https://github.com/progliodario/game-design-masterplan/actions/runs/50577817448 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). The expanded 413-test suite must be judged from the CI run whose head SHA matches the commit that adds these tests. Run #216: https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 378/378; Windows: 377 passed and one intentional filesystem-specific skip.
 
 - Python standard library only; no third-party dependency.
 
 Coverage includes:
 - engine-neutral host bridge v1: strict whole-minute advancement and receipts, explicit contract version, authoritative clock reads, bounded event pagination/cursor validation and gap detection, detached event payloads and JSON snapshots, cursor continuity after snapshot restore, and serialized concurrent advancement;
+- engine-neutral host bridge v1.1: compact detached person reads, five existing kernel gameplay commands, explicit JSON argument schemas, typed outcomes, SHA-256 request fingerprints, idempotent retries under concurrency and replay continuity after world snapshot restoration;
 - duplicate identity rejection;
 - world time advancement and prevention of reverse time;
 - daily schedule recurrence;

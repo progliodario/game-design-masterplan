@@ -252,3 +252,10 @@ The first engine-neutral host façade is documented in [document 74 — Engine s
 The reference API owns only the boundary that can be validated without selecting an engine: read the authoritative clock, advance the world in whole simulation minutes, consume bounded causal-event pages and obtain detached JSON-compatible snapshots. The kernel remains authoritative for all domain rules, entities, time and persistence. Engine rendering/input systems must not hold live kernel model objects or advance world time from render-frame deltas.
 
 This is a reference contract, not an integrated adapter. Gameplay commands, compact read models, a kernel-owned persistence port and an actual Windows/Android engine host remain future work. The engine stays OPEN; Unreal Engine 5.9 remains PROPOSED only until the benchmark and owner-approval gates are satisfied.
+
+
+## 19. Engine-neutral host commands and read models
+
+The reference host boundary has advanced to contract v1.1. In addition to clock, event and snapshot operations, `SimulationBridge.dispatch_command` exposes five existing kernel operations: interact with an object, travel, social interaction, purchase and consume a product. These are adapters, not copied gameplay rules. Every command uses a caller-supplied stable command ID, canonical request fingerprint and persisted result event so repeated requests cannot execute a purchase, trip or social change twice, even after world snapshot restoration.
+
+`read_person` provides a compact detached data transfer model for UI refreshes. Neither API exposes live kernel entities. The future engine still requires a near-entity/available-interaction read model, a kernel-owned persistence port and an explicit engine-specific adapter after the open benchmark/approval gate.
