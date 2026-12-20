@@ -433,3 +433,6 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 
 
 - Vehicles validate typed identifiers, supported type/fuel, unique permitted-driver IDs and numeric state; buildings validate unique occupants within capacity. Mutable vehicles and buildings are revalidated before registration, movement, refueling, repair and home assignment.
+
+
+- Businesses validate catalog, price, opening-hour and reorder-policy mappings, typed keys, non-boolean numeric invariants, canonical dates/times and supplier account identifiers; mutable business records are revalidated before lookup-driven transactions and daily settlement.
