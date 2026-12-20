@@ -153,3 +153,21 @@ class DistrictScenarioTests(unittest.TestCase):
         self.assertEqual(route["minutes"],6)
 
 if __name__=="__main__": unittest.main()
+
+    def test_demo_public_bus_carries_marta_to_market_and_collects_fare(self):
+        world=build_demo_world()
+        world.clock=world.clock.replace(hour=7,minute=2)
+        before=world.people["resident-marta"].money_cents
+        transit_before=world.businesses["business-transit"].cash_cents
+        result=world.travel_public_transport("resident-marta","node-market")
+        self.assertEqual(result["wait_minutes"],13)
+        self.assertEqual(result["ride_minutes"],5)
+        self.assertEqual(world.people["resident-marta"].location_id,"node-market")
+        self.assertEqual(world.people["resident-marta"].money_cents,before-150)
+        self.assertEqual(world.businesses["business-transit"].cash_cents,transit_before+150)
+    def test_demo_public_bus_connects_market_to_workshop(self):
+        world=build_demo_world()
+        world.people["resident-marta"].location_id="node-market"
+        result=world.travel_public_transport("resident-marta","node-workshop")
+        self.assertEqual(result["ride_minutes"],7)
+        self.assertEqual(world.people["resident-marta"].location_id,"node-workshop")

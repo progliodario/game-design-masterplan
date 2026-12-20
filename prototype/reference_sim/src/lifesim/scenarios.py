@@ -1,6 +1,6 @@
 """Deterministic sample district scenario used by integration tests and demos."""
 from datetime import datetime, timezone
-from .kernel import World, Person, Building, Job, RouteNode, RouteEdge, WeatherState, Product, Business, Service, StorageContainer, UtilityAccount, Appliance, Vehicle
+from .kernel import World, Person, Building, Job, RouteNode, RouteEdge, WeatherState, Product, Business, Service, StorageContainer, UtilityAccount, Appliance, Vehicle, TransitLine
 
 def build_demo_world() -> World:
     world = World(datetime(2026, 5, 4, 7, 0, tzinfo=timezone.utc))
@@ -48,6 +48,10 @@ def build_demo_world() -> World:
         inventory={"product-groceries":80},prices={"product-groceries":300},daily_operating_cost_cents=2500))
     world.add_business(Business("business-workshop","Workshop","repair",cash_cents=750000,
         inventory={"product-repair-kit":20},prices={"product-repair-kit":1500},daily_operating_cost_cents=4000))
+    world.add_business(Business("business-transit","City Transit","transport",cash_cents=100000))
+    world.add_transit_line(TransitLine("line-district-bus","District Bus","bus",
+        ["node-residence-b","node-market","node-workshop"],[5,7],15,7*60,21*60,
+        list(range(7)),150,"business:business-transit"))
     for weekday in range(7):
         world.set_business_hours("business-market",weekday,[("07:00","20:00")])
         world.set_business_hours("business-workshop",weekday,[("08:00","18:00")])
