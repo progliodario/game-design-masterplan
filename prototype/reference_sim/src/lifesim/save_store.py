@@ -459,7 +459,7 @@ class SaveStore:
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise SaveIntegrityError("autosave rotation journal cannot be read") from exc
         version = manifest.get("version") if isinstance(manifest, dict) else None
-        if not isinstance(version, int) or isinstance(version, bool) or version != 1:
+        if not isinstance(version, int) or isinstance(version, bool) or version not in (1, 2):
             raise SaveIntegrityError("unsupported autosave rotation journal")
         filenames = manifest.get("files")
         allowed = {
