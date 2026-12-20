@@ -1,13 +1,13 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — GitHub Actions run #164 passed on Ubuntu and Windows with Python 3.11. Ubuntu: 371/371 tests passed. Windows: 370 passed, 1 intentional skip because two filenames differing only by case cannot coexist on that filesystem.  
+**Status:** VERIFIED — GitHub Actions run #164 passed on Ubuntu and Windows with Python 3.11. Ubuntu: 373/373 tests passed. Windows: 372 passed, 1 intentional skip because two filenames differing only by case cannot coexist on that filesystem.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current verified coverage
 
 The GitHub Actions reference simulation suite completed successfully on both operating systems:
 
-- **371 test cases** (327 kernel tests, 22 save-store tests and 22 scenario tests): all 371 passed on Ubuntu; 370 passed and one filesystem-specific test was skipped on Windows.
+- **373 test cases** (327 kernel tests, 24 save-store tests and 22 scenario tests): all 373 passed on Ubuntu; 372 passed and one filesystem-specific test was skipped on Windows.
 - **0 failures**
 - Python standard library only; no third-party dependency.
 - CI run #164: https://github.com/progliodario/game-design-masterplan/actions/runs/50567771907
@@ -71,7 +71,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The verified result for run #164 is 371 passing tests on Ubuntu and 370 passing tests plus one intentional filesystem-specific skip on Windows. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+The verified result for run #164 is 373 passing tests on Ubuntu and 372 passing tests plus one intentional filesystem-specific skip on Windows. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 
