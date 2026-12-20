@@ -70,6 +70,8 @@ def main() -> None:
     prototype_readme = read_text("prototype/reference_sim/README.md")
     report = read_text("docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md")
     workflow = read_text(".github/workflows/reference-simulation-tests.yml")
+    gitignore = read_text(".gitignore")
+    gitattributes = read_text(".gitattributes")
     codeql_workflow = read_text(".github/workflows/codeql.yml")
     continuation = read_text("CONTINUATION.md")
     agent_instructions = read_text("AGENTS.md")
@@ -77,6 +79,23 @@ def main() -> None:
         project_state = json.loads(read_text("project-state.json"))
     except json.JSONDecodeError as exc:
         fail(f"project-state.json is invalid: {exc}")
+
+    required_ignore_patterns = (
+        "__pycache__/", "*.py[cod]", ".venv/", "venv/",
+        ".pytest_cache/", ".mypy_cache/", ".ruff_cache/",
+        ".coverage", "htmlcov/", "build/", "dist/",
+        "**/Binaries/", "**/DerivedDataCache/", "**/Intermediate/", "**/Saved/",
+        ".DS_Store", "Thumbs.db",
+    )
+    if any(pattern not in gitignore.splitlines() for pattern in required_ignore_patterns):
+        fail("gitignore is missing required Python, generated-build or OS-artifact exclusions")
+    required_line_ending_rules = (
+        "* text=auto", "*.py text eol=lf", "*.yml text eol=lf",
+        "*.yaml text eol=lf", "*.json text eol=lf", "*.md text eol=lf",
+        "*.csv text eol=lf", "*.sh text eol=lf",
+    )
+    if any(rule not in gitattributes.splitlines() for rule in required_line_ending_rules):
+        fail("gitattributes is missing required cross-platform text normalization rules")
 
     # The repository must remain independently resumable without chat history.
     required_state_paths = (
@@ -171,6 +190,15 @@ def main() -> None:
         "save-store": "prototype/reference_sim/tests/test_save_store.py",
         "scenario": "prototype/reference_sim/tests/test_scenarios.py",
     }
+    discovered_test_modules = {
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / "prototype/reference_sim/tests").glob("test_*.py")
+    }
+    if discovered_test_modules != set(modules.values()):
+        fail(
+            "reference test-module set changed; update the explicit test-category registry "
+            f"before changing published counters: found {sorted(discovered_test_modules)}"
+        )
     counts = {name: count_test_functions(path) for name, path in modules.items()}
     total = sum(counts.values())
 

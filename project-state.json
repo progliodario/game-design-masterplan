@@ -41,16 +41,24 @@
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
-    "python": "3.11",
+    "python": "3.11–3.15",
     "latest_verified_run": {
-      "workflow": "Reference simulation tests",
-      "run_number": 188,
-      "run_id": 50568811006,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50568811006",
-      "evidence_commit": "bdf6fbd0ddbb3edba5730e396f0af739f77fa455",
-      "conclusion": "success"
+      "workflow": "Repository integrity and reference simulation",
+      "run_number": 201,
+      "run_id": 50570291843,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50570291843",
+      "evidence_commit": "ac70b0b098c26a5c333cf83bd527232a9fd6bba5",
+      "conclusion": "success",
+      "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)"
     },
-    "note": "Historical verified evidence at authoring time. On every resume inspect current main HEAD and latest CI; do not assume this describes later commits."
+    "note": "Verified on the evidence commit using the complete 2 × 5 CPython/OS matrix. On every resume inspect current main HEAD and the latest Actions runs; later commits must be checked independently.",
+    "tested_python_versions": [
+      "3.11",
+      "3.12",
+      "3.13",
+      "3.14",
+      "3.15"
+    ]
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -131,7 +139,16 @@
         "checkout": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "setup_python": "v7.1.0@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
       },
-      "concurrency": "cancel superseded runs for the same workflow/ref"
+      "concurrency": "cancel superseded runs for the same workflow/ref",
+      "last_verified_run": {
+        "workflow": "Repository integrity and reference simulation",
+        "run_number": 201,
+        "run_id": 50570291843,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50570291843",
+        "evidence_commit": "ac70b0b098c26a5c333cf83bd527232a9fd6bba5",
+        "conclusion": "success",
+        "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)"
+      }
     },
     "security_analysis": {
       "workflow_path": ".github/workflows/codeql.yml",
@@ -156,10 +173,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 6,
-        "run_id": 50569614103,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50569614103",
-        "evidence_commit": "8f555cedaa2c93406c6b0e47d08636b6a888cf6e",
+        "run_number": 10,
+        "run_id": 50570291853,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50570291853",
+        "evidence_commit": "ac70b0b098c26a5c333cf83bd527232a9fd6bba5",
         "conclusion": "success",
         "coverage": "9 Python files and 2 GitHub Actions workflow files"
       },

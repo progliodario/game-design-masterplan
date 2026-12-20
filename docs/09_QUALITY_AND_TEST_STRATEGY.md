@@ -154,6 +154,8 @@ The integrity validator checks the required triggers, matrix, least-privilege pe
 - the benchmark manifest template matches its JSON Schema, and telemetry CSV templates have non-empty, unique headers;
 - the kernel, SaveStore and scenario test counts are derived from Python syntax and match the test report;
 - cross-platform test totals match the actual count and the documented Windows-only case-filesystem skip.
+- repository hygiene rules exclude interpreter caches, virtual environments, coverage reports, generated build outputs and OS metadata; `.gitattributes` normalizes source/config/document line endings across Windows and Linux;
+- the validator explicitly detects newly added test modules that have not yet been included in the documented test-category registry.
 
 Python 3.10 was removed from the current test matrix because it reached end of life on 2026-10-01. The prototype's minimum recommended runtime is now Python 3.11. Automatic dependency-update PR workflows are deliberately not enabled because the repository's operating policy requires direct commits to `main` and no automatic PRs.
 

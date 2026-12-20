@@ -38,9 +38,11 @@ All'ultima verifica documentata:
 - test di riferimento: **373** (327 kernel, 24 save-store, 22 scenari);
 - Ubuntu: 373 superati;
 - Windows: 372 superati e 1 skip intenzionale per il test che richiede due nomi file distinti con sola differenza di maiuscole/minuscole;
-- Baseline test storico Python 3.11; il workflow CI ora verifica anche CPython 3.11, 3.12, 3.13, 3.14 e 3.15 su Ubuntu e Windows. Python 3.10 è stato rimosso dalla matrice perché ha raggiunto EOL il 2026-10-01.
-- La configurazione corrente esegue compilazione, integrity check, suite completa e smoke test dello scenario; CodeQL analizza Python e GitHub Actions.
-- Ultima evidenza CI completata prima dell’aggiornamento della matrice: [GitHub Actions #197](https://github.com/progliodario/game-design-masterplan/actions/runs/50569614123), SUCCESS, commit 8f555cedaa2c93406c6b0e47d08636b6a888cf6e. Verificare sempre il run sul commit corrente prima di dichiarare la matrice aggiornata come VERIFIED.
+- Compatibilità verificata: CPython 3.11, 3.12, 3.13, 3.14 e 3.15 su Ubuntu e Windows (10 job completati con successo). Python 3.10 è stato rimosso perché ha raggiunto EOL il 2026-10-01.
+- Ogni job esegue compilazione, integrity check, suite completa da 373 test e smoke test dello scenario deterministico; Windows ha uno skip intenzionale per il test che richiede due file con sola differenza di maiuscole/minuscole.
+- Ultima evidenza CI: [GitHub Actions #201](https://github.com/progliodario/game-design-masterplan/actions/runs/50570291843), SUCCESS, commit `ac70b0b098c26a5c333cf83bd527232a9fd6bba5`.
+- Ultima analisi CodeQL: [GitHub Actions #10](https://github.com/progliodario/game-design-masterplan/actions/runs/50570291853), SUCCESS su Python e GitHub Actions. Un esito success indica che l’analisi è terminata e i risultati sono stati caricati; non equivale a dichiarare che non esistano alert o che siano stati tutti triagiati.
+- Per qualsiasi commit successivo, verificare sempre il run sullo SHA esatto corrente prima di dichiararlo VERIFIED.
 
 Questi numeri sono un **baseline storico verificato**, non una garanzia sullo stato corrente: controllare sempre la CI dopo ogni nuova modifica e usare il risultato più recente completato.
 
