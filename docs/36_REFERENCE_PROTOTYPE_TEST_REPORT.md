@@ -3,14 +3,14 @@
 **Status:** PENDING — the current suite contains 376 test cases (327 kernel, 27 save-store, 22 scenario). Exact-SHA CI on the commit introducing the three new SaveStore fault-injection tests must pass across all 10 OS/Python jobs before this baseline is VERIFIED. Previous 373-test baseline: run #209, commit `862339027fa3abdb9e96e92dc8886f03da4c8b56`.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
-## 1. Current verified coverage
+## 1. Current suite inventory and verified baseline
 
-The GitHub Actions reference simulation suite completed successfully on both operating systems:
+The current suite contains **376 test cases** (327 kernel tests, 27 save-store tests and 22 scenario tests). The three new SaveStore fault-injection cases are pending exact-SHA CI on their introducing commit; the prior verified baseline remains 373 tests (run #209, commit `862339027fa3abdb9e96e92dc8886f03da4c8b56`).
 
-- **373 test cases** (327 kernel tests, 24 save-store tests and 22 scenario tests): all 373 passed on Ubuntu; 372 passed and one filesystem-specific test was skipped on Windows.
-- **0 failures**
+Expected CI outcome for the current inventory: 376 passes on Ubuntu; 375 passes and one filesystem-specific skip on Windows. These are expected counts, not a verification claim.
+
 - Python standard library only; no third-party dependency.
-- CI run #207: https://github.com/progliodario/game-design-masterplan/actions/runs/50572176539 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful).
+- Previous baseline CI run #209: https://github.com/progliodario/game-design-masterplan/actions/runs/50572837779 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful).
 
 Coverage includes:
 - duplicate identity rejection;
@@ -71,7 +71,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-For run #207, all 373 tests passed on Ubuntu and 372 passed plus one intentional filesystem-specific skip on Windows for each supported Python minor version. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+The 376-test suite's exact-SHA CI result is pending. The prior 373-test baseline passed on Ubuntu and had one intentional filesystem-specific skip on Windows for each supported Python minor version. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 
