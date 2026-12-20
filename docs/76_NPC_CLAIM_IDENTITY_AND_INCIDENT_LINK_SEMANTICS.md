@@ -120,7 +120,7 @@ Use explicit comparison outcomes rather than a Boolean:
 - same_claim: canonical identity tuples match exactly under the same namespace version;
 - different_claim: a required identity field differs;
 - compatible_scope: a separately evaluated relation, not identity;
-- contradictory_assertions: same claim identity and compatible scope, but incompatible asserted values/polarities;
+- contradictory_assertions: same claim identity and compatible scope, but opposite assertion polarity for the same proposition;
 - qualifying_or_partial: one assertion adds detail without logical contradiction;
 - unknown: incomplete, incomparable or version-mismatched identity.
 
