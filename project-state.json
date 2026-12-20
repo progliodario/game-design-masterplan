@@ -58,11 +58,11 @@
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 459,
+      "passed": 463,
       "skipped": 0
     },
     "windows": {
-      "passed": 458,
+      "passed": 462,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
