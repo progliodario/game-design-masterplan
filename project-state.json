@@ -59,26 +59,26 @@
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 470,
+      "passed": 471,
       "skipped": 0
     },
     "windows": {
-      "passed": 469,
+      "passed": 470,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 410,
-      "run_id": 50656296878,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50656296878",
-      "evidence_commit": "8210bac8055fe04fc451b67479410feaf90133c7",
+      "run_number": 415,
+      "run_id": 50657092551,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657092551",
+      "evidence_commit": "cbd851c96a9d9bd48da701f85a2b830917cffdd6",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 470
+      "test_total": 471
     },
-    "note": "The current source inventory is 471 tests (417 kernel/bridge, 32 SaveStore, 22 scenarios). The latest verified baseline remains CI #410 on exact SHA 8210bac8055fe04fc451b67479410feaf90133c7 with 470 tests: Ubuntu 470 passed; Windows 469 passed plus one intentional filesystem-case skip. One new SaveStore regression now exercises abrupt process termination during autosave rotation and a second termination during rollback; CI #413 stopped at the stale generated SESSION_START.md check before running the suite. This new 471-test inventory is not yet verified. CodeQL #219 completed on the 470-test baseline; CodeQL #222 is still pending. Causal source-root counts do not prove independent witnesses, confidence or truth."
+    "note": "The 471-test suite (417 kernel/bridge, 32 SaveStore, 22 scenarios) passed CI #415 on exact SHA cbd851c96a9d9bd48da701f85a2b830917cffdd6: Ubuntu 471 passed; Windows 470 passed plus one intentional filesystem-case skip. CodeQL #224 completed Python and GitHub Actions analysis on the same SHA. The new journaled autosave rotation preserves the pre-rotation file set and recovers after abrupt process termination; the regression terminates once during rotation and again during rollback before verifying all prior generations. CI also exposed and fixed a Windows read-only-handle fsync incompatibility by opening staged copies writable. Process-kill coverage is not physical power-loss qualification."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -188,22 +188,24 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 410,
-        "run_id": 50656296878,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50656296878",
-        "evidence_commit": "8210bac8055fe04fc451b67479410feaf90133c7",
+        "run_number": 415,
+        "run_id": 50657092551,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657092551",
+        "evidence_commit": "cbd851c96a9d9bd48da701f85a2b830917cffdd6",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 470
+        "test_total": 471
       },
       "latest_attempt": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 413,
-        "run_id": 50656801992,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50656801992",
-        "evidence_commit": "6824812e483c26f8c580515dfa4d34a76e14c5eb",
-        "conclusion": "failure",
-        "reason": "The generated SESSION_START.md was stale after the test inventory changed; the snapshot freshness gate stopped the matrix before repository integrity and the full test suite."
+        "run_number": 415,
+        "run_id": 50657092551,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657092551",
+        "evidence_commit": "cbd851c96a9d9bd48da701f85a2b830917cffdd6",
+        "conclusion": "success",
+        "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
+        "test_total": 471,
+        "status": "completed_success"
       }
     },
     "security_analysis": {
@@ -229,21 +231,23 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 219,
-        "run_id": 50656296904,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50656296904",
-        "evidence_commit": "8210bac8055fe04fc451b67479410feaf90133c7",
+        "run_number": 224,
+        "run_id": 50657092516,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657092516",
+        "evidence_commit": "cbd851c96a9d9bd48da701f85a2b830917cffdd6",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 222,
-        "run_id": 50656801905,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50656801905",
-        "evidence_commit": "6824812e483c26f8c580515dfa4d34a76e14c5eb",
-        "status": "in_progress"
+        "run_number": 224,
+        "run_id": 50657092516,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657092516",
+        "evidence_commit": "cbd851c96a9d9bd48da701f85a2b830917cffdd6",
+        "conclusion": "success",
+        "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
+        "status": "completed_success"
       }
     },
     "verification_policy": "A successful run on the exact current main commit is required before claiming that commit is verified. CodeQL workflow success means analysis/upload completed; it does not by itself establish that the alerts view is empty or findings have been triaged.",
