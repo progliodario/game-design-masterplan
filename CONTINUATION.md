@@ -235,3 +235,10 @@ Next safe work: continue independent hardening only where a concrete failure mod
 ## Final exact-HEAD verification checkpoint
 
 Current HEAD at this checkpoint: `c469b1d5eaa222c1c03f80384372c6a9f3780c2f`. CI #406 passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs. Ubuntu ran 470 tests successfully; Windows passed 469 with one intentional filesystem-case skip. CodeQL #215 completed successfully for Python and GitHub Actions on the same exact SHA. The suite inventory is 470 (417 kernel/bridge, 31 SaveStore, 22 scenarios). No local tests were run. CodeQL completion confirms analysis/upload completion, not absence or triage of alerts.
+
+
+## Windows SaveStore lock retry — verified
+
+Replaced the Windows `msvcrt.LK_LOCK` call with a non-blocking `LK_NBLCK` acquisition helper. The helper retries only `EACCES` contention at 50 ms intervals and immediately propagates unrelated errors. A deterministic test simulates twelve consecutive contention failures before success and checks that `EBADF` is not swallowed. POSIX locking, save envelope, snapshot schema and lock scope are unchanged.
+
+Exact-SHA verification: commit `23470e4603e61f4c6437a0618e97eaf5a5b85d9a`, CI #408 (10/10 matrix jobs successful; 470 Ubuntu tests, 469 Windows passes plus one intentional filesystem-case skip) and CodeQL #217 (Python and Actions both successful). No local tests were run in this session. This does not qualify network filesystems or Android durability.

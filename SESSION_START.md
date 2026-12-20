@@ -15,11 +15,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **470** (417 kernel, 31 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **470 test** sul commit `c469b1d5eaa222c1c03f80384372c6a9f3780c2f`.
+- Ultima suite CI registrata: **470 test** sul commit `23470e4603e61f4c6437a0618e97eaf5a5b85d9a`.
 - Ubuntu: 470 superati; Windows: 469 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #406](https://github.com/progliodario/game-design-masterplan/actions/runs/50654560978) — success; SHA verificato `c469b1d5eaa222c1c03f80384372c6a9f3780c2f`.
-- CodeQL: [run #215](https://github.com/progliodario/game-design-masterplan/actions/runs/50654560921) — success; SHA `c469b1d5eaa222c1c03f80384372c6a9f3780c2f` (analisi completata non significa triage degli alert).
+- CI: [run #408](https://github.com/progliodario/game-design-masterplan/actions/runs/50655675365) — success; SHA verificato `23470e4603e61f4c6437a0618e97eaf5a5b85d9a`.
+- CodeQL: [run #217](https://github.com/progliodario/game-design-masterplan/actions/runs/50655675427) — success; SHA `23470e4603e61f4c6437a0618e97eaf5a5b85d9a` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -55,6 +55,7 @@
 - Bounded multi-recipient NPC memory fan-out with full recipient preflight, separate idempotent delivery events, shared root lineage and convergent branch provenance
 - Causal source-root reconciliation in NPC memory read DTOs: recursively resolves communication, observation, inference and contestation evidence; deduplicates convergent branches; keeps hypothesis and counter-evidence roots separate
 - Iterative, request-local memoized NPC evidence source-root traversal, with deep-chain regression coverage and unchanged persistence schema
+- Windows SaveStore advisory-lock acquisition retries documented EACCES contention with LK_NBLCK at 50 ms intervals; unrelated descriptor errors propagate immediately
 
 ## Ancora incompleto
 

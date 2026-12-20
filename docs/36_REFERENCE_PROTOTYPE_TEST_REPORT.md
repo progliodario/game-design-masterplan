@@ -174,3 +174,8 @@ CI [#406](https://github.com/progliodario/game-design-masterplan/actions/runs/50
 ## Windows SaveStore lock acquisition hardening
 
 The Windows path now retries documented `EACCES` contention from `msvcrt.LK_NBLCK` at 50 ms intervals rather than using `LK_LOCK`, which gives up after ten one-second attempts. A deterministic regression verifies acquisition after twelve simulated conflicts and immediate propagation of an unrelated `EBADF`. The existing cross-process serialization regression remains in place. Save format, snapshot schema and POSIX locking are unchanged. Exact-SHA CI/CodeQL verification is pending for this change.
+
+
+## Exact-SHA verification — Windows lock retry hardening
+
+CI [#408](https://github.com/progliodario/game-design-masterplan/actions/runs/50655675365) completed successfully on `23470e4603e61f4c6437a0618e97eaf5a5b85d9a`: all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs passed. The full suite ran 470 tests on Ubuntu; Windows passed 469 with one intentional case-insensitive filesystem skip. CodeQL [#217](https://github.com/progliodario/game-design-masterplan/actions/runs/50655675427) completed successfully for Python and GitHub Actions on the same exact SHA. The deterministic regression verifies twelve simulated Windows lock-contention responses before successful acquisition and immediate propagation of an unrelated invalid-descriptor error. Workflow completion does not assert that the CodeQL alerts view is empty or that findings have been triaged.
