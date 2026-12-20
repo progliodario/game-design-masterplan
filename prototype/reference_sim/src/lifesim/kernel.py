@@ -35,22 +35,31 @@ def _validate_person_schedule(schedule):
     for index,item in enumerate(schedule):
         if not isinstance(item,dict):
             raise ValueError(f"schedule entry {index} must be an object")
+        if any(not isinstance(key,str) for key in item):
+            raise ValueError(f"schedule entry {index} keys must be strings")
         if "time" not in item and "arrival_time" not in item:
             raise ValueError(f"schedule entry {index} requires time or arrival_time")
         if "time" in item:
             _validate_schedule_clock(item["time"],f"schedule entry {index} time")
+        if "arrival_time" in item:
+            _validate_schedule_clock(item["arrival_time"],f"schedule entry {index} arrival_time")
         arrival=item.get("arrival_time")
-        if arrival is not None:
-            _validate_schedule_clock(arrival,f"schedule entry {index} arrival_time")
-            destination=item.get("destination_id")
-            if not isinstance(destination,str) or not destination.strip():
-                raise ValueError(f"schedule entry {index} arrival_time requires a destination_id")
+        destination=item.get("destination_id")
+        if "destination_id" in item and (not isinstance(destination,str) or not destination.strip()):
+            raise ValueError(f"schedule entry {index} destination_id must be a non-empty string")
+        if arrival is not None and destination is None:
+            raise ValueError(f"schedule entry {index} arrival_time requires a destination_id")
         if "travel_mode" in item and (not isinstance(item["travel_mode"],str) or item["travel_mode"] not in supported_modes):
             raise ValueError(f"schedule entry {index} has an unsupported travel_mode")
+        if item.get("travel_mode")=="transit" and destination is None:
+            raise ValueError(f"schedule entry {index} transit travel requires a destination_id")
         if "activity" in item and (not isinstance(item["activity"],str) or not item["activity"].strip()):
             raise ValueError(f"schedule entry {index} activity must be a non-empty string")
-        if "work_task_id" in item and (not isinstance(item["work_task_id"],str) or not item["work_task_id"].strip()):
-            raise ValueError(f"schedule entry {index} work_task_id must be a non-empty string")
+        if "work_task_id" in item:
+            if not isinstance(item["work_task_id"],str) or not item["work_task_id"].strip():
+                raise ValueError(f"schedule entry {index} work_task_id must be a non-empty string")
+            if arrival is None:
+                raise ValueError(f"schedule entry {index} work_task_id requires arrival_time")
 
 @dataclass
 class Person:
