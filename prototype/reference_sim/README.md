@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**459 test cases in the current suite; CI expects 459 Ubuntu passes and 458 Windows passes plus one intentional case-filesystem skip on Windows**; CI #302 passed all 10 matrix jobs on exact SHA `bb9ad5fb7a43cd7e6eef3f5ae90ac5fea36f8065`. CodeQL #111 passed on that SHA.
+**463 test cases in the current suite; CI expects 463 Ubuntu passes and 462 Windows passes plus one intentional case-filesystem skip on Windows**; CI #302 passed all 10 matrix jobs on exact SHA `bb9ad5fb7a43cd7e6eef3f5ae90ac5fea36f8065`. CodeQL #111 passed on that SHA.
 
 ## Run tests
 ```bash
@@ -107,3 +107,8 @@ NPC knowledge also supports explicit counter-evidence through `contest_memory`. 
 
 
 Social retellings now carry a stable root event ID, ordered lineage and transmission depth. Chains stop at eight hops and malformed lineage is rejected; a retelling is not counted as independent root evidence.
+
+
+## Sender-authored NPC retelling variants (reference v1.11)
+
+The share_memory command can carry a structured paraphrase, summary or uncertain account alongside the untouched original source payload. Reporter and immediate source-event IDs are retained in an ordered history across relays; later accounts append instead of replacing earlier ones. Each account is JSON-bounded to 16 KiB and the history to eight entries. This records authored versions without claiming truth, belief, automatic semantic drift or independent corroboration.
