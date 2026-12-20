@@ -1,0 +1,245 @@
+# Implementation Backlog / Registro attività di implementazione
+
+**Status:** ACTIVE — prioritized work breakdown.  
+**Scope note:** the repository contains an engine-independent Python reference simulation and automated tests. Completed reference-kernel work is evidence about selected data and system rules only; it is not the selected game engine, a production game build or a playable 3D vertical slice. The backlog below must be read with the prototype progress and limitations in `prototype/reference_sim/README.md` and `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
+
+## 1. Working rules
+
+- Every task has a dependency and a test.
+- Implement the smallest end-to-end slice first.
+- Keep engine-specific presentation separate from authoritative simulation data.
+- Prefer local/offline workflows and free tools.
+- Do not add paid dependencies without explicit approval.
+- A task is complete only when implemented, tested and documented.
+
+## 2. Epic A — Project foundation
+
+| ID | Task | Dependency | Completion evidence |
+|---|---|---|---|
+| A-001 | Select engine after benchmark gate | None | Decision record with Windows/Android evidence |
+| A-002 | Establish repository layout and build instructions | A-001 | Clean checkout builds |
+| A-003 | Define coding/data conventions | A-001 | Lint/schema checks |
+| A-004 | Add automated test harness | A-002 | Test suite runs locally |
+| A-005 | Add content/license manifest | A-002 | Validation script passes |
+
+## 3. Epic B — Simulation kernel
+
+| ID | Task | Dependency | Completion evidence |
+|---|---|---|---|
+| B-001 | Stable entity ID service | A-003 | Duplicate-ID test |
+| B-002 | World clock/calendar | B-001 | Deterministic time tests |
+| B-003 | Typed event model and event log | B-001 | Cause-chain test |
+| B-004 | Data schema versioning | B-001 | Invalid schema rejected |
+| B-005 | Snapshot save/load | B-004 | Round-trip persistence tests |
+
+## 4. Epic C — Player and world interaction
+
+| ID | Task | Dependency | Completion evidence |
+|---|---|---|---|
+| C-001 | Character movement and camera | A-001 | Input and collision tests |
+| C-002 | Context interaction resolver | B-003, C-001 | Preconditions and outcome tests |
+| C-003 | Basic interactable object definitions | C-002 | Data validation |
+| C-004 | Building/room graph | B-001 | Interior traversal tests |
+| C-005 | Access and ownership evaluation | C-004, B-003 | Permission scenario tests |
+
+## 5. Epic D — Autonomous inhabitants
+
+| ID | Task | Dependency | Completion evidence |
+|---|---|---|---|
+| D-001 | NPC persistent profile | B-001, B-005 | Save/load identity test |
+| D-002 | Needs and daily schedule | B-002, D-001 | Long-run schedule test |
+| D-003 | Basic goal and plan selection | D-002 | Replanning test |
+| D-004 | Memory and knowledge provenance | B-003, D-001 | No-omniscience test |
+| D-005 | Simulation LOD transfer | D-003 | Promotion/demotion continuity test |
+
+## 6. Epic E — Work, economy and social life
+
+| ID | Task | Dependency | Completion evidence |
+|---|---|---|---|
+| E-001 | Transaction ledger and wallet | B-005 | Reconciliation test |
+| E-002 | Data-driven occupation definitions | E-001 | Schema and catalogue test |
+| E-003 | Work task loop and wage payment | E-002, C-002 | End-to-end workday test |
+| E-004 | Relationship graph | D-001, B-003 | Asymmetric bond persistence |
+| E-005 | Social interaction and memory updates | E-004, D-004 | Conversation consequence test |
+
+## 7. Epic F — Environment and platform
+
+| ID | Task | Dependency | Completion evidence |
+|---|---|---|---|
+| F-001 | Day/night and weather state | B-002 | Time/weather deterministic test |
+| F-002 | Weather presentation and audio | F-001, A-001 | Platform visual/audio test |
+| F-003 | Windows package | A-001 | Clean install smoke test |
+| F-004 | Android package | A-001 | Install/resume smoke test |
+| F-005 | Performance benchmark scene | F-003, F-004 | Repeatable report |
+
+## 8. Critical path
+
+A sensible initial sequence is:
+A-001 → A-002/A-004 → B-001/B-002/B-003/B-004 → B-005 → C-001/C-002/C-004 → D-001/D-002 → E-001/E-003/E-004 → F-001 → F-003/F-004 → F-005.
+
+Do not start mass population, full world generation or advanced institutions before this path is stable.
+
+## 9. Definition of done
+
+A task is done only when:
+- code or content is present in the project;
+- acceptance tests pass;
+- performance impact is measured where relevant;
+- save compatibility is addressed;
+- documentation is updated;
+- known limitations are recorded;
+- the result is reproducible from a clean checkout.
+
+## 10. Current state
+
+The repository is now both a design masterplan and a working, engine-independent Python reference prototype. The benchmark process now has a versioned report template, a machine-readable run manifest template and CSV headers for frame timing, memory, simulation and Android thermal telemetry. These are capture formats only: no physical benchmark result exists until packaged candidate builds are measured. The prototype implements and tests selected systems for world time, entity identity, causal events, needs, NPC activities and commutes, relationships, family links, work tasks, business operations, inventories, households, housing, utilities, weather, road routing, vehicles, scheduled public transport, persistent snapshots and local save slots. The latest reference schema is v28; the detailed verified test count is recorded in the test report and CI.
+
+The following are still **not** complete: final engine selection, engine project and build pipeline, playable character controller, rendered world, animation/audio/UI, region streaming, production NPC simulation LOD, Windows/Android packages, device performance qualification and the integrated playable vertical slice. The reference prototype must not be presented as the final game.
+
+### 10.1 Reference-kernel tasks already implemented
+
+The following original backlog goals now have working reference-kernel equivalents and regression tests: B-001 stable person/entity identity, B-002 world clock, B-003 causal event records, B-004 versioned world snapshots and migrations, B-005 snapshot persistence plus local SaveStore slots, D-001 persistent NPC profiles, D-002 needs/schedules, E-001 ledger transactions, E-003 structured work-task lifecycle, E-004 directed relationship dimensions, F-001 simulation weather/time. Their engine-level integration, larger-scale stress tests and vertical-slice acceptance remain open.
+
+### 10.2 Immediate next engineering priorities
+
+1. **Engine feasibility gate:** benchmark at least the leading engine candidate on generic Windows minimum/recommended profiles and the named Android reference device; keep the engine decision PROPOSED until evidence is recorded.
+2. **Executable 3D slice:** establish a clean engine project, player movement/camera, one streamed-or-bounded district, interactable interiors and one Windows build before scaling content.
+3. **Simulation integration:** extend the implemented engine-neutral reference façade with nearby-entity/interaction-option read models and a kernel-owned persistence port; implement an engine-specific adapter only after the benchmark and approval gates.
+4. **NPC planning depth:** replace first-priority activity selection with interruptible plans, memory/knowledge provenance and robust replanning; add long-run scenario tests.
+5. **Persistence hardening:** backup-only and corrupt-primary recovery states are exposed and regression-tested; POSIX atomic replacement now fsyncs the containing directory and the existing round-trip regression checks the platform-aware fsync calls. Fault injection now covers ENOSPC before replacement, abrupt process termination both before and after replacement, and directory-fsync failure after replacement. Cross-process writer policy and locking are now implemented with a two-process regression. Remaining work is network-filesystem qualification, Windows/Android durability qualification, player-facing slot UI and physical power-loss testing of the journaled autosave rotation. Exact-pattern orphan-temp reclamation now runs under the shared lock and has focused positive/negative tests.
+6. **Transit depth:** retain authored schedules for now; later evaluate fare zones, caps, integrated operator settlement, real-time disruptions, capacity and mid-journey replanning as separate proposed tasks.
+7. **Production pipeline:** content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.
+
+Do not begin mass world population or hundreds of deeply simulated jobs before the executable vertical slice and its performance budgets are stable.
+
+
+### 10.3 Engine-neutral host boundary — reference v1.2
+
+A first reversible boundary is now implemented in `prototype/reference_sim/src/lifesim/engine_bridge.py` and specified in [document 74](74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md). It exposes authoritative clock reads, whole-minute advancement, bounded causal-event pages and detached snapshots without binding the kernel to Unreal, Godot or another engine.
+
+Reference façade v1.2 exposes five validated player/NPC commands, compact person reads, and bounded nearby-entity/interaction-option pages. Stable command IDs are fingerprinted and their receipts persisted in the event log, making retries idempotent after snapshot restore. The production engine bridge, kernel-owned persistence port, save-slot UI and packaged host remain incomplete; SaveStore is still used directly by the reference Python prototype.
+
+
+### 10.4 Kernel-owned persistence port — reference v1.3
+
+Implemented in `prototype/reference_sim/src/lifesim/persistence.py` and specified in [document 74](74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md). `SimulationPersistence` exposes save/load/list/delete/autosave through a `SimulationBridge`, while delegating all envelope, checksum, migration, backup recovery, slot naming and cross-process locking behaviour to the existing `SaveStore`. Loading creates a fresh bridge and rebuilds command idempotency from the persisted event log. Eight focused regression tests cover the host-facing lifecycle. This is still a Python reference service, not an engine plugin or production storage qualification.
+
+
+### 10.5 Interruptible NPC activities — reference increment
+
+The reference kernel now exposes `World.interrupt_activity(person_id, reason)` for active personal activities. It emits a causal interruption event, records elapsed and remaining minutes, clears the activity without applying its completion effects, and permits the existing need planner to select a replacement action. Four regressions cover interruption event data, validation, no premature product/need effects and replanning to a higher-priority need. This is not yet a full goal/plan queue or a knowledge-provenance system.
+
+
+### 10.6 Explainable NPC activity selection — reference increment
+
+Added a read-only `World.explain_autonomous_activity(person_id)` query. It reports occupancy blockers, all six ordered need/activity candidates, threshold and location/resource failures, selected product or social target, and the same deterministic priority choice used by `plan_autonomous_activity`. The planner now consumes that explanation result, keeping a single source of truth for selection. Six regression tests cover read-only behaviour, fallback after an unavailable higher-priority need, location constraints, stable social target choice, occupied-person blockers and deterministic product tie-breaking. This is decision transparency, not persistent memory or a full goal queue.
+
+
+### 10.7 Host read model for explainable NPC activity — reference v1.4
+
+Added `SimulationBridge.read_activity_plan(person_id)`, a locked, detached read-only DTO over the kernel's explainable need planner. Three regression tests cover selected-plan fidelity, non-mutation, unknown/blank IDs and nested-data isolation. The host can inspect the same decision trace the planner uses without receiving live domain objects. This remains a reference Python contract, not an engine plugin.
+
+
+### 10.8 Event-backed NPC memory evidence — reference v1.5
+
+Added `SimulationBridge.read_memories(person_id, limit=64)` as a bounded, locked and detached projection of the person's existing causal-event references. It preserves event sequence, timestamp, kind, cause, participants and payload while explicitly labelling provenance only as `participant_event`; this does not assert conscious observation or understanding. Confidence is null and retention is the current event-log lifetime rather than invented heuristics. Two regression tests cover evidence fidelity, detachment, validation and dangling references. The legacy string-ID memory storage and snapshot schema remain unchanged. Communication/inference knowledge, confidence calibration, decay and long-run memory behaviour remain open.
+
+
+### 10.9 Explicit NPC memory communication — reference v1.6
+
+Added a sixth idempotent bridge command, `share_memory`, backed by `World.share_memory`. The kernel validates distinct co-located people, source-event existence and sender possession before emitting a causal communication event with detached source evidence. `read_memories` classifies that event as `communication` without fabricating confidence. Two regressions cover successful transfer/readback/idempotent retry and rejection of remote, unowned and missing evidence. The snapshot schema remains v28. Phone/online communication, inference, rumour distortion and retention/decay remain open.
+
+
+### 10.10 Direct NPC observation provenance — reference v1.7
+
+Added the seventh idempotent bridge command, `observe_event`, backed by `World.observe_event`. It accepts only a current-tick event with at least one participant, requires a non-participant observer co-located with every source participant, and emits `npc.memory_observed` with detached source evidence. `read_memories` labels the resulting record `observation`, distinct from `participant_event` and `communication`. Two tests cover successful readback/idempotent retry and rejection of remote, stale and participant observations. No schema migration: snapshot remains v28. Sensory range/occlusion/attention, inference, rumour distortion, confidence calibration and retention/decay remain open.
+
+
+### 10.11 Memory evidence payload hardening
+
+Centralized JSON-safe detachment for source payloads used by `share_memory` and `observe_event`. Unsupported Python objects, non-finite numeric values and cyclic structures now fail as a stable `ValueError`, which the bridge converts into its ordinary rejected-command receipt. A regression verifies both transfer paths reject malformed evidence without partial memory events. Snapshot schema remains v28.
+
+
+### 10.12 Bounded NPC memory history pagination — reference v1.9
+
+Extended `SimulationBridge.read_memories` with an optional exclusive `before_sequence` cursor and `next_before_sequence` response. The default continues returning the latest bounded page; clients can pass the returned cursor to walk backwards through older evidence. Cursor validation is strict, records remain chronological within pages, and all memory references are checked for dangling IDs even when outside the current page. Two regressions cover multi-page traversal without gaps/duplicates and invalid/empty cursors. No schema migration or mutation.
+
+
+### 10.13 Bounded intermediate memory for history pagination
+
+Optimized `SimulationBridge.read_memories` to retain only the newest eligible page while scanning the person's references. Detached DTO buffering is now bounded by the requested `limit` instead of growing with the full personal history; the world event-ID index and full dangling-reference validation remain proportional to their source collections. Extended the existing pagination regression to append a new event between page requests and prove that previously issued exclusive cursors still return the same older history while a fresh latest-page read sees the append. No new test case or save-schema change is introduced.
+
+
+### 10.14 Content provenance manifest and validation gate — A-005 reference implementation
+
+Added an initially empty `content/manifest.json`, a versioned JSON Schema contract, and a dependency-free validator. It enforces stable case-insensitive unique IDs, required provenance/license/review metadata, supported platforms and dependency integrity; third-party assets require a traceable HTTP(S) source and a specific license identifier. Eleven focused unit tests cover valid original/third-party records and malformed IDs, license placeholders, source URLs, dependencies, platforms and types. The validator is part of repository integrity CI. The catalogue remains empty; no imported asset or license approval is claimed.
+
+
+### 10.15 Evidence-linked NPC inference hypotheses — reference increment
+
+Added `World.infer_memory` and the eighth idempotent host command, `infer_memory`. It accepts two to eight distinct event IDs already held by the NPC, captures detached causal source evidence, and emits `npc.memory_inferred` with an explicit hypothesis status. `read_memories` exposes `inference` provenance. Existing `share_memory` can relay an inference, retaining the original inference event kind/status inside the communication evidence. Three regressions cover source ownership/validation, idempotent inference, detached evidence and relay without upgrading a hypothesis to fact. No save-schema migration; automatic inference, confidence calibration, contradiction resolution and behavioural integration remain open.
+
+
+### 10.16 Explicit NPC counter-evidence and unresolved contestation — reference v1.9
+
+Added `World.contest_memory` and the ninth idempotent host command. It accepts an owned inference hypothesis and one to eight distinct counter-evidence events already held by the same NPC. The new `npc.memory_contested` event stores detached evidence on both sides and explicit `epistemic_status=contested`, `resolution_status=unresolved`; the original hypothesis remains immutable. The memory read model labels `contestation` provenance. Four regressions cover source ownership/type/shape, malformed evidence without partial append, readback/idempotency and communication relay without automatic resolution. No schema migration; evidence weighting, confidence, automatic adjudication and behavioural integration remain open.
+
+
+### 10.17 Bounded NPC rumour lineage — reference v1.10
+
+Extended `share_memory` to retain `root_source_event_id`, ordered `lineage_event_ids` and `transmission_depth`. Relayed communication inherits its original root and appends the immediate source event to the chain; the chain is capped at eight hops. Invalid/duplicate lineage is rejected before any event append, while older shared records without lineage fields receive a conservative two-element fallback on their next relay. Three regressions cover lineage across two people, maximum-depth rejection and malformed stored lineage. Repeated retellings therefore remain traceable to their source rather than being mistaken for independent root events. Semantic distortion and evidence independence remain future work.
+
+
+### 10.18 Sender-authored NPC retelling variants — reference v1.11
+
+Extended the existing in-person share_memory command with an optional structured account (paraphrase, summary or uncertain). The canonical source payload remains detached and unchanged; the ordered retelling history records each reporter and the immediate communication event used as its basis. A relay inherits history, while a new account appends rather than overwrites. The history is capped at eight entries and each account content object at 16 KiB. Four regressions cover source preservation/readback detachment, inheritance and appended variants across a relay chain, malformed input atomicity and malformed stored-history rejection. This does not simulate automatic semantic drift, truth, belief, credibility or independent corroboration. Multi-recipient propagation is implemented in v1.12 below.
+
+
+### 10.19 Bounded multi-recipient NPC memory propagation — reference v1.12
+
+Added `World.share_memory_many` and the tenth idempotent host command, `share_memory_many`. A single sender can fan out an owned event to two through eight distinct co-located recipients. All recipient identities, locations and source ownership are validated before the first delivery; each recipient receives a separate communication event and detached retelling history, preserving a common root with recipient-specific event lineage. Stable command IDs prevent duplicate fan-out on retry. Two regressions cover the full eight-recipient fan-out limit, per-recipient readback, retry, converging relay branches and invalid-target atomicity. No evidence is automatically counted as independent: branches retain their common root and distinct lineage. Confidence, semantic drift, corroboration and adjudication remain open.
+
+
+### 10.20 Causal source-root reconciliation in NPC memory — reference v1.13
+
+Extended the detached read_memories projection with recursively resolved, ordered and deduplicated source_root_event_ids plus distinct_source_root_count. Communication and observation records resolve to the underlying source event; inference records union their cited roots; contestation records expose hypothesis-side and counter-evidence roots separately while retaining unresolved status. Convergent relay branches from one root count once. Malformed, dangling and cyclic evidence references are rejected. Four regressions cover convergent branches, genuinely distinct roots, two-sided contestation and cycle rejection. This is provenance accounting, not independence detection: distinct roots do not imply independent witnesses and the count is not confidence or a corroboration score. No save-schema migration.
+
+
+### 10.21 Conservative evidence-dependence semantics — design contract
+
+Added [document 75](75_NPC_EVIDENCE_INDEPENDENCE_AND_SOURCE_RELIABILITY.md), defining claim-relative, dimension-specific three-valued dependency (dependent, independent, unknown) across causal roots, observers, information paths, incidents and instruments/channels. The contract separates event/root/account/observer/incident/transmission/claim identities; handles common incidents without collapsing independent observers; requires affirmative provenance before declaring independence; and prohibits repetition counts, root counts or majority vote from becoming confidence. Source reliability is explicitly domain/channel/time scoped and separates honesty, competence, recall, access and communication fidelity. This is a proposed design contract only: no classifier, numeric reliability, confidence, automatic adjudication, behavioural effect or save-schema change is implemented. Next implementation work must begin with claim/incident identity and explicit observation/acquisition metadata, then a read-only dependency classifier with fail-closed unknown semantics and adversarial tests.
+
+
+### 10.22 Claim identity and incident-link semantics — design contract
+
+Added [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md) as a prerequisite to evidence-dependence implementation. It separates normalized claim identity, individual claim assertions, event-log records, incident identities and explicit evidence links; defines typed claim dimensions and versioned canonicalization boundaries; keeps assertion polarity outside claim identity while retaining object/value inside it; distinguishes event timestamps from claim validity scopes; and constrains polarity-based contradiction checks to the same claim under compatible scopes. It explicitly prevents free-text/fuzzy matching, event-root-to-incident inference and generalization of the legal-access subsystem's incident ID. This is a PROPOSED design contract only: no claim model, link graph, NLP extraction, runtime API, save migration, adjudication or NPC behaviour is implemented. Next step remains owner-gated approval of a bounded claim vocabulary and one narrow domain before any implementation.
+
+
+### 10.23 Iterative NPC evidence-graph traversal — reference hardening
+
+Replaced recursive source-root resolution in `SimulationBridge.read_memories` with iterative depth-first traversal and a per-read memo table. Deep inference/contestation chains no longer depend on Python's recursion limit; shared evidence subgraphs are resolved once per read. Existing ordered root deduplication, separate hypothesis/counter roots, and fail-closed unknown/malformed/dangling/cycle behavior are retained. Added a 1,100-edge inference-chain regression. This is a read-path robustness/performance change only: no epistemic semantics, public DTO fields, event payloads, persistence or snapshot schema changed.
+
+
+### 10.24 Windows SaveStore lock contention beyond the CRT retry ceiling
+
+The Windows SaveStore path no longer uses `msvcrt.LK_LOCK`, whose documented ten one-second attempts can fail while a legitimate long-running writer still owns the lock. It now uses `LK_NBLCK` with 50 ms retries for `EACCES` only; unrelated errors propagate immediately. A deterministic regression exercises twelve contention responses followed by acquisition and confirms invalid-descriptor errors are not swallowed. POSIX `flock` behavior, save format, lock scope and persistence schema are unchanged. Network filesystems and Android durability remain unqualified.
+
+
+### 10.25 Journaled autosave recovery — fail-closed validation
+
+Added negative tests for malformed journal JSON, missing staging directories and missing staged recovery copies. Each test confirms that SaveStore raises `SaveIntegrityError`, preserves the journal for diagnosis and does not overwrite the affected current slot file. Corrected the validation matrix to reflect that process-interruption recovery is implemented; remaining gaps are physical power-loss, low-storage and network-filesystem qualification. No save envelope, slot naming, world schema or runtime gameplay behavior changed.
+
+
+### 10.26 Autosave recovery under simulated low storage
+
+Added two deterministic ENOSPC regressions. A failure while copying the pre-rotation staging snapshot occurs before journal publication and must leave all existing autosave generations intact; the next locked operation reclaims the orphan staging directory. A failure while fsyncing a restored rollback copy must retain the journal and staged originals, leave the current target unchanged, and permit a later recovery retry. No save format, snapshot schema, autosave retention policy or gameplay behavior changed. These targeted fault injections do not qualify arbitrary storage exhaustion or physical power loss.
+
+
+### 10.27 Autosave recovery preflight before mutation
+
+Recovery now validates every journal-listed staging copy and every live autosave destination in a complete first pass, before replacing or deleting any autosave path. This closes a partial-rollback edge case where a missing later staged copy could be discovered after an earlier generation had already been restored. Added a multi-entry regression that verifies both current target files remain byte-for-byte unchanged when the second staged copy is absent. The journal and staging directory remain for diagnosis. No save schema, envelope, retention or gameplay behavior changed.
+
+
+### 10.28 Autosave recovery destination-type preflight
+
+Added a second multi-entry regression for a non-regular live destination. Even with valid staged copies, a directory at a later autosave target must be rejected during the preflight pass before any earlier target is replaced. The test verifies the earlier file remains unchanged and journal/stage are retained. This complements the missing-later-staged-copy case and verifies both halves of the recovery preflight.

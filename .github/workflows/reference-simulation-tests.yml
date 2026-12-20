@@ -1,0 +1,61 @@
+name: Repository integrity and reference simulation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-tests:
+    name: Python ${{ matrix.python-version }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile all project Python sources
+        run: python -m compileall -q scripts prototype/reference_sim/src prototype/reference_sim/tests prototype/reference_sim/run_demo.py
+
+      - name: Verify compact session snapshot is current
+        run: python scripts/project_snapshot.py --check
+
+      - name: Run content manifest validator unit tests
+        run: python -m unittest discover -s scripts/tests -v
+
+      - name: Verify repository documentation, manifests and test counts
+        run: python scripts/validate_project_integrity.py
+
+      - name: Run complete reference simulation test suite
+        working-directory: prototype/reference_sim
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+
+      - name: Smoke-test deterministic sample district
+        working-directory: prototype/reference_sim
+        env:
+          PYTHONPATH: src
+        run: python run_demo.py

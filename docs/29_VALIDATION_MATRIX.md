@@ -1,0 +1,414 @@
+# Validation Matrix / Matrice di validazione
+
+**Status:** PROPOSED — test coverage plan for the first playable slice.
+
+## 1. Test dimensions
+
+Every test report should identify:
+- build identifier and source revision;
+- platform and device/configuration;
+- graphics and simulation settings;
+- save schema version;
+- test seed and world clock;
+- steps to reproduce;
+- expected and actual result;
+- logs, screenshots or performance capture where appropriate;
+- severity and regression status.
+
+## 2. Functional matrix
+
+| Area | Smoke test | Integration test | Long-run test |
+|---|---|---|---|
+| Character | Create, move, save | Appearance + clothing + inventory | Repeated customization and reload |
+| World | Enter/exit district | Streaming + NPC continuity | Repeated region traversal |
+| Interiors | Enter room | Access + occupancy + audio | Repeated load/unload |
+| NPCs | Spawn named agent | Schedule + memory + relationship | Multi-day simulation |
+| Work | Start task | Task + wage + expense | Career progression and interruption |
+| Economy | Buy item | Ledger + inventory + save | Long-run balance stability |
+| Relationships | Start conversation | Memory + asymmetric bond | Evolving relationship graph |
+| Weather | Change state | Weather + travel + schedule | Seasonal/regional transitions |
+| Transport | Walk route | Mode + schedule + fare | Disruption and replanning |
+| Save/load | Save and reload | Multi-system transaction | Crash/low-storage recovery |
+| Engine bridge | Read compact person/nearby-entity state and dispatch validated player/NPC actions | Idempotent command retry, stable nearby cursors, access-aware options and event tracing | Save/load/list/delete/autosave through SimulationPersistence, restored command idempotency and production engine executor |
+
+## 3. Platform matrix
+
+### Windows
+- minimum planning tier;
+- recommended planning tier;
+- high planning tier;
+- target resolutions and scaling;
+- keyboard/mouse;
+- controller if included;
+- cold start, long session and save/load.
+
+### Android
+- POCO F7 high-capability reference;
+- minimum candidate device once selected;
+- one or more mid-tier devices;
+- touch and optional controller;
+- pause/resume, process termination and orientation/aspect handling;
+- thermal soak, memory and battery behaviour.
+
+A device is not supported merely because it installs. It must pass gameplay, persistence and sustained-performance tests.
+
+## 4. Performance reporting
+
+Record:
+- average FPS as a secondary indicator;
+- median, p95 and p99 frame time;
+- CPU and GPU frame time;
+- memory high-water mark;
+- load and streaming stalls;
+- storage footprint;
+- temperature and throttling on Android;
+- battery/power trends where measurable.
+
+For 60 fps, the nominal budget is 16.67 ms; for 30 fps, 33.33 ms. Report sustained results and worst spikes.
+
+## 5. Simulation integrity
+
+Required invariant checks:
+- no duplicate stable IDs;
+- no dangling references to deleted entities;
+- no impossible negative resource values unless explicitly allowed;
+- no duplicate financial transactions;
+- no NPC with invalid home/work references;
+- no relationship edge referencing a missing person;
+- no inaccessible critical destination without documented reason;
+- no time reversal except explicit rollback/load;
+- no event without valid cause metadata for event types that require it.
+
+## 6. Save compatibility
+
+Maintain a test corpus of representative saves:
+- fresh world;
+- populated district;
+- altered property;
+- changed NPC relationships;
+- active employment and transactions;
+- interrupted save;
+- older schema version.
+
+Run round-trip and migration tests for every schema change.
+
+## 7. Severity policy
+
+- **Blocker:** prevents launch, destroys saves or makes core loop impossible.
+- **Critical:** major system fails or persistent state corrupts.
+- **Major:** substantial feature unusable or frequent severe disruption.
+- **Minor:** limited defect with workaround.
+- **Cosmetic:** presentation-only issue.
+
+Release gates should prioritize blockers and critical defects; major defects require documented disposition.
+
+## 8. Acceptance
+
+A test area is verified only when repeatable evidence is recorded. “It worked once” is not a validation result. The test matrix must evolve with every new system and supported device.
+
+
+## 9. Public transport fare-product validation
+
+| Area | Action | Systems / state | Required edge cases |
+|---|---|---|---|
+| Transit fare pass | Purchase a time-limited pass | Owner, selected modes, seller ledger, world clock, scheduled boarding, transfer planning and save/load | Insufficient funds are atomic; only selected modes are covered; validity is start-inclusive/expiry-exclusive at boarding time and exact boundary instants are tested; expiry between transfers; owner-only use; another operator's line is not covered; scheduled NPC commute uses a pass without a duplicate fare; overlapping passes resolve deterministically; schema v27→v28 migration and snapshot round-trip |
+
+These checks validate the reference-kernel proposal. Final-game ticket types, fare zones, caps, discounts and operator settlement need separate approval and design.
+
+
+## 10. SaveStore fault-injection validation
+
+| Failure point | Expected result | Regression evidence |
+|---|---|---|
+| `ENOSPC` while syncing the temporary save file, before replacement | Existing primary remains loadable; failed temporary file is removed | SaveStore disk-full regression |
+| Abrupt process termination after file fsync but before `os.replace` | Previous primary remains loadable; orphan temporary file is ignored by slot discovery | Subprocess crash regression |
+| Abrupt process termination after `os.replace` but before directory fsync | New primary and previous-generation backup remain loadable | Post-replacement subprocess crash regression |
+| Directory fsync failure after successful `os.replace` | Caller receives the durability error; the new primary may already be committed and must be re-inspected, not treated as rolled back | Post-replacement failure regression |
+| Orphan primary temp left by abrupt termination | Next save or explicit cleanup removes only the exact SaveStore-generated temp filename while holding the directory lock | Exact-pattern cleanup and automatic-save cleanup regressions |
+| Orphan backup-copy temp left by abrupt termination | Cleanup removes `<slot>.json.bak.tmp` under the same lock | Exact-pattern cleanup regression |
+| Unrelated or malformed `.tmp` file / symlink | Leave untouched; never sweep arbitrary temp files | Negative-pattern cleanup assertions |
+
+These are deterministic fault-injection checks, not physical power-loss qualification. Cleanup safety depends on all writers using the same advisory lock and on local-filesystem lock semantics; network filesystems and external writers that bypass SaveStore are not qualified.
+
+
+## 11. Cross-process SaveStore coordination
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Two processes save the same slot concurrently | Exclusive directory lock serializes generation selection and replacement; generations advance without lost updates | Concurrent subprocess writer test |
+| Writer exits while holding the lock | OS releases the advisory lock; later process can acquire it; persistent lock file is harmless | Process-termination tests plus native lock semantics |
+| Concurrent list/load/delete/autosave | Operations share the same exclusive lock and cannot interleave with a cooperating rotation; after a failed rotation, callers may observe the resulting on-disk state and recovery must be assessed separately | Shared lock wrapper and existing slot/autosave regressions |
+
+Advisory-lock behaviour on network filesystems is not qualified. The SaveStore targets local filesystems with working native locks.
+
+
+## 12. Engine-neutral persistence port
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Save a bridge snapshot and load it | World state is restored through SaveStore and exposed as a fresh SimulationBridge | Host persistence round-trip |
+| Retry a command after load | Persisted event-log receipt is restored and the command is not executed twice | Persistence command-idempotency regression |
+| Missing/corrupt slot | Missing slots raise FileNotFoundError; corrupt primaries use the existing SaveStore backup recovery path | Missing-slot and backup-recovery regressions |
+| List/delete/autosave | Metadata is detached; deletion and autosave rotation retain SaveStore semantics | Host slot lifecycle regressions |
+| Save after load and further simulation | New generation contains the advanced restored world | Loaded-bridge continuation regression |
+
+These tests validate the Python reference port only. They do not qualify physical power-loss durability, network filesystems, engine storage APIs or Android platform storage behaviour.
+
+
+## 13. Interruptible NPC activity validation
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Interrupt an active personal activity | Activity clears and a causal event records reason, elapsed and remaining minutes | Activity interruption event test |
+| Invalid reason or no active activity | Reject without mutating the current activity | Interruption input-validation test |
+| Interrupt before completion | Do not consume a product or apply completion-only need relief | Interrupted product activity test |
+| Replan after interruption | Existing need planner selects a new action from current needs and inventory | Higher-priority need replanning test |
+
+This is a reference-kernel activity primitive, not a complete interruptible goal/plan scheduler.
+
+
+## 14. Explainable NPC activity selection
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Inspect a person with competing needs | Return ordered candidates and the same selected action as the planner, without mutation | Read-only priority explanation test |
+| Highest-priority need has no owned resource | Explain the missing resource and select the next available candidate | Unavailable food fallback test |
+| Home-only activities are considered away from home | Report the location constraint and do not start an invalid activity | Home requirement explanation test |
+| Multiple co-located household members qualify | Select the stable person-ID tie-break consistently | Stable social target test |
+| Person is already occupied | Return a blocked reason and no selected action | Occupied-person explanation test |
+| Multiple products have equal need relief | Select the same stable product-ID tie-break as the legacy planner | Product tie-break test |
+
+The explanation is a detached, read-only view over current state; it is not persisted as a long-term memory.
+
+
+## 15. Host-facing NPC activity explanation
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Host reads an eligible NPC plan | Return the same selected action and product as the kernel planner without side effects | Bridge plan fidelity/read-only test |
+| Host reads a blank or unknown person ID | Reject the request | Bridge identity validation test |
+| Host mutates nested candidate/selection DTO fields | Subsequent reads remain unchanged | Bridge detached nested DTO test |
+
+The read is serialized by the bridge lock and does not advance time or emit events.
+
+
+### NPC memory evidence read model v1.5
+
+The bridge memory read is validated as a bounded, locked, read-only DTO over existing participant-linked causal events. Regression coverage verifies event identity and causal metadata, detached nested payloads, explicit non-claims about observation/confidence, input validation and rejection of dangling event references. This does not yet satisfy the full NPC knowledge-provenance requirement: communication/inference channels, confidence calibration, retention/decay and long-run behavioural integration remain open.
+
+
+### Explicit memory communication v1.6
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Sender shares a remembered event with a co-located recipient | Append one causal communication event containing detached source evidence; recipient read model reports `communication` provenance | Memory transfer/readback test |
+| Retry the same stable command ID | Return the prior receipt without emitting a duplicate communication event | Memory transfer idempotency test |
+| Sender lacks the source event, source ID is unknown, or people are not co-located | Reject the command without transferring information | Memory transfer precondition test |
+| Read communicated memory | Preserve source event identity and payload; confidence remains unset | Memory transfer/readback test |
+
+
+
+### Direct observation provenance v1.7
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Non-participant observer is co-located with all event participants at the source event's current tick | Append one causal `npc.memory_observed` event containing detached source evidence; memory read model reports `observation` | Direct observation/readback test |
+| Retry the same stable command ID | Return the prior receipt without emitting a duplicate observation event | Direct observation idempotency test |
+| Observer is remote, source event is stale, or observer is already a source participant | Reject; do not create an observation record | Direct observation precondition test |
+| Read observed memory | Preserve source identity/payload; do not claim sensory modality, confidence or comprehension | Direct observation/readback test |
+
+
+
+### Memory source-payload validation
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Share or observe an event whose payload contains an unsupported object or non-finite number | Return a normal rejected command receipt with a JSON-compatibility reason | Malformed memory evidence test |
+| Reject malformed source evidence | Do not append a partial `npc.memory_shared` or `npc.memory_observed` event | Malformed memory evidence test |
+| Copy a valid source payload | Preserve detached JSON data exactly | Existing communication and observation readback tests |
+
+
+### Bounded NPC memory pagination v1.9
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Read the default memory page | Return the newest bounded records in chronological order | Memory pagination test |
+| Continue with `next_before_sequence` | Return the next older page without gaps or duplicate event IDs | Memory pagination test |
+| Reach the oldest page | Return `has_older=false` and no next cursor | Memory pagination test |
+| Append evidence between page requests | Preserve the existing older-page cursor; expose the new event only in a fresh latest-page read | Memory pagination test |
+| Supply a negative, boolean, non-integer or string cursor | Reject the read without changing world state | Memory cursor validation test |
+| Read an older page when any stored memory reference is dangling | Reject instead of silently hiding corrupted history | Existing dangling-reference test |
+
+
+## 16. Content provenance and license manifest
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Empty initial catalogue | Validate successfully without implying that assets exist | Empty manifest test |
+| Original or procedural record | Require stable ID, creator, license, attribution, status, platform and version metadata | Valid original asset test |
+| Third-party record | Require an absolute HTTP(S) source and a specific verified license identifier | Third-party source/license tests |
+| Duplicate ID differing only by case | Reject to prevent cross-platform collisions | Duplicate stable ID test |
+| Unknown dependency or self-reference | Reject the invalid graph edge | Dependency validation test |
+| Unknown field, unsupported platform or invalid type | Reject rather than silently ignore metadata | Strict record-shape tests |
+
+The manifest is provenance evidence, not a license grant or substitute for reviewing the actual license text. The initial catalogue contains zero assets.
+
+
+## 17. Evidence-linked NPC inference
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| NPC infers from two to eight distinct events it already remembers | Append an `npc.memory_inferred` event containing detached source evidence and explicit hypothesis status | Inference evidence/readback test |
+| Fewer than two, duplicate, unknown or unowned source events | Reject without fabricating a hypothesis | Inference validation test |
+| Retry the same stable command ID | Return the prior receipt without appending another inference | Inference idempotency test |
+| Share an inferred hypothesis in person | Recipient receives communication provenance while the nested source remains explicitly a hypothesis | Inference relay test |
+
+Inference records are authored hypotheses, not truth claims or a calibrated probability. No automatic reasoning or plan/relationship changes are implied.
+
+
+## 18. NPC counter-evidence and unresolved contestation
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| NPC contests an inference with one to eight distinct remembered counter-events | Append a detached `npc.memory_contested` record retaining both sides | Contestation readback test |
+| Unknown, duplicate, unowned or non-hypothesis evidence | Reject without fabricating a contestation | Contestation validation test |
+| Malformed counter-evidence payload | Reject without partial event append | Contestation atomicity test |
+| Retry the same stable command ID | Replay the existing receipt without another event | Contestation idempotency test |
+| Share a contestation in person | Recipient sees contested/unresolved status preserved in nested source evidence | Contestation relay test |
+
+Contestation means evidence is in tension, not that either side has been proven. Resolution and confidence remain unset.
+
+
+## 19. Bounded NPC rumour lineage
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Share an original event, then relay the communication | Preserve the same root ID and append each immediate source event in order | Two-hop lineage test |
+| Attempt a ninth transmission hop | Reject before appending a communication event | Maximum-depth test |
+| Stored shared event contains duplicate or malformed lineage | Reject rather than silently resetting provenance | Malformed-lineage test |
+
+A retelling is a new communication event but not a new independent root. The current limit is eight transmission hops.
+
+
+## 20. Sender-authored rumour variants
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Share an original event with a structured paraphrase or summary | Preserve the detached original payload and record the sender-authored account separately | Source-preservation/readback test |
+| Relay a communication without changing its account | Inherit the ordered retelling history and stable original root | Relay-inheritance test |
+| Relay with a new uncertain account | Append reporter and immediate source-event identity without replacing earlier accounts | Multi-hop variant test |
+| Submit an unsupported mode, malformed/non-JSON/oversized content or corrupt stored history | Reject before appending a communication event | Atomic-input and stored-history tests |
+
+Retelling content is authored input, not verified truth or an independent evidence root. Each content object is limited to 16 KiB and each chain to eight recorded accounts.
+
+
+## 21. Bounded multi-recipient NPC memory propagation
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Share one owned event with two to eight distinct co-located recipients | Emit one separately identified communication event per recipient, preserving the common root and retelling provenance | Multi-recipient fan-out/readback test |
+| Retry the same fan-out command ID and request | Replay the original receipt without additional deliveries | Multi-recipient idempotency test |
+| One recipient is remote, duplicated, the sender, or already owns the source | Reject the whole request before any communication event is appended | Multi-recipient preflight atomicity test |
+| Two recipients later relay their separate branches to a common person | Preserve distinct immediate lineage while retaining the same root source ID | Convergent-branch lineage test |
+
+A fan-out is a delivery convenience, not corroboration. Every branch descended from the same root remains one source lineage; the implementation does not calculate independent witness counts or confidence.
+
+
+## 22. Causal source-root reconciliation v1.13
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Two distinct relay branches descend from the same source event and converge on one NPC | Both communication events resolve to the same single root; an inference citing both reports one distinct root | Convergent relay-root deduplication test |
+| An inference cites two genuinely different original events | Return both roots in stable source order and report a distinct-root count of two | Distinct original roots test |
+| An inference is contested by other evidence | Keep hypothesis and counter-evidence root lists separate; union is deduplicated and contested/unresolved status remains unchanged | Two-sided contestation roots test |
+| A source graph contains a cycle, missing source or malformed source list | Reject the read rather than inventing a root or silently dropping evidence | Cyclic/malformed source graph rejection tests |
+
+distinct_source_root_count counts causal event roots only. It is not a count of independent witnesses, a corroboration score, confidence or truth. Different roots may still share an underlying incident or dependent observer. No behavioural integration or persistence-schema migration is implied.
+
+
+## 24. NPC claim identity and incident-link semantics — proposed acceptance gate
+
+| Scenario | Expected result |
+|---|---|
+| Same structured proposition with different wording | Same claim only if all versioned canonical fields match |
+| Same wording but different subject, time, place or object/value | Different claim identity where the differing field is material |
+| Same canonical proposition asserted positively and explicitly denied | Same claim ID with separate assertion records and opposite polarity; contradiction is a candidate only when scopes are compatible |
+| Different state values (for example, open versus closed) | Different claim IDs; any mutual-exclusion comparison requires an explicit domain rule, not generic polarity handling |
+| Same event supports two propositions | Two explicit claim links; event ID remains singular |
+| Two events explicitly describe one incident | Preserve separate event IDs and one explicit incident ID |
+| Similar events have no incident link | Incident relation remains unknown |
+| Same causal root but no incident link | Do not infer a shared incident |
+| Event timestamp differs from claim validity interval | Preserve both; never substitute one for the other |
+| Existing legal incident ID appears in an event | Keep it scoped to legal-access domain; do not generalize it |
+| Claim identity is incomplete or canonicalization versions differ | Return unidentifiable/unknown; no wildcard matching |
+| Evidence link is malformed, dangling or cyclic | Reject or expose explicit unknown under a documented fail-closed rule |
+
+The normative prerequisite is [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md). These are future acceptance criteria, not claims that a claim/incident runtime model exists. No NLP extraction, fuzzy matching, incident clustering, adjudication, confidence or schema migration is authorized.
+
+## 23. NPC evidence dependence and source reliability — proposed acceptance gate
+
+| Scenario | Expected result | Required regression evidence |
+|---|---|---|
+| Two relay branches share one resolved causal root | Mark causal-root and information-path dependence; never count a second independent source | Convergent relay dependency test |
+| Two different roots are authored by the same observer | Keep roots distinct but observer dependence explicit | Shared-observer pair test |
+| Different NPCs repeat one upstream rumour | Observer identities differ, but information-path relation is dependent or unknown; never independent by default | Unknown-origin rumour test |
+| Two NPCs separately observe the same source event instance | Preserve distinct observer IDs and observation events while retaining the shared source-event root; do not infer a general incident ID | `test_observe_event_records_direct_same_tick_co_located_evidence` |
+| Two instruments have separate IDs but share a feed/operator | Do not infer independent acquisition | Shared-channel dependency test |
+| Provenance is incomplete, ambiguous, cyclic or dangling | Return unknown or reject according to the fail-closed contract; never synthesize independence | Incomplete and malformed provenance tests |
+| Evidence contains supporting and counter-evidence | Preserve both sides and unresolved status; do not majority-vote or auto-adjudicate | Two-sided evidence preservation test |
+| Source has mixed performance across domains or time windows | Do not apply a global reliability scalar | Domain/time scope test, only after a calibration model is separately approved |
+| Dependency read model is queried repeatedly | Return deterministic, bounded, detached and non-mutating results | Projection determinism/detachment tests |
+
+The normative design contract is [document 75](75_NPC_EVIDENCE_INDEPENDENCE_AND_SOURCE_RELIABILITY.md). These are future implementation acceptance criteria, not claims that the classifier or reliability model already exists. No numeric confidence, automatic adjudication, NPC behavioural effect or save-schema migration is authorized by the current design.
+
+
+## 25. NPC evidence graph traversal depth and convergence
+
+| Scenario | Expected result |
+|---|---|
+| A valid inference chain exceeds Python's normal recursion limit | Resolve without `RecursionError`; preserve ordered root IDs |
+| Multiple memory records converge on the same evidence subgraph in one read | Reuse request-local memoized roots; return the same detached values |
+| A source graph contains a back-edge/cycle | Reject with the existing fail-closed cycle error |
+| A source ID is missing or malformed | Reject with the existing fail-closed validation error |
+| Contestation references hypothesis and counter-evidence | Preserve separate ordered root lists and their existing combined projection |
+| A subsequent read occurs after new evidence is appended | Recompute from the current event log; no cross-request cache or stale result |
+| Existing save is loaded | No schema migration or persisted cache is required |
+
+The traversal is iterative and memoized only within one read request. This section validates implementation robustness, not independence, confidence or truth.
+
+
+## 25. Windows SaveStore lock contention
+
+| Condition | Required result |
+|---|---|
+| Windows advisory byte lock returns `EACCES` because another process owns it | Retry with a short delay; do not fail after the CRT `LK_LOCK` ten-attempt window |
+| Lock acquisition succeeds after more than ten contention responses | Enter the critical section exactly once and release the same byte in `finally` |
+| Lock acquisition returns an unrelated error such as `EBADF` | Propagate immediately; do not retry or disguise the failure |
+| POSIX writer lock is acquired | Preserve existing blocking `flock(LOCK_EX)` behavior |
+
+The regression injects twelve `EACCES` responses then success and separately checks immediate propagation of `EBADF`. The Windows path uses `LK_NBLCK`; it retries only the documented contention errno. This does not claim network-filesystem support.
+
+
+The shared advisory lock serializes cooperating SaveStore processes. Multi-file autosave rotation now uses a fsynced staging snapshot and a versioned journal; the next locked operation restores the previous complete file set after process termination, including when rollback itself is interrupted. Negative tests require malformed journals, missing staging directories and missing staged files to fail closed without overwriting current slot files. Physical power-loss, low-storage and network-filesystem qualification remain open.
+
+
+| Abrupt process termination during autosave rotation | Next locked SaveStore operation restores the complete pre-rotation primary/backup set before exposing slot metadata or loading a slot; repeated interruption during rollback is idempotent | Subprocess termination after the first rotation rename, followed by list/load recovery checks |
+| Corrupt or incomplete autosave rotation journal/stage | Fail closed with SaveIntegrityError; do not infer missing prior generations | Journal validation and missing-stage negative tests |
+
+
+Autosave rotation uses a durable journal plus preserved staging copies. Recovery is performed under the shared advisory lock by all public SaveStore operations. The journal remains until every original primary/backup path is restored, so recovery can be retried after another process termination. This protects against process interruption, not arbitrary power loss or filesystems that do not honor the lock/fsync semantics.
+
+
+| Autosave recovery journal contains malformed JSON | Raise SaveIntegrityError; do not expose or mutate slots | Malformed-journal regression verifies current slot bytes remain unchanged |
+| Autosave recovery journal exists but staging directory is missing | Raise SaveIntegrityError; retain journal for diagnosis | Missing-stage regression |
+| Journal names a staged file that is missing or a symlink | Raise SaveIntegrityError before replacing that target | Missing staged-copy regression verifies target bytes remain unchanged |
+
+
+| Disk fills while creating the autosave staging snapshot, before journal publication | Existing autosave generations remain untouched; an orphan staging directory without a journal is reclaimed by the next locked operation | ENOSPC injection during staging copy, then list/load generation checks |
+| Disk fills while restoring a journaled autosave generation | Keep the journal and staged originals; do not replace the target; allow a later recovery retry | ENOSPC injection at recovery-file fsync, followed by successful retry |
+
+
+| A later staged autosave copy is missing while an earlier copy exists | Preflight every journal entry and target before mutating any live autosave path | Multi-entry missing-copy regression verifies all current target bytes remain unchanged |
+
+
+| A later live autosave destination is a directory or special path | Reject the recovery set during preflight before replacing or deleting any earlier target | Multi-entry directory-destination regression verifies the earlier file remains unchanged |
