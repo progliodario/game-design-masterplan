@@ -21,7 +21,9 @@ La repository è la memoria durevole. La chat precedente è contesto secondario:
 
 ## Regole permanenti
 
-- `AGENTS.md` è la fonte per workflow, branch, permessi, qualità e limiti. Leggerlo e rispettarlo.
+- `AGENTS.md` è la fonte per workflow, branch, permessi, qualità e limiti. Leggerlo e rispettarlo. La politica dei branch attuale prevede commit diretti su `main`.
+- Consulta `README.md` come indice, non come lettura iniziale integrale. Usa il decision log per le decisioni approvate; conserva gli stati PROPOSED e APPROVED distinti.
+- La cronologia della chat non sostituisce le fonti versionate. Confronta sempre lo SHA del commit con gli SHA dei run GitHub Actions.
 - Decisioni, requisiti, motore, piattaforme, budget e priorità sono nelle fonti autorevoli collegate da `SESSION_START.md` e `project-state.json`.
 - Conserva gli stati OPEN, PROPOSED, APPROVED, IMPLEMENTED e VERIFIED. Unreal Engine 5.9 è soltanto PROPOSED finché il proprietario non approva.
 - Nessuna spesa, dipendenza, licenza o servizio a pagamento senza approvazione esplicita.
