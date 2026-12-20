@@ -163,14 +163,28 @@ class Lease:
     arrears_cents:int=0
     unpaid_periods:int=0
     def __post_init__(self):
-        if not self.lease_id.strip() or not self.building_id.strip() or not self.tenant_id.strip() or not self.landlord_account.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.lease_id,self.building_id,self.tenant_id,self.landlord_account)):
             raise ValueError("lease identifiers are required")
-        if self.monthly_rent_cents<=0 or self.deposit_cents<0 or self.arrears_cents<0 or self.unpaid_periods<0:
+        if (not isinstance(self.monthly_rent_cents,int) or isinstance(self.monthly_rent_cents,bool) or self.monthly_rent_cents<=0
+                or any(not isinstance(value,int) or isinstance(value,bool) or value<0 for value in (self.deposit_cents,self.arrears_cents,self.unpaid_periods))):
             raise ValueError("invalid lease financial values")
-        if self.status not in ("active","arrears","defaulted","terminated"):
+        if not isinstance(self.status,str) or self.status not in ("active","arrears","defaulted","terminated"):
             raise ValueError("invalid lease status")
-        datetime.fromisoformat(self.start_date)
-        if len(self.last_settled_month)!=7 or self.last_settled_month[4]!="-":
+        if not isinstance(self.start_date,str):
+            raise ValueError("invalid lease start date")
+        try:
+            parsed_start=date.fromisoformat(self.start_date)
+        except ValueError:
+            raise ValueError("invalid lease start date") from None
+        if parsed_start.isoformat()!=self.start_date:
+            raise ValueError("invalid lease start date")
+        if not isinstance(self.last_settled_month,str):
+            raise ValueError("invalid lease settlement month")
+        try:
+            parsed_month=datetime.strptime(self.last_settled_month,"%Y-%m")
+        except ValueError:
+            raise ValueError("invalid lease settlement month") from None
+        if parsed_month.strftime("%Y-%m")!=self.last_settled_month:
             raise ValueError("invalid lease settlement month")
 
 @dataclass
@@ -645,11 +659,21 @@ class RestockOrder:
     status:str="in_transit"
     payment_transaction_id:str|None=None
     def __post_init__(self):
-        if not self.order_id.strip() or not self.business_id.strip() or not self.product_id.strip() or not self.supplier_account.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.order_id,self.business_id,self.product_id,self.supplier_account)):
             raise ValueError("restock order identifiers are required")
-        if self.quantity<=0 or self.unit_cost_cents<=0 or self.status not in ("in_transit","delivered","cancelled"):
-            raise ValueError("invalid restock order quantity, cost or status")
-        ordered=datetime.fromisoformat(self.ordered_at); delivery=datetime.fromisoformat(self.delivery_at)
+        if (not isinstance(self.quantity,int) or isinstance(self.quantity,bool) or self.quantity<=0
+                or not isinstance(self.unit_cost_cents,int) or isinstance(self.unit_cost_cents,bool) or self.unit_cost_cents<=0):
+            raise ValueError("invalid restock order quantity or cost")
+        if not isinstance(self.status,str) or self.status not in ("in_transit","delivered","cancelled"):
+            raise ValueError("invalid restock order status")
+        if self.payment_transaction_id is not None and (not isinstance(self.payment_transaction_id,str) or not self.payment_transaction_id.strip()):
+            raise ValueError("invalid restock payment transaction ID")
+        if not isinstance(self.ordered_at,str) or not isinstance(self.delivery_at,str):
+            raise ValueError("restock order timestamps must be strings")
+        try:
+            ordered=datetime.fromisoformat(self.ordered_at); delivery=datetime.fromisoformat(self.delivery_at)
+        except ValueError:
+            raise ValueError("restock order requires valid timezone-aware timestamps") from None
         if ordered.tzinfo is None or delivery.tzinfo is None or delivery<=ordered:
             raise ValueError("restock order requires a future timezone-aware delivery")
 
@@ -1471,6 +1495,7 @@ class World:
     def _process_restock_deliveries(self):
         delivered=[]
         for order in sorted(self.restock_orders.values(),key=lambda x:(x.delivery_at,x.order_id)):
+            order.__post_init__()
             if order.status!="in_transit" or datetime.fromisoformat(order.delivery_at)>self.clock: continue
             business=self._business(order.business_id)
             business.inventory[order.product_id]=business.inventory.get(order.product_id,0)+order.quantity
@@ -1787,6 +1812,7 @@ class World:
     def settle_monthly_rent(self):
         settled=[]; month=self.clock.strftime("%Y-%m")
         for lease in sorted(self.leases.values(),key=lambda x:x.lease_id):
+            lease.__post_init__()
             if lease.status in ("defaulted","terminated") or lease.last_settled_month==month: continue
             lease.last_settled_month=month
             tenant=self.people[lease.tenant_id]
