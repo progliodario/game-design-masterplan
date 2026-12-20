@@ -435,6 +435,9 @@ class SaveStore:
             if stage.is_symlink():
                 raise SaveIntegrityError("autosave rotation staging path must not be a symlink")
             if stage.exists():
+                # Persist the journal's absence before discarding the only
+                # rollback copies. If directory fsync fails, retain the stage.
+                self._fsync_directory()
                 shutil.rmtree(stage)
                 self._fsync_directory()
             return
@@ -446,7 +449,8 @@ class SaveStore:
             manifest = json.loads(journal.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise SaveIntegrityError("autosave rotation journal cannot be read") from exc
-        if not isinstance(manifest, dict) or manifest.get("version") != 1:
+        version = manifest.get("version") if isinstance(manifest, dict) else None
+        if not isinstance(version, int) or isinstance(version, bool) or version != 1:
             raise SaveIntegrityError("unsupported autosave rotation journal")
         filenames = manifest.get("files")
         allowed = {

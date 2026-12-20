@@ -443,6 +443,32 @@ store.autosave(world, keep=3)
             timeout=30,
         )
         self.assertEqual(result.returncode, 75)
+
+        # Interrupt rollback itself after one restored file. The staged copies
+        # remain intact, so a later recovery must be able to repeat the work.
+        recovery_script = """
+import os
+import sys
+from lifesim import SaveStore
+
+real_replace = os.replace
+def replace_then_terminate(source, target):
+    real_replace(source, target)
+    if os.path.basename(target) == "autosave-2.json":
+        os._exit(76)
+
+os.replace = replace_then_terminate
+SaveStore(sys.argv[1]).list_slots()
+"""
+        recovery_result = subprocess.run(
+            [sys.executable, "-c", recovery_script, self.temp.name],
+            cwd=Path(__file__).resolve().parents[1],
+            env=env,
+            check=False,
+            timeout=30,
+        )
+        self.assertEqual(recovery_result.returncode, 76)
+
         # A read-only slot listing performs journal recovery before exposing
         # metadata; the operation can therefore be safely retried after a kill.
         slots = self.store.list_slots()
