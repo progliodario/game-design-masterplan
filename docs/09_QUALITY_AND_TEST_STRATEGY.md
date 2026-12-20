@@ -140,3 +140,14 @@ A release candidate must not ship with:
 - known severe crashes on supported hardware;
 - unlicensed third-party assets;
 - undocumented required paid services.
+
+## 8. Repository integrity checks
+
+The reference-simulation CI runs `scripts/validate_project_integrity.py` on both Ubuntu and Windows before the Python test suite. This dependency-free check verifies:
+- every numbered design specification exists and is linked exactly once from the README index;
+- README links do not point to missing or unindexed numbered documents;
+- the kernel, SaveStore and scenario test counts are derived from Python syntax and match the test report;
+- the README and prototype README cross-platform test totals match the actual test count and the documented Windows-only case-filesystem skip;
+- the CI workflow retains both Linux and Windows runners.
+
+This prevents stale document indexes and copied test-count claims from silently diverging from the repository. The check validates repository consistency; it does not replace the actual test jobs or hardware qualification.

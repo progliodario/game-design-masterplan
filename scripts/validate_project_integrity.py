@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Check repository document links and published reference-simulation test counts.
+
+Run from any working directory with:
+    python scripts/validate_project_integrity.py
+"""
+
+from __future__ import annotations
+
+import ast
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def fail(message: str) -> None:
+    print(f"ERROR: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def read_text(relative_path: str) -> str:
+    path = ROOT / relative_path
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError as exc:
+        fail(f"cannot read {relative_path}: {exc}")
+
+
+def count_test_functions(relative_path: str) -> int:
+    path = ROOT / relative_path
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    except (OSError, SyntaxError) as exc:
+        fail(f"cannot parse test module {relative_path}: {exc}")
+    return sum(
+        isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name.startswith("test_")
+        for node in ast.walk(tree)
+    )
+
+
+def main() -> None:
+    readme = read_text("README.md")
+    prototype_readme = read_text("prototype/reference_sim/README.md")
+    report = read_text("docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md")
+    workflow = read_text(".github/workflows/reference-simulation-tests.yml")
+
+    # Every numbered design document must appear exactly once in the README index.
+    doc_dir = ROOT / "docs"
+    numbered_docs = {
+        f"docs/{path.name}"
+        for path in doc_dir.iterdir()
+        if path.is_file() and re.fullmatch(r"\d+_.+\.md", path.name)
+    }
+    readme_links = re.findall(r"\]\((docs/[^)#]+\.md)(?:#[^)]+)?\)", readme)
+    linked_docs = set(readme_links)
+    duplicate_links = sorted({link for link in readme_links if readme_links.count(link) > 1})
+    missing_files = sorted(link for link in linked_docs if not (ROOT / link).is_file())
+    unindexed_docs = sorted(numbered_docs - linked_docs)
+    non_numbered_links = sorted(link for link in linked_docs if link not in numbered_docs)
+    if duplicate_links:
+        fail(f"README repeats numbered-document links: {duplicate_links}")
+    if missing_files:
+        fail(f"README links to missing documents: {missing_files}")
+    if unindexed_docs:
+        fail(f"numbered documents missing from README index: {unindexed_docs}")
+    if non_numbered_links:
+        fail(f"README links outside the numbered-document set: {non_numbered_links}")
+
+    # Derive the test total from Python syntax, not from copied counters.
+    modules = {
+        "kernel": "prototype/reference_sim/tests/test_kernel.py",
+        "save-store": "prototype/reference_sim/tests/test_save_store.py",
+        "scenario": "prototype/reference_sim/tests/test_scenarios.py",
+    }
+    counts = {name: count_test_functions(path) for name, path in modules.items()}
+    total = sum(counts.values())
+
+    report_match = re.search(
+        r"\*\*(\d+) test cases\*\* \((\d+) kernel tests, (\d+) save-store tests and (\d+) scenario tests\)",
+        report,
+    )
+    if not report_match:
+        fail("test report does not contain the expected machine-checkable test breakdown")
+    reported = tuple(map(int, report_match.groups()))
+    expected = (total, counts["kernel"], counts["save-store"], counts["scenario"])
+    if reported != expected:
+        fail(f"test report count {reported} does not match actual test functions {expected}")
+
+    readme_match = re.search(
+        r"\*\*(\d+) tests passed on Ubuntu; (\d+) passed and one platform-appropriate skip on Windows\*\*",
+        readme,
+    )
+    prototype_match = re.search(
+        r"\*\*(\d+) tests passed on Ubuntu and (\d+) passed with one intentional case-filesystem skip on Windows\*\*",
+        prototype_readme,
+    )
+    if not readme_match or not prototype_match:
+        fail("README or prototype README is missing the machine-checkable cross-platform test summary")
+    expected_platform_counts = (total, total - 1)
+    if tuple(map(int, readme_match.groups())) != expected_platform_counts:
+        fail(f"README test summary must be {expected_platform_counts}")
+    if tuple(map(int, prototype_match.groups())) != expected_platform_counts:
+        fail(f"prototype README test summary must be {expected_platform_counts}")
+
+    if "ubuntu-latest" not in workflow or "windows-latest" not in workflow:
+        fail("reference-simulation workflow must test both Ubuntu and Windows")
+
+    print(
+        "Project integrity OK: "
+        f"{len(numbered_docs)} numbered documents indexed; "
+        f"{total} tests ({counts['kernel']} kernel, {counts['save-store']} save-store, "
+        f"{counts['scenario']} scenario); Linux/Windows summaries in sync."
+    )
+
+
+if __name__ == "__main__":
+    main()
