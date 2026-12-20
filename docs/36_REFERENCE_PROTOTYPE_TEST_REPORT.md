@@ -1,16 +1,16 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — 351 tests passed in GitHub Actions run #112 on Python 3.11.  
+**Status:** VERIFIED — 353 tests passed in GitHub Actions run #119 on Python 3.11.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current verified coverage
 
 The GitHub Actions reference simulation test suite completed successfully:
 
-- **351 tests passed** (314 kernel tests, 15 save-store tests and 22 scenario tests).
+- **353 tests passed** (316 kernel tests, 15 save-store tests and 22 scenario tests).
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50563891778
+- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50564391562
 
 Coverage includes:
 - duplicate identity rejection;
@@ -42,7 +42,7 @@ Coverage includes:
 - appliance-driven utility consumption per simulated minute, deterministic fractional remainders, disconnected-meter behavior and schema v15-to-v16 migration;
 - flexible household membership, shared balances, contributions, organizer-controlled withdrawals, shared utility billing, member changes and schema v16-to-v17 migration;
 - atomic save slots, generation counters, SHA-256 checksums, backup recovery, autosave rotation, path-safe slot IDs, failed atomic-replacement preservation, dual-corruption fail-closed handling and file-based transit-pass persistence;
-- need-driven NPC eating, drinking, showering, sleeping, resting and household socializing, work/travel interruption guards and active-activity snapshot restoration;
+- need-driven NPC eating, drinking, showering, sleeping, resting and household socializing, with start_activity enforcing a distinct target from the same household at the same non-null location; invalid missing/self/non-household/remote targets are rejected; work/travel interruption guards and active-activity snapshot restoration;
 - in-person/phone/online social interactions, reciprocal trust thresholds, asymmetric relationship deltas, social/stress need effects and invalid-context rejection;
 - age calculation, birthday life-stage transitions, adult-only partner/spouse links, parent age-gap checks, chosen/adoptive family links, relationship ending and schema v18-to-v19 migration;
 - adult-only consent requests, recipient-controlled acceptance/decline, withdrawal, expiry, in-person co-location checks, one-time completion and schema v19-to-v20 migration;
@@ -70,7 +70,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The verified result for run #112 is 351 passing tests. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+The verified result for run #119 is 353 passing tests. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 

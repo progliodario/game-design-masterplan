@@ -1103,6 +1103,30 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(activity["target_person_id"],"npc-2")
         self.world.advance(15)
         self.assertEqual(self.world.people["npc-1"].needs["social"],65)
+    def test_social_activity_rejects_missing_self_and_non_household_targets(self):
+        self._household_fixture()
+        self.world.add_route_node(RouteNode("social-home","Home",building_id="shared-home"))
+        self.world.people["npc-1"].location_id="social-home"
+        self.world.people["npc-2"].location_id="social-home"
+        self.world.people["npc-3"].location_id="social-home"
+
+        with self.assertRaises(ValueError):
+            self.world.start_activity("npc-1","socialize",15,{"social":25})
+        with self.assertRaises(ValueError):
+            self.world.start_activity("npc-1","socialize",15,{"social":25},target_person_id="npc-1")
+        with self.assertRaises(ValueError):
+            self.world.start_activity("npc-1","socialize",15,{"social":25},target_person_id="npc-3")
+
+    def test_social_activity_rejects_household_member_at_another_location(self):
+        self._household_fixture()
+        self.world.add_route_node(RouteNode("social-home","Home",building_id="shared-home"))
+        self.world.add_route_node(RouteNode("social-street","Street"))
+        self.world.people["npc-1"].location_id="social-home"
+        self.world.people["npc-2"].location_id="social-street"
+
+        with self.assertRaisesRegex(ValueError,"co-located"):
+            self.world.start_activity("npc-1","socialize",15,{"social":25},target_person_id="npc-2")
+
     def test_autonomous_planner_does_not_eat_without_owned_food(self):
         person=self.world.people["npc-1"]; person.needs["hunger"]=90
         self.assertIsNone(self.world.plan_autonomous_activity("npc-1"))

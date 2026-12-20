@@ -26,7 +26,7 @@ This is not a full autonomous AI. It has no long-horizon planning, competing goa
 - High hunger/thirst starts eating/drinking only when a suitable item is owned.
 - Need relief and inventory consumption occur on activity completion.
 - Shower/sleep/rest require the person to be at home.
-- Household socializing requires a co-located member.
+- Household socializing requires a distinct member of the same household at the same non-null location. The public activity-start operation enforces this rule even when called outside the autonomous planner; missing, self, non-household and remote targets are rejected.
 - Active work and travel are not interrupted.
 - Current activities survive save/load and resume remaining duration.
 - The demo district demonstrates an NPC starting sleep at home.
