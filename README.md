@@ -90,6 +90,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 70. [Arrival-deadline transit planning for NPCs](docs/70_NPC_TRANSIT_ARRIVAL_DEADLINE_PLANNING.md)
 71. [Public transport service closures and restoration](docs/71_PUBLIC_TRANSPORT_SERVICE_CLOSURES.md)
 72. [Time-limited public transport fare passes](docs/72_TIME_LIMITED_PUBLIC_TRANSPORT_PASSES.md)
+73. [Engine benchmark execution plan](docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md)
 
 ## Status vocabulary
 
