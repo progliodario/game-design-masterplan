@@ -14,7 +14,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **470** (417 kernel, 31 SaveStore, 22 scenari).
+- Inventario suite attuale: **471** (417 kernel, 32 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **470 test** sul commit `8210bac8055fe04fc451b67479410feaf90133c7`.
 - Ubuntu: 470 superati; Windows: 469 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -56,6 +56,7 @@
 - Causal source-root reconciliation in NPC memory read DTOs: recursively resolves communication, observation, inference and contestation evidence; deduplicates convergent branches; keeps hypothesis and counter-evidence roots separate
 - Iterative, request-local memoized NPC evidence source-root traversal, with deep-chain regression coverage and unchanged persistence schema
 - Windows SaveStore advisory-lock acquisition retries documented EACCES contention with LK_NBLCK at 50 ms intervals; unrelated descriptor errors propagate immediately
+- Journaled autosave rotation recovery: preserve and fsync all existing autosave primary/backup files before mutation; recover the previous complete set under the shared lock after process termination; rollback is idempotent when recovery itself is interrupted.
 
 ## Ancora incompleto
 
@@ -71,7 +72,7 @@
 
 1. Define conservative semantics for genuinely independent evidence and source reliability, including shared observers, common incidents and dependent accounts; preserve unresolved outcomes when independence cannot be established.
 2. Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.
-3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; define recovery behaviour for interrupted multi-file autosave rotation; qualify Windows/Android storage durability and design player-facing slot UI.
+3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; test physical power-loss and low-storage behaviour for journaled autosave recovery; qualify Windows/Android storage durability and design player-facing slot UI.
 4. Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.
 5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
 

@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**470 test cases in the current suite; CI expects 470 Ubuntu passes and 469 Windows passes plus one intentional case-filesystem skip on Windows**. Latest exact-SHA verification: CI #406 and CodeQL #215 completed on `c469b1d5eaa222c1c03f80384372c6a9f3780c2f`; Ubuntu passed 470 and Windows passed 469 plus one intentional case-insensitive filesystem skip.
+**471 test cases in the current suite; CI expects 471 Ubuntu passes and 470 Windows passes plus one intentional case-filesystem skip on Windows**. Latest exact-SHA verification: CI #410 and CodeQL #219 completed on `8210bac8055fe04fc451b67479410feaf90133c7`; Ubuntu passed 470 and Windows passed 469 plus one intentional case-insensitive filesystem skip. The current source adds one autosave-rotation interruption/recovery regression and awaits its own exact-SHA verification.
 
 ## Run tests
 ```bash

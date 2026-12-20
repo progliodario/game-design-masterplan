@@ -249,3 +249,10 @@ Exact-SHA verification: commit `23470e4603e61f4c6437a0618e97eaf5a5b85d9a`, CI #4
 Audited the save/recovery specification against the current implementation and regressions. Corrected stale claims that the prototype lacked directory fsync and cross-process locking, removed cross-process coordination from the not-implemented list, and clarified that the shared lock prevents cooperating operations from interleaving but does not make multi-file autosave rotation transactional on process termination or I/O failure. Updated the validation matrix to distinguish lock serialization from post-failure recovery guarantees. Corrected the stale test comment: load/list leave orphan temporary files untouched; the next save reclaims narrowly matched files under the shared lock.
 
 Exact-SHA verification: commit `8210bac8055fe04fc451b67479410feaf90133c7`, CI #410 (10/10 matrix jobs successful; 470 Ubuntu tests, 469 Windows passes plus one intentional filesystem-case skip) and CodeQL #219 (Python and Actions both successful). No runtime behaviour or test inventory changed. No local tests were run.
+
+
+## Journaled autosave rotation recovery — implementation pending exact-SHA verification
+
+Found that the directory lock serialized autosave rotation but did not make its sequence of primary/backup renames transactional against process termination. Added a pre-mutation staging snapshot and versioned journal. Every public locked SaveStore operation checks for a pending journal and restores the previous complete autosave file set before reading or mutating slots. Staged originals are copied rather than consumed, so recovery can itself be interrupted and retried. One subprocess regression deliberately exits after the first rotation rename, then exits again during rollback, and finally verifies all previous generations are restored.
+
+The current suite inventory is 471 tests (417 kernel/bridge, 32 SaveStore, 22 scenarios). The first CI attempt (#413) stopped at the generated SESSION_START.md freshness check before the suite ran; no test result is claimed yet. CodeQL #222 is pending. No local tests were run.
