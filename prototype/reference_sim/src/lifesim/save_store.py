@@ -71,8 +71,24 @@ class SaveStore:
             envelope = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise SaveIntegrityError(f"cannot read save file {path.name}") from exc
-        if not isinstance(envelope, dict) or envelope.get("format_version") != cls.FORMAT_VERSION:
+        if not isinstance(envelope, dict):
             raise SaveIntegrityError("unsupported save envelope")
+        format_version = envelope.get("format_version")
+        if (not isinstance(format_version, int) or isinstance(format_version, bool)
+                or format_version != cls.FORMAT_VERSION):
+            raise SaveIntegrityError("unsupported save envelope")
+        generation = envelope.get("generation")
+        if not isinstance(generation, int) or isinstance(generation, bool) or generation < 1:
+            raise SaveIntegrityError("invalid save generation")
+        saved_at = envelope.get("saved_at")
+        if not isinstance(saved_at, str) or not saved_at:
+            raise SaveIntegrityError("invalid save timestamp")
+        try:
+            saved_at_value = datetime.fromisoformat(saved_at)
+        except ValueError as exc:
+            raise SaveIntegrityError("invalid save timestamp") from exc
+        if saved_at_value.tzinfo is None or saved_at_value.utcoffset() != timezone.utc.utcoffset(saved_at_value):
+            raise SaveIntegrityError("save timestamp must be timezone-aware UTC")
         world_data = envelope.get("world")
         checksum = envelope.get("checksum")
         if not isinstance(world_data, dict) or not isinstance(checksum, str):
@@ -84,9 +100,6 @@ class SaveStore:
             world = World.from_json(cls._canonical_world(world_data))
         except Exception as exc:
             raise SaveIntegrityError("saved world data failed validation") from exc
-        generation = envelope.get("generation")
-        if not isinstance(generation, int) or isinstance(generation, bool) or generation < 1:
-            raise SaveIntegrityError("invalid save generation")
         return envelope, world
 
     def _atomic_write(self, target: Path, content: str) -> None:
