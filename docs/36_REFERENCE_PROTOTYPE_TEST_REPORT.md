@@ -1,6 +1,6 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Latest verified baseline before the bounded-page-buffer increment:** CI run [#277](https://github.com/progliodario/game-design-masterplan/actions/runs/50629667227) completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs with 449 tests, and CodeQL run [#86](https://github.com/progliodario/game-design-masterplan/actions/runs/50629667306) completed both Python and GitHub Actions analysis on exact SHA `ca7809d0f61cc5f7d617bebf568c75550fa58870`. Ubuntu ran 449 tests successfully; Windows ran 449 with 448 passed and one intentional case-insensitive filesystem skip. The bounded-page-buffer increment below still requires verification on its own resulting SHA. CodeQL completion does not mean zero alerts or completed triage.  
+**Latest exact-SHA CI verification:** run [#294](https://github.com/progliodario/game-design-masterplan/actions/runs/50632178523) completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs with 452 reference tests on `67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2`; Ubuntu passed 452 and Windows passed 451 with one intentional case-insensitive filesystem skip. The separate 11-test content-manifest suite and repository-integrity checks also passed. CodeQL run #103 is pending on the same SHA. CodeQL completion does not mean zero alerts or completed triage.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current suite inventory and pre-change verification baseline

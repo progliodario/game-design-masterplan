@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.7 direct observation provenance, v1.6 explicit NPC memory communication and v1.5 event-backed memory evidence read model, plus v1.3 persistence; not the final game and contains no 3D presentation; bounded NPC memory-page buffering",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.8 direct observation and evidence-linked inference provenance, v1.6 explicit NPC memory communication and v1.5 event-backed memory evidence read model, plus v1.3 persistence; not the final game and contains no 3D presentation; bounded NPC memory-page buffering",
     "platforms": [
       "Windows",
       "Android"
@@ -27,7 +27,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 7,
-      "status": "Reference façade v1.8 exposes seven validated commands, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; production engine adapter remains incomplete",
+      "status": "Reference façade v1.8 exposes eight validated commands, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; production engine adapter remains incomplete",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -54,26 +54,26 @@
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 449,
+      "passed": 452,
       "skipped": 0
     },
     "windows": {
-      "passed": 448,
+      "passed": 451,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 289,
-      "run_id": 50631603986,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50631603986",
-      "evidence_commit": "66c51eae0b737016865125795496bebcb30cb9b5",
+      "run_number": 294,
+      "run_id": 50632178523,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50632178523",
+      "evidence_commit": "67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 449
+      "test_total": 452
     },
-    "note": "Exact-HEAD CI run #289 and CodeQL run #98 both succeeded on 66c51eae0b737016865125795496bebcb30cb9b5 with 449 reference tests (396 kernel, 31 SaveStore, 22 scenarios), plus 11 content-manifest tests. Ubuntu passed 449 reference tests; Windows passed 448 with one intentional case-insensitive filesystem skip. CodeQL completion is not alert triage. The three evidence-linked inference regressions in the new 452-test source are pending exact-SHA verification."
+    "note": "Exact-HEAD CI run #294 succeeded on 67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2 with 452 reference tests (399 kernel, 31 SaveStore, 22 scenarios), plus 11 content-manifest tests. Ubuntu passed 452 reference tests; Windows passed 451 with one intentional case-insensitive filesystem skip. CodeQL run #103 on the same SHA is pending; CodeQL completion is not alert triage."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -175,13 +175,13 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 279,
-        "run_id": 50630596370,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50630596370",
-        "evidence_commit": "e467b45b70d5f8f260fc7782863e31470b83f682",
+        "run_number": 294,
+        "run_id": 50632178523,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50632178523",
+        "evidence_commit": "67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 449
+        "test_total": 452
       }
     },
     "security_analysis": {
