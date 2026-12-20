@@ -3,6 +3,22 @@
 **Status:** PROPOSED — normative design contract for a future reference-kernel increment.  
 **Scope:** conservative epistemic bookkeeping over existing event-backed NPC memory. This document does not implement a truth engine, statistical inference, confidence score or behavioural effect.
 
+
+## Sintesi normativa in italiano
+
+Questo documento definisce una base progettuale prudente per distinguere prove dipendenti, indipendenti e non classificabili nella memoria degli NPC. Non implementa ancora il classificatore.
+
+- **Tre esiti distinti:** dipendente, indipendente, sconosciuto. L'assenza di informazioni non equivale mai a indipendenza.
+- **Dimensioni separate:** radice causale, osservatore, percorso informativo, incidente e strumento/canale. Non esiste un unico indicatore globale di indipendenza.
+- **Identità distinte:** evento, radice, racconto, osservatore, incidente, trasmissione e affermazione non devono essere confusi.
+- **Incidenti comuni:** due persone possono osservare autonomamente lo stesso incidente. Le osservazioni possono essere indipendenti pur riferendosi allo stesso fatto.
+- **Voci e passaparola:** racconti derivati dalla stessa fonte restano dipendenti anche se cambiano persone, parole o numero di passaggi.
+- **Attendibilità contestuale:** onestà, competenza, qualità del ricordo, possibilità di accesso all'informazione e fedeltà della comunicazione sono dimensioni differenti. Nessun punteggio universale è autorizzato.
+- **Nessuna verità automatica:** niente maggioranza, somma dei racconti, conteggio delle radici o aggiornamento automatico della fiducia. Le contraddizioni restano aperte finché una regola separata e approvata non consente una valutazione.
+- **Compatibilità:** il primo passo implementativo deve essere una proiezione deterministica, limitata, scollegata e non mutante sui dati esistenti. Non è richiesta una migrazione dei salvataggi v28.
+- **Limite attuale:** il contratto è PROPOSED. Classificatore, affidabilità numerica, confidenza, adjudication e conseguenze comportamentali non sono implementati né approvati.
+
+
 ## 1. Purpose
 
 NPCs must distinguish what they directly experienced, what another person told them, what they inferred and what remains disputed. Causal source-root reconciliation (SimulationBridge v1.13) prevents convergent retellings of one root event from being counted repeatedly. It does not prove that two different roots are independent.
