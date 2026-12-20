@@ -47,3 +47,10 @@ Route edges can now be closed for an authored reason, either indefinitely or for
 Each route edge may define an optional hourly traffic profile for car travel. Keys are local simulation-clock hours ("0" through "23"); values are integer permille multipliers, with 1000 representing free-flow conditions. A value of 1500 increases the edge's base car travel time by 50 percent at that hour. Profiles affect car route planning only, compose with weather penalties and are persisted in snapshots. An empty profile preserves the authored base travel time. The demo district includes morning and evening rush-hour profiles on its residential-to-market roads.
 
 This is a deterministic authored congestion approximation. It does not simulate individual vehicles, traffic queues, intersections, signals, accidents, public transport, lane changes or congestion emerging from population density. Route choice uses the traffic profile at departure/planning time; an active journey is not yet rerouted when the hour changes.
+
+
+## Scheduled public transport
+
+The reference kernel now supports authored public transport lines with ordered stops, segment ride times, operating weekdays, first/last terminal departures, headway and fare. The timetable accounts for the time offset required for a vehicle to reach intermediate stops. A passenger already located at a stop can plan and take a direct journey on a single line; the world clock advances through waiting and riding, and the fare is transferred to the operator account. Lines can be bidirectional or one-way and are persisted in schema v26.
+
+The demo district includes a bus connecting the second residence, market and workshop. This is a fixed timetable primitive, not a complete public-transport network: transfers, walking to/from stops, capacity, crowding, vehicle positions, service disruptions and real-time arrivals remain future work.
