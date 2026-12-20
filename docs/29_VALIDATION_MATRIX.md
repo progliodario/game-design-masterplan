@@ -300,3 +300,15 @@ A retelling is a new communication event but not a new independent root. The cur
 | Submit an unsupported mode, malformed/non-JSON/oversized content or corrupt stored history | Reject before appending a communication event | Atomic-input and stored-history tests |
 
 Retelling content is authored input, not verified truth or an independent evidence root. Each content object is limited to 16 KiB and each chain to eight recorded accounts.
+
+
+## 21. Bounded multi-recipient NPC memory propagation
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Share one owned event with two to eight distinct co-located recipients | Emit one separately identified communication event per recipient, preserving the common root and retelling provenance | Multi-recipient fan-out/readback test |
+| Retry the same fan-out command ID and request | Replay the original receipt without additional deliveries | Multi-recipient idempotency test |
+| One recipient is remote, duplicated, the sender, or already owns the source | Reject the whole request before any communication event is appended | Multi-recipient preflight atomicity test |
+| Two recipients later relay their separate branches to a common person | Preserve distinct immediate lineage while retaining the same root source ID | Convergent-branch lineage test |
+
+A fan-out is a delivery convenience, not corroboration. Every branch descended from the same root remains one source lineage; the implementation does not calculate independent witness counts or confidence.
