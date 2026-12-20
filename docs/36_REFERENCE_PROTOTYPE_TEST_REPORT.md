@@ -264,3 +264,8 @@ The `Product` constructor now rejects malformed identity/name/category/unit fiel
 ## Strict business definition validation
 
 The `Business` constructor now rejects malformed identity/name/sector fields, invalid optional owners, non-integer or negative capital/operating-cost cents, non-integer/out-of-range reputation and non-positive/non-integer service capacities. Existing inventory, prices, status and opening-hours checks remain unchanged. Regression cases extend the existing business validation test, leaving the 481-test function inventory unchanged. No economy balance, service dispatch or save schema semantics changed. Exact-SHA CI/CodeQL verification is tracked by the commit-level workflow results rather than pre-recorded here.
+
+
+## Strict service definition and order validation
+
+The `Service` constructor now rejects malformed identity/name/category fields, boolean or fractional durations and skill thresholds, invalid optional skill IDs, non-mapping materials and invalid material IDs/quantities. `ServiceOrder` rejects malformed required/optional IDs, non-integer or non-positive prices, invalid elapsed progress and unsupported statuses. Regression cases extend the existing service-progress test, leaving the 481-test function inventory unchanged. No queue, payment, dispatch or snapshot schema semantics changed. Exact-SHA CI/CodeQL verification is tracked by the commit-level workflow results rather than pre-recorded here.
