@@ -1,0 +1,104 @@
+# Save Slots, Autosave and Recovery / Slot di salvataggio, autosalvataggio e recupero
+
+**Status:** IMPLEMENTED in the engine-independent Python reference prototype; production integration and platform qualification remain OPEN.  
+**Scope:** local file persistence in `prototype/reference_sim/src/lifesim/save_store.py`. This specification describes the current code, not a promise of production-grade crash safety.
+
+## 1. Goals / Obiettivi
+
+- Keep multiple independent manual save slots.
+- Create rotating local autosaves without overwriting every previous recovery point.
+- Detect malformed or modified save data before loading it.
+- Recover from a damaged or missing primary file when a valid previous-generation backup exists.
+- Reject unsafe slot identifiers that could escape the configured save directory.
+- Keep world snapshot migration separate from the outer save-file envelope.
+
+## 2. File layout / Struttura dei file
+
+For a configured save directory, a slot named `manual-1` uses:
+
+| File | Meaning |
+|---|---|
+| `manual-1.json` | Current primary save |
+| `manual-1.json.bak` | One previous valid generation, when available |
+| `autosave-1.json` … `autosave-N.json` | Rotating autosave generations |
+| `*.tmp` | Temporary file used during an in-progress atomic replacement |
+
+Manual slots are independent. Autosave names are reserved by convention, not by a separate storage namespace.
+
+## 3. Slot identifiers and path safety / Identificatori e sicurezza dei percorsi
+
+A slot ID must match `[A-Za-z0-9_-]{1,48}`. Empty strings, path separators, dots, whitespace and longer identifiers are rejected. The same validation is applied to reading, writing and deleting slots.
+
+This prevents callers from using a slot ID such as `../outside` to construct a path outside the configured save directory. It does not replace operating-system permissions or protection of the save directory itself.
+
+## 4. Save envelope and integrity / Busta di salvataggio e integrità
+
+The outer JSON envelope currently uses `format_version = 1` and stores:
+- `generation`: monotonically increasing generation number for that slot;
+- `saved_at`: UTC timestamp from the host clock;
+- `checksum`: SHA-256 digest of the canonicalized world snapshot;
+- `world`: the world snapshot, including its own independent `schema_version`.
+
+Canonicalization sorts object keys and uses compact UTF-8 JSON before hashing. Loading recomputes the digest and compares it with the stored checksum using a constant-time comparison. A valid checksum detects accidental modification or corruption; it is not a digital signature and does not protect against a malicious party who can rewrite both data and checksum.
+
+The current world snapshot schema is v28. `World.from_json` applies sequential migrations from supported older schemas before validating references. The save envelope version and world schema version serve different purposes and must not be conflated.
+
+## 5. Atomic write and backup rotation / Scrittura atomica e backup
+
+The primary save is serialized to a temporary file in the same directory. The implementation flushes the file, calls `fsync` on its file descriptor, closes it and replaces the target with `os.replace`. A temporary file is cleaned up in a `finally` block.
+
+Before replacing a primary file, the implementation validates it. If it is valid, it copies it to a temporary backup and atomically replaces the previous `.bak`. An invalid primary is not promoted over a valid backup. The next generation number is selected from the highest valid primary or backup generation plus one.
+
+This is an atomic-replacement strategy for the file being written. The current prototype does not fsync the containing directory, coordinate concurrent writers, lock across processes, or claim platform-independent power-loss durability.
+
+## 6. Loading and recovery / Caricamento e recupero
+
+Load order:
+1. Validate and load the primary file.
+2. If the primary is missing or fails envelope, checksum, world-schema or reference validation, try the backup.
+3. If both are invalid, raise `SaveIntegrityError`.
+4. If neither primary nor backup exists, raise `FileNotFoundError`.
+
+`SaveStore.last_recovery` reports `primary` or `backup` for the most recent successful load. Loading from backup returns the recovered in-memory world; it does not automatically rewrite or repair the primary file.
+
+## 7. Slot listing, deletion and autosave / Elenco, eliminazione e autosave
+
+- `list_slots()` lists primary `.json` files with slot ID, generation, timestamp, validity status and whether a backup file exists. A corrupted primary is reported as `corrupt`; backup validity is checked only when loading.
+- `delete_slot(slot_id)` removes both the primary and its backup, and reports whether either existed.
+- `autosave(world, keep=3)` rotates `autosave-1` to `autosave-2`, and so on, then writes the newest world to `autosave-1`.
+- Retention must be an integer from 1 to 10. The default is three autosave slots.
+- Autosaves are local files. No cloud synchronization or remote account is involved.
+
+## 8. Verification / Verifica
+
+The save-store test module currently checks:
+- round-trip equality of snapshots;
+- generation increments and backup creation;
+- recovery from a damaged or missing primary;
+- rejection when no valid copy exists;
+- checksum mismatch detection;
+- autosave rotation and bounded retention;
+- independence of manual slots;
+- path-traversal rejection;
+- slot metadata listing and deletion.
+
+The reference test suite runs with:
+
+```bash
+cd prototype/reference_sim
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+## 9. Known limitations and next gates / Limiti e prossimi controlli
+
+Not yet implemented or proven:
+- engine UI for slot selection, naming, warnings and recovery choices;
+- cloud saves, cross-device synchronization or encryption;
+- multi-process or multi-instance coordination;
+- explicit free-space reservation and graceful low-storage handling;
+- systematic process-kill tests at every write boundary;
+- filesystem-specific crash/power-loss qualification on Windows and Android;
+- user-configurable autosave cadence and retention UI;
+- migration UX and rollback policy for incompatible future formats.
+
+**Important:** this reference implementation demonstrates tested local save mechanics. It is not evidence that the final game's save system is already integrated or production-qualified.
