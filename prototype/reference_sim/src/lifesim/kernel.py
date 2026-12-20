@@ -396,6 +396,9 @@ class TransitLine:
     fare_cents:int
     operator_account:str
     bidirectional:bool=True
+    closed:bool=False
+    closure_reason:str|None=None
+    closed_until:str|None=None
     def __post_init__(self):
         if not self.line_id.strip() or not self.name.strip() or not self.operator_account.strip():
             raise ValueError("transit line identifiers are required")
@@ -415,7 +418,10 @@ class TransitLine:
             raise ValueError("service weekdays must be values from 0 to 6")
         if not isinstance(self.fare_cents,int) or isinstance(self.fare_cents,bool) or self.fare_cents<0:
             raise ValueError("transit fare cannot be negative")
-        if not isinstance(self.bidirectional,bool): raise ValueError("bidirectional flag must be boolean")
+        if not isinstance(self.bidirectional,bool) or not isinstance(self.closed,bool): raise ValueError("transit line flags must be boolean")
+        if self.closed_until is not None:
+            reopening=datetime.fromisoformat(self.closed_until)
+            if reopening.tzinfo is None: raise ValueError("transit line reopening time must be timezone-aware")
 
 @dataclass
 class RouteNode:
@@ -533,7 +539,7 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=26
+    SCHEMA_VERSION=27
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
@@ -792,6 +798,28 @@ class World:
         self.transit_lines[line.line_id]=line
         self.emit("transport.transit_line_added","transit_network_initialization",(),{"line_id":line.line_id,"mode":line.mode,"stops":line.stop_ids})
         return line
+    def close_transit_line(self,line_id,reason,duration_minutes=None):
+        if line_id not in self.transit_lines: raise ValueError("unknown transit line")
+        if not isinstance(reason,str) or not reason.strip(): raise ValueError("transit closure requires a reason")
+        if duration_minutes is not None and (not isinstance(duration_minutes,int) or isinstance(duration_minutes,bool) or duration_minutes<=0):
+            raise ValueError("transit closure duration must be positive minutes")
+        line=self.transit_lines[line_id]
+        line.closed=True; line.closure_reason=reason.strip()
+        line.closed_until=(self.clock+timedelta(minutes=duration_minutes)).isoformat() if duration_minutes is not None else None
+        self.emit("transport.transit_line_closed","transit_service_disruption",(),{"line_id":line_id,"reason":line.closure_reason,"closed_until":line.closed_until})
+        return line
+    def reopen_transit_line(self,line_id,reason="service_restored"):
+        if line_id not in self.transit_lines: raise ValueError("unknown transit line")
+        line=self.transit_lines[line_id]
+        if not line.closed: return False
+        previous=line.closure_reason
+        line.closed=False; line.closure_reason=None; line.closed_until=None
+        self.emit("transport.transit_line_reopened","transit_service_restored",(),{"line_id":line_id,"previous_reason":previous,"reason":reason})
+        return True
+    def _process_transit_line_closures(self):
+        for line in sorted(self.transit_lines.values(),key=lambda x:x.line_id):
+            if line.closed and line.closed_until and self.clock>=datetime.fromisoformat(line.closed_until):
+                self.reopen_transit_line(line.line_id,"scheduled_service_restoration")
     def _next_transit_departure(self,line,origin_index,direction,after=None):
         if direction==1:
             offset=sum(line.segment_minutes[:origin_index])
@@ -815,7 +843,8 @@ class World:
         if not isinstance(transfer_minutes,int) or isinstance(transfer_minutes,bool) or transfer_minutes<0:
             raise ValueError("transfer time must be a non-negative integer")
         if line_id is not None and line_id not in self.transit_lines: raise ValueError("unknown transit line")
-        lines=[self.transit_lines[line_id]] if line_id is not None else sorted(self.transit_lines.values(),key=lambda x:x.line_id)
+        lines=([self.transit_lines[line_id]] if line_id is not None else sorted(self.transit_lines.values(),key=lambda x:x.line_id))
+        lines=[line for line in lines if not line.closed]
         stop_ids=sorted({stop for line in lines for stop in line.stop_ids})
         start_state=(person.location_id,None,0)
         best={start_state:(self.clock,0)}
@@ -2115,6 +2144,7 @@ class World:
         for _ in range(minutes):
             self.clock+=timedelta(minutes=1)
             self._process_route_closures()
+            self._process_transit_line_closures()
             if self.clock.hour==0 and self.clock.minute==0: self._update_life_stages()
             self._tick_appliances()
             self._tick_autonomous_activities()
@@ -2198,6 +2228,7 @@ class World:
         if d.get("schema_version")==24: d["schema_version"]=25
         if d.get("schema_version")==25:
             d["schema_version"]=26; d.setdefault("transit_lines",{})
+        if d.get("schema_version")==26: d["schema_version"]=27
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}

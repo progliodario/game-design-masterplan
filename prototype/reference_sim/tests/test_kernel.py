@@ -1886,3 +1886,49 @@ class KernelTests(unittest.TestCase):
         before=self.world.clock
         self.world._latest_transit_departure(person,"stop-b",deadline)
         self.assertEqual(self.world.clock,before)
+
+    def test_closed_transit_line_is_excluded_from_journey_planning(self):
+        self._transit_fixture()
+        self.world.close_transit_line("line-1","service disruption")
+        with self.assertRaises(ValueError): self.world.plan_transit_journey("npc-1","stop-b")
+    def test_temporary_transit_line_closure_reopens_automatically(self):
+        self._transit_fixture()
+        self.world.close_transit_line("line-1","temporary disruption",duration_minutes=5)
+        self.world.advance(4)
+        self.assertTrue(self.world.transit_lines["line-1"].closed)
+        self.world.advance(1)
+        self.assertFalse(self.world.transit_lines["line-1"].closed)
+        self.assertEqual(self.world.plan_transit_journey("npc-1","stop-b")["ride_minutes"],5)
+    def test_permanent_transit_closure_requires_manual_reopening(self):
+        self._transit_fixture()
+        self.world.close_transit_line("line-1","long-term service suspension")
+        self.world.advance(100)
+        self.assertTrue(self.world.transit_lines["line-1"].closed)
+        self.assertTrue(self.world.reopen_transit_line("line-1"))
+        self.assertFalse(self.world.transit_lines["line-1"].closed)
+    def test_transit_line_closure_survives_snapshot_round_trip(self):
+        self._transit_fixture()
+        self.world.close_transit_line("line-1","signal failure",duration_minutes=10)
+        restored=World.from_json(self.world.to_json())
+        self.assertTrue(restored.transit_lines["line-1"].closed)
+        restored.advance(10)
+        self.assertFalse(restored.transit_lines["line-1"].closed)
+    def test_transit_line_closure_schema_v26_migration(self):
+        self._transit_fixture()
+        data=self.world.snapshot(); data["schema_version"]=26
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.SCHEMA_VERSION,27)
+        self.assertFalse(restored.transit_lines["line-1"].closed)
+    def test_transit_line_closure_rejects_invalid_reason_and_duration(self):
+        self._transit_fixture()
+        with self.assertRaises(ValueError): self.world.close_transit_line("line-1","")
+        with self.assertRaises(ValueError): self.world.close_transit_line("line-1","works",duration_minutes=0)
+    def test_reopening_open_transit_line_is_idempotent(self):
+        self._transit_fixture()
+        self.assertFalse(self.world.reopen_transit_line("line-1"))
+    def test_closed_line_can_be_bypassed_by_an_alternative_service(self):
+        self._transit_fixture()
+        self.world.add_transit_line(TransitLine("line-express","Express Bus","bus",["stop-a","stop-b"],[8],20,8*60,9*60,[3],300,"treasury"))
+        self.world.close_transit_line("line-1","service disruption")
+        plan=self.world.plan_transit_journey("npc-1","stop-b")
+        self.assertEqual(plan["line_ids"],["line-express"])
