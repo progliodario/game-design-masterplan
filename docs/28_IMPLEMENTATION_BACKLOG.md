@@ -223,3 +223,8 @@ Replaced recursive source-root resolution in `SimulationBridge.read_memories` wi
 ### 10.24 Windows SaveStore lock contention beyond the CRT retry ceiling
 
 The Windows SaveStore path no longer uses `msvcrt.LK_LOCK`, whose documented ten one-second attempts can fail while a legitimate long-running writer still owns the lock. It now uses `LK_NBLCK` with 50 ms retries for `EACCES` only; unrelated errors propagate immediately. A deterministic regression exercises twelve contention responses followed by acquisition and confirms invalid-descriptor errors are not swallowed. POSIX `flock` behavior, save format, lock scope and persistence schema are unchanged. Network filesystems and Android durability remain unqualified.
+
+
+### 10.25 Journaled autosave recovery — fail-closed validation
+
+Added negative tests for malformed journal JSON, missing staging directories and missing staged recovery copies. Each test confirms that SaveStore raises `SaveIntegrityError`, preserves the journal for diagnosis and does not overwrite the affected current slot file. Corrected the validation matrix to reflect that process-interruption recovery is implemented; remaining gaps are physical power-loss, low-storage and network-filesystem qualification. No save envelope, slot naming, world schema or runtime gameplay behavior changed.

@@ -389,7 +389,7 @@ The traversal is iterative and memoized only within one read request. This secti
 The regression injects twelve `EACCES` responses then success and separately checks immediate propagation of `EBADF`. The Windows path uses `LK_NBLCK`; it retries only the documented contention errno. This does not claim network-filesystem support.
 
 
-The shared advisory lock prevents cooperating SaveStore processes from observing an operation mid-flight. It does not make the multi-file autosave rotation transactional against process termination or I/O errors; fault injection at each rename boundary and an explicit recovery contract remain open.
+The shared advisory lock serializes cooperating SaveStore processes. Multi-file autosave rotation now uses a fsynced staging snapshot and a versioned journal; the next locked operation restores the previous complete file set after process termination, including when rollback itself is interrupted. Negative tests require malformed journals, missing staging directories and missing staged files to fail closed without overwriting current slot files. Physical power-loss, low-storage and network-filesystem qualification remain open.
 
 
 | Abrupt process termination during autosave rotation | Next locked SaveStore operation restores the complete pre-rotation primary/backup set before exposing slot metadata or loading a slot; repeated interruption during rollback is idempotent | Subprocess termination after the first rotation rename, followed by list/load recovery checks |
@@ -397,3 +397,8 @@ The shared advisory lock prevents cooperating SaveStore processes from observing
 
 
 Autosave rotation uses a durable journal plus preserved staging copies. Recovery is performed under the shared advisory lock by all public SaveStore operations. The journal remains until every original primary/backup path is restored, so recovery can be retried after another process termination. This protects against process interruption, not arbitrary power loss or filesystems that do not honor the lock/fsync semantics.
+
+
+| Autosave recovery journal contains malformed JSON | Raise SaveIntegrityError; do not expose or mutate slots | Malformed-journal regression verifies current slot bytes remain unchanged |
+| Autosave recovery journal exists but staging directory is missing | Raise SaveIntegrityError; retain journal for diagnosis | Missing-stage regression |
+| Journal names a staged file that is missing or a symlink | Raise SaveIntegrityError before replacing that target | Missing staged-copy regression verifies target bytes remain unchanged |

@@ -481,6 +481,47 @@ SaveStore(sys.argv[1]).list_slots()
         self.assertFalse(Path(self.temp.name, ".autosave-rotation.json").exists())
         self.assertFalse(Path(self.temp.name, ".autosave-rotation-stage").exists())
 
+    def test_autosave_rotation_rejects_malformed_journal_without_mutating_slots(self):
+        journal, stage = self.store._autosave_rotation_paths()
+        stage.mkdir()
+        target = Path(self.temp.name, "autosave-1.json")
+        target.write_text("existing-content", encoding="utf-8")
+        journal.write_text("{not-json", encoding="utf-8")
+
+        with self.assertRaisesRegex(SaveIntegrityError, "journal cannot be read"):
+            self.store.list_slots()
+
+        self.assertEqual(target.read_text(encoding="utf-8"), "existing-content")
+        self.assertTrue(journal.exists())
+        self.assertTrue(stage.is_dir())
+
+    def test_autosave_rotation_rejects_missing_staging_directory(self):
+        journal, _ = self.store._autosave_rotation_paths()
+        journal.write_text(
+            json.dumps({"version": 1, "files": []}), encoding="utf-8"
+        )
+
+        with self.assertRaisesRegex(SaveIntegrityError, "staging data is missing"):
+            self.store.list_slots()
+
+        self.assertTrue(journal.exists())
+
+    def test_autosave_rotation_rejects_missing_staged_file_without_overwrite(self):
+        journal, stage = self.store._autosave_rotation_paths()
+        stage.mkdir()
+        journal.write_text(
+            json.dumps({"version": 1, "files": ["autosave-1.json"]}),
+            encoding="utf-8",
+        )
+        target = Path(self.temp.name, "autosave-1.json")
+        target.write_text("current-content", encoding="utf-8")
+
+        with self.assertRaisesRegex(SaveIntegrityError, "recovery copy is missing"):
+            self.store.list_slots()
+
+        self.assertEqual(target.read_text(encoding="utf-8"), "current-content")
+        self.assertTrue(journal.exists())
+
     def test_manual_slots_are_independent(self):
         world = make_world()
         self.store.save_slot("manual-1", world)
