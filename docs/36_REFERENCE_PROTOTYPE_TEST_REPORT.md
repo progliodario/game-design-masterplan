@@ -164,3 +164,8 @@ One regression extends the reference suite with a 1,100-edge inference chain, be
 ## Exact-SHA verification — iterative evidence graph traversal
 
 CI [#405](https://github.com/progliodario/game-design-masterplan/actions/runs/50654360628) completed successfully on `5ba5442eda418e7ea92d08fd2ca0577e3e134173`: all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs passed. The full suite ran 470 tests on Ubuntu; Windows passed 469 with one intentional case-insensitive filesystem skip. CodeQL [#214](https://github.com/progliodario/game-design-masterplan/actions/runs/50654360619) completed successfully for Python and GitHub Actions on the same exact SHA. Workflow completion does not assert that the CodeQL alerts view is empty or that findings have been triaged. No local tests were run in this session.
+
+
+## Final exact-SHA verification — current inventory
+
+CI [#406](https://github.com/progliodario/game-design-masterplan/actions/runs/50654560978) completed successfully on `c469b1d5eaa222c1c03f80384372c6a9f3780c2f`: all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs passed. The full suite ran 470 tests on Ubuntu; Windows passed 469 with one intentional case-insensitive filesystem skip. CodeQL [#215](https://github.com/progliodario/game-design-masterplan/actions/runs/50654560921) completed successfully for Python and GitHub Actions on the same exact SHA. Workflow completion does not assert that the CodeQL alerts view is empty or that findings have been triaged.

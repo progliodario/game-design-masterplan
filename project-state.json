@@ -70,15 +70,15 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 405,
-      "run_id": 50654360628,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50654360628",
-      "evidence_commit": "5ba5442eda418e7ea92d08fd2ca0577e3e134173",
+      "run_number": 406,
+      "run_id": 50654560978,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50654560978",
+      "evidence_commit": "c469b1d5eaa222c1c03f80384372c6a9f3780c2f",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 470
     },
-    "note": "The current 470-test suite (417 kernel/bridge, 31 SaveStore, 22 scenarios) passed CI #405 on exact SHA 5ba5442eda418e7ea92d08fd2ca0577e3e134173: Ubuntu 470 passed; Windows 469 passed plus one intentional filesystem-case skip. CodeQL #214 completed Python and GitHub Actions analysis on the same SHA. Causal source-root counts describe distinct event roots only; they do not prove independent witnesses, confidence or truth."
+    "note": "The current 470-test suite (417 kernel/bridge, 31 SaveStore, 22 scenarios) passed CI #406 on exact SHA c469b1d5eaa222c1c03f80384372c6a9f3780c2f: Ubuntu 470 passed; Windows 469 passed plus one intentional filesystem-case skip. CodeQL #215 completed Python and GitHub Actions analysis on the same SHA. Causal source-root counts describe distinct event roots only; they do not prove independent witnesses, confidence or truth."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -186,10 +186,10 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 405,
-        "run_id": 50654360628,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50654360628",
-        "evidence_commit": "5ba5442eda418e7ea92d08fd2ca0577e3e134173",
+        "run_number": 406,
+        "run_id": 50654560978,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50654560978",
+        "evidence_commit": "c469b1d5eaa222c1c03f80384372c6a9f3780c2f",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
         "test_total": 470
@@ -218,20 +218,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 214,
-        "run_id": 50654360619,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50654360619",
-        "evidence_commit": "5ba5442eda418e7ea92d08fd2ca0577e3e134173",
+        "run_number": 215,
+        "run_id": 50654560921,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50654560921",
+        "evidence_commit": "c469b1d5eaa222c1c03f80384372c6a9f3780c2f",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 214,
-        "run_id": 50654360619,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50654360619",
-        "evidence_commit": "5ba5442eda418e7ea92d08fd2ca0577e3e134173",
+        "run_number": 215,
+        "run_id": 50654560921,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50654560921",
+        "evidence_commit": "c469b1d5eaa222c1c03f80384372c6a9f3780c2f",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
@@ -248,16 +248,16 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-20T17:07:07.603Z",
-    "main_head": "5ba5442eda418e7ea92d08fd2ca0577e3e134173",
+    "checked_at_utc": "2026-12-20T17:08:56.070Z",
+    "main_head": "c469b1d5eaa222c1c03f80384372c6a9f3780c2f",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50654360628,
+    "ci_run_id": 50654560978,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50654360619,
+    "codeql_latest_known_run_id": 50654560921,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50654360619
+    "codeql_last_completed_successful_run_id": 50654560921
   }
 }

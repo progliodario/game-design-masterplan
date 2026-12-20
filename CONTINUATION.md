@@ -230,3 +230,8 @@ The recursive source-root resolver was replaced by iterative depth-first travers
 Exact current HEAD at this checkpoint: `5ba5442eda418e7ea92d08fd2ca0577e3e134173`. CI #405 passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs; Ubuntu 470 passed, Windows 469 passed plus one intentional filesystem-case skip. CodeQL #214 completed successfully for Python and GitHub Actions on the same SHA. No local tests were run. CodeQL workflow success means analysis/upload completed, not that alerts are absent or triaged.
 
 Next safe work: continue independent hardening only where a concrete failure mode and deterministic regression can be identified. The proposed NPC claim/incident semantics remain owner-gated; do not introduce a claim vocabulary, migration, confidence or behaviour policy without approval.
+
+
+## Final exact-HEAD verification checkpoint
+
+Current HEAD at this checkpoint: `c469b1d5eaa222c1c03f80384372c6a9f3780c2f`. CI #406 passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs. Ubuntu ran 470 tests successfully; Windows passed 469 with one intentional filesystem-case skip. CodeQL #215 completed successfully for Python and GitHub Actions on the same exact SHA. The suite inventory is 470 (417 kernel/bridge, 31 SaveStore, 22 scenarios). No local tests were run. CodeQL completion confirms analysis/upload completion, not absence or triage of alerts.
