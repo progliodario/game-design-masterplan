@@ -287,7 +287,7 @@ def main() -> None:
         fail("CodeQL workflow is missing a required trigger, language, security permission or fork-safety safeguard")
 
     codeql_permissions_match = re.search(
-        r"(?ms)^permissions:\\n(?P<body>(?:[ ]{2,}[^\\n]*\\n)+)",
+        r"(?ms)^permissions:\n(?P<body>(?:[ ]{2,}[^\n]*\n)+)",
         codeql_workflow,
     )
     if not codeql_permissions_match or [line.strip() for line in codeql_permissions_match.group("body").splitlines() if line.strip()] != ["contents: read"]:
