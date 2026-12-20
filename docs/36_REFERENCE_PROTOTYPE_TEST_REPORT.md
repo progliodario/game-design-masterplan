@@ -269,3 +269,8 @@ The `Business` constructor now rejects malformed identity/name/sector fields, in
 ## Strict service definition and order validation
 
 The `Service` constructor now rejects malformed identity/name/category fields, boolean or fractional durations and skill thresholds, invalid optional skill IDs, non-mapping materials and invalid material IDs/quantities. `ServiceOrder` rejects malformed required/optional IDs, non-integer or non-positive prices, invalid elapsed progress and unsupported statuses. Registration revalidates mutable service objects and rejects tampering before changing the catalogue or event log. Regression cases extend the existing service-progress test, leaving the 481-test function inventory unchanged. No queue, payment, dispatch or snapshot schema semantics changed. Exact-SHA CI/CodeQL verification is tracked by the commit-level workflow results rather than pre-recorded here.
+
+
+## Strict lease and restock-order validation
+
+Lease constructors now reject malformed identifiers, booleans/fractions in financial values and counters, invalid statuses, impossible/non-canonical dates and malformed settlement months. Restock-order constructors reject malformed IDs, non-integer quantities/costs, invalid statuses/payment IDs and malformed or naive timestamps. Monthly rent settlement and restock delivery revalidate records before applying financial or inventory effects. Regression cases extend existing lease and restock test methods; the test-function inventory and save schema remain unchanged.
