@@ -1,32 +1,55 @@
-name: Reference simulation tests
+name: Repository integrity and reference simulation
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   python-tests:
-    name: Python tests (${{ matrix.os }})
+    name: Python ${{ matrix.python-version }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - name: Verify repository documentation and test counts
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile all project Python sources
+        run: python -m compileall -q scripts prototype/reference_sim/src prototype/reference_sim/tests prototype/reference_sim/run_demo.py
+
+      - name: Verify repository documentation, manifests and test counts
         run: python scripts/validate_project_integrity.py
-      - name: Run reference simulation tests
+
+      - name: Run complete reference simulation test suite
         working-directory: prototype/reference_sim
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -v
+
+      - name: Smoke-test deterministic sample district
+        working-directory: prototype/reference_sim
+        env:
+          PYTHONPATH: src
+        run: python run_demo.py
