@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from content_manifest import validate_manifest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -141,7 +143,21 @@ def main() -> None:
         "benchmarks/REPORT_TEMPLATE.md",
         "prototype/reference_sim/README.md",
         "docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md",
+        "content/README.md",
+        "docs/20_CONTENT_PRODUCTION_PIPELINE.md",
     ])
+
+    # Validate content provenance and license metadata before any content is considered for release.
+    try:
+        content_manifest = json.loads(read_text("content/manifest.json"))
+        content_schema = json.loads(read_text("content/manifest.schema.json"))
+    except json.JSONDecodeError as exc:
+        fail(f"content manifest/schema JSON is invalid: {exc}")
+    if content_schema.get("properties", {}).get("schema_version", {}).get("const") != 1:
+        fail("content manifest schema contract is missing or unsupported")
+    content_errors = validate_manifest(content_manifest)
+    if content_errors:
+        fail("content manifest validation failed: " + "; ".join(content_errors))
 
     # Keep the machine-readable benchmark manifest template aligned with its schema.
     try:
@@ -344,6 +360,7 @@ def main() -> None:
         f"{len(numbered_docs)} numbered documents indexed; "
         f"{total} tests ({counts['kernel']} kernel, {counts['save-store']} save-store, "
         f"{counts['scenario']} scenario); {local_links_checked} local Markdown links verified; "
+        f"content manifest valid ({len(content_manifest['assets'])} assets); "
         "benchmark manifest/schema and CSV headers consistent; Linux/Windows summaries in sync; "
         "CI matrix and CodeQL workflow contracts verified."
     )

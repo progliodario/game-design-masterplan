@@ -42,6 +42,9 @@ jobs:
       - name: Verify compact session snapshot is current
         run: python scripts/project_snapshot.py --check
 
+      - name: Run content manifest validator unit tests
+        run: python -m unittest discover -s scripts/tests -v
+
       - name: Verify repository documentation, manifests and test counts
         run: python scripts/validate_project_integrity.py
 
