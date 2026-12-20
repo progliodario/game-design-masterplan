@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**452 test cases in the current suite; CI #294 passed all 10 matrix jobs on exact SHA `67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2`; Windows has one intentional case-filesystem skip. CodeQL #103 is pending on the same SHA.
+**452 test cases in the current suite; CI expects 452 Ubuntu passes and 451 Windows passes plus one intentional case-filesystem skip on Windows**; CI #294 passed all 10 matrix jobs on exact SHA `67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2`. CodeQL #103 is pending on the same SHA.
 
 ## Run tests
 ```bash
