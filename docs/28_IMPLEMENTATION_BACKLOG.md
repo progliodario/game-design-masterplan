@@ -296,3 +296,7 @@ Legal incidents now validate required identifiers, incident type, non-boolean se
 ### 10.39 Strict social, household, storage and utility record validation
 
 Interactables, storage containers, households, family links, consent requests and utility accounts now validate identifiers and collection types explicitly, reject boolean/fractional numeric impostors where relevant, and validate timestamps/statuses. World registration and high-impact interaction, storage, consent, family-link and utility operations revalidate mutable records before changing state, balances, inventory or event history. Regression cases extend existing test methods; no new test function or save-schema change.
+
+### 10.40 Strict route, weather and appliance record validation
+
+Route nodes and edges now validate identifiers, labels, endpoint/mode collections, non-boolean integer distances and durations, direction/closure flags and traffic profiles. Weather states and forecasts validate bounded finite numeric values, visibility, region IDs and timezone-aware timestamps. Appliances validate IDs, usage-rate mappings, state and remainder mappings. World registration, weather application and appliance operations revalidate mutable records before route, environment, or utility effects. Regression cases extend existing tests; no new test function or save-schema change.
