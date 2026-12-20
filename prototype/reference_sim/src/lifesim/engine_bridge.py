@@ -501,7 +501,7 @@ class SimulationBridge:
                     if not isinstance(root_id, str) or not root_id.strip():
                         raise ValueError("shared memory has invalid root source lineage")
                     if lineage is not None:
-                        if (not isinstance(lineage, list) or not lineage
+                        if (not isinstance(lineage, list) or not 1 <= len(lineage) <= 8
                                 or any(not isinstance(item, str) or not item.strip() for item in lineage)
                                 or len(lineage) != len(set(lineage))):
                             raise ValueError("shared memory has malformed source lineage")
