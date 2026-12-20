@@ -166,11 +166,48 @@ class SaveStore:
         finally:
             os.close(descriptor)
 
+    def _cleanup_orphaned_temps_unlocked(self) -> int:
+        """Remove only SaveStore temp files after acquiring the directory lock.
+
+        Every cooperating writer creates these files while holding the same
+        advisory lock. Therefore, a matching file cannot belong to a live
+        SaveStore operation while this method owns the lock. The patterns are
+        deliberately narrow so unrelated application temp files are untouched.
+        """
+        patterns = (
+            re.compile(r"^\\.[A-Za-z0-9_-]{1,48}\\.[A-Za-z0-9_-]{8}\\.tmp$"),
+            re.compile(r"^[A-Za-z0-9_-]{1,48}\\.json\\.bak\\.tmp$"),
+        )
+        removed = 0
+        for candidate in self.root_dir.iterdir():
+            if candidate.is_symlink() or not candidate.is_file():
+                continue
+            if not any(pattern.fullmatch(candidate.name) for pattern in patterns):
+                continue
+            try:
+                candidate.unlink()
+                removed += 1
+            except FileNotFoundError:
+                # A non-cooperating external process may have removed it.
+                continue
+        return removed
+
+    def cleanup_orphaned_temps(self) -> int:
+        """Reclaim abandoned SaveStore temp files under the cross-process lock.
+
+        This is safe for cooperating local SaveStore processes. Network
+        filesystems and external writers that ignore the advisory lock are not
+        covered by this guarantee.
+        """
+        with self._writer_lock():
+            return self._cleanup_orphaned_temps_unlocked()
+
     def save_slot(self, slot_id: str, world: World) -> dict:
         with self._writer_lock():
             return self._save_slot_unlocked(slot_id, world)
 
     def _save_slot_unlocked(self, slot_id: str, world: World) -> dict:
+        self._cleanup_orphaned_temps_unlocked()
         primary, backup = self._paths(slot_id)
         valid_generations = []
         primary_valid = False
