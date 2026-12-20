@@ -263,3 +263,8 @@ The `Person` constructor now validates that person IDs are non-empty strings and
 ### 10.32 Strict building definition validation
 
 The `Building` constructor now requires non-empty string identity/name/type fields, a positive non-boolean integer capacity and an integer condition in the inclusive 0–100 range. This prevents fractional occupancy thresholds and invalid condition state from entering the world model. Regression cases extend the existing building-capacity test; no housing rules, snapshot schema or test-function count changed.
+
+
+### 10.33 Strict job definition validation
+
+The `Job` constructor now requires non-empty string identity/title/employer fields, a non-negative integer wage in cents, an integer minimum-skill threshold in 0–100, and valid optional skill/business identifiers. This prevents fractional wage accounting and invalid qualification thresholds from entering job definitions. Regression cases extend the existing hiring-qualification test; no career progression rules, save schema or test-function count changed.

@@ -75,6 +75,7 @@ Required invariant checks:
 - NPC need and energy values remain known, integer-valued and within the inclusive 0–100 range;
 - no duplicate financial transactions;
 - person account balances are non-negative integer cents and person IDs are non-empty strings;
+- job wages are non-negative integer cents and minimum-skill thresholds are integers in 0–100;
 - no NPC with invalid home/work references;
 - building capacity is a positive integer and condition is an integer in 0–100;
 - no relationship edge referencing a missing person;

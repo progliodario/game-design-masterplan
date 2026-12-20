@@ -188,6 +188,24 @@ class KernelTests(unittest.TestCase):
         self.world.people["npc-1"].skills["repair"]=25
         self.world.hire("npc-1","job-1")
         self.assertEqual(self.world.people["npc-1"].job_id,"job-1")
+        for invalid_wage in (True,1.5,-1,None,"1800"):
+            with self.subTest(wage=invalid_wage):
+                with self.assertRaises(ValueError):
+                    Job("bad-wage","Mechanic","Garage",invalid_wage)
+        for invalid_skill in (True,1.5,-1,101,None):
+            with self.subTest(minimum_skill=invalid_skill):
+                with self.assertRaises(ValueError):
+                    Job("bad-skill","Mechanic","Garage",1800,"repair",invalid_skill)
+        for invalid_fields in ((None,"Mechanic","Garage"),("job","","Garage"),("job","Mechanic",None)):
+            with self.subTest(fields=invalid_fields):
+                with self.assertRaises(ValueError):
+                    Job(invalid_fields[0],invalid_fields[1],invalid_fields[2],1800)
+        for invalid_optional in ("",1):
+            with self.subTest(optional=invalid_optional):
+                with self.assertRaises(ValueError):
+                    Job("bad-required","Mechanic","Garage",1800,required_skill=invalid_optional)
+                with self.assertRaises(ValueError):
+                    Job("bad-business","Mechanic","Garage",1800,business_id=invalid_optional)
     def test_work_shift_pays_and_records_experience(self):
         self.world.add_job(Job("job-1","Clerk","Market",1500))
         self.world.hire("npc-1","job-1")

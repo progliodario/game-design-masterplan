@@ -278,7 +278,16 @@ class Job:
     active_workers:list[str]=field(default_factory=list)
     business_id:str|None=None
     def __post_init__(self):
-        if not self.job_id.strip() or self.wage_cents_per_hour<0 or not 0<=self.minimum_skill<=100: raise ValueError("invalid job")
+        if (not isinstance(self.job_id,str) or not self.job_id.strip()
+                or not isinstance(self.title,str) or not self.title.strip()
+                or not isinstance(self.employer,str) or not self.employer.strip()
+                or not isinstance(self.wage_cents_per_hour,int) or isinstance(self.wage_cents_per_hour,bool) or self.wage_cents_per_hour<0
+                or not isinstance(self.minimum_skill,int) or isinstance(self.minimum_skill,bool) or not 0<=self.minimum_skill<=100):
+            raise ValueError("invalid job")
+        if self.required_skill is not None and (not isinstance(self.required_skill,str) or not self.required_skill.strip()):
+            raise ValueError("invalid required skill")
+        if self.business_id is not None and (not isinstance(self.business_id,str) or not self.business_id.strip()):
+            raise ValueError("invalid business ID")
 
 @dataclass
 class Product:
