@@ -1,6 +1,6 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — 350 tests passed in GitHub Actions run #109 on Python 3.11.  
+**Status:** VERIFIED — 351 tests passed in GitHub Actions run #112 on Python 3.11.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current verified coverage
@@ -10,7 +10,7 @@ The GitHub Actions reference simulation test suite completed successfully:
 - **344 tests passed** (310 kernel tests, 12 save-store tests and 22 scenario tests).
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50563701618
+- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50563891778
 
 Coverage includes:
 - duplicate identity rejection;
@@ -70,7 +70,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The verified result for run #109 is 350 passing tests. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+The verified result for run #112 is 351 passing tests. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 
