@@ -43,4 +43,9 @@ Passengers may walk to the first stop and from the final stop using the pedestri
 
 ## NPC scheduled commutes
 
-NPC schedules can now contain a departure-time entry with `travel_mode: "transit"` and a destination. At that time the NPC plans a multimodal transit journey, pays all boarding fares atomically, and stores the complete plan in its active journey. The journey advances with the world clock and moves the NPC to the destination on arrival. The same completion path can start a linked accepted/preparing work task. Active transit journeys and their fare transaction references survive snapshots. This mode is departure-time based; arrival-deadline feasibility planning for public transit remains future work.
+NPC schedules can now contain a departure-time entry with `travel_mode: "transit"` and a destination. At that time the NPC plans a multimodal transit journey, pays all boarding fares atomically, and stores the complete plan in its active journey. The journey advances with the world clock and moves the NPC to the destination on arrival. The same completion path can start a linked accepted/preparing work task. Active transit journeys and their fare transaction references survive snapshots. The same planner also supports arrival deadlines by searching for the latest feasible departure minute. Authored line closures are respected during route planning.
+
+
+## Service closures and restoration
+
+A public-transport line can be closed for an authored reason, either indefinitely or for a configured number of simulated minutes. Closed lines are excluded from route planning. Temporary closures reopen automatically when the world clock reaches their scheduled restoration time; permanent closures require an explicit reopening action. Closure state survives snapshots in schema v27. This is an authored service-disruption control, not an autonomous incident or realtime operations system.
