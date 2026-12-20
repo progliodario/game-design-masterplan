@@ -106,7 +106,7 @@ The following original backlog goals now have working reference-kernel equivalen
 2. **Executable 3D slice:** establish a clean engine project, player movement/camera, one streamed-or-bounded district, interactable interiors and one Windows build before scaling content.
 3. **Simulation integration:** define the engine-to-kernel boundary, authoritative state ownership, deterministic time advancement and event bridge.
 4. **NPC planning depth:** replace first-priority activity selection with interruptible plans, memory/knowledge provenance and robust replanning; add long-run scenario tests.
-5. **Persistence hardening:** add process-kill/interruption tests, disk-full handling, directory durability checks, platform-specific recovery tests and player-facing slot UI.
+5. **Persistence hardening:** backup-only and corrupt-primary recovery states are now exposed in slot listings and regression-tested; remaining work is process-kill/interruption tests, disk-full handling, directory durability checks, platform-specific recovery tests and player-facing slot UI.
 6. **Transit depth:** retain authored schedules for now; later evaluate fare zones, caps, integrated operator settlement, real-time disruptions, capacity and mid-journey replanning as separate proposed tasks.
 7. **Production pipeline:** content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.
 
