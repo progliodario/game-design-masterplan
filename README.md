@@ -18,11 +18,13 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 
 ## Continue from the repository / Riprendere il progetto
 
-**New chat or contributor?** Copy [NEW_CHAT_PROMPT.md](NEW_CHAT_PROMPT.md) into a new conversation. It is an evergreen start prompt; the live facts are always read from GitHub, never frozen in the prompt. [CONTINUATION.md](CONTINUATION.md) is the self-contained handoff; [AGENTS.md](AGENTS.md) defines permanent working rules; [project-state.json](project-state.json) contains the machine-readable project status and verified evidence. These files are the repository's operational memory and must be kept current.
+**New chat or contributor?** Start with [SESSION_START.md](SESSION_START.md), the compact generated brief, then read [AGENTS.md](AGENTS.md) and [project-state.json](project-state.json). Copy [NEW_CHAT_PROMPT.md](NEW_CHAT_PROMPT.md) into a new conversation. [CONTINUATION.md](CONTINUATION.md) is the extended handoff and should be opened only when needed. The snapshot is regenerated and checked by CI.
 
-**Nuova chat o nuovo collaboratore?** Incollare [NEW_CHAT_PROMPT.md](NEW_CHAT_PROMPT.md) come primo messaggio della nuova chat. Il prompt non contiene date o numeri di run fissi: fa leggere i dati correnti da GitHub. [CONTINUATION.md](CONTINUATION.md), [AGENTS.md](AGENTS.md) e [project-state.json](project-state.json) restano le fonti operative versionate. Prima di ogni modifica verificare sempre lo stato live di main e della CI.
+**Nuova chat o nuovo collaboratore?** Partire da [SESSION_START.md](SESSION_START.md), poi leggere [AGENTS.md](AGENTS.md) e [project-state.json](project-state.json). Incollare [NEW_CHAT_PROMPT.md](NEW_CHAT_PROMPT.md) in una nuova chat. [CONTINUATION.md](CONTINUATION.md) contiene il passaggio esteso ed è da aprire solo quando serve. Lo snapshot è rigenerato e verificato dalla CI.
 
 ## Read first / Da leggere prima
+
+Fast path / Avvio rapido: [SESSION_START.md](SESSION_START.md) → [AGENTS.md](AGENTS.md) → [project-state.json](project-state.json). Approfondire i documenti seguenti soltanto per il task scelto.
 
 1. [Italian masterplan](docs/01_MASTERPLAN_IT.md)
 2. [English masterplan](docs/02_MASTERPLAN_EN.md)

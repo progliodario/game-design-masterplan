@@ -17,7 +17,7 @@ The repository is the durable project memory. Do not rely on chat history being 
 - The only working branch is main.
 - Commit directly to main.
 - Do not create branches, draft branches, forks for task work, or pull requests unless the owner explicitly changes this instruction.
-- Before work, inspect the live default branch, HEAD SHA, branch list, open PRs, working tree if using a checkout, and recent CI runs.
+- Before work, inspect the live default branch, HEAD SHA, branch list, open PRs, working tree if using a checkout, and recent CI runs. Batch independent read-only GitHub checks in parallel; avoid re-fetching files already read in this session.
 - Never delete tags or rewrite commit history as part of routine cleanup.
 - Do not leave temporary cleanup workflows, credentials, generated binaries, caches or unreviewed artifacts in the repository.
 - Make small, coherent commits with descriptive messages.
@@ -54,6 +54,7 @@ The repository is the durable project memory. Do not rely on chat history being 
 
 From repository root:
 
+    python scripts/project_snapshot.py --check
     python scripts/validate_project_integrity.py
 
 Reference suite:
@@ -74,7 +75,7 @@ CI must pass on both ubuntu-latest and windows-latest for CPython 3.11–3.15. T
 ## Handoff quality
 
 At the end of each substantial work session:
-- update CONTINUATION.md and project-state.json if current status, evidence, constraints or next priorities changed;
+- update project-state.json and regenerate SESSION_START.md when status, evidence, constraints or priorities change; update CONTINUATION.md only when a substantive handoff detail changes;
 - ensure all links and status counters remain valid;
 - verify there is still only main and no unintended open PR;
 - leave exact test/CI evidence and unresolved limitations in repository files;

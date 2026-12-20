@@ -1,0 +1,86 @@
+# SESSION START — LIFE SIMULATION WORLD
+
+> Brief operativo compatto generato da `python scripts/project_snapshot.py --write`. La repository è la memoria durevole; prima di modificare controllare comunque GitHub live.
+
+## Identità e vincoli non negoziabili
+
+- Repository: [`progliodario/game-design-masterplan`](https://github.com/progliodario/game-design-masterplan); branch predefinito: `main`.
+- Politica branch: `main-only`; PR: `direct-commits-to-main`.
+- Motore: **OPEN**; Unreal Engine 5.9 è **PROPOSED only; not selected or approved**.
+- Piattaforme: Windows, Android; multiplayer: Deferred; single-player first.
+- Budget obiettivo: **€0**; dipendenze a pagamento solo con approvazione del proprietario.
+- Non trasformare proposte in approvazioni e non assumere decisioni creative, di scope o spesa riservate al proprietario.
+- Il prototipo Python è evidenza della simulazione indipendente dal motore, non il gioco 3D né un benchmark di piattaforma.
+
+## Ultima baseline tecnica verificata
+
+- Inventario test: **380** (327 kernel, 31 SaveStore, 22 scenari).
+- Ubuntu: 380 superati; Windows: 379 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Python: 3.11–3.15.
+- CI: [run #227](https://github.com/progliodario/game-design-masterplan/actions/runs/50574286574) — success; SHA verificato `638eb71b2bfb4d709f148b2d9bc4894136948474`.
+- CodeQL: [run #36](https://github.com/progliodario/game-design-masterplan/actions/runs/50574286546) — success; SHA `638eb71b2bfb4d709f148b2d9bc4894136948474` (analisi completata non significa triage degli alert).
+- Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
+
+## Sistemi implementati — solo orientamento
+
+- World clock, entity identity, causal event records and versioned snapshots/migrations
+- NPC profiles, needs, schedules, activities, commutes and arrival-deadline transit planning
+- Directed relationships, social interactions, age/life stages and family links
+- Work tasks, skills, businesses, commerce, inventories, storage and carrying capacity
+- Households, housing leases, rent, utility metering, bills and appliance consumption
+- Road routing, vehicles, fuel, wear, repairs, traffic profiles and temporary closures
+- Scheduled public transport, transfers, walking access, service closures, fares and time-limited operator-bound passes
+- Local save slots, checksums, atomic replacement, backups, recovery, autosaves and cross-platform slot naming
+- POSIX SaveStore directory-entry fsync after atomic replacement; regression coverage for ENOSPC, abrupt process exit before and after replacement, and post-replacement directory-fsync failure
+- Cross-process SaveStore advisory locking for save, autosave, load, list and delete operations; two-process generation-serialization regression
+- Safe orphan SaveStore temp-file reclamation under the shared cross-process advisory lock, with exact filename matching and unrelated-file/symlink preservation tests
+
+## Ancora incompleto
+
+- Final engine selection and production engine project
+- Playable 3D world, player controller, camera, animation, audio and game UI
+- Integrated engine-to-simulation bridge
+- Production region streaming and hierarchical simulation LOD
+- Windows and Android distributable builds
+- Physical-device performance and thermal benchmark evidence
+- Integrated playable vertical slice
+
+## Prossime priorità
+
+1. Audit and define engine-to-kernel integration boundary and authoritative state ownership without locking an engine prematurely.
+2. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload.
+3. Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.
+4. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI. Exact-pattern orphan-temp reclamation is implemented and tested in the current suite.
+5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
+
+## Ripresa rapida
+
+1. Leggere questo file, `AGENTS.md` e `project-state.json`.
+2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
+3. Leggere `CONTINUATION.md` solo se serve dettaglio di consegna; aprire decision log, requisiti, architettura, backlog, specifiche, codice e test soltanto per l'attività scelta.
+4. Scegliere un'attività pronta e ad alto valore; ispezionare dipendenze e criteri di accettazione prima di modificare.
+5. Fare una modifica coerente e contenuta, aggiungere test, eseguire integrity + suite completa e aggiornare i documenti pertinenti.
+6. Committare soltanto con il flusso autorizzato; proteggere gli aggiornamenti con expected SHA.
+7. Verificare CI e CodeQL sullo SHA esatto del codice; dichiarare onestamente i run ancora in corso.
+8. Aggiornare `project-state.json` e `CONTINUATION.md` solo quando cambia lo stato operativo. Rigenerare questo file con `python scripts/project_snapshot.py --write`.
+
+## Mappa delle fonti autorevoli
+
+- Regole permanenti: `AGENTS.md`.
+- Stato strutturato, vincoli, prove e priorità: `project-state.json`.
+- Decisioni e stato proposta/approvazione: `docs/06_DECISION_LOG.md`.
+- Requisiti e baseline proprietario: `docs/05_REQUIREMENTS.md`, `docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md`.
+- Architettura e prove motore: `docs/07_TECHNICAL_ARCHITECTURE.md`, `docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md`, `docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md`.
+- Task e validazione: `docs/28_IMPLEMENTATION_BACKLOG.md`, `docs/29_VALIDATION_MATRIX.md`.
+- Codice/test prototipo: `prototype/reference_sim/`; report: `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
+- Handoff completo: `CONTINUATION.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.
+
+## Verifica locale rapida
+
+```bash
+python scripts/project_snapshot.py --check
+python scripts/validate_project_integrity.py
+cd prototype/reference_sim
+PYTHONPATH=src python -m unittest discover -s tests -v
+python run_demo.py
+```

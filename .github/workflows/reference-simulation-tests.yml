@@ -39,6 +39,9 @@ jobs:
       - name: Compile all project Python sources
         run: python -m compileall -q scripts prototype/reference_sim/src prototype/reference_sim/tests prototype/reference_sim/run_demo.py
 
+      - name: Verify compact session snapshot is current
+        run: python scripts/project_snapshot.py --check
+
       - name: Verify repository documentation, manifests and test counts
         run: python scripts/validate_project_integrity.py
 

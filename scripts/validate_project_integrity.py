@@ -69,6 +69,7 @@ def main() -> None:
     readme = read_text("README.md")
     prototype_readme = read_text("prototype/reference_sim/README.md")
     new_chat_prompt = read_text("NEW_CHAT_PROMPT.md")
+    session_start = read_text("SESSION_START.md")
     report = read_text("docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md")
     workflow = read_text(".github/workflows/reference-simulation-tests.yml")
     gitignore = read_text(".gitignore")
@@ -112,9 +113,9 @@ def main() -> None:
         fail("project state must declare main as the default branch")
     if project_state["project"].get("branch_policy") != "main-only":
         fail("project state must declare the main-only branch policy")
-    if "CONTINUATION.md" not in readme or "AGENTS.md" not in readme or "project-state.json" not in readme or "NEW_CHAT_PROMPT.md" not in readme:
+    if "SESSION_START.md" not in readme or "CONTINUATION.md" not in readme or "AGENTS.md" not in readme or "project-state.json" not in readme or "NEW_CHAT_PROMPT.md" not in readme:
         fail("README must link the complete project continuation entry point and evergreen new-chat prompt")
-    if "NEW_CHAT_PROMPT.md" not in continuation:
+    if "SESSION_START.md" not in continuation or "NEW_CHAT_PROMPT.md" not in continuation:
         fail("CONTINUATION.md must point new chats to the reusable prompt")
     prompt_lower = new_chat_prompt.casefold()
     required_prompt_terms = ("continuation.md", "agents.md", "project-state.json", "readme.md", "decision log", "main", "proposed", "approved", "sha", "cronologia della chat", "politica dei branch", "motore", "budget", "piattaforme", "github actions")
@@ -134,6 +135,7 @@ def main() -> None:
         "README.md",
         "CONTINUATION.md",
         "NEW_CHAT_PROMPT.md",
+        "SESSION_START.md",
         "docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md",
         "benchmarks/README.md",
         "benchmarks/REPORT_TEMPLATE.md",
@@ -269,6 +271,7 @@ def main() -> None:
         "Node 24 compatible checkout action": "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
         "Node 24 compatible Python setup action": "uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0",
         "full Python syntax compilation": "python -m compileall -q scripts prototype/reference_sim/src prototype/reference_sim/tests prototype/reference_sim/run_demo.py",
+        "session snapshot freshness check": "python scripts/project_snapshot.py --check",
         "repository integrity validation": "python scripts/validate_project_integrity.py",
         "complete reference test suite": "python -m unittest discover -s tests -v",
         "sample district smoke test": "python run_demo.py",
