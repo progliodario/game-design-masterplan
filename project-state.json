@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.11 sender-authored retelling variants, bounded provenance and detached source evidence; not the final game and contains no 3D presentation.",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13 causal source-root reconciliation across communication, observation, inference and contestation; not the final game and contains no 3D presentation.",
     "platforms": [
       "Windows",
       "Android"
@@ -26,8 +26,8 @@
     "paid_dependencies_require_owner_approval": true,
     "engine_simulation_bridge": {
       "contract_version": 1,
-      "api_revision": 11,
-      "status": "Reference façade v1.12 exposes ten validated commands, including bounded multi-recipient memory fan-out, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; source lineage remains explicit; production engine adapter remains incomplete",
+      "api_revision": 12,
+      "status": "Reference façade v1.13 exposes ten validated commands and detached person/nearby/activity-plan/memory read models; memory records include recursively resolved causal source roots, with separate hypothesis/counter-evidence roots for contestation; production engine adapter remains incomplete",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -44,16 +44,17 @@
         "explicit NPC counter-evidence and unresolved contestation via contest_memory; one-to-eight owned counter-events, detached two-sided evidence and relay-safe contested status",
         "bounded social retelling lineage via share_memory; stable root event ID, ordered source-event chain, eight-hop limit and malformed-lineage rejection",
         "optional sender-authored NPC retelling variants with reporter/source-event provenance, inherited relay history, eight-entry cap and 16 KiB JSON content bound",
-        "bounded in-person NPC memory fan-out to two-to-eight prevalidated recipients, with separate delivery events, shared root lineage and idempotent retries"
+        "bounded in-person NPC memory fan-out to two-to-eight prevalidated recipients, with separate delivery events, shared root lineage and idempotent retries",
+        "recursive causal source-root projection in memory read DTOs; convergent relay branches deduplicate to one root and contestation preserves separate hypothesis/counter-evidence root sets"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": false
     }
   },
   "verified_reference_tests": {
-    "total": 465,
+    "total": 469,
     "modules": {
-      "kernel": 412,
+      "kernel": 416,
       "save-store": 31,
       "scenario": 22
     },
@@ -77,7 +78,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 465
     },
-    "note": "The current 465-test suite (412 kernel/bridge, 31 SaveStore, 22 scenarios) is verified by CI #338 on exact SHA dc3c64c8018d18b01b16a4b543a31b77de3f3083: Ubuntu 465 passed; Windows 464 passed plus one intentional filesystem-case skip. CodeQL #147 completed Python and GitHub Actions analysis on the same SHA."
+    "note": "Current source inventory is 469 tests (416 kernel/bridge, 31 SaveStore, 22 scenarios). The latest verified baseline is CI #348 and CodeQL #157 on exact SHA 2151c81a53e40a037cea364a000be0e3ea9389c9 with 465 tests (Ubuntu 465 passed; Windows 464 passed plus one intentional filesystem-case skip). Four v1.13 causal source-root reconciliation regressions await exact-SHA CI and CodeQL. Distinct event roots are not treated as independent witnesses, confidence or truth."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -108,7 +109,8 @@
     "Explicit NPC counter-evidence and unresolved contestation records with detached two-sided provenance; neither side is automatically adjudicated",
     "Bounded NPC social-retelling lineage with stable root event identity, ordered transmission history and an eight-hop cap",
     "Sender-authored NPC retelling variants with detached original source evidence, ordered reporter/source-event history, bounded relay inheritance and atomic validation",
-    "Bounded multi-recipient NPC memory fan-out with full recipient preflight, separate idempotent delivery events, shared root lineage and convergent branch provenance"
+    "Bounded multi-recipient NPC memory fan-out with full recipient preflight, separate idempotent delivery events, shared root lineage and convergent branch provenance",
+    "Causal source-root reconciliation in NPC memory read DTOs: recursively resolves communication, observation, inference and contestation evidence; deduplicates convergent branches; keeps hypothesis and counter-evidence roots separate"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -120,7 +122,7 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "Define evidence reconciliation rules for when independent corroboration, counter-evidence and source reliability can change a contested state; retain an unresolved outcome when evidence is insufficient.",
+    "Define conservative semantics for genuinely independent evidence and source reliability, including shared observers, common incidents and dependent accounts; preserve unresolved outcomes when independence cannot be established.",
     "Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.",
     "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
     "Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.",
