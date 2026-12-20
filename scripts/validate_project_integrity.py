@@ -68,6 +68,7 @@ def count_test_functions(relative_path: str) -> int:
 def main() -> None:
     readme = read_text("README.md")
     prototype_readme = read_text("prototype/reference_sim/README.md")
+    new_chat_prompt = read_text("NEW_CHAT_PROMPT.md")
     report = read_text("docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md")
     workflow = read_text(".github/workflows/reference-simulation-tests.yml")
     gitignore = read_text(".gitignore")
@@ -111,8 +112,14 @@ def main() -> None:
         fail("project state must declare main as the default branch")
     if project_state["project"].get("branch_policy") != "main-only":
         fail("project state must declare the main-only branch policy")
-    if "CONTINUATION.md" not in readme or "AGENTS.md" not in readme or "project-state.json" not in readme:
-        fail("README must link the complete project continuation entry point")
+    if "CONTINUATION.md" not in readme or "AGENTS.md" not in readme or "project-state.json" not in readme or "NEW_CHAT_PROMPT.md" not in readme:
+        fail("README must link the complete project continuation entry point and evergreen new-chat prompt")
+    if "NEW_CHAT_PROMPT.md" not in continuation:
+        fail("CONTINUATION.md must point new chats to the reusable prompt")
+    prompt_lower = new_chat_prompt.casefold()
+    required_prompt_terms = ("continuation.md", "agents.md", "project-state.json", "docs/06_decision_log.md", "main", "proposed", "approved", "sha", "chat history", "github actions")
+    if any(term not in prompt_lower for term in required_prompt_terms):
+        fail("NEW_CHAT_PROMPT.md is missing an evergreen repository, decision-state or verification instruction")
     if ("chat history" not in continuation.lower() and "conversazioni precedenti" not in continuation.lower()) or "direttamente su main" not in continuation.lower():
         fail("CONTINUATION.md must explain repository-only handoff and direct-main workflow")
     if "Do not rely on chat history" not in agent_instructions:
@@ -124,6 +131,7 @@ def main() -> None:
     local_links_checked = validate_local_markdown_links([
         "README.md",
         "CONTINUATION.md",
+        "NEW_CHAT_PROMPT.md",
         "docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md",
         "benchmarks/README.md",
         "benchmarks/REPORT_TEMPLATE.md",
