@@ -142,3 +142,14 @@ class DistrictScenarioTests(unittest.TestCase):
         self.assertEqual(world.weather_forecasts,[])
 
 if __name__=="__main__": unittest.main()
+
+    def test_demo_vehicle_route_has_rush_hour_traffic(self):
+        world=build_demo_world()
+        world.clock=world.clock.replace(hour=8)
+        route=world.find_route("node-residence-a","node-market","car")
+        self.assertEqual(route["minutes"],9)
+    def test_demo_traffic_profile_does_not_slow_walking(self):
+        world=build_demo_world()
+        world.clock=world.clock.replace(hour=8)
+        route=world.find_route("node-residence-a","node-market","walk")
+        self.assertEqual(route["minutes"],6)

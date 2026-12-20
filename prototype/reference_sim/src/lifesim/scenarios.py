@@ -35,9 +35,9 @@ def build_demo_world() -> World:
     world.add_route_node(RouteNode("node-residence-b", "Residence B", "residential", building_id="building-residence-b"))
     world.add_route_node(RouteNode("node-market", "Market", "commercial"))
     world.add_route_node(RouteNode("node-workshop", "Workshop", "workplace"))
-    world.add_route_edge(RouteEdge("route-a-market", "node-residence-a", "node-market", 420, 6, ["walk", "bike", "car"]))
+    world.add_route_edge(RouteEdge("route-a-market", "node-residence-a", "node-market", 420, 6, ["walk", "bike", "car"], traffic_by_hour_permille={"8":1500,"17":1800}))
     world.add_route_edge(RouteEdge("route-market-workshop", "node-market", "node-workshop", 680, 9, ["walk", "bike"]))
-    world.add_route_edge(RouteEdge("route-b-market", "node-residence-b", "node-market", 350, 5, ["walk", "car"]))
+    world.add_route_edge(RouteEdge("route-b-market", "node-residence-b", "node-market", 350, 5, ["walk", "car"], traffic_by_hour_permille={"8":1300,"17":1600}))
     world.people["resident-ada"].location_id = "node-residence-a"
     world.people["resident-luca"].location_id = "node-residence-a"
     world.people["resident-marta"].location_id = "node-residence-b"
