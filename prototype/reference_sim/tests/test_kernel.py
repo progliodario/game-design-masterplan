@@ -676,6 +676,13 @@ class KernelTests(unittest.TestCase):
             with self.subTest(optional_id=invalid_optional_id):
                 with self.assertRaises(ValueError):
                     ServiceOrder("bad-optional","service","business","customer",100,assigned_worker_id=invalid_optional_id)
+        mutated_service=Service("mutated-service","Repair","repair",60)
+        mutated_service.materials={"":1}
+        event_count=len(self.world.events)
+        with self.assertRaises(ValueError):
+            self.world.add_service(mutated_service)
+        self.assertNotIn("mutated-service",self.world.services)
+        self.assertEqual(len(self.world.events),event_count)
     def test_queued_service_cancellation_refunds_customer_once(self):
         business=self._bookable_service(); before=self.world.people["npc-2"].money_cents
         order=self.world.book_service("service-shop","npc-2","service-repair")
