@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**380 test cases in the current suite; CI expects 380 Ubuntu passes and 379 Windows passes plus one intentional case-filesystem skip on Windows**; verified by GitHub Actions run #227 on commit `638eb71b2bfb4d709f148b2d9bc4894136948474` (all 10 jobs passed); including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip. [View CI run #227](https://github.com/progliodario/game-design-masterplan/actions/runs/50574286574).
+**380 test cases in the current suite; CI expects 380 Ubuntu passes and 379 Windows passes plus one intentional case-filesystem skip on Windows**; verified by GitHub Actions run #238 on commit `88a8d0c4c12a011535c62ee9d2635562bbae52dc` (all 10 jobs passed); including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip. [View CI run #238](https://github.com/progliodario/game-design-masterplan/actions/runs/50575580638).
 
 ## Run tests
 ```bash

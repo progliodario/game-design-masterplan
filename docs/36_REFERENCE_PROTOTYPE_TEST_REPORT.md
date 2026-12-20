@@ -1,11 +1,11 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — GitHub Actions run #227 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on commit `638eb71b2bfb4d709f148b2d9bc4894136948474`: Ubuntu 380/380 passed; Windows 379 passed with one intentional case-filesystem skip. CodeQL run #36 also completed successfully on the same commit for Python and GitHub Actions; scan completion does not mean zero alerts.  
+**Status:** VERIFIED — GitHub Actions run #238 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on commit `88a8d0c4c12a011535c62ee9d2635562bbae52dc`: Ubuntu 380/380 passed; Windows 379 passed with one intentional case-filesystem skip. CodeQL run #36 also completed successfully on the same commit for Python and GitHub Actions; scan completion does not mean zero alerts.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current suite inventory and verified baseline
 
-The current suite contains **380 test cases** (327 kernel tests, 31 save-store tests and 22 scenario tests). The four SaveStore fault-injection cases, cross-process writer serialization and two orphan-temp reclamation regressions are verified on the exact source commit. Run #227: https://github.com/progliodario/game-design-masterplan/actions/runs/50574286574 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 380/380; Windows: 379 passed and one intentional filesystem-specific skip. Run #216: https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 378/378; Windows: 377 passed and one intentional filesystem-specific skip.
+The current suite contains **380 test cases** (327 kernel tests, 31 save-store tests and 22 scenario tests). The four SaveStore fault-injection cases, cross-process writer serialization and two orphan-temp reclamation regressions are verified on the exact source commit. Run #238: https://github.com/progliodario/game-design-masterplan/actions/runs/50575580638 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 380/380; Windows: 379 passed and one intentional filesystem-specific skip. Run #216: https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 378/378; Windows: 377 passed and one intentional filesystem-specific skip.
 
 - Python standard library only; no third-party dependency.
 
