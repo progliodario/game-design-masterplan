@@ -77,7 +77,7 @@ All player-facing content uses localization keys. Italian is the initial authori
 ## 8. Source control and branching
 
 - keep project files and design data versioned;
-- use feature branches for risky changes;
+- work directly on `main`; do not create task branches, forks or pull requests unless the owner explicitly changes the repository policy;
 - make small, descriptive commits;
 - never commit generated caches or large derived build folders;
 - document how to reproduce builds;
