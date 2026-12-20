@@ -2446,7 +2446,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertEqual(len(self.world.events),events)
 
     def test_multi_recipient_memory_fanout_preserves_per_recipient_lineage_and_converges(self):
-        recipient_ids=["npc-1","npc-2","npc-3"]
+        recipient_ids=[f"npc-{index}" for index in range(1,9)]
         for person_id in ["player-1",*recipient_ids]:
             if person_id not in self.world.people:
                 self.world.add_person(Person(person_id,person_id,location_id="plaza"))
@@ -2460,9 +2460,9 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         )
         self.assertTrue(receipt.success)
         self.assertEqual(receipt.result["recipient_ids"],recipient_ids)
-        self.assertEqual(len(receipt.result["event_ids"]),3)
-        self.assertEqual(len(set(receipt.result["event_ids"])),3)
-        self.assertEqual(receipt.emitted_event_count,3)
+        self.assertEqual(len(receipt.result["event_ids"]),8)
+        self.assertEqual(len(set(receipt.result["event_ids"])),8)
+        self.assertEqual(receipt.emitted_event_count,8)
         fanout_events=[next(event for event in self.world.events if event.event_id==event_id)
                        for event_id in receipt.result["event_ids"]]
         for recipient_id,event in zip(recipient_ids,fanout_events):
@@ -2525,6 +2525,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
             ("cmd-fanout-duplicate",["npc-1","npc-1"]),
             ("cmd-fanout-self",["npc-1","player-1"]),
             ("cmd-fanout-short",["npc-1"]),
+            ("cmd-fanout-too-many",[f"npc-{index}" for index in range(1,10)]),
         ):
             before=len(self.world.events)
             rejected=self.bridge.dispatch_command(
