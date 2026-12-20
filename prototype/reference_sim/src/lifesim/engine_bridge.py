@@ -484,60 +484,99 @@ class SimulationBridge:
             event_by_id = {event.event_id: (index + 1, event)
                            for index, event in enumerate(self.__world.events)}
 
-            def resolve_source_roots(event_id: str, active: frozenset[str] = frozenset()) -> list[str]:
-                if event_id in active:
-                    raise ValueError("memory evidence source lineage contains a cycle")
-                found_event = event_by_id.get(event_id)
-                if found_event is None:
-                    raise ValueError("memory evidence references an unknown source event")
-                source_event = found_event[1]
-                payload = source_event.payload
-                next_active = active | {event_id}
+            # Resolve the shared evidence graph iteratively. A valid inference chain
+            # can be much deeper than Python's call-stack limit, and the same source
+            # subgraph is often reached from several memory records in one page.
+            # Per-read memoization preserves root order while avoiding repeated walks.
+            root_cache: dict[str, tuple[str, ...]] = {}
 
-                if source_event.kind == "npc.memory_shared":
-                    immediate_source_id = payload.get("source_event_id")
-                    lineage = payload.get("lineage_event_ids")
-                    root_id = payload.get("root_source_event_id", immediate_source_id)
-                    if not isinstance(root_id, str) or not root_id.strip():
-                        raise ValueError("shared memory has invalid root source lineage")
-                    if lineage is not None:
-                        if (not isinstance(lineage, list) or not 1 <= len(lineage) <= 8
-                                or any(not isinstance(item, str) or not item.strip() for item in lineage)
-                                or len(lineage) != len(set(lineage))):
-                            raise ValueError("shared memory has malformed source lineage")
-                        if (lineage[0] != root_id or lineage[-1] != immediate_source_id
-                                or any(item not in event_by_id for item in lineage)):
-                            raise ValueError("shared memory source lineage does not match its event references")
-                        depth = payload.get("transmission_depth")
-                        if not isinstance(depth, int) or isinstance(depth, bool) or depth != len(lineage):
-                            raise ValueError("shared memory has invalid transmission depth")
-                    return resolve_source_roots(root_id, next_active)
+            def resolve_source_roots(event_id: str) -> list[str]:
+                if event_id in root_cache:
+                    return list(root_cache[event_id])
 
-                if source_event.kind == "npc.memory_observed":
-                    source_ids = [payload.get("source_event_id")]
-                elif source_event.kind == "npc.memory_inferred":
-                    source_ids = payload.get("source_event_ids")
-                    if not isinstance(source_ids, list) or not 2 <= len(source_ids) <= 8:
-                        raise ValueError("inferred memory has invalid source evidence")
-                elif source_event.kind == "npc.memory_contested":
-                    hypothesis_id = payload.get("hypothesis_event_id")
-                    counter_ids = payload.get("counter_event_ids")
-                    if (not isinstance(hypothesis_id, str) or not hypothesis_id.strip()
-                            or not isinstance(counter_ids, list) or not 1 <= len(counter_ids) <= 8):
-                        raise ValueError("contested memory has invalid source evidence")
-                    source_ids = [hypothesis_id, *counter_ids]
-                else:
-                    return [event_id]
+                active: set[str] = set()
+                children_by_id: dict[str, tuple[str, ...]] = {}
+                pending: list[tuple[str, bool]] = [(event_id, False)]
+                while pending:
+                    current_id, expanded = pending.pop()
+                    if current_id in root_cache:
+                        continue
 
-                if (any(not isinstance(item, str) or not item.strip() for item in source_ids)
-                        or len(source_ids) != len(set(source_ids))):
-                    raise ValueError("memory evidence contains invalid or duplicate source IDs")
-                roots: list[str] = []
-                for source_id in source_ids:
-                    for root_id in resolve_source_roots(source_id, next_active):
-                        if root_id not in roots:
-                            roots.append(root_id)
-                return roots
+                    if expanded:
+                        children = children_by_id[current_id]
+                        if not children:
+                            roots = (current_id,)
+                        else:
+                            ordered_roots: list[str] = []
+                            for child_id in children:
+                                child_roots = root_cache.get(child_id)
+                                if child_roots is None:
+                                    raise ValueError("memory evidence source lineage could not be resolved")
+                                for root_id in child_roots:
+                                    if root_id not in ordered_roots:
+                                        ordered_roots.append(root_id)
+                            roots = tuple(ordered_roots)
+                        root_cache[current_id] = roots
+                        active.remove(current_id)
+                        continue
+
+                    if current_id in active:
+                        raise ValueError("memory evidence source lineage contains a cycle")
+                    found_event = event_by_id.get(current_id)
+                    if found_event is None:
+                        raise ValueError("memory evidence references an unknown source event")
+                    source_event = found_event[1]
+                    payload = source_event.payload
+
+                    if source_event.kind == "npc.memory_shared":
+                        immediate_source_id = payload.get("source_event_id")
+                        lineage = payload.get("lineage_event_ids")
+                        root_id = payload.get("root_source_event_id", immediate_source_id)
+                        if not isinstance(root_id, str) or not root_id.strip():
+                            raise ValueError("shared memory has invalid root source lineage")
+                        if lineage is not None:
+                            if (not isinstance(lineage, list) or not 1 <= len(lineage) <= 8
+                                    or any(not isinstance(item, str) or not item.strip() for item in lineage)
+                                    or len(lineage) != len(set(lineage))):
+                                raise ValueError("shared memory has malformed source lineage")
+                            if (lineage[0] != root_id or lineage[-1] != immediate_source_id
+                                    or any(item not in event_by_id for item in lineage)):
+                                raise ValueError("shared memory source lineage does not match its event references")
+                            depth = payload.get("transmission_depth")
+                            if not isinstance(depth, int) or isinstance(depth, bool) or depth != len(lineage):
+                                raise ValueError("shared memory has invalid transmission depth")
+                        source_ids = [root_id]
+                    elif source_event.kind == "npc.memory_observed":
+                        source_ids = [payload.get("source_event_id")]
+                    elif source_event.kind == "npc.memory_inferred":
+                        source_ids = payload.get("source_event_ids")
+                        if not isinstance(source_ids, list) or not 2 <= len(source_ids) <= 8:
+                            raise ValueError("inferred memory has invalid source evidence")
+                    elif source_event.kind == "npc.memory_contested":
+                        hypothesis_id = payload.get("hypothesis_event_id")
+                        counter_ids = payload.get("counter_event_ids")
+                        if (not isinstance(hypothesis_id, str) or not hypothesis_id.strip()
+                                or not isinstance(counter_ids, list) or not 1 <= len(counter_ids) <= 8):
+                            raise ValueError("contested memory has invalid source evidence")
+                        source_ids = [hypothesis_id, *counter_ids]
+                    else:
+                        source_ids = []
+
+                    if (any(not isinstance(item, str) or not item.strip() for item in source_ids)
+                            or len(source_ids) != len(set(source_ids))):
+                        raise ValueError("memory evidence contains invalid or duplicate source IDs")
+
+                    children = tuple(source_ids)
+                    children_by_id[current_id] = children
+                    active.add(current_id)
+                    pending.append((current_id, True))
+                    for child_id in reversed(children):
+                        if child_id in active:
+                            raise ValueError("memory evidence source lineage contains a cycle")
+                        if child_id not in root_cache:
+                            pending.append((child_id, False))
+
+                return list(root_cache[event_id])
 
             cursor = len(self.__world.events) + 1 if before_sequence is None else before_sequence
             # Keep only the newest eligible page while still validating every
