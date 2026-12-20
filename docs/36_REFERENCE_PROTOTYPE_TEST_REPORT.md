@@ -149,3 +149,8 @@ CI run [#302](https://github.com/progliodario/game-design-masterplan/actions/run
 ## Sender-authored NPC retelling variants
 
 Four additional regressions verify detached preservation of the original source payload, readback isolation, inherited and appended retelling history across a relay chain, and rejection of malformed, non-JSON, oversized or corrupted account data without partial event append. These tests do not establish automatic semantic drift or truth evaluation.
+
+
+## Bounded multi-recipient NPC memory propagation
+
+Two regressions extend the reference suite for the new `share_memory_many` operation. The fan-out test checks three separately identified deliveries, per-recipient memory readback, copied sender-authored retelling history, idempotent retry and later convergence of two branches while preserving their shared root and distinct immediate lineage. The rejection test verifies that a remote recipient, duplicate recipient, sender-as-recipient or undersized recipient set cannot produce a partial delivery. The current suite inventory is 465 tests (412 kernel/bridge, 31 SaveStore, 22 scenarios). The previous exact-SHA baseline is CI #318 and CodeQL #127 on `ff2ec1b8c22757fe733f8add4ba2c6b709691052` with 463 tests; the two new tests await exact-SHA verification.
