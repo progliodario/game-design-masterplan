@@ -1234,6 +1234,7 @@ class KernelTests(unittest.TestCase):
         self.assertNotEqual(first.link_id,second.link_id)
         self.assertEqual(second.link_id,"family-link-000002")
     def _adult_consent_fixture(self):
+        self.world.add_route_node(RouteNode("same-place","Same place"))
         self.world.people["npc-1"].location_id="same-place"
         self.world.people["npc-2"].location_id="same-place"
     def test_minors_cannot_request_consent_for_intimate_interactions(self):
