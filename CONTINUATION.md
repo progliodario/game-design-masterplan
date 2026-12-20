@@ -242,3 +242,10 @@ Current HEAD at this checkpoint: `c469b1d5eaa222c1c03f80384372c6a9f3780c2f`. CI 
 Replaced the Windows `msvcrt.LK_LOCK` call with a non-blocking `LK_NBLCK` acquisition helper. The helper retries only `EACCES` contention at 50 ms intervals and immediately propagates unrelated errors. A deterministic test simulates twelve consecutive contention failures before success and checks that `EBADF` is not swallowed. POSIX locking, save envelope, snapshot schema and lock scope are unchanged.
 
 Exact-SHA verification: commit `23470e4603e61f4c6437a0618e97eaf5a5b85d9a`, CI #408 (10/10 matrix jobs successful; 470 Ubuntu tests, 469 Windows passes plus one intentional filesystem-case skip) and CodeQL #217 (Python and Actions both successful). No local tests were run in this session. This does not qualify network filesystems or Android durability.
+
+
+## SaveStore guarantee reconciliation — verified
+
+Audited the save/recovery specification against the current implementation and regressions. Corrected stale claims that the prototype lacked directory fsync and cross-process locking, removed cross-process coordination from the not-implemented list, and clarified that the shared lock prevents cooperating operations from interleaving but does not make multi-file autosave rotation transactional on process termination or I/O failure. Updated the validation matrix to distinguish lock serialization from post-failure recovery guarantees. Corrected the stale test comment: load/list leave orphan temporary files untouched; the next save reclaims narrowly matched files under the shared lock.
+
+Exact-SHA verification: commit `8210bac8055fe04fc451b67479410feaf90133c7`, CI #410 (10/10 matrix jobs successful; 470 Ubuntu tests, 469 Windows passes plus one intentional filesystem-case skip) and CodeQL #219 (Python and Actions both successful). No runtime behaviour or test inventory changed. No local tests were run.

@@ -70,15 +70,15 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 408,
-      "run_id": 50655675365,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50655675365",
-      "evidence_commit": "23470e4603e61f4c6437a0618e97eaf5a5b85d9a",
+      "run_number": 410,
+      "run_id": 50656296878,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50656296878",
+      "evidence_commit": "8210bac8055fe04fc451b67479410feaf90133c7",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 470
     },
-    "note": "The current 470-test suite (417 kernel/bridge, 31 SaveStore, 22 scenarios) passed CI #408 on exact SHA 23470e4603e61f4c6437a0618e97eaf5a5b85d9a: Ubuntu 470 passed; Windows 469 passed plus one intentional filesystem-case skip. CodeQL #217 completed Python and GitHub Actions analysis on the same SHA. Windows SaveStore now retries only EACCES lock contention beyond the CRT LK_LOCK ten-attempt ceiling; unrelated lock errors still propagate. Causal source-root counts do not prove independent witnesses, confidence or truth."
+    "note": "The current 470-test suite (417 kernel/bridge, 31 SaveStore, 22 scenarios) passed CI #410 on exact SHA 8210bac8055fe04fc451b67479410feaf90133c7: Ubuntu 470 passed; Windows 469 passed plus one intentional filesystem-case skip. CodeQL #219 completed Python and GitHub Actions analysis on the same SHA. Windows SaveStore retries only EACCES lock contention beyond the CRT LK_LOCK ten-attempt ceiling. SaveStore documentation now distinguishes process serialization from transactional autosave rotation and corrects stale cleanup guidance. Causal source-root counts do not prove independent witnesses, confidence or truth."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -126,7 +126,7 @@
   "next_priorities": [
     "Define conservative semantics for genuinely independent evidence and source reliability, including shared observers, common incidents and dependent accounts; preserve unresolved outcomes when independence cannot be established.",
     "Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.",
-    "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
+    "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; define recovery behaviour for interrupted multi-file autosave rotation; qualify Windows/Android storage durability and design player-facing slot UI.",
     "Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.",
     "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."
   ],
@@ -187,10 +187,10 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 408,
-        "run_id": 50655675365,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50655675365",
-        "evidence_commit": "23470e4603e61f4c6437a0618e97eaf5a5b85d9a",
+        "run_number": 410,
+        "run_id": 50656296878,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50656296878",
+        "evidence_commit": "8210bac8055fe04fc451b67479410feaf90133c7",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
         "test_total": 470
@@ -219,20 +219,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 217,
-        "run_id": 50655675427,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50655675427",
-        "evidence_commit": "23470e4603e61f4c6437a0618e97eaf5a5b85d9a",
+        "run_number": 219,
+        "run_id": 50656296904,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50656296904",
+        "evidence_commit": "8210bac8055fe04fc451b67479410feaf90133c7",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 217,
-        "run_id": 50655675427,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50655675427",
-        "evidence_commit": "23470e4603e61f4c6437a0618e97eaf5a5b85d9a",
+        "run_number": 219,
+        "run_id": 50656296904,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50656296904",
+        "evidence_commit": "8210bac8055fe04fc451b67479410feaf90133c7",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
@@ -249,16 +249,16 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-20T17:22:00Z",
-    "main_head": "23470e4603e61f4c6437a0618e97eaf5a5b85d9a",
+    "checked_at_utc": "2026-12-20T17:32:00Z",
+    "main_head": "8210bac8055fe04fc451b67479410feaf90133c7",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50655675365,
+    "ci_run_id": 50656296878,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50655675427,
+    "codeql_latest_known_run_id": 50656296904,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50655675427
+    "codeql_last_completed_successful_run_id": 50656296904
   }
 }

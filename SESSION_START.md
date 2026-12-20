@@ -15,11 +15,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **470** (417 kernel, 31 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **470 test** sul commit `23470e4603e61f4c6437a0618e97eaf5a5b85d9a`.
+- Ultima suite CI registrata: **470 test** sul commit `8210bac8055fe04fc451b67479410feaf90133c7`.
 - Ubuntu: 470 superati; Windows: 469 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #408](https://github.com/progliodario/game-design-masterplan/actions/runs/50655675365) — success; SHA verificato `23470e4603e61f4c6437a0618e97eaf5a5b85d9a`.
-- CodeQL: [run #217](https://github.com/progliodario/game-design-masterplan/actions/runs/50655675427) — success; SHA `23470e4603e61f4c6437a0618e97eaf5a5b85d9a` (analisi completata non significa triage degli alert).
+- CI: [run #410](https://github.com/progliodario/game-design-masterplan/actions/runs/50656296878) — success; SHA verificato `8210bac8055fe04fc451b67479410feaf90133c7`.
+- CodeQL: [run #219](https://github.com/progliodario/game-design-masterplan/actions/runs/50656296904) — success; SHA `8210bac8055fe04fc451b67479410feaf90133c7` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -71,7 +71,7 @@
 
 1. Define conservative semantics for genuinely independent evidence and source reliability, including shared observers, common incidents and dependent accounts; preserve unresolved outcomes when independence cannot be established.
 2. Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.
-3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
+3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; define recovery behaviour for interrupted multi-file autosave rotation; qualify Windows/Android storage durability and design player-facing slot UI.
 4. Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.
 5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
 
