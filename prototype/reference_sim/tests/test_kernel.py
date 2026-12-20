@@ -2723,7 +2723,7 @@ class SimulationActivityInterruptionTests(unittest.TestCase):
     def test_interrupt_requires_active_activity_and_valid_reason(self):
         with self.assertRaisesRegex(ValueError,"no active personal activity"):
             self.world.interrupt_activity("activity-npc","external_event")
-        self.world.start_activity("activity-npc","rest",10,{"energy":5})
+        self.world.start_activity("activity-npc","meditate",10,{"energy":5})
         for reason in ("", " ", None, "x"*129):
             with self.subTest(reason=reason):
                 with self.assertRaisesRegex(ValueError,"reason must contain"):
