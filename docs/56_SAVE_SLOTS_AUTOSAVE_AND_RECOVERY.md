@@ -81,6 +81,7 @@ The save-store test module currently checks:
 - rejection when no valid copy exists;
 - checksum mismatch detection;
 - autosave rotation and bounded retention;
+- exact-pattern cleanup of an abandoned hidden autosave-journal temp file, while malformed and similarly named unrelated files are preserved;
 - independence of manual slots;
 - path-traversal rejection;
 - Windows reserved-device-name rejection, case-insensitive slot lookup/overwrite/deletion, and explicit case-collision detection in `list_slots()`;
