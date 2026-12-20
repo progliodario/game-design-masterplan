@@ -50,7 +50,7 @@ If more than one owned pass covers a boarding, the planner selects the one with 
 
 ## 5. Persistence and migration / Persistenza e migrazione
 
-Passes are part of the world snapshot and survive JSON round-trip and local SaveStore persistence. The world schema advances from v27 to v28. Loading a v27 snapshot creates an empty `transit_passes` collection, preserving compatibility with the immediately preceding schema.
+Passes are part of the world snapshot and survive JSON round-trip and local SaveStore persistence. An end-to-end file test now purchases a pass, writes the world through the SaveStore envelope/checksum path, reloads it and confirms the restored pass still waives the covered fare. The world schema advances from v27 to v28. Loading a v27 snapshot creates an empty `transit_passes` collection, preserving compatibility with the immediately preceding schema.
 
 Snapshot validation checks that each map key matches the pass ID, the owner exists and the seller account is valid.
 
@@ -67,7 +67,7 @@ The added regression coverage includes:
 - owner-only eligibility and rejection on a different operator's line;
 - scheduled NPC commute use without a second fare charge or duplicate ledger transaction;
 - exact activation-boundary inclusion and expiry-boundary exclusion at the scheduled boarding minute;
-- snapshot round-trip and v27-to-v28 migration;
+- snapshot round-trip, actual local SaveStore file round-trip and v27-to-v28 migration;
 - rejection of unaffordable purchases and malformed products;
 - rejection of a pass with an unknown owner.
 

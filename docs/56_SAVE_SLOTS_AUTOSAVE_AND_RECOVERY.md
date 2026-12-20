@@ -73,6 +73,7 @@ Load order:
 
 The save-store test module currently checks:
 - round-trip equality of snapshots;
+- round-trip of an owner-/operator-bound transit pass through the actual local file envelope, SHA-256 checksum validation and loaded journey planner;
 - generation increments and backup creation;
 - recovery from a damaged or missing primary;
 - rejection when no valid copy exists;
