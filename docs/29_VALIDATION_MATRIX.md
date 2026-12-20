@@ -333,7 +333,7 @@ distinct_source_root_count counts causal event roots only. It is not a count of 
 | Two relay branches share one resolved causal root | Mark causal-root and information-path dependence; never count a second independent source | Convergent relay dependency test |
 | Two different roots are authored by the same observer | Keep roots distinct but observer dependence explicit | Shared-observer pair test |
 | Different NPCs repeat one upstream rumour | Observer identities differ, but information-path relation is dependent or unknown; never independent by default | Unknown-origin rumour test |
-| Two NPCs have separate valid direct-observation records of one incident | Preserve independent observer paths and the shared incident identity as separate dimensions | Common-incident independent-observer test |
+| Two NPCs separately observe the same source event instance | Preserve distinct observer IDs and observation events while retaining the shared source-event root; do not infer a general incident ID | `test_observe_event_records_direct_same_tick_co_located_evidence` |
 | Two instruments have separate IDs but share a feed/operator | Do not infer independent acquisition | Shared-channel dependency test |
 | Provenance is incomplete, ambiguous, cyclic or dangling | Return unknown or reject according to the fail-closed contract; never synthesize independence | Incomplete and malformed provenance tests |
 | Evidence contains supporting and counter-evidence | Preserve both sides and unresolved status; do not majority-vote or auto-adjudicate | Two-sided evidence preservation test |
