@@ -58,26 +58,26 @@
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 463,
+      "passed": 465,
       "skipped": 0
     },
     "windows": {
-      "passed": 462,
+      "passed": 464,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 318,
-      "run_id": 50638022604,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50638022604",
-      "evidence_commit": "ff2ec1b8c22757fe733f8add4ba2c6b709691052",
+      "run_number": 338,
+      "run_id": 50644250274,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50644250274",
+      "evidence_commit": "dc3c64c8018d18b01b16a4b543a31b77de3f3083",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 463
+      "test_total": 465
     },
-    "note": "Current suite inventory is 465 (412 kernel/bridge, 31 SaveStore, 22 scenarios). The latest recorded exact-SHA CI baseline is 463 tests on ff2ec1b8c22757fe733f8add4ba2c6b709691052: Ubuntu 463 passed and Windows 462 passed plus one intentional filesystem-case skip. The two multi-recipient propagation regressions added after that baseline await exact-SHA CI verification."
+    "note": "The current 465-test suite (412 kernel/bridge, 31 SaveStore, 22 scenarios) is verified by CI #338 on exact SHA dc3c64c8018d18b01b16a4b543a31b77de3f3083: Ubuntu 465 passed; Windows 464 passed plus one intentional filesystem-case skip. CodeQL #147 completed Python and GitHub Actions analysis on the same SHA."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -183,13 +183,13 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 318,
-        "run_id": 50638022604,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50638022604",
-        "evidence_commit": "ff2ec1b8c22757fe733f8add4ba2c6b709691052",
+        "run_number": 338,
+        "run_id": 50644250274,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50644250274",
+        "evidence_commit": "dc3c64c8018d18b01b16a4b543a31b77de3f3083",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 463
+        "test_total": 465
       }
     },
     "security_analysis": {
@@ -215,20 +215,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 127,
-        "run_id": 50638022627,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50638022627",
-        "evidence_commit": "ff2ec1b8c22757fe733f8add4ba2c6b709691052",
+        "run_number": 147,
+        "run_id": 50644250275,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50644250275",
+        "evidence_commit": "dc3c64c8018d18b01b16a4b543a31b77de3f3083",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 127,
-        "run_id": 50638022627,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50638022627",
-        "evidence_commit": "ff2ec1b8c22757fe733f8add4ba2c6b709691052",
+        "run_number": 147,
+        "run_id": 50644250275,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50644250275",
+        "evidence_commit": "dc3c64c8018d18b01b16a4b543a31b77de3f3083",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
@@ -245,16 +245,16 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-20T13:22:00Z",
-    "main_head": "e467b45b70d5f8f260fc7782863e31470b83f682",
+    "checked_at_utc": "2026-12-20T15:32:00Z",
+    "main_head": "dc3c64c8018d18b01b16a4b543a31b77de3f3083",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50630596370,
+    "ci_run_id": 50644250274,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50630596420,
+    "codeql_latest_known_run_id": 50644250275,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50630596420
+    "codeql_last_completed_successful_run_id": 50644250275
   }
 }
