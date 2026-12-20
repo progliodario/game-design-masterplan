@@ -31,7 +31,7 @@ Tasks:
 - measure thermal performance on Android.
 
 Exit criteria:
-- benchmark report with device specifications, frame-time percentiles, memory, thermal results and known limitations;
+- benchmark report following docs/73, with exact engine/toolchain versions, device specifications, frame-time percentiles, memory, streaming, simulation, persistence, thermal results, build artifacts and known limitations;
 - engine decision APPROVED or alternative benchmark selected.
 
 ## Phase 2 — Core prototype
