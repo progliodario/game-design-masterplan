@@ -30,3 +30,8 @@ The graph does not yet model traffic, timetable departures, transfers, fare calc
 - travel updates location and world time;
 - route graph and person location survive snapshot restore;
 - deterministic input produces deterministic path selection.
+
+
+## Motor vehicle travel
+
+The route kernel now supports owned/shared fuel-powered vehicles. A vehicle uses car-mode route edges, consumes fuel based on route distance and its configured consumption rate, and moves with the driver. Driver access can be granted to named people or to all members of a household-owned vehicle. Refueling purchases use the shared financial ledger and credit a fuel provider. Weather changes drive time through the route planner; fuel consumption is based on distance.

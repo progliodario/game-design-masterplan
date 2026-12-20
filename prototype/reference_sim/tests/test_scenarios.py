@@ -69,6 +69,13 @@ class DistrictScenarioTests(unittest.TestCase):
         self.assertEqual(world.utility_accounts["meter-marta-electricity"].arrears_cents,0)
         self.assertEqual(world.households["household-marta"].shared_money_cents,49760)
 
+    def test_demo_ada_can_drive_to_market_and_use_fuel(self):
+        world=build_demo_world()
+        result=world.drive_vehicle("resident-ada","vehicle-ada","node-market")
+        self.assertEqual(world.people["resident-ada"].location_id,"node-market")
+        self.assertEqual(world.vehicles["vehicle-ada"].location_id,"node-market")
+        self.assertEqual(result["fuel_used_ml"],32)
+
     def test_demo_residents_can_build_familiarity_through_conversation(self):
         world=build_demo_world()
         result=world.social_interaction("resident-ada","resident-luca","small_talk")

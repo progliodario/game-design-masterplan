@@ -1371,3 +1371,99 @@ class KernelTests(unittest.TestCase):
         self.world.people["npc-1"].location_id=None
         with self.assertRaises(ValueError): self.world.attempt_access("npc-1","private-door")
 
+
+    def _vehicle_fixture(self,fuel=10000,owner="npc-1",drivers=None):
+        self.world.add_route_node(RouteNode("vehicle-home","Home"))
+        self.world.add_route_node(RouteNode("vehicle-destination","Destination"))
+        self.world.add_route_edge(RouteEdge("vehicle-road","vehicle-home","vehicle-destination",10000,10,["car"]))
+        self.world.people["npc-1"].location_id="vehicle-home"
+        vehicle=Vehicle("car-1","Compact Car","car",owner,"vehicle-home",50000,fuel,100,permitted_driver_ids=drivers or [])
+        self.world.add_vehicle(vehicle)
+        return vehicle
+    def test_vehicle_travel_moves_driver_and_consumes_fuel(self):
+        vehicle=self._vehicle_fixture(fuel=10000)
+        route=self.world.drive_vehicle("npc-1","car-1","vehicle-destination")
+        self.assertEqual(route["fuel_used_ml"],1000)
+        self.assertEqual(vehicle.fuel_ml,9000)
+        self.assertEqual(vehicle.location_id,"vehicle-destination")
+        self.assertEqual(self.world.people["npc-1"].location_id,"vehicle-destination")
+    def test_vehicle_rejects_insufficient_fuel(self):
+        self._vehicle_fixture(fuel=500)
+        with self.assertRaises(ValueError): self.world.drive_vehicle("npc-1","car-1","vehicle-destination")
+    def test_only_owner_or_permitted_driver_can_drive(self):
+        self._vehicle_fixture(owner="npc-2")
+        self.world.people["npc-1"].location_id="vehicle-home"
+        with self.assertRaises(ValueError): self.world.drive_vehicle("npc-1","car-1","vehicle-destination")
+    def test_permitted_driver_can_use_vehicle(self):
+        vehicle=self._vehicle_fixture(owner="npc-2",drivers=["npc-1"])
+        result=self.world.drive_vehicle("npc-1","car-1","vehicle-destination")
+        self.assertEqual(result["fuel_used_ml"],1000)
+    def test_household_owned_vehicle_is_available_to_members(self):
+        self.world.add_building(Building("home","Home","residential",capacity=2))
+        self.world.create_household("house","Household","home",["npc-1","npc-2"],"npc-1")
+        self.world.add_route_node(RouteNode("vehicle-home","Home"))
+        self.world.add_route_node(RouteNode("vehicle-destination","Destination"))
+        self.world.add_route_edge(RouteEdge("vehicle-road","vehicle-home","vehicle-destination",10000,10,["car"]))
+        self.world.people["npc-2"].location_id="vehicle-home"
+        vehicle=Vehicle("car-1","Shared Car","car","household:house","vehicle-home",50000,10000,100)
+        self.world.add_vehicle(vehicle)
+        self.world.drive_vehicle("npc-2","car-1","vehicle-destination")
+        self.assertEqual(vehicle.location_id,"vehicle-destination")
+    def test_vehicle_refueling_charges_driver_and_credits_provider(self):
+        vehicle=self._vehicle_fixture(fuel=10000)
+        self.world.add_business(Business("fuel-station","Fuel Station","fuel",cash_cents=1000))
+        before=self.world.people["npc-1"].money_cents
+        self.world.refuel_vehicle("npc-1","car-1",5000,"business:fuel-station",200)
+        self.assertEqual(vehicle.fuel_ml,15000)
+        self.assertEqual(self.world.people["npc-1"].money_cents,before-1000)
+        self.assertEqual(self.world.businesses["fuel-station"].cash_cents,2000)
+    def test_vehicle_cannot_be_refueled_above_tank_capacity(self):
+        self._vehicle_fixture(fuel=49000)
+        with self.assertRaises(ValueError): self.world.refuel_vehicle("npc-1","car-1",2000,"treasury",100)
+    def test_vehicle_requires_a_car_route(self):
+        self.world.add_route_node(RouteNode("vehicle-home","Home"))
+        self.world.add_route_node(RouteNode("vehicle-destination","Destination"))
+        self.world.people["npc-1"].location_id="vehicle-home"
+        self.world.add_vehicle(Vehicle("car-1","Car","car","npc-1","vehicle-home",50000,10000,100))
+        with self.assertRaises(ValueError): self.world.drive_vehicle("npc-1","car-1","vehicle-destination")
+    def test_vehicle_state_survives_snapshot_round_trip(self):
+        vehicle=self._vehicle_fixture(fuel=12000,drivers=["npc-2"])
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.vehicles["car-1"],vehicle)
+        self.assertEqual(restored.snapshot(),self.world.snapshot())
+    def test_vehicle_schema_v21_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=21
+        data.pop("vehicles",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.vehicles,{})
+    def test_vehicle_rejects_invalid_fuel_and_condition(self):
+        with self.assertRaises(ValueError): Vehicle("bad","Bad","car","npc-1","somewhere",1000,2000,100)
+        with self.assertRaises(ValueError): Vehicle("bad","Bad","car","npc-1","somewhere",1000,500,100,condition=101)
+    def test_driver_must_be_at_vehicle_location(self):
+        self._vehicle_fixture()
+        self.world.people["npc-1"].location_id="vehicle-destination"
+        with self.assertRaises(ValueError): self.world.drive_vehicle("npc-1","car-1","vehicle-home")
+    def test_vehicle_with_zero_condition_cannot_drive(self):
+        vehicle=self._vehicle_fixture()
+        vehicle.condition=0
+        with self.assertRaises(ValueError): self.world.drive_vehicle("npc-1","car-1","vehicle-destination")
+    def test_weather_changes_vehicle_travel_time_but_not_distance_fuel(self):
+        self.world.add_route_node(RouteNode("vehicle-home","Home",region_id="storm"))
+        self.world.add_route_node(RouteNode("vehicle-destination","Destination",region_id="storm"))
+        self.world.add_route_edge(RouteEdge("vehicle-road","vehicle-home","vehicle-destination",10000,10,["car"]))
+        self.world.people["npc-1"].location_id="vehicle-home"
+        vehicle=Vehicle("car-1","Car","car","npc-1","vehicle-home",50000,10000,100)
+        self.world.add_vehicle(vehicle)
+        self.world.set_weather(WeatherState("storm","fog",10,0,20,200))
+        result=self.world.drive_vehicle("npc-1","car-1","vehicle-destination")
+        self.assertGreater(result["minutes"],10)
+        self.assertEqual(result["fuel_used_ml"],1000)
+
+    def test_driver_does_not_start_personal_activity_while_in_vehicle(self):
+        self._vehicle_fixture()
+        person=self.world.people["npc-1"]
+        self.world.add_product(Product("meal","Meal","food","portion",300,{"hunger":25}))
+        person.needs["hunger"]=90; person.inventory["meal"]=1
+        person.active_vehicle_id="car-1"
+        self.assertIsNone(self.world.plan_autonomous_activity("npc-1"))
+        with self.assertRaises(ValueError): self.world.start_activity("npc-1","eat",5,product_id="meal")

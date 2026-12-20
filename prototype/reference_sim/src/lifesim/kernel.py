@@ -40,6 +40,7 @@ class Person:
     current_activity:dict[str,Any]|None=None
     birth_date:str="2000-01-01"
     life_stage:str="adult"
+    active_vehicle_id:str|None=None
     def __post_init__(self):
         if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
         date.fromisoformat(self.birth_date)
@@ -346,6 +347,36 @@ class LegalIncident:
         if self.status not in ("open","paid","dismissed"): raise ValueError("invalid legal incident status")
 
 @dataclass
+class Vehicle:
+    vehicle_id:str
+    name:str
+    vehicle_type:str
+    owner_account:str
+    location_id:str
+    fuel_capacity_ml:int
+    fuel_ml:int
+    fuel_consumption_ml_per_km:int
+    condition:int=100
+    passenger_capacity:int=4
+    permitted_driver_ids:list[str]=field(default_factory=list)
+    fuel_type:str="petrol"
+    def __post_init__(self):
+        if not self.vehicle_id.strip() or not self.name.strip() or not self.owner_account.strip() or not self.location_id.strip():
+            raise ValueError("vehicle identifiers are required")
+        if self.vehicle_type not in ("car","motorcycle","van","truck"): raise ValueError("unsupported motor vehicle type")
+        if self.fuel_type not in ("petrol","diesel"): raise ValueError("unsupported fuel type")
+        if not isinstance(self.fuel_capacity_ml,int) or isinstance(self.fuel_capacity_ml,bool) or self.fuel_capacity_ml<=0:
+            raise ValueError("vehicle fuel capacity must be positive")
+        if not isinstance(self.fuel_ml,int) or isinstance(self.fuel_ml,bool) or not 0<=self.fuel_ml<=self.fuel_capacity_ml:
+            raise ValueError("vehicle fuel must be within tank capacity")
+        if not isinstance(self.fuel_consumption_ml_per_km,int) or isinstance(self.fuel_consumption_ml_per_km,bool) or self.fuel_consumption_ml_per_km<=0:
+            raise ValueError("vehicle fuel consumption must be positive")
+        if not isinstance(self.condition,int) or isinstance(self.condition,bool) or not 0<=self.condition<=100:
+            raise ValueError("vehicle condition must be from 0 to 100")
+        if not isinstance(self.passenger_capacity,int) or isinstance(self.passenger_capacity,bool) or self.passenger_capacity<1:
+            raise ValueError("vehicle passenger capacity must be positive")
+
+@dataclass
 class RouteNode:
     node_id:str
     name:str
@@ -448,11 +479,11 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=21
+    SCHEMA_VERSION=22
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.households:dict[str,Household]={}; self.family_links:dict[str,FamilyLink]={}; self.consent_requests:dict[str,ConsentRequest]={}; self.legal_incidents:dict[str,LegalIncident]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.households:dict[str,Household]={}; self.family_links:dict[str,FamilyLink]={}; self.consent_requests:dict[str,ConsentRequest]={}; self.legal_incidents:dict[str,LegalIncident]={}; self.vehicles:dict[str,Vehicle]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
         self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0; self._family_link_counter=0; self._consent_counter=0; self._legal_incident_counter=0
@@ -492,6 +523,57 @@ class World:
         if target.location_id and target.location_id not in self.route_nodes: raise ValueError("unknown interactable location")
         self.interactables[target.target_id]=target
         self.emit("world.interactable_added","world_initialization",(),{"target_id":target.target_id})
+    def add_vehicle(self,vehicle):
+        if not isinstance(vehicle,Vehicle) or vehicle.vehicle_id in self.vehicles: raise ValueError("invalid or duplicate vehicle")
+        if vehicle.location_id not in self.route_nodes: raise ValueError("vehicle requires a valid route location")
+        self._account_balance(vehicle.owner_account)
+        if any(pid not in self.people for pid in vehicle.permitted_driver_ids): raise ValueError("unknown permitted vehicle driver")
+        self.vehicles[vehicle.vehicle_id]=vehicle
+        self.emit("transport.vehicle_added","vehicle_registration",tuple(vehicle.permitted_driver_ids),{"vehicle_id":vehicle.vehicle_id,"owner_account":vehicle.owner_account,"location_id":vehicle.location_id})
+        return vehicle
+    def _can_drive_vehicle(self,person_id,vehicle):
+        if person_id in vehicle.permitted_driver_ids or vehicle.owner_account==person_id: return True
+        if vehicle.owner_account.startswith("household:"):
+            household_id=vehicle.owner_account.split(":",1)[1]
+            household=self.households.get(household_id)
+            return bool(household and person_id in household.member_ids)
+        return False
+    def drive_vehicle(self,person_id,vehicle_id,destination_id):
+        person=self._person(person_id)
+        if vehicle_id not in self.vehicles: raise ValueError("unknown vehicle")
+        vehicle=self.vehicles[vehicle_id]
+        if not self._can_drive_vehicle(person_id,vehicle): raise ValueError("person is not authorized to drive this vehicle")
+        if vehicle.condition<=0: raise ValueError("vehicle is not operational")
+        if person.location_id is None or person.location_id!=vehicle.location_id: raise ValueError("person must be at the vehicle location")
+        route=self.find_route(vehicle.location_id,destination_id,"car")
+        fuel_needed=math.ceil(route["distance_m"]/1000*vehicle.fuel_consumption_ml_per_km)
+        if vehicle.fuel_ml<fuel_needed: raise ValueError("insufficient vehicle fuel")
+        origin=vehicle.location_id
+        vehicle.fuel_ml-=fuel_needed
+        person.active_vehicle_id=vehicle_id
+        try:
+            self.advance(route["minutes"])
+        finally:
+            person.active_vehicle_id=None
+        person.location_id=destination_id; vehicle.location_id=destination_id
+        self.emit("transport.vehicle_journey_completed","vehicle_route_travel",(person_id,),
+                  {"vehicle_id":vehicle_id,"from":origin,"to":destination_id,"distance_m":route["distance_m"],
+                   "minutes":route["minutes"],"fuel_used_ml":fuel_needed,"fuel_remaining_ml":vehicle.fuel_ml})
+        return {**route,"fuel_used_ml":fuel_needed,"fuel_remaining_ml":vehicle.fuel_ml}
+    def refuel_vehicle(self,person_id,vehicle_id,fuel_ml,provider_account,price_cents_per_litre):
+        self._person(person_id)
+        if vehicle_id not in self.vehicles: raise ValueError("unknown vehicle")
+        vehicle=self.vehicles[vehicle_id]
+        if not self._can_drive_vehicle(person_id,vehicle): raise ValueError("person is not authorized to refuel this vehicle")
+        if not isinstance(fuel_ml,int) or isinstance(fuel_ml,bool) or fuel_ml<=0 or vehicle.fuel_ml+fuel_ml>vehicle.fuel_capacity_ml:
+            raise ValueError("refuel amount exceeds tank capacity or is invalid")
+        if not isinstance(price_cents_per_litre,int) or isinstance(price_cents_per_litre,bool) or price_cents_per_litre<=0:
+            raise ValueError("fuel price must be positive cents per litre")
+        cost=math.ceil(fuel_ml*price_cents_per_litre/1000)
+        tx=self.transfer(person_id,provider_account,cost,f"vehicle-refuel:{vehicle_id}")
+        vehicle.fuel_ml+=fuel_ml
+        self.emit("transport.vehicle_refueled","fuel_purchase",(person_id,),{"vehicle_id":vehicle_id,"fuel_ml":fuel_ml,"cost_cents":cost,"transaction_id":tx.transaction_id})
+        return tx
     def attempt_access(self,person_id,target_id,action="open"):
         person=self._person(person_id)
         if target_id not in self.interactables: raise ValueError("unknown interactable")
@@ -1648,7 +1730,7 @@ class World:
         return bool(node and node.building_id==person.home_id)
     def start_activity(self,person_id,activity_id,duration_minutes,need_relief=None,product_id=None,target_person_id=None):
         person=self._person(person_id)
-        if person.current_activity is not None or person.active_journey is not None:
+        if person.current_activity is not None or person.active_journey is not None or person.active_vehicle_id is not None:
             raise ValueError("person is already occupied or travelling")
         if any(task.person_id==person_id and task.status=="in_progress" for task in self.work_tasks.values()):
             raise ValueError("person cannot start a personal activity during active work")
@@ -1686,7 +1768,7 @@ class World:
                       {"activity_id":activity_id,"product_id":product_id})
     def plan_autonomous_activity(self,person_id):
         person=self._person(person_id)
-        if person.current_activity is not None or person.active_journey is not None: return None
+        if person.current_activity is not None or person.active_journey is not None or person.active_vehicle_id is not None: return None
         if any(task.person_id==person_id and task.status=="in_progress" for task in self.work_tasks.values()): return None
         if person.needs["hunger"]>=70:
             options=[(product.need_relief.get("hunger",0),pid) for pid,product in self.products.items() if person.inventory.get(pid,0)>0 and product.need_relief.get("hunger",0)>0]
@@ -1747,6 +1829,7 @@ class World:
           "family_links":{k:asdict(v) for k,v in sorted(self.family_links.items())},
           "consent_requests":{k:asdict(v) for k,v in sorted(self.consent_requests.items())},
           "legal_incidents":{k:asdict(v) for k,v in sorted(self.legal_incidents.items())},
+          "vehicles":{k:asdict(v) for k,v in sorted(self.vehicles.items())},
           "utility_accounts":{k:asdict(v) for k,v in sorted(self.utility_accounts.items())},
           "appliances":{k:asdict(v) for k,v in sorted(self.appliances.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
@@ -1797,6 +1880,8 @@ class World:
             d["schema_version"]=20; d.setdefault("consent_requests",{}); d.setdefault("counters",{}).setdefault("consent",0)
         if d.get("schema_version")==20:
             d["schema_version"]=21; d.setdefault("legal_incidents",{}); d.setdefault("counters",{}).setdefault("legal_incident",0)
+        if d.get("schema_version")==21:
+            d["schema_version"]=22; d.setdefault("vehicles",{})
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -1807,6 +1892,7 @@ class World:
         w.family_links={k:FamilyLink(**v) for k,v in d.get("family_links",{}).items()}
         w.consent_requests={k:ConsentRequest(**v) for k,v in d.get("consent_requests",{}).items()}
         w.legal_incidents={k:LegalIncident(**v) for k,v in d.get("legal_incidents",{}).items()}
+        w.vehicles={k:Vehicle(**v) for k,v in d.get("vehicles",{}).items()}
         w.utility_accounts={k:UtilityAccount(**v) for k,v in d.get("utility_accounts",{}).items()}
         w.appliances={k:Appliance(**v) for k,v in d.get("appliances",{}).items()}
         w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
@@ -1821,6 +1907,12 @@ class World:
         for appliance_id,appliance in self.appliances.items():
             if appliance_id!=appliance.appliance_id or appliance.building_id not in self.buildings or appliance.owner_id not in self.people: raise ValueError("invalid appliance reference")
             for utility_type in appliance.utility_usage_milliunits_per_hour: self._utility_account_for(appliance.building_id,utility_type)
+        for person in self.people.values():
+            if person.active_vehicle_id and person.active_vehicle_id not in self.vehicles: raise ValueError("person references unknown active vehicle")
+        for vehicle_id,vehicle in self.vehicles.items():
+            if vehicle_id!=vehicle.vehicle_id or vehicle.location_id not in self.route_nodes: raise ValueError("invalid vehicle location reference")
+            self._account_balance(vehicle.owner_account)
+            if any(pid not in self.people for pid in vehicle.permitted_driver_ids): raise ValueError("invalid permitted vehicle driver")
         for incident_id,incident in self.legal_incidents.items():
             if incident_id!=incident.incident_id or incident.person_id not in self.people or incident.target_id not in self.interactables: raise ValueError("invalid legal incident reference")
             if any(witness not in self.people for witness in incident.witness_ids): raise ValueError("invalid legal incident witness")

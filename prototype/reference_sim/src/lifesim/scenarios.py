@@ -1,6 +1,6 @@
 """Deterministic sample district scenario used by integration tests and demos."""
 from datetime import datetime, timezone
-from .kernel import World, Person, Building, Job, RouteNode, RouteEdge, WeatherState, Product, Business, Service, StorageContainer, UtilityAccount, Appliance
+from .kernel import World, Person, Building, Job, RouteNode, RouteEdge, WeatherState, Product, Business, Service, StorageContainer, UtilityAccount, Appliance, Vehicle
 
 def build_demo_world() -> World:
     world = World(datetime(2026, 5, 4, 7, 0, tzinfo=timezone.utc))
@@ -35,12 +35,13 @@ def build_demo_world() -> World:
     world.add_route_node(RouteNode("node-residence-b", "Residence B", "residential", building_id="building-residence-b"))
     world.add_route_node(RouteNode("node-market", "Market", "commercial"))
     world.add_route_node(RouteNode("node-workshop", "Workshop", "workplace"))
-    world.add_route_edge(RouteEdge("route-a-market", "node-residence-a", "node-market", 420, 6, ["walk", "bike"]))
+    world.add_route_edge(RouteEdge("route-a-market", "node-residence-a", "node-market", 420, 6, ["walk", "bike", "car"]))
     world.add_route_edge(RouteEdge("route-market-workshop", "node-market", "node-workshop", 680, 9, ["walk", "bike"]))
-    world.add_route_edge(RouteEdge("route-b-market", "node-residence-b", "node-market", 350, 5, ["walk"]))
+    world.add_route_edge(RouteEdge("route-b-market", "node-residence-b", "node-market", 350, 5, ["walk", "car"]))
     world.people["resident-ada"].location_id = "node-residence-a"
     world.people["resident-luca"].location_id = "node-residence-a"
     world.people["resident-marta"].location_id = "node-residence-b"
+    world.add_vehicle(Vehicle("vehicle-ada","Compact Car","car","resident-ada","node-residence-a",50000,30000,75))
     world.add_product(Product("product-groceries","Groceries","food","item",250,{"hunger":20,"thirst":5},500))
     world.add_product(Product("product-repair-kit","Repair kit","tools","kit",1200,{},1000))
     world.add_business(Business("business-market","Market","retail",cash_cents=500000,
