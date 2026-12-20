@@ -1705,6 +1705,7 @@ class World:
         self.emit("business.status_changed","business_status_decision",(),{"business_id":business_id,"from":old,"to":status,"reason":reason})
         return business
     def _utility_account_for(self,building_id,utility_type):
+        for account in self.utility_accounts.values(): account.__post_init__()
         matches=[x for x in self.utility_accounts.values() if x.building_id==building_id and x.utility_type==utility_type]
         if len(matches)!=1: raise ValueError("building needs exactly one matching utility meter")
         return matches[0]
@@ -1764,6 +1765,7 @@ class World:
     def add_household_member(self,actor_id,household_id,person_id):
         if household_id not in self.households: raise ValueError("unknown household")
         household=self.households[household_id]
+        household.__post_init__()
         if household.organizer_id!=actor_id: raise ValueError("only the household organizer can add members")
         person=self._person(person_id)
         if person.household_id: raise ValueError("person already belongs to a household")
@@ -1776,6 +1778,7 @@ class World:
     def remove_household_member(self,actor_id,household_id,person_id):
         if household_id not in self.households: raise ValueError("unknown household")
         household=self.households[household_id]
+        household.__post_init__()
         if household.organizer_id!=actor_id: raise ValueError("only the household organizer can remove members")
         if person_id==household.organizer_id: raise ValueError("transfer organizer role before removing the organizer")
         if person_id not in household.member_ids: raise ValueError("person is not a household member")
@@ -1784,19 +1787,23 @@ class World:
     def set_household_organizer(self,actor_id,household_id,new_organizer_id):
         if household_id not in self.households: raise ValueError("unknown household")
         household=self.households[household_id]
+        household.__post_init__()
         if household.organizer_id!=actor_id or new_organizer_id not in household.member_ids:
             raise ValueError("only the current organizer can transfer the role to a member")
         old=household.organizer_id; household.organizer_id=new_organizer_id
         self.emit("household.organizer_changed","household_governance",(old,new_organizer_id),{"household_id":household_id})
     def contribute_to_household(self,person_id,household_id,amount_cents):
+        if household_id in self.households: self.households[household_id].__post_init__()
         if household_id not in self.households or person_id not in self.households[household_id].member_ids:
             raise ValueError("only household members can contribute")
         return self.transfer(person_id,f"household:{household_id}",amount_cents,f"household-contribution:{household_id}")
     def withdraw_from_household(self,actor_id,household_id,amount_cents):
+        if household_id in self.households: self.households[household_id].__post_init__()
         if household_id not in self.households or self.households[household_id].organizer_id!=actor_id:
             raise ValueError("only the household organizer can withdraw shared funds")
         return self.transfer(f"household:{household_id}",actor_id,amount_cents,f"household-withdrawal:{household_id}")
     def pay_household_expense(self,member_id,household_id,payee_account,amount_cents,reason="shared_household_expense"):
+        if household_id in self.households: self.households[household_id].__post_init__()
         if household_id not in self.households or member_id not in self.households[household_id].member_ids:
             raise ValueError("only household members can authorize shared expenses")
         return self.transfer(f"household:{household_id}",payee_account,amount_cents,reason)
@@ -1845,7 +1852,8 @@ class World:
         return settled
     def pay_utility_arrears(self,account_id,amount_cents,payer_account=None):
         if account_id not in self.utility_accounts: raise ValueError("unknown utility account")
-        account=self.utility_accounts[account_id]; payer=payer_account or account.responsible_account
+        account=self.utility_accounts[account_id]; account.__post_init__()
+        payer=payer_account or account.responsible_account
         if not isinstance(amount_cents,int) or isinstance(amount_cents,bool) or amount_cents<=0 or amount_cents>account.arrears_cents:
             raise ValueError("invalid utility arrears payment")
         tx=self.transfer(payer,account.provider_account,amount_cents,f"utility-arrears:{account_id}")
@@ -2112,6 +2120,7 @@ class World:
         return True
     def get_family_links(self,person_id,active_only=True):
         self._person(person_id)
+        for link in self.family_links.values(): link.__post_init__()
         return [link for link in self.family_links.values() if person_id in (link.source_person_id,link.target_person_id) and (link.active or not active_only)]
     def request_consent(self,requester_id,recipient_id,interaction_type="affection",channel="in_person"):
         requester=self._person(requester_id); recipient=self._person(recipient_id)
