@@ -26,8 +26,8 @@
     "paid_dependencies_require_owner_approval": true,
     "engine_simulation_bridge": {
       "contract_version": 1,
-      "api_revision": 10,
-      "status": "Reference façade v1.11 exposes nine validated commands, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; share_memory records bounded sender-authored retelling history separately from original source evidence; production engine adapter remains incomplete",
+      "api_revision": 11,
+      "status": "Reference façade v1.12 exposes ten validated commands, including bounded multi-recipient memory fan-out, detached person/nearby/activity-plan/memory read models and a kernel-owned SimulationPersistence service over SaveStore; source lineage remains explicit; production engine adapter remains incomplete",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -43,16 +43,17 @@
         "explicit evidence-linked NPC inference hypotheses via infer_memory; two-to-eight owned source events, hypothesis status and relay-safe provenance",
         "explicit NPC counter-evidence and unresolved contestation via contest_memory; one-to-eight owned counter-events, detached two-sided evidence and relay-safe contested status",
         "bounded social retelling lineage via share_memory; stable root event ID, ordered source-event chain, eight-hop limit and malformed-lineage rejection",
-        "optional sender-authored NPC retelling variants with reporter/source-event provenance, inherited relay history, eight-entry cap and 16 KiB JSON content bound"
+        "optional sender-authored NPC retelling variants with reporter/source-event provenance, inherited relay history, eight-entry cap and 16 KiB JSON content bound",
+        "bounded in-person NPC memory fan-out to two-to-eight prevalidated recipients, with separate delivery events, shared root lineage and idempotent retries"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": false
     }
   },
   "verified_reference_tests": {
-    "total": 463,
+    "total": 465,
     "modules": {
-      "kernel": 410,
+      "kernel": 412,
       "save-store": 31,
       "scenario": 22
     },
@@ -68,15 +69,15 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 304,
-      "run_id": 50633382473,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50633382473",
-      "evidence_commit": "ef512eebc673e243f980c014b4d90157cb787d99",
+      "run_number": 318,
+      "run_id": 50638022604,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50638022604",
+      "evidence_commit": "ff2ec1b8c22757fe733f8add4ba2c6b709691052",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 459
+      "test_total": 463
     },
-    "note": "Current suite inventory is 463 (410 kernel, 31 SaveStore, 22 scenarios). The latest recorded exact-SHA CI baseline remains 459 tests on ef512eebc673e243f980c014b4d90157cb787d99; Ubuntu 459 passed, Windows 458 passed plus one intentional filesystem-case skip. The newly added four retelling-variant regressions await CI verification."
+    "note": "Current suite inventory is 465 (412 kernel/bridge, 31 SaveStore, 22 scenarios). The latest recorded exact-SHA CI baseline is 463 tests on ff2ec1b8c22757fe733f8add4ba2c6b709691052: Ubuntu 463 passed and Windows 462 passed plus one intentional filesystem-case skip. The two multi-recipient propagation regressions added after that baseline await exact-SHA CI verification."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -106,7 +107,8 @@
     "Evidence-linked NPC inference hypothesis records with source-event ownership, detached provenance and relay-safe hypothesis status; automatic reasoning and confidence calibration remain unimplemented",
     "Explicit NPC counter-evidence and unresolved contestation records with detached two-sided provenance; neither side is automatically adjudicated",
     "Bounded NPC social-retelling lineage with stable root event identity, ordered transmission history and an eight-hop cap",
-    "Sender-authored NPC retelling variants with detached original source evidence, ordered reporter/source-event history, bounded relay inheritance and atomic validation"
+    "Sender-authored NPC retelling variants with detached original source evidence, ordered reporter/source-event history, bounded relay inheritance and atomic validation",
+    "Bounded multi-recipient NPC memory fan-out with full recipient preflight, separate idempotent delivery events, shared root lineage and convergent branch provenance"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -118,7 +120,6 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "Extend source-lineage-aware rumour variants to bounded social propagation across multiple recipients; repeated retellings must not count as independent evidence.",
     "Define evidence reconciliation rules for when independent corroboration, counter-evidence and source reliability can change a contested state; retain an unresolved outcome when evidence is insufficient.",
     "Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.",
     "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
@@ -182,13 +183,13 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 304,
-        "run_id": 50633382473,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50633382473",
-        "evidence_commit": "ef512eebc673e243f980c014b4d90157cb787d99",
+        "run_number": 318,
+        "run_id": 50638022604,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50638022604",
+        "evidence_commit": "ff2ec1b8c22757fe733f8add4ba2c6b709691052",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 459
+        "test_total": 463
       }
     },
     "security_analysis": {
@@ -214,20 +215,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 113,
-        "run_id": 50633382606,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50633382606",
-        "evidence_commit": "ef512eebc673e243f980c014b4d90157cb787d99",
+        "run_number": 127,
+        "run_id": 50638022627,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50638022627",
+        "evidence_commit": "ff2ec1b8c22757fe733f8add4ba2c6b709691052",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 113,
-        "run_id": 50633382606,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50633382606",
-        "evidence_commit": "ef512eebc673e243f980c014b4d90157cb787d99",
+        "run_number": 127,
+        "run_id": 50638022627,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50638022627",
+        "evidence_commit": "ff2ec1b8c22757fe733f8add4ba2c6b709691052",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
