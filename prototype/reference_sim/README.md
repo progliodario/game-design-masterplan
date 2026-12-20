@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**319 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50559926808).
+**323 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders and insolvency recovery. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50560157805).
 
 ## Run tests
 ```bash
@@ -36,7 +36,7 @@ PYTHONPATH=src python run_demo.py
 
 ## Current limitations
 - SaveStore uses atomic file replacement, checksum validation, one previous-generation backup and rotating local autosaves. It is not yet integrated with an engine UI, cloud sync, encryption or multi-process locking. Schema migrations are implemented sequentially through v26.
-- NPC commute planning supports authored foot/bike/car routes and explicit departure-time transit schedules; arrival-deadline planning for transit and autonomous mode selection are not yet implemented. hourly car-traffic profiles affect route choice at departure time, but there is no live vehicle counting, emergent congestion, traffic-light logic, crowding, live disruptions or mid-journey rerouting. Cross-midnight arrival windows are not yet modeled. Weather forecasts can schedule deterministic regional state changes; physical climate/front generation and seasonal forecast models remain future work.
+- NPC commute planning supports authored foot/bike/car routes, departure-time transit schedules and arrival-deadline transit planning with a latest-feasible-departure search; autonomous transport-mode selection is not yet implemented. Hourly car-traffic profiles affect route choice at departure time, but there is no live vehicle counting, emergent congestion, traffic-light logic, crowding, live disruptions or mid-journey rerouting. Cross-midnight arrival windows are not yet modeled. Weather forecasts can schedule deterministic regional state changes; physical climate/front generation and seasonal forecast models remain future work.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Jobs not linked to a business still use synthetic employer accounts with a large test balance. Business-linked payroll uses actual business cash.
 - Automatic eviction/legal procedures, property purchase/mortgages, lease negotiation, shared co-tenancy, appliance-driven utility consumption, physical utility networks, deposits held in escrow, taxes and landlord maintenance obligations are not implemented yet.

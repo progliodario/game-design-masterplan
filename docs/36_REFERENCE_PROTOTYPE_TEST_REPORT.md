@@ -7,10 +7,10 @@
 
 The GitHub Actions reference simulation test suite completed successfully:
 
-- **319 tests passed**
+- **323 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50559926808
+- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50560157805
 
 Coverage includes:
 - duplicate identity rejection;
@@ -54,6 +54,7 @@ Coverage includes:
 - multi-line time-dependent transit routing, same-vehicle continuation, transfer buffers, per-boarding fares, atomic insufficient-fare rejection and transfer-leg reconstruction;
 - first/last-mile walking access and egress, access-route exclusion through the destination, total multimodal journey time and inaccessible-stop rejection;
 - NPC departure-time public-transit commutes, fare collection, active journey progression, arrival completion, save/load during travel, insufficient-fare failure and unavailable-route handling;
+- NPC arrival-deadline transit planning, latest feasible departure selection, first-mile walking in deadline calculations, no-service-before-deadline failure and planner clock restoration;
 - vehicle odometer accumulation, fractional wear across journeys, paid repairs, repair authorization, repair limits and schema v23-to-v24 migration;
 - snapshot round-trip and schema/reference rejection;
 - contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;

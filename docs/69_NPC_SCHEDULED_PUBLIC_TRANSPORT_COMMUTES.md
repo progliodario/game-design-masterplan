@@ -20,7 +20,7 @@ An NPC already occupied by another activity/journey, without sufficient fare, or
 Active transit journey data is stored in the person's active journey field and survives JSON snapshot round-trips. Transit line definitions are persisted in schema v26.
 
 ## Limits
-Transit commutes currently use departure-time schedules. The system does not yet solve backward from a required arrival deadline, automatically select among walking/biking/driving/transit modes, or adapt an NPC's schedule after missed connections or service disruptions. The NPC remains at its origin until the simulated journey completes; intermediate platform/vehicle position is not yet rendered.
+Transit commutes support both explicit departure-time schedules and arrival deadlines. For an arrival deadline, the planner searches for the latest feasible departure minute using the scheduled transit itinerary, including first/last-mile walking and waiting. It does not automatically select among walking/biking/driving/transit modes or adapt an NPC's schedule after missed connections or service disruptions. The NPC remains at its origin until the simulated journey completes; intermediate platform/vehicle position is not yet rendered.
 
 ## Acceptance criteria
 - A scheduled NPC can begin a transit commute at the specified departure minute.
