@@ -93,7 +93,7 @@ Direct observation must remain tied to the existing conservative observation con
 
 Examples:
 
-- Two NPCs independently witness one public event: distinct observer paths, same incident. They may be independent observers but are not two independent incident occurrences.
+- Two NPCs independently witness one public event: distinct observer paths, same underlying occurrence only when that occurrence has an independently established incident identity. They may be independent observers while referring to the same incident; that does not make them two independent incident occurrences. A shared source-event ID alone proves only that both observations refer to the same event-log record, not that a general incident ID exists.
 - One NPC tells three friends, who separately retell it: all descendants share an information path and remain dependent on the original account.
 - Two NPCs repeat a rumour from an unknown third party: their observer IDs differ, but information-path independence is unknown.
 - Two cameras record one incident: different instruments do not establish independence if they share a feed, clock failure, operator or corrupted source. Missing facts remain unknown.
