@@ -174,3 +174,8 @@ The reference kernel and bridge now support `contest_memory`: an NPC can attach 
 ## 22. Bounded source lineage for social retelling — reference v1.10
 
 Memory sharing now carries a stable root event ID, the ordered event lineage and a transmission depth. Retelling an already-shared record extends the existing lineage rather than presenting the retelling as a new independent root. Transmission is bounded to eight hops; malformed or inconsistent lineage is rejected before an event is appended. Legacy shared events without lineage metadata are handled conservatively by reconstructing the immediate root from their stored source event ID. Three regressions cover two-hop lineage, the depth bound and malformed lineage rejection. This is provenance tracking, not a model of semantic distortion, belief or independent corroboration.
+
+
+## 23. Sender-authored retelling variants — reference v1.11
+
+The share_memory command now accepts an optional structured retelling with a bounded JSON-object content and one of three explicit modes: paraphrase, summary or uncertain. The original source event payload remains separately preserved and detached. Each retelling-history entry identifies the sender and the exact communication event on which the account was based; relays inherit prior entries, and a sender can append a new account without replacing earlier ones. History is capped at eight entries and each content object at 16 KiB. Invalid mode, shape, non-JSON values, oversized content or malformed stored history is rejected before an event is appended. This records authored accounts, not semantic truth, belief, credibility or independent corroboration; no automatic distortion or adjudication is performed.
