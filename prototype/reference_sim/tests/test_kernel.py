@@ -2384,7 +2384,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         )
         self.assertEqual(receipt.status,"completed")
         self.assertFalse(receipt.success)
-        self.assertEqual(self.world.interactables["private-door"].state["open"],False)
+        self.assertNotIn("open",self.world.interactables["private-door"].state)
         self.assertEqual(self.world.events[receipt.last_event_sequence-1].kind,"interaction.denied")
 
     def test_command_id_cannot_be_reused_for_a_different_request(self):
