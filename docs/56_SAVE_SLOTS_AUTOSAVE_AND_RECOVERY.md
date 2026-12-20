@@ -27,7 +27,7 @@ Manual slots are independent. Autosave names are reserved by convention, not by 
 
 ## 3. Slot identifiers and path safety / Identificatori e sicurezza dei percorsi
 
-A slot ID must match `[A-Za-z0-9_-]{1,48}`. Empty strings, path separators, dots, whitespace and longer identifiers are rejected. The same validation is applied to reading, writing and deleting slots.
+A slot ID must match `[A-Za-z0-9_-]{1,48}`. Empty strings, path separators, dots, whitespace and longer identifiers are rejected. The same validation is applied to reading, writing and deleting slots. Slot IDs are case-insensitive across platforms: the spelling used when first creating a slot is preserved, and later lookup, overwrite and deletion resolve that same slot regardless of letter case. Distinct existing names that collide under case-folding are rejected by path operations and shown as `case_conflict` in `list_slots()` rather than being silently overwritten. Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9` and `LPT1`–`LPT9`) are rejected even when the code runs on Linux, so a save directory remains portable to Windows.
 
 This prevents callers from using a slot ID such as `../outside` to construct a path outside the configured save directory. It does not replace operating-system permissions or protection of the save directory itself.
 
@@ -63,7 +63,7 @@ Load order:
 
 ## 7. Slot listing, deletion and autosave / Elenco, eliminazione e autosave
 
-- `list_slots()` lists primary `.json` files with slot ID, generation, timestamp, validity status and whether a backup file exists. A corrupted primary is reported as `corrupt`; backup validity is checked only when loading.
+- `list_slots()` lists primary `.json` files with slot ID, generation, timestamp, validity status and whether a backup file exists. A corrupted primary is reported as `corrupt`; case-only filename collisions are reported as `case_conflict`; Windows-reserved names are omitted. Backup validity is checked only when loading.
 - `delete_slot(slot_id)` removes both the primary and its backup, and reports whether either existed.
 - `autosave(world, keep=3)` rotates `autosave-1` to `autosave-2`, and so on, then writes the newest world to `autosave-1`.
 - Retention must be an integer from 1 to 10. The default is three autosave slots.
@@ -83,6 +83,7 @@ The save-store test module currently checks:
 - autosave rotation and bounded retention;
 - independence of manual slots;
 - path-traversal rejection;
+- Windows reserved-device-name rejection, case-insensitive slot lookup/overwrite/deletion, and explicit case-collision detection in `list_slots()`;
 - slot metadata listing and deletion.
 
 The reference test suite runs with:

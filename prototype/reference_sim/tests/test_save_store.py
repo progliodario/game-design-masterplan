@@ -143,6 +143,46 @@ class SaveStoreTests(unittest.TestCase):
         self.store.save_slot("manual-2", world)
         self.assertNotEqual(self.store.load_slot("manual-1").clock, self.store.load_slot("manual-2").clock)
 
+    def test_slot_ids_reject_windows_reserved_device_names(self):
+        for slot_id in ("CON","aux","COM1","lpt9","NUL"):
+            with self.subTest(slot_id=slot_id):
+                with self.assertRaisesRegex(ValueError,"reserved by Windows"):
+                    self.store.save_slot(slot_id, make_world())
+
+    def test_slot_ids_are_case_insensitive_across_platforms(self):
+        world = make_world()
+        self.store.save_slot("QuickSlot", world)
+        world.advance(5)
+        result = self.store.save_slot("quickslot", world)
+
+        self.assertEqual(result["slot_id"], "QuickSlot")
+        self.assertEqual(self.store.load_slot("QUICKSLOT").clock, world.clock)
+        self.assertEqual([slot["slot_id"] for slot in self.store.list_slots()], ["QuickSlot"])
+
+    def test_slot_case_collisions_are_rejected_instead_of_overwriting(self):
+        self.store.save_slot("CaseSlot", make_world())
+        primary = Path(self.temp.name, "CaseSlot.json")
+        duplicate = Path(self.temp.name, "caseslot.json")
+        duplicate.write_text(primary.read_text(encoding="utf-8"), encoding="utf-8")
+
+        with self.assertRaisesRegex(ValueError,"case-insensitive slot names"):
+            self.store.load_slot("CASESLOT")
+        self.assertEqual(
+            [slot["status"] for slot in self.store.list_slots()],
+            ["case_conflict","case_conflict"],
+        )
+
+    def test_backup_only_slot_lookup_is_case_insensitive(self):
+        world = make_world()
+        self.store.save_slot("MixedCase", world)
+        world.advance(5)
+        self.store.save_slot("MixedCase", world)
+        Path(self.temp.name, "MixedCase.json").unlink()
+
+        restored = self.store.load_slot("mixedcase")
+        self.assertEqual(restored.clock, datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+        self.assertEqual(self.store.last_recovery, "backup")
+
     def test_slot_ids_reject_path_traversal(self):
         with self.assertRaises(ValueError):
             self.store.save_slot("../outside", make_world())
