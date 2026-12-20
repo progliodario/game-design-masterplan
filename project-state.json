@@ -48,9 +48,9 @@
     }
   },
   "verified_reference_tests": {
-    "total": 452,
+    "total": 456,
     "modules": {
-      "kernel": 399,
+      "kernel": 403,
       "save-store": 31,
       "scenario": 22
     },
@@ -74,7 +74,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 452
     },
-    "note": "Exact-HEAD CI run #294 succeeded on 67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2 with 452 reference tests (399 kernel, 31 SaveStore, 22 scenarios), plus 11 content-manifest tests. Ubuntu passed 452 reference tests; Windows passed 451 with one intentional case-insensitive filesystem skip. CodeQL run #103 on the same SHA is pending; CodeQL completion is not alert triage."
+    "note": "Current source inventory is 456 reference tests (403 kernel, 31 SaveStore, 22 scenarios), plus 11 content-manifest tests. Latest completed CI baseline before the four contestation regressions is run #297 on d853a5393e6541ba662c3d6d6e07ebefcc75e793 (452 reference tests); exact-SHA CI for the contestation increment is pending. Windows has one intentional case-insensitive filesystem skip. CodeQL completion is not alert triage."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",

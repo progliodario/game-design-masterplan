@@ -14,7 +14,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **452** (399 kernel, 31 SaveStore, 22 scenari).
+- Inventario suite attuale: **456** (403 kernel, 31 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **452 test** sul commit `67c2c5d2a0b9f00fc9a8f3c9786eab89ff9d26c2`.
 - Ubuntu: 452 superati; Windows: 451 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -49,6 +49,7 @@
 - Bounded backward pagination for event-backed NPC memory history using exclusive event-sequence cursors, preserving the latest-page default and validating dangling references
 - Versioned content provenance manifest and dependency-free license metadata validation; initial catalogue intentionally empty
 - Evidence-linked NPC inference hypothesis records with source-event ownership, detached provenance and relay-safe hypothesis status; automatic reasoning and confidence calibration remain unimplemented
+- Explicit NPC counter-evidence and unresolved contestation records with detached two-sided provenance; neither side is automatically adjudicated
 
 ## Ancora incompleto
 
@@ -62,11 +63,12 @@
 
 ## Prossime priorità
 
-1. Add contradiction-aware NPC knowledge and evidence reconciliation with explicit unresolved/contested states; then test repeated social transmission, rumour variants and bounded propagation without treating repeated reports as independent evidence.
-2. Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.
-3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
-4. Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.
-5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
+1. Add source-lineage-aware rumour transmission and bounded social propagation; repeated retellings must not count as independent evidence and transformations must remain auditable.
+2. Define evidence reconciliation rules for when independent corroboration, counter-evidence and source reliability can change a contested state; retain an unresolved outcome when evidence is insufficient.
+3. Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.
+4. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
+5. Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.
+6. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
 
 ## Ripresa rapida
 
