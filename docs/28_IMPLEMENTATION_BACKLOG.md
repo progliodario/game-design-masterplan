@@ -113,7 +113,7 @@ The following original backlog goals now have working reference-kernel equivalen
 Do not begin mass world population or hundreds of deeply simulated jobs before the executable vertical slice and its performance budgets are stable.
 
 
-### 10.3 Engine-neutral host boundary — reference v1
+### 10.3 Engine-neutral host boundary — reference v1.2
 
 A first reversible boundary is now implemented in `prototype/reference_sim/src/lifesim/engine_bridge.py` and specified in [document 74](74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md). It exposes authoritative clock reads, whole-minute advancement, bounded causal-event pages and detached snapshots without binding the kernel to Unreal, Godot or another engine.
 

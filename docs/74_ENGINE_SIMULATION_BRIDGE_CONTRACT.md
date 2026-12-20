@@ -1,6 +1,6 @@
 # Engine simulation bridge contract / Contratto del bridge di simulazione
 
-**Status:** reference façade v1 IMPLEMENTED; production engine adapter PROPOSED. The engine decision remains OPEN.  
+**Status:** reference façade v1.2 IMPLEMENTED; production engine adapter PROPOSED. The engine decision remains OPEN.  
 **Scope:** a small, engine-neutral host boundary over the Python reference kernel. This is not a production bridge, engine plugin, packaged game or approval of Unreal Engine or Godot.
 
 ## 1. Purpose and decision boundary / Scopo e perimetro decisionale
@@ -60,22 +60,22 @@ Rendering and UI threads should consume detached DTOs/snapshots and enqueue futu
 
 ## 6. Persistence boundary / Confine della persistenza
 
-SaveStore remains the only reference-prototype slot/envelope implementation. Its checksums, generation selection, backup recovery, locking and migrations must not be bypassed by an engine adapter. Snapshot schema v28 belongs to kernel persistence; bridge contract v1 is a separate interface version.
+SaveStore remains the only reference-prototype slot/envelope implementation. Its checksums, generation selection, backup recovery, locking and migrations must not be bypassed by an engine adapter. Snapshot schema v28 belongs to kernel persistence; bridge contract version 1 and API revision 2 are separate interface identifiers.
 
-The v1 façade intentionally does not expose save, load, slot enumeration, gameplay action dispatch or direct mutation of domain entities. The future engine should call a kernel-owned persistence service rather than serialize actor state into an independent competing save format. A persisted host cursor is not needed to preserve simulation correctness; after load, consumers can re-read the event log or rebuild presentation from a snapshot.
+The v1.2 reference façade exposes five allowlisted gameplay commands and detached person/nearby read models, but intentionally does not expose save, load, slot enumeration or direct mutation of domain entities. The future engine should call a kernel-owned persistence service rather than serialize actor state into an independent competing save format. A persisted host cursor is not needed to preserve simulation correctness; after load, consumers can re-read the event log or rebuild presentation from a snapshot.
 
 ## 7. Explicit non-goals / Cosa non fa
 
 - No Unreal/Godot selection, engine project, plugin, C++ binding or packaged build.
 - No player controller, camera, physics, animation, audio, UI or renderer integration.
-- No gameplay command/action API; no engine-side authority over inventory, money, schedules, relationships or other domain rules.
+- No arbitrary domain mutation API: only the five allowlisted reference commands are exposed, and the kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
 - No new time-scale, pause, autosave or creative gameplay decision.
 - No Windows/Android performance, memory, thermal or compatibility claim.
 - No claim that the playable vertical slice or production engine-to-simulation integration is complete.
 
 ## 8. Acceptance and regression coverage / Accettazione e test
 
-The reference tests verify contract versioning, constructor validation, authoritative clock reads, strict whole-minute inputs, exact advancement receipts, zero-minute no-op behaviour, bounded event pagination, cursor validation, gap detection, detached event payloads, detached JSON snapshots, cursor continuity after snapshot restore and serialized concurrent advancement. The complete reference suite, repository integrity validator and deterministic district smoke test remain mandatory.
+The reference tests verify contract versioning, constructor validation, authoritative clock reads, strict whole-minute inputs, exact advancement receipts, zero-minute no-op behaviour, bounded event pagination, cursor validation, gap detection, detached event payloads and snapshots, cursor continuity after restore, serialized concurrent advancement, validated allowlisted commands, idempotent retry receipts, detached person/nearby reads, access-aware interaction options and stable pagination cursors. The complete reference suite, repository integrity validator and deterministic district smoke test remain mandatory.
 
 A production adapter is a separate task and must additionally prove:
 1. equivalent command ordering on its simulation executor;
