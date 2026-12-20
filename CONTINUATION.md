@@ -204,3 +204,13 @@ The polarity boundary was audited and corrected in document 76's Italian summary
 Verification: the preceding code-bearing commit `d0cda71bce0f9d27b327e75275283dddbc57580f` passed CI #394 (10/10 jobs) and CodeQL #203 (Python and Actions). Later documentation-only commits were superseded while their runs were in progress; therefore the latest documentation HEAD must be checked against its own CI and CodeQL runs before claiming exact-HEAD verification. No local tests were run in this work session.
 
 Next safe step: wait for exact-HEAD CI/CodeQL; then continue a cross-document semantic audit. Implementation remains blocked on owner approval of a bounded claim vocabulary, domain-specific typed values and time/location semantics.
+
+
+
+## Follow-up semantic audit — event identity is not incident identity
+
+A cross-document audit of documents 19, 28, 29, 75 and 76 against the current kernel and memory read model confirmed one subtle boundary worth stating explicitly: two direct observations may point to the same source-event ID, but that establishes only that they refer to the same immutable event-log record. It does not create or imply a general incident ID. A common incident relation is known only when an explicit, authorized incident identity/link exists under the future domain contract.
+
+Document 75 §6 now states this distinction in its shared-occurrence example. Document 76 §4 already prohibits inferring incident identity from shared causal roots, participants, location, timestamps or event kinds; validation-matrix section 23 already says the same-source-event observation case must not infer a general incident ID. This is a documentation precision correction only; no runtime behavior or tests changed.
+
+The exact preceding checkpoint `29c4d2ac83be1b4eda52d5458c0f28322a21d7cd` passed CI #399 (10/10) and CodeQL #208 (Python and Actions both successful). The follow-up documentation commit `3c7612f5066909cc6604048628dc20dac60f964a` is the current HEAD; its CI #400 and CodeQL #209 are pending/in progress and must be checked against this exact SHA. No local tests were run. No project-state or generated SESSION_START edit is needed because no implementation status or priority changed.
