@@ -45,7 +45,7 @@ def _validate_person_schedule(schedule):
             destination=item.get("destination_id")
             if not isinstance(destination,str) or not destination.strip():
                 raise ValueError(f"schedule entry {index} arrival_time requires a destination_id")
-        if "travel_mode" in item and item["travel_mode"] not in supported_modes:
+        if "travel_mode" in item and (not isinstance(item["travel_mode"],str) or item["travel_mode"] not in supported_modes):
             raise ValueError(f"schedule entry {index} has an unsupported travel_mode")
         if "activity" in item and (not isinstance(item["activity"],str) or not item["activity"].strip()):
             raise ValueError(f"schedule entry {index} activity must be a non-empty string")
