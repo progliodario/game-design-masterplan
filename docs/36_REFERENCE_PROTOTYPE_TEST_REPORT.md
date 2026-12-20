@@ -314,3 +314,8 @@ Business records now validate mapping types and keys for inventory, product/serv
 ## Strict service-order lifecycle validation
 
 Service orders now validate creation timestamps and enforce lifecycle-dependent fields: active/completed orders need an assigned worker and cancelled orders need a refund transaction. The shared order lookup revalidates mutable orders before assignment, progress and cancellation, and service definitions are revalidated before assignment/progress. Existing test methods include malformed timestamp and impossible lifecycle regressions; no new test function or save-schema change.
+
+
+## Strict job and worker-registration validation
+
+Job records now validate active-worker collection type, unique non-empty person IDs and existing job fields. Registration rejects unknown workers; hiring and work-task creation revalidate mutable jobs and employer references, and work-task lookup validates its referenced job before progress/payment. Existing tests include malformed worker collections and mutation-after-registration regressions; no new test function or save-schema change.
