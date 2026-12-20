@@ -133,3 +133,8 @@ Added `SimulationBridge.read_memories(person_id, limit=64)` as a bounded, locked
 ## Latest NPC memory increment — explicit communication provenance v1.6
 
 Added `World.share_memory(sender_id, recipient_id, source_event_id, channel="in_person")` and the sixth idempotent host command `share_memory`. The kernel requires distinct co-located people and a source event already held by the sender. A successful transfer emits `npc.memory_shared` with a detached copy of the source event metadata/payload; the recipient memory projection reports `communication` provenance. Confidence remains unset and communication does not imply belief or comprehension. Two regression tests cover successful transfer/readback/idempotent retry and rejection of remote, unowned and missing evidence. Snapshot schema remains v28. Current inventory: 444 tests (391 kernel, 31 SaveStore, 22 scenarios); exact-SHA CI and CodeQL are pending.
+
+
+## Verification closeout — explicit NPC memory communication v1.6
+
+Exact commit `bab723325725a791167f8af72d4f33a6284f2b6e` passed CI run #269 (10/10 matrix jobs, 444 tests) and CodeQL run #78 (Python and GitHub Actions both successful). Ubuntu passed all 444 tests; Windows passed 443 with one intentional case-insensitive filename skip. Snapshot and repository-integrity checks passed in the CI matrix. CodeQL success records analysis completion, not alert triage.
