@@ -1835,7 +1835,10 @@ class World:
             settled.append(tx)
         return settled
     def add_service(self,service):
-        if not isinstance(service,Service) or service.service_id in self.services:
+        if not isinstance(service,Service):
+            raise ValueError("invalid or duplicate service")
+        service.__post_init__()
+        if service.service_id in self.services:
             raise ValueError("invalid or duplicate service")
         if any(pid not in self.products for pid in service.materials):
             raise ValueError("service references unknown material")
