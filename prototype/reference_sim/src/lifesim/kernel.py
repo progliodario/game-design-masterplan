@@ -709,6 +709,40 @@ class World:
              "lineage_event_ids":lineage,"transmission_depth":len(lineage),
              "retelling_history":history},
         )
+    def share_memory_many(self,sender_id,recipient_ids,source_event_id,channel="in_person",retelling=None):
+        """Fan out one owned source to a bounded, prevalidated recipient set."""
+        sender=self._person(sender_id)
+        if not isinstance(recipient_ids,list) or not 2<=len(recipient_ids)<=8:
+            raise ValueError("recipient_ids must contain between 2 and 8 person IDs")
+        if any(not isinstance(pid,str) or not pid.strip() for pid in recipient_ids):
+            raise ValueError("recipient_ids must contain non-empty person IDs")
+        if len(recipient_ids)!=len(set(recipient_ids)):
+            raise ValueError("recipient_ids must not contain duplicates")
+        if sender_id in recipient_ids:
+            raise ValueError("sender cannot be a memory-sharing recipient")
+        if not isinstance(source_event_id,str) or not source_event_id.strip():
+            raise ValueError("source_event_id must be a non-empty string")
+        if channel!="in_person":
+            raise ValueError("memory sharing currently requires the in_person channel")
+        if sender.location_id is None:
+            raise ValueError("in-person memory sharing requires a concrete sender location")
+        source=next((event for event in self.events if event.event_id==source_event_id),None)
+        if source is None:
+            raise ValueError("unknown source event")
+        if source_event_id not in sender.memories:
+            raise ValueError("sender does not have the source event in memory")
+        # Validate every recipient before the first append so one invalid target
+        # cannot leave a partially delivered fan-out in the authoritative log.
+        for recipient_id in recipient_ids:
+            recipient=self._person(recipient_id)
+            if recipient.location_id!=sender.location_id:
+                raise ValueError("in-person memory sharing requires all recipients at the sender location")
+            if source_event_id in recipient.memories:
+                raise ValueError("recipient already has the source event in memory")
+        return [
+            self.share_memory(sender_id,recipient_id,source_event_id,channel,retelling)
+            for recipient_id in recipient_ids
+        ]
     def infer_memory(self,observer_id,source_event_ids,inference_type):
         """Record an explicit, evidence-linked hypothesis without asserting truth."""
         observer=self._person(observer_id)
