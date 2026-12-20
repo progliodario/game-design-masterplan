@@ -14,12 +14,12 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **479** (417 kernel, 40 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **478 test** sul commit `da6adb94bd06a919cb1a6110dba99112974b8cbd`.
-- Ubuntu: 478 superati; Windows: 477 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Inventario suite attuale: **480** (417 kernel, 41 SaveStore, 22 scenari).
+- Ultima suite CI registrata: **479 test** sul commit `96c1b18845840eafcd435851de0d5c1e137ffde2`.
+- Ubuntu: 479 superati; Windows: 478 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #423](https://github.com/progliodario/game-design-masterplan/actions/runs/50659576900) — success; SHA verificato `da6adb94bd06a919cb1a6110dba99112974b8cbd`.
-- CodeQL: [run #232](https://github.com/progliodario/game-design-masterplan/actions/runs/50659576792) — success; SHA `da6adb94bd06a919cb1a6110dba99112974b8cbd` (analisi completata non significa triage degli alert).
+- CI: [run #438](https://github.com/progliodario/game-design-masterplan/actions/runs/50669117031) — success; SHA verificato `96c1b18845840eafcd435851de0d5c1e137ffde2`.
+- CodeQL: [run #247](https://github.com/progliodario/game-design-masterplan/actions/runs/50669117037) — success; SHA `96c1b18845840eafcd435851de0d5c1e137ffde2` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -58,6 +58,7 @@
 - Windows SaveStore advisory-lock acquisition retries documented EACCES contention with LK_NBLCK at 50 ms intervals; unrelated descriptor errors propagate immediately
 - Journaled autosave rotation recovery: preserve and fsync all existing autosave primary/backup files before mutation; recover the previous complete set under the shared lock after process termination; rollback is idempotent when recovery itself is interrupted.
 - Narrowly matched orphan cleanup for interrupted autosave journal publication temp files; regression proves exact hidden-name matching and preserves malformed/similarly named unrelated files.
+- Version-2 autosave rotation journals record per-staged-file SHA-256 digests; recovery preflights every digest before mutation and remains backward-compatible with version-1 journals. Corrupted staged-copy regression proves fail-closed behaviour.
 
 ## Ancora incompleto
 
