@@ -326,6 +326,23 @@ A fan-out is a delivery convenience, not corroboration. Every branch descended f
 distinct_source_root_count counts causal event roots only. It is not a count of independent witnesses, a corroboration score, confidence or truth. Different roots may still share an underlying incident or dependent observer. No behavioural integration or persistence-schema migration is implied.
 
 
+## 24. NPC claim identity and incident-link semantics — proposed acceptance gate
+
+| Scenario | Expected result |
+|---|---|
+| Same structured proposition with different wording | Same claim only if all versioned canonical fields match |
+| Same wording but different subject, polarity, time or place | Different claim identity where the differing field is material |
+| Same event supports two propositions | Two explicit claim links; event ID remains singular |
+| Two events explicitly describe one incident | Preserve separate event IDs and one explicit incident ID |
+| Similar events have no incident link | Incident relation remains unknown |
+| Same causal root but no incident link | Do not infer a shared incident |
+| Event timestamp differs from claim validity interval | Preserve both; never substitute one for the other |
+| Existing legal incident ID appears in an event | Keep it scoped to legal-access domain; do not generalize it |
+| Claim identity is incomplete or canonicalization versions differ | Return unidentifiable/unknown; no wildcard matching |
+| Evidence link is malformed, dangling or cyclic | Reject or expose explicit unknown under a documented fail-closed rule |
+
+The normative prerequisite is [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md). These are future acceptance criteria, not claims that a claim/incident runtime model exists. No NLP extraction, fuzzy matching, incident clustering, adjudication, confidence or schema migration is authorized.
+
 ## 23. NPC evidence dependence and source reliability — proposed acceptance gate
 
 | Scenario | Expected result | Required regression evidence |
