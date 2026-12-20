@@ -18,6 +18,40 @@ class Event:
     participants:tuple[str,...]
     payload:dict[str,Any]=field(default_factory=dict)
 
+def _validate_schedule_clock(value,field_name):
+    if not isinstance(value,str):
+        raise ValueError(f"{field_name} must use HH:MM")
+    try:
+        parsed=datetime.strptime(value,"%H:%M")
+    except ValueError:
+        raise ValueError(f"{field_name} must use HH:MM") from None
+    if parsed.strftime("%H:%M")!=value:
+        raise ValueError(f"{field_name} must use zero-padded HH:MM")
+
+def _validate_person_schedule(schedule):
+    if not isinstance(schedule,list):
+        raise ValueError("person schedule must be a list")
+    supported_modes={"walk","bike","car","transit"}
+    for index,item in enumerate(schedule):
+        if not isinstance(item,dict):
+            raise ValueError(f"schedule entry {index} must be an object")
+        if "time" not in item and "arrival_time" not in item:
+            raise ValueError(f"schedule entry {index} requires time or arrival_time")
+        if "time" in item:
+            _validate_schedule_clock(item["time"],f"schedule entry {index} time")
+        arrival=item.get("arrival_time")
+        if arrival is not None:
+            _validate_schedule_clock(arrival,f"schedule entry {index} arrival_time")
+            destination=item.get("destination_id")
+            if not isinstance(destination,str) or not destination.strip():
+                raise ValueError(f"schedule entry {index} arrival_time requires a destination_id")
+        if "travel_mode" in item and item["travel_mode"] not in supported_modes:
+            raise ValueError(f"schedule entry {index} has an unsupported travel_mode")
+        if "activity" in item and (not isinstance(item["activity"],str) or not item["activity"].strip()):
+            raise ValueError(f"schedule entry {index} activity must be a non-empty string")
+        if "work_task_id" in item and (not isinstance(item["work_task_id"],str) or not item["work_task_id"].strip()):
+            raise ValueError(f"schedule entry {index} work_task_id must be a non-empty string")
+
 @dataclass
 class Person:
     person_id:str
@@ -43,6 +77,7 @@ class Person:
     active_vehicle_id:str|None=None
     def __post_init__(self):
         if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
+        _validate_person_schedule(self.schedule)
         date.fromisoformat(self.birth_date)
         if self.life_stage not in ("infant","child","teen","adult","elder"): raise ValueError("invalid life stage")
         for key in NEEDS: self.needs.setdefault(key,0)
@@ -583,6 +618,8 @@ class World:
         for pid in participants: self.people[pid].memories.append(e.event_id)
         return e
     def add_person(self,p):
+        if not isinstance(p,Person): raise ValueError("person object required")
+        _validate_person_schedule(p.schedule)
         if p.person_id in self.people: raise ValueError(f"duplicate person ID: {p.person_id}")
         born=date.fromisoformat(p.birth_date); today=self.clock.date()
         age=today.year-born.year-((today.month,today.day)<(born.month,born.day))
