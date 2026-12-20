@@ -1,6 +1,6 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Latest verified baseline:** CI run [#348](https://github.com/progliodario/game-design-masterplan/actions/runs/50644744977) passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on `2151c81a53e40a037cea364a000be0e3ea9389c9` with 465 tests; CodeQL run [#157](https://github.com/progliodario/game-design-masterplan/actions/runs/50644744991) completed both Python and GitHub Actions analysis on that same SHA. The current source adds four causal source-root reconciliation regressions (469 total); this increment awaits exact-SHA CI and CodeQL. CodeQL completion does not mean zero alerts or completed triage.  
+**Latest exact-SHA verification:** CI run [#367](https://github.com/progliodario/game-design-masterplan/actions/runs/50645915308) passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on `77f9781e4ca61982897b3f8209574f9b3fa0eb79` with 469 tests (Ubuntu 469 passed; Windows 468 passed plus one intentional case-insensitive filesystem skip). The separate 11-test content-manifest suite and repository-integrity checks passed in every matrix job. CodeQL run [#176](https://github.com/progliodario/game-design-masterplan/actions/runs/50645915398) completed both Python and GitHub Actions analysis on the same SHA. CodeQL completion does not mean zero alerts or completed triage.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current suite inventory and pre-change verification baseline
