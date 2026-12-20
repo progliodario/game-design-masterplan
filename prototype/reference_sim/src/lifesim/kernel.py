@@ -395,9 +395,16 @@ class RouteEdge:
     travel_minutes:int
     modes:list[str]=field(default_factory=lambda:["walk"])
     bidirectional:bool=True
+    closed:bool=False
+    closure_reason:str|None=None
+    closed_until:str|None=None
     def __post_init__(self):
         if not self.edge_id.strip() or self.distance_m<0 or self.travel_minutes<0 or not self.modes:
             raise ValueError("invalid route edge")
+        if not isinstance(self.closed,bool): raise ValueError("route closure flag must be boolean")
+        if self.closed_until is not None:
+            instant=datetime.fromisoformat(self.closed_until)
+            if instant.tzinfo is None: raise ValueError("route reopening time must be timezone-aware")
 
 @dataclass
 class WeatherState:
@@ -479,7 +486,7 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=22
+    SCHEMA_VERSION=23
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
@@ -691,12 +698,34 @@ class World:
     def _effective_edge_minutes(self,edge,mode):
         if edge.travel_minutes==0: return 0
         return max(1,math.ceil(edge.travel_minutes*self._weather_factor(edge,mode)))
+    def close_route(self,edge_id,reason,duration_minutes=None):
+        if edge_id not in self.route_edges: raise ValueError("unknown route edge")
+        if not isinstance(reason,str) or not reason.strip(): raise ValueError("route closure requires a reason")
+        if duration_minutes is not None and (not isinstance(duration_minutes,int) or isinstance(duration_minutes,bool) or duration_minutes<=0):
+            raise ValueError("closure duration must be a positive number of minutes")
+        edge=self.route_edges[edge_id]
+        edge.closed=True; edge.closure_reason=reason.strip()
+        edge.closed_until=(self.clock+timedelta(minutes=duration_minutes)).isoformat() if duration_minutes is not None else None
+        self.emit("transport.route_closed","road_closure",(),{"edge_id":edge_id,"reason":edge.closure_reason,"closed_until":edge.closed_until})
+        return edge
+    def reopen_route(self,edge_id,reason="closure_cleared"):
+        if edge_id not in self.route_edges: raise ValueError("unknown route edge")
+        edge=self.route_edges[edge_id]
+        if not edge.closed: return False
+        previous=edge.closure_reason
+        edge.closed=False; edge.closure_reason=None; edge.closed_until=None
+        self.emit("transport.route_reopened","road_closure_resolved",(),{"edge_id":edge_id,"previous_reason":previous,"reason":reason})
+        return True
+    def _process_route_closures(self):
+        for edge in sorted(self.route_edges.values(),key=lambda x:x.edge_id):
+            if edge.closed and edge.closed_until and self.clock>=datetime.fromisoformat(edge.closed_until):
+                self.reopen_route(edge.edge_id,"scheduled_reopening")
     def find_route(self,start_id,end_id,mode="walk"):
         if start_id not in self.route_nodes or end_id not in self.route_nodes: raise ValueError("unknown route endpoint")
         if start_id==end_id: return {"nodes":[start_id],"distance_m":0,"minutes":0}
         graph={node:[] for node in self.route_nodes}
         for edge in self.route_edges.values():
-            if mode in edge.modes:
+            if not edge.closed and mode in edge.modes:
                 graph[edge.start_id].append((edge.end_id,edge))
                 if edge.bidirectional: graph[edge.end_id].append((edge.start_id,edge))
         queue=[(0,start_id,0)]; best={start_id:0}; previous={}
@@ -1805,6 +1834,7 @@ class World:
         if minutes<0: raise ValueError("world time cannot move backwards")
         for _ in range(minutes):
             self.clock+=timedelta(minutes=1)
+            self._process_route_closures()
             if self.clock.hour==0 and self.clock.minute==0: self._update_life_stages()
             self._tick_appliances()
             self._tick_autonomous_activities()
@@ -1882,6 +1912,7 @@ class World:
             d["schema_version"]=21; d.setdefault("legal_incidents",{}); d.setdefault("counters",{}).setdefault("legal_incident",0)
         if d.get("schema_version")==21:
             d["schema_version"]=22; d.setdefault("vehicles",{})
+        if d.get("schema_version")==22: d["schema_version"]=23
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -1902,6 +1933,8 @@ class World:
         w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0); w._lease_counter=d["counters"].get("lease",0); w._family_link_counter=d["counters"].get("family_link",0); w._consent_counter=d["counters"].get("consent",0); w._legal_incident_counter=d["counters"].get("legal_incident",0)
         w._validate_references(); return w
     def _validate_references(self):
+        for edge_id,edge in self.route_edges.items():
+            if edge_id!=edge.edge_id or edge.start_id not in self.route_nodes or edge.end_id not in self.route_nodes: raise ValueError("invalid route edge reference")
         for node_id,node in self.route_nodes.items():
             if node_id!=node.node_id or (node.building_id is not None and node.building_id not in self.buildings): raise ValueError("invalid route node building reference")
         for appliance_id,appliance in self.appliances.items():

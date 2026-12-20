@@ -1467,3 +1467,56 @@ class KernelTests(unittest.TestCase):
         person.active_vehicle_id="car-1"
         self.assertIsNone(self.world.plan_autonomous_activity("npc-1"))
         with self.assertRaises(ValueError): self.world.start_activity("npc-1","eat",5,product_id="meal")
+
+    def _closure_graph(self):
+        for node_id in ("close-a","close-b","close-c"): self.world.add_route_node(RouteNode(node_id,node_id))
+        self.world.add_route_edge(RouteEdge("close-ab","close-a","close-b",500,5,["walk"]))
+        self.world.add_route_edge(RouteEdge("close-bc","close-b","close-c",500,5,["walk"]))
+        self.world.add_route_edge(RouteEdge("close-ac","close-a","close-c",3000,20,["walk"]))
+    def test_closed_route_is_excluded_and_planner_uses_detour(self):
+        self._closure_graph()
+        self.world.close_route("close-ab","roadworks")
+        route=self.world.find_route("close-a","close-c","walk")
+        self.assertEqual(route["nodes"],["close-a","close-c"])
+        self.assertEqual(route["minutes"],20)
+    def test_closed_route_with_no_alternative_is_unreachable(self):
+        self.world.add_route_node(RouteNode("close-a","A")); self.world.add_route_node(RouteNode("close-b","B"))
+        self.world.add_route_edge(RouteEdge("close-ab","close-a","close-b",500,5,["walk"]))
+        self.world.close_route("close-ab","flooding")
+        with self.assertRaises(ValueError): self.world.find_route("close-a","close-b","walk")
+    def test_temporary_route_closure_reopens_at_scheduled_time(self):
+        self.world.add_route_node(RouteNode("close-a","A")); self.world.add_route_node(RouteNode("close-b","B"))
+        self.world.add_route_edge(RouteEdge("close-ab","close-a","close-b",500,5,["walk"]))
+        self.world.close_route("close-ab","temporary incident",duration_minutes=5)
+        self.world.advance(4); self.assertTrue(self.world.route_edges["close-ab"].closed)
+        self.world.advance(1); self.assertFalse(self.world.route_edges["close-ab"].closed)
+        self.assertEqual(self.world.find_route("close-a","close-b")["minutes"],5)
+    def test_permanent_route_closure_requires_manual_reopening(self):
+        self.world.add_route_node(RouteNode("close-a","A")); self.world.add_route_node(RouteNode("close-b","B"))
+        self.world.add_route_edge(RouteEdge("close-ab","close-a","close-b",500,5,["walk"]))
+        self.world.close_route("close-ab","long-term works")
+        self.world.advance(100)
+        self.assertTrue(self.world.route_edges["close-ab"].closed)
+        self.assertTrue(self.world.reopen_route("close-ab"))
+        self.assertFalse(self.world.route_edges["close-ab"].closed)
+    def test_route_closure_survives_snapshot_round_trip(self):
+        self.world.add_route_node(RouteNode("close-a","A")); self.world.add_route_node(RouteNode("close-b","B"))
+        self.world.add_route_edge(RouteEdge("close-ab","close-a","close-b",500,5,["walk"]))
+        self.world.close_route("close-ab","maintenance",duration_minutes=20)
+        restored=World.from_json(self.world.to_json())
+        self.assertTrue(restored.route_edges["close-ab"].closed)
+        restored.advance(20)
+        self.assertFalse(restored.route_edges["close-ab"].closed)
+    def test_route_closure_rejects_invalid_reason_and_duration(self):
+        self.world.add_route_node(RouteNode("close-a","A")); self.world.add_route_node(RouteNode("close-b","B"))
+        self.world.add_route_edge(RouteEdge("close-ab","close-a","close-b",500,5,["walk"]))
+        with self.assertRaises(ValueError): self.world.close_route("close-ab","")
+        with self.assertRaises(ValueError): self.world.close_route("close-ab","works",duration_minutes=0)
+    def test_reopening_already_open_route_is_idempotent(self):
+        self.world.add_route_node(RouteNode("close-a","A")); self.world.add_route_node(RouteNode("close-b","B"))
+        self.world.add_route_edge(RouteEdge("close-ab","close-a","close-b",500,5,["walk"]))
+        self.assertFalse(self.world.reopen_route("close-ab"))
+    def test_route_closure_schema_v22_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=22
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.route_edges,{})
