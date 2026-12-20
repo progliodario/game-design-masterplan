@@ -65,6 +65,8 @@ The added regression coverage includes:
 - expiry between two transfer boardings;
 - deterministic choice between overlapping passes;
 - owner-only eligibility and rejection on a different operator's line;
+- scheduled NPC commute use without a second fare charge or duplicate ledger transaction;
+- exact activation-boundary inclusion and expiry-boundary exclusion at the scheduled boarding minute;
 - snapshot round-trip and v27-to-v28 migration;
 - rejection of unaffordable purchases and malformed products;
 - rejection of a pass with an unknown owner.

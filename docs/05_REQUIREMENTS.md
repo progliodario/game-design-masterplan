@@ -139,6 +139,6 @@ The following cannot be locked until more information is available:
 
 | ID | Requirement | Acceptance direction | Status |
 |---|---|---|---|
-| REQ-TRANSIT-001 | Time-limited, mode-scoped fare passes | A pass is bound to one owner and issuing operator, covers selected public transport modes on that operator's lines, charges at purchase and waives a boarding fare only when valid at the scheduled boarding time. Transfers must re-evaluate validity; pass state must survive save/load and schema migration. | PROPOSED |
+| REQ-TRANSIT-001 | Time-limited, mode-scoped fare passes | A pass is bound to one owner and issuing operator, covers selected public transport modes on that operator's lines, charges at purchase and waives a boarding fare only when valid at the scheduled boarding time. Transfers and scheduled NPC commutes must re-evaluate validity at each boarding; activation is inclusive and expiry exclusive; pass state must survive save/load and schema migration. | PROPOSED |
 
 This requirement is proposed for the eventual game. The Python reference prototype implements the described baseline, but the owner has not approved final ticketing policy. Zones, fare caps, calendar products, concessions and multi-operator settlement remain OPEN.

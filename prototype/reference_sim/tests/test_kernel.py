@@ -1680,6 +1680,23 @@ class KernelTests(unittest.TestCase):
         self.assertEqual([leg["fare_cents"] for leg in transit_legs],[0,300])
         self.assertEqual([leg["fare_pass_id"] for leg in transit_legs],["issuer-pass",None])
 
+    def test_transit_pass_is_valid_at_exact_activation_instant(self):
+        self._transit_fixture()
+        self.world.transit_lines["line-1"].first_departure_minute=8*60+2
+        self.world.buy_transit_pass("npc-1","starts-now",60,["bus"],100,"treasury")
+        plan=self.world.plan_transit_journey("npc-1","stop-b")
+        self.assertEqual(plan["departure_at"],"2026-01-01T08:02:00+00:00")
+        self.assertEqual(plan["fare_cents"],0)
+        self.assertEqual(plan["pass_ids"],["starts-now"])
+
+    def test_transit_pass_is_expired_at_exact_expiry_instant(self):
+        self._transit_fixture()
+        self.world.buy_transit_pass("npc-1","ends-at-departure",13,["bus"],100,"treasury")
+        plan=self.world.plan_transit_journey("npc-1","stop-b")
+        self.assertEqual(plan["departure_at"],"2026-01-01T08:15:00+00:00")
+        self.assertEqual(plan["fare_cents"],200)
+        self.assertEqual(plan["pass_ids"],[])
+
     def test_transit_pass_validity_is_checked_at_boarding_time(self):
         self._transit_fixture()
         self.world.buy_transit_pass("npc-1","short-pass",10,["bus"],100,"treasury")
