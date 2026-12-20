@@ -321,6 +321,10 @@ Businesses validate mapping types and keys for inventory, product/service prices
 
 Service orders validate creation timestamps and lifecycle-dependent fields: in-progress/completed orders require an assigned worker, while cancelled orders require a refund transaction. Service-order lookup revalidates mutable orders before assignment, progress and cancellation; service definitions are revalidated before assignment/progress. Existing service-order tests include malformed timestamps and impossible state combinations.
 
+
+### 10.46 Strict job and worker-registration validation
+
+Jobs validate active-worker collection types, unique person IDs and required fields. Existing registration, hiring, work-task creation and task lookup paths already revalidate mutable job records and business references before employment effects. Regression cases now also reject malformed worker lists and mutation-after-registration.
 ### 10.46 Strict job and worker-registration validation
 
 Jobs validate active-worker collection types, unique person IDs and required fields. Job registration rejects unknown workers; hiring and work-task creation revalidate mutable job records and business references before employment effects. Work-task lookup also validates the referenced job before progress or payment. Existing hiring/work-task tests cover malformed worker lists and mutation-after-registration.
