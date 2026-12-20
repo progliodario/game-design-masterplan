@@ -2906,6 +2906,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         source=self.world.emit("social.greeted","fixture",("player-1","npc-1"),
                                {"topic":"weather","nested":{"detail":"rain"}})
         self.world.people["observer-1"]=Person("observer-1","Witness",location_id="plaza")
+        self.world.people["observer-2"]=Person("observer-2","Second witness",location_id="plaza")
         receipt=self.bridge.dispatch_command(
             "cmd-observe","observer-1","observe_event",arguments={"source_event_id":source.event_id}
         )
@@ -2913,6 +2914,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertEqual(receipt.result["provenance"],"observation")
         observed=next(event for event in self.world.events if event.event_id==receipt.result["event_id"])
         self.assertEqual(observed.kind,"npc.memory_observed")
+        self.assertEqual(observed.payload["observer_id"],"observer-1")
         self.assertEqual(observed.payload["source_event_id"],source.event_id)
         self.assertEqual(observed.payload["observation_mode"],"co_located_same_tick")
         model=self.bridge.read_memories("observer-1")
@@ -2920,11 +2922,27 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertEqual(record["provenance"],"observation")
         self.assertIsNone(record["confidence"])
         self.assertEqual(record["payload"]["source_payload"]["nested"]["detail"],"rain")
+
+        second=self.bridge.dispatch_command(
+            "cmd-observe-second","observer-2","observe_event",
+            arguments={"source_event_id":source.event_id}
+        )
+        self.assertTrue(second.success)
+        second_observation=next(event for event in self.world.events
+                                if event.event_id==second.result["event_id"])
+        self.assertEqual(second_observation.payload["observer_id"],"observer-2")
+        self.assertEqual(second_observation.payload["source_event_id"],source.event_id)
+        second_record=next(item for item in self.bridge.read_memories("observer-2")["records"]
+                           if item["event_id"]==second_observation.event_id)
+        self.assertEqual(second_record["source_root_event_ids"],[source.event_id])
+        self.assertEqual(record["source_root_event_ids"],[source.event_id])
+        self.assertNotEqual(observed.event_id,second_observation.event_id)
+
         replay=self.bridge.dispatch_command(
             "cmd-observe","observer-1","observe_event",arguments={"source_event_id":source.event_id}
         )
         self.assertTrue(replay.replayed)
-        self.assertEqual(len([event for event in self.world.events if event.kind=="npc.memory_observed"]),1)
+        self.assertEqual(len([event for event in self.world.events if event.kind=="npc.memory_observed"]),2)
 
     def test_observe_event_rejects_non_witnesses_and_stale_events(self):
         self.world.people["player-1"].location_id="plaza"
