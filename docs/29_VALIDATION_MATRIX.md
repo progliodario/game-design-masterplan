@@ -80,6 +80,7 @@ Required invariant checks:
 - business capital/operating costs are non-negative integer cents, reputation is integer 0–100 and service capacities are positive integers;
 - service duration/progress and service-order prices use strict non-boolean integers; material and optional order identifiers are validated before use, and service definitions are revalidated at registration;
 - lease and restock financial values/counters are strict non-boolean integers; lease months and restock timestamps are parsed canonically, and mutable records are revalidated before settlement/delivery;
+- legal-incident severity/fines/witness IDs and work-task duration/wage/progress/status/timestamps are strictly validated; mutable tasks/incidents are revalidated before progress or payment;
 - no NPC with invalid home/work references;
 - building capacity is a positive integer and condition is an integer in 0–100;
 - no relationship edge referencing a missing person;
