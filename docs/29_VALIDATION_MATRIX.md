@@ -396,6 +396,7 @@ The shared advisory lock serializes cooperating SaveStore processes. Multi-file 
 | Corrupt or incomplete autosave rotation journal/stage | Fail closed with SaveIntegrityError; do not infer missing prior generations | Journal validation and missing-stage negative tests |
 | Interrupted autosave journal publication temp | Reclaim only the exact hidden SaveStore temp filename under the shared lock; preserve malformed and similarly named unrelated files | Exact-name positive/negative orphan-temp cleanup regression |
 | Staged autosave recovery copy modified after journal publication | Reject before mutating any live autosave target; retain journal and staged evidence | Version-2 per-file SHA-256 journal preflight regression |
+| Legacy version-1 autosave journal encountered after upgrade | Restore its staged files using the original v1 contract; remove journal/stage only after successful recovery | Positive version-1 journal recovery regression |
 
 
 Autosave rotation uses a durable journal plus preserved staging copies. Recovery is performed under the shared advisory lock by all public SaveStore operations. The journal remains until every original primary/backup path is restored, so recovery can be retried after another process termination. This protects against process interruption, not arbitrary power loss or filesystems that do not honor the lock/fsync semantics.
