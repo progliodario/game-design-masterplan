@@ -564,13 +564,16 @@ class TransitLine:
     closure_reason:str|None=None
     closed_until:str|None=None
     def __post_init__(self):
-        if not self.line_id.strip() or not self.name.strip() or not self.operator_account.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.line_id,self.name,self.operator_account)):
             raise ValueError("transit line identifiers are required")
-        if self.mode not in ("bus","tram","metro","train","ferry"):
+        if not isinstance(self.mode,str) or self.mode not in ("bus","tram","metro","train","ferry"):
             raise ValueError("unsupported public transport mode")
-        if len(self.stop_ids)<2 or len(set(self.stop_ids))!=len(self.stop_ids) or any(not x.strip() for x in self.stop_ids):
+        if (not isinstance(self.stop_ids,list) or len(self.stop_ids)<2
+                or any(not isinstance(stop,str) or not stop.strip() for stop in self.stop_ids)
+                or len(set(self.stop_ids))!=len(self.stop_ids)):
             raise ValueError("transit line requires unique stops")
-        if len(self.segment_minutes)!=len(self.stop_ids)-1 or any(not isinstance(x,int) or isinstance(x,bool) or x<=0 for x in self.segment_minutes):
+        if (not isinstance(self.segment_minutes,list) or len(self.segment_minutes)!=len(self.stop_ids)-1
+                or any(not isinstance(x,int) or isinstance(x,bool) or x<=0 for x in self.segment_minutes)):
             raise ValueError("transit segment times must be positive integers")
         if not isinstance(self.headway_minutes,int) or isinstance(self.headway_minutes,bool) or self.headway_minutes<=0:
             raise ValueError("transit headway must be positive minutes")
@@ -578,14 +581,25 @@ class TransitLine:
             raise ValueError("first departure must be a minute of day")
         if not isinstance(self.last_departure_minute,int) or isinstance(self.last_departure_minute,bool) or not self.first_departure_minute<=self.last_departure_minute<1440:
             raise ValueError("last departure must follow first departure within the day")
-        if not self.service_weekdays or any(not isinstance(x,int) or isinstance(x,bool) or not 0<=x<=6 for x in self.service_weekdays):
-            raise ValueError("service weekdays must be values from 0 to 6")
+        if (not isinstance(self.service_weekdays,list) or not self.service_weekdays
+                or any(not isinstance(x,int) or isinstance(x,bool) or not 0<=x<=6 for x in self.service_weekdays)
+                or len(set(self.service_weekdays))!=len(self.service_weekdays)):
+            raise ValueError("service weekdays must be unique values from 0 to 6")
         if not isinstance(self.fare_cents,int) or isinstance(self.fare_cents,bool) or self.fare_cents<0:
             raise ValueError("transit fare cannot be negative")
-        if not isinstance(self.bidirectional,bool) or not isinstance(self.closed,bool): raise ValueError("transit line flags must be boolean")
+        if not isinstance(self.bidirectional,bool) or not isinstance(self.closed,bool):
+            raise ValueError("transit line flags must be boolean")
+        if self.closure_reason is not None and (not isinstance(self.closure_reason,str) or not self.closure_reason.strip()):
+            raise ValueError("transit line closure reason is invalid")
         if self.closed_until is not None:
-            reopening=datetime.fromisoformat(self.closed_until)
+            if not isinstance(self.closed_until,str): raise ValueError("transit line reopening time must be timezone-aware")
+            try: reopening=datetime.fromisoformat(self.closed_until)
+            except ValueError: raise ValueError("transit line reopening time must be timezone-aware") from None
             if reopening.tzinfo is None: raise ValueError("transit line reopening time must be timezone-aware")
+        if self.closed and not self.closure_reason:
+            raise ValueError("closed transit line requires a closure reason")
+        if not self.closed and (self.closure_reason is not None or self.closed_until is not None):
+            raise ValueError("open transit line cannot retain closure metadata")
 
 
 @dataclass
@@ -607,7 +621,10 @@ class TransitPass:
             raise ValueError("transit pass requires unique supported modes")
         if not isinstance(self.price_cents,int) or isinstance(self.price_cents,bool) or self.price_cents<=0:
             raise ValueError("transit pass price must be positive cents")
-        starts=datetime.fromisoformat(self.valid_from); expires=datetime.fromisoformat(self.expires_at)
+        if not isinstance(self.valid_from,str) or not isinstance(self.expires_at,str):
+            raise ValueError("transit pass validity must be a positive timezone-aware interval")
+        try: starts=datetime.fromisoformat(self.valid_from); expires=datetime.fromisoformat(self.expires_at)
+        except ValueError: raise ValueError("transit pass validity must be a positive timezone-aware interval") from None
         if starts.tzinfo is None or expires.tzinfo is None or expires<=starts:
             raise ValueError("transit pass validity must be a positive timezone-aware interval")
 
@@ -1262,7 +1279,9 @@ class World:
             if edge.closed and edge.closed_until and self.clock>=datetime.fromisoformat(edge.closed_until):
                 self.reopen_route(edge.edge_id,"scheduled_reopening")
     def add_transit_line(self,line):
-        if not isinstance(line,TransitLine) or line.line_id in self.transit_lines: raise ValueError("invalid or duplicate transit line")
+        if not isinstance(line,TransitLine): raise ValueError("invalid or duplicate transit line")
+        line.__post_init__()
+        if line.line_id in self.transit_lines: raise ValueError("invalid or duplicate transit line")
         if any(stop not in self.route_nodes for stop in line.stop_ids): raise ValueError("transit line references unknown stop")
         self._account_balance(line.operator_account)
         self.transit_lines[line.line_id]=line
@@ -1300,6 +1319,7 @@ class World:
         return min(matches,key=lambda item:(datetime.fromisoformat(item.expires_at),item.pass_id)) if matches else None
     def close_transit_line(self,line_id,reason,duration_minutes=None):
         if line_id not in self.transit_lines: raise ValueError("unknown transit line")
+        self.transit_lines[line_id].__post_init__()
         if not isinstance(reason,str) or not reason.strip(): raise ValueError("transit closure requires a reason")
         if duration_minutes is not None and (not isinstance(duration_minutes,int) or isinstance(duration_minutes,bool) or duration_minutes<=0):
             raise ValueError("transit closure duration must be positive minutes")
@@ -1311,6 +1331,7 @@ class World:
     def reopen_transit_line(self,line_id,reason="service_restored"):
         if line_id not in self.transit_lines: raise ValueError("unknown transit line")
         line=self.transit_lines[line_id]
+        line.__post_init__()
         if not line.closed: return False
         previous=line.closure_reason
         line.closed=False; line.closure_reason=None; line.closed_until=None
@@ -1318,6 +1339,7 @@ class World:
         return True
     def _process_transit_line_closures(self):
         for line in sorted(self.transit_lines.values(),key=lambda x:x.line_id):
+            line.__post_init__()
             if line.closed and line.closed_until and self.clock>=datetime.fromisoformat(line.closed_until):
                 self.reopen_transit_line(line.line_id,"scheduled_service_restoration")
     def _next_transit_departure(self,line,origin_index,direction,after=None):
@@ -1344,6 +1366,8 @@ class World:
             raise ValueError("transfer time must be a non-negative integer")
         if line_id is not None and line_id not in self.transit_lines: raise ValueError("unknown transit line")
         lines=([self.transit_lines[line_id]] if line_id is not None else sorted(self.transit_lines.values(),key=lambda x:x.line_id))
+        for line in lines: line.__post_init__()
+        for fare_pass in self.transit_passes.values(): fare_pass.__post_init__()
         lines=[line for line in lines if not line.closed]
         stop_ids=sorted({stop for line in lines for stop in line.stop_ids})
         start_state=(person.location_id,None,0)
