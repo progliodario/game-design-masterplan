@@ -129,6 +129,6 @@ A small but dense, original test district in which the player can move, enter pu
 
 ## Engine evaluation and benchmark evidence
 
-The engine decision remains open until comparable packaged builds have been measured on the Windows and Android target profiles. The procedure, fixed workload, mandatory gates and approval rules are defined in [the engine benchmark execution plan](docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md).
+The engine decision remains open until comparable packaged builds have been measured on the Windows and Android target profiles. The procedure, fixed workload, mandatory gates and approval rules are defined in the numbered engine benchmark execution plan.
 
 Use the [benchmark evidence guide](benchmarks/README.md) and [standard benchmark report template](benchmarks/REPORT_TEMPLATE.md) for every measured run. No engine benchmark result or final engine selection is currently claimed.
