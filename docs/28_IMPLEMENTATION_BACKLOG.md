@@ -233,3 +233,8 @@ Added negative tests for malformed journal JSON, missing staging directories and
 ### 10.26 Autosave recovery under simulated low storage
 
 Added two deterministic ENOSPC regressions. A failure while copying the pre-rotation staging snapshot occurs before journal publication and must leave all existing autosave generations intact; the next locked operation reclaims the orphan staging directory. A failure while fsyncing a restored rollback copy must retain the journal and staged originals, leave the current target unchanged, and permit a later recovery retry. No save format, snapshot schema, autosave retention policy or gameplay behavior changed. These targeted fault injections do not qualify arbitrary storage exhaustion or physical power loss.
+
+
+### 10.27 Autosave recovery preflight before mutation
+
+Recovery now validates every journal-listed staging copy and every live autosave destination in a complete first pass, before replacing or deleting any autosave path. This closes a partial-rollback edge case where a missing later staged copy could be discovered after an earlier generation had already been restored. Added a multi-entry regression that verifies both current target files remain byte-for-byte unchanged when the second staged copy is absent. The journal and staging directory remain for diagnosis. No save schema, envelope, retention or gameplay behavior changed.

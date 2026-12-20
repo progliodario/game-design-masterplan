@@ -463,18 +463,28 @@ class SaveStore:
                 or len(filenames) != len(set(filenames))):
             raise SaveIntegrityError("autosave rotation journal contains invalid filenames")
         saved = set(filenames)
+        # Validate the entire recovery set before mutating any live autosave.
+        # Otherwise a missing later staged copy could be discovered only after
+        # earlier generations had already been restored or deleted.
+        for index in range(1, 11):
+            for suffix in ("", ".bak"):
+                name = f"autosave-{index}.json{suffix}"
+                target = self.root_dir / name
+                if target.exists() and not target.is_file() and not target.is_symlink():
+                    raise SaveIntegrityError(f"autosave path is not a regular file: {name}")
+                if name in saved:
+                    source = stage / name
+                    if source.is_symlink() or not source.is_file():
+                        raise SaveIntegrityError(f"autosave recovery copy is missing: {name}")
+
         for index in range(1, 11):
             for suffix in ("", ".bak"):
                 name = f"autosave-{index}.json{suffix}"
                 target = self.root_dir / name
                 if name not in saved:
-                    if target.is_dir() and not target.is_symlink():
-                        raise SaveIntegrityError(f"autosave path is a directory: {name}")
                     target.unlink(missing_ok=True)
                     continue
                 source = stage / name
-                if source.is_symlink() or not source.is_file():
-                    raise SaveIntegrityError(f"autosave recovery copy is missing: {name}")
                 descriptor, temp_name = tempfile.mkstemp(
                     prefix=f".autosave-{index}.", suffix=".tmp", dir=self.root_dir
                 )

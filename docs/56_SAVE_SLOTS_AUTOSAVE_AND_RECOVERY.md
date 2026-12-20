@@ -140,3 +140,6 @@ The fail-closed path has negative regressions for malformed journal JSON, a miss
 
 
 Low-storage fault injection now covers both sides of the journal boundary. If staging fails before journal publication, no autosave path has been mutated and the next locked operation reclaims the orphan stage. If rollback cannot fsync its temporary restored copy, the journal and staged originals remain available and a later attempt can finish recovery. These tests exercise simulated ENOSPC at selected boundaries, not exhaustive disk exhaustion or physical power-loss behavior.
+
+
+Recovery now performs a complete preflight pass over all journal entries and all live autosave destinations before restoring or deleting any path. This prevents a malformed/incomplete later staging entry from being discovered only after earlier generations have already been modified. A multi-entry regression supplies the first staged copy but omits the second, then verifies that neither current target is changed and the journal/stage are retained. The change improves fail-closed atomicity at the validation boundary; it does not turn the subsequent multi-file restore into a filesystem transaction.

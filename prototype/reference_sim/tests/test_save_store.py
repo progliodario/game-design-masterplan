@@ -522,6 +522,30 @@ SaveStore(sys.argv[1]).list_slots()
         self.assertEqual(target.read_text(encoding="utf-8"), "current-content")
         self.assertTrue(journal.exists())
 
+    def test_autosave_rotation_preflights_all_staged_files_before_mutating_slots(self):
+        journal, stage = self.store._autosave_rotation_paths()
+        stage.mkdir()
+        (stage / "autosave-1.json").write_text("staged-generation-1", encoding="utf-8")
+        journal.write_text(
+            json.dumps({
+                "version": 1,
+                "files": ["autosave-1.json", "autosave-2.json"],
+            }),
+            encoding="utf-8",
+        )
+        first = Path(self.temp.name, "autosave-1.json")
+        second = Path(self.temp.name, "autosave-2.json")
+        first.write_text("current-generation-1", encoding="utf-8")
+        second.write_text("current-generation-2", encoding="utf-8")
+
+        with self.assertRaisesRegex(SaveIntegrityError, "recovery copy is missing"):
+            self.store.list_slots()
+
+        self.assertEqual(first.read_text(encoding="utf-8"), "current-generation-1")
+        self.assertEqual(second.read_text(encoding="utf-8"), "current-generation-2")
+        self.assertTrue(journal.exists())
+        self.assertTrue(stage.is_dir())
+
     def test_autosave_rotation_staging_disk_full_preserves_generations(self):
         world = make_world()
         for minute in (0, 1, 2):

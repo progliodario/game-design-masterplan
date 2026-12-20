@@ -132,7 +132,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-**476 test cases in the current suite; CI expects 476 Ubuntu passes and 475 Windows passes plus one platform-appropriate skip**. Latest exact-SHA verification: CI #418 and CodeQL #227 completed on `d75e9b08a160bbb78006a056cfcad196245549e1` with 474 tests. The separate content-manifest suite has 11 tests. 417 kernel/bridge, 37 SaveStore and 22 scenario cases.
+**477 test cases in the current suite; CI expects 477 Ubuntu passes and 476 Windows passes plus one platform-appropriate skip**. Latest exact-SHA verification: CI #419 and CodeQL #228 completed on `a11ff2e0383576ed9942f9246c699c006a591a3d` with 476 tests. The separate content-manifest suite has 11 tests. 417 kernel/bridge, 38 SaveStore and 22 scenario cases.
 
 ## First implementation milestone
 

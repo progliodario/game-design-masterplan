@@ -52,10 +52,10 @@
     }
   },
   "verified_reference_tests": {
-    "total": 476,
+    "total": 477,
     "modules": {
       "kernel": 417,
-      "save-store": 37,
+      "save-store": 38,
       "scenario": 22
     },
     "ubuntu": {
@@ -78,7 +78,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 474
     },
-    "note": "The current source inventory is 476 tests (417 kernel/bridge, 37 SaveStore, 22 scenarios). The latest completed exact-SHA suite is CI #418 on d75e9b08a160bbb78006a056cfcad196245549e1 with 474 tests (Ubuntu 474 passed; Windows 473 passed plus one intentional filesystem-case skip); CodeQL #227 completed Python and Actions analysis on the same SHA. This source increment adds two ENOSPC regressions: staging-copy failure before journal publication must preserve all generations and allow orphan-stage cleanup; rollback-file fsync failure must preserve the journal/staged originals and permit a later retry. The new 476-test inventory awaits exact-SHA verification. These targeted injections do not qualify arbitrary storage exhaustion, physical power loss or network filesystems."
+    "note": "The current source inventory is 477 tests (417 kernel/bridge, 38 SaveStore, 22 scenarios). The latest completed exact-SHA baseline is CI #419 on a11ff2e0383576ed9942f9246c699c006a591a3d with 476 tests (Ubuntu 476 passed; Windows 475 passed plus one intentional filesystem-case skip); CodeQL #228 completed Python and Actions analysis on the same SHA. This increment adds a multi-entry journal-preflight regression: if a later staged copy is missing, every current target must remain unchanged because all recovery copies and destination types are now validated before any mutation. The new 477-test inventory awaits exact-SHA CI/CodeQL. Process-interruption and targeted ENOSPC tests do not qualify physical power loss or network filesystems."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",

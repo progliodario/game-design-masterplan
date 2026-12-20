@@ -406,3 +406,6 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 
 | Disk fills while creating the autosave staging snapshot, before journal publication | Existing autosave generations remain untouched; an orphan staging directory without a journal is reclaimed by the next locked operation | ENOSPC injection during staging copy, then list/load generation checks |
 | Disk fills while restoring a journaled autosave generation | Keep the journal and staged originals; do not replace the target; allow a later recovery retry | ENOSPC injection at recovery-file fsync, followed by successful retry |
+
+
+| A later staged autosave copy is missing while an earlier copy exists | Preflight every journal entry and target before mutating any live autosave path | Multi-entry missing-copy regression verifies all current target bytes remain unchanged |

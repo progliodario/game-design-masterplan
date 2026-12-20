@@ -273,3 +273,8 @@ Added negative tests for malformed journal JSON, a missing staging directory, an
 ## Autosave recovery under simulated low storage
 
 Added two deterministic ENOSPC regressions. If staging-copy creation fails before journal publication, no autosave path has been mutated and the next locked operation reclaims the orphan staging directory. If rollback cannot fsync its temporary restored copy, the journal and staged originals remain available and a later attempt can finish recovery without overwriting the current target. These tests complement the malformed-journal, missing-stage and missing-copy fail-closed tests. Current source inventory: 476 tests (417 kernel/bridge, 37 SaveStore, 22 scenarios); the latest completed baseline is CI #418 / CodeQL #227 on `d75e9b08a160bbb78006a056cfcad196245549e1` with 474 tests. No local tests were run.
+
+
+## Autosave recovery preflight hardening
+
+Found and fixed a partial-recovery validation edge case: a missing later staged file could previously be detected after an earlier autosave target had already been restored. Recovery now preflights every staged file and every target path before mutating any live autosave path. A multi-entry regression verifies both current targets remain byte-for-byte unchanged when the later staged copy is missing. Current source inventory: 477 tests (417 kernel/bridge, 38 SaveStore, 22 scenarios); CI #419 / CodeQL #228 verified the previous 476-test baseline. New exact-SHA verification is pending.
