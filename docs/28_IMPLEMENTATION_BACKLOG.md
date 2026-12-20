@@ -292,3 +292,7 @@ Lease records now require non-empty string identifiers, strict integer-cent fina
 ### 10.38 Strict legal-incident and work-task validation
 
 Legal incidents now validate required identifiers, incident type, non-boolean severity, positive integer-cent fines, unique non-empty witness IDs, timezone-aware timestamps and supported statuses. Work tasks now validate identifiers, strict integer duration/wage/progress, supported statuses, optional timestamps and payment transaction IDs. Work-task access and legal-fine payment revalidate mutable records before changing progress, money, status or event history. Regression cases extend existing test methods; no new test function or save-schema change.
+
+### 10.39 Strict social, household, storage and utility record validation
+
+Interactables, storage containers, households, family links, consent requests and utility accounts now validate identifiers and collection types explicitly, reject boolean/fractional numeric impostors where relevant, and validate timestamps/statuses. World registration and high-impact interaction, storage, consent, family-link and utility operations revalidate mutable records before changing state, balances, inventory or event history. Regression cases extend existing test methods; no new test function or save-schema change.
