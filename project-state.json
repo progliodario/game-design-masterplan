@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "LIFE SIMULATION WORLD",
+    "working_title": true,
+    "repository": "progliodario/game-design-masterplan",
+    "default_branch": "main",
+    "branch_policy": "main-only",
+    "pull_request_policy": "direct-commits-to-main",
+    "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
+  },
+  "current_status": {
+    "design": "Extensive design baseline; production implementation not started",
+    "engine": {
+      "status": "OPEN",
+      "leading_candidate": "Unreal Engine 5.9",
+      "candidate_status": "PROPOSED only; not selected or approved"
+    },
+    "executable_prototype": "Engine-independent Python reference simulation; not the final game and contains no 3D presentation",
+    "platforms": [
+      "Windows",
+      "Android"
+    ],
+    "multiplayer": "Deferred; single-player first",
+    "spending_target_eur": 0,
+    "paid_dependencies_require_owner_approval": true
+  },
+  "verified_reference_tests": {
+    "total": 373,
+    "modules": {
+      "kernel": 327,
+      "save_store": 24,
+      "scenario": 22
+    },
+    "ubuntu": {
+      "passed": 373,
+      "skipped": 0
+    },
+    "windows": {
+      "passed": 372,
+      "skipped": 1,
+      "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
+    },
+    "python": "3.11",
+    "latest_verified_run": {
+      "workflow": "Reference simulation tests",
+      "run_number": 179,
+      "run_id": 50568578481,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50568578481",
+      "evidence_commit": "b015ce1f94fbcc208872612c48852c2168b30eb6",
+      "conclusion": "success"
+    },
+    "note": "Historical verified evidence at authoring time. On every resume inspect current main HEAD and latest CI; do not assume this describes later commits."
+  },
+  "implemented_reference_systems": [
+    "World clock, entity identity, causal event records and versioned snapshots/migrations",
+    "NPC profiles, needs, schedules, activities, commutes and arrival-deadline transit planning",
+    "Directed relationships, social interactions, age/life stages and family links",
+    "Work tasks, skills, businesses, commerce, inventories, storage and carrying capacity",
+    "Households, housing leases, rent, utility metering, bills and appliance consumption",
+    "Road routing, vehicles, fuel, wear, repairs, traffic profiles and temporary closures",
+    "Scheduled public transport, transfers, walking access, service closures, fares and time-limited operator-bound passes",
+    "Local save slots, checksums, atomic replacement, backups, recovery, autosaves and cross-platform slot naming"
+  ],
+  "not_yet_complete": [
+    "Final engine selection and production engine project",
+    "Playable 3D world, player controller, camera, animation, audio and game UI",
+    "Integrated engine-to-simulation bridge",
+    "Production region streaming and hierarchical simulation LOD",
+    "Windows and Android distributable builds",
+    "Physical-device performance and thermal benchmark evidence",
+    "Integrated playable vertical slice"
+  ],
+  "next_priorities": [
+    "Audit and define engine-to-kernel integration boundary and authoritative state ownership without locking an engine prematurely.",
+    "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload.",
+    "Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.",
+    "Continue save-system hardening with process-interruption, disk-full, directory-durability and platform recovery tests.",
+    "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."
+  ],
+  "resume_protocol": [
+    "Read CONTINUATION.md and AGENTS.md first.",
+    "Read this project-state.json, then README.md and relevant detailed design/backlog documents.",
+    "Inspect live default branch, current main HEAD, open pull requests, branch list and latest Actions runs before changing anything.",
+    "Work directly on main; do not create branches or pull requests unless the owner explicitly changes this rule.",
+    "Never infer approval from a proposal. Preserve OPEN/PROPOSED/APPROVED distinctions.",
+    "Make the smallest coherent change, add or update tests, update documentation and run integrity plus the complete reference suite.",
+    "Verify final commit, branch list and CI result; update this state file if the verified baseline materially changes."
+  ],
+  "source_of_truth_order": [
+    "Explicit owner-approved decisions recorded in docs/06_DECISION_LOG.md",
+    "Requirements and accepted baseline in docs/05_REQUIREMENTS.md and docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md",
+    "Current implementation and tests under prototype/reference_sim/",
+    "docs/28_IMPLEMENTATION_BACKLOG.md and docs/29_VALIDATION_MATRIX.md",
+    "This file and CONTINUATION.md are navigation and operational handoff; they do not override detailed specifications"
+  ]
+}
