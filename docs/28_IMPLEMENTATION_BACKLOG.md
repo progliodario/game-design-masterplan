@@ -243,3 +243,8 @@ Recovery now validates every journal-listed staging copy and every live autosave
 ### 10.28 Autosave recovery destination-type preflight
 
 Added a second multi-entry regression for a non-regular live destination. Even with valid staged copies, a directory at a later autosave target must be rejected during the preflight pass before any earlier target is replaced. The test verifies the earlier file remains unchanged and journal/stage are retained. This complements the missing-later-staged-copy case and verifies both halves of the recovery preflight.
+
+
+### 10.29 Strict NPC need input validation
+
+Hardened the `Person` constructor and public need-mutation methods against non-integer, boolean, out-of-range and unknown need values. `set_need` now accepts only integer values from 0 to 100; `satisfy_need` accepts only non-negative integer amounts. The constructor also validates its energy mirror and rejects unknown need keys before filling omitted known needs with zero. Regression coverage extends an existing test method, so the published test-function inventory is unchanged. No snapshot schema or gameplay priority changes.

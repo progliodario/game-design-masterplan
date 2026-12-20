@@ -72,6 +72,7 @@ Required invariant checks:
 - no duplicate stable IDs;
 - no dangling references to deleted entities;
 - no impossible negative resource values unless explicitly allowed;
+- NPC need and energy values remain known, integer-valued and within the inclusive 0–100 range;
 - no duplicate financial transactions;
 - no NPC with invalid home/work references;
 - no relationship edge referencing a missing person;

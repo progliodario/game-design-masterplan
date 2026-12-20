@@ -1906,12 +1906,14 @@ class World:
         self.emit("employment.hired","employment_agreement",(pid,),{"job_id":jid})
     def set_need(self,pid,need,value,cause="player_or_npc_action"):
         p=self._person(pid)
-        if need not in NEEDS or not 0<=value<=100: raise ValueError("invalid need or value")
+        if need not in NEEDS or not isinstance(value,int) or isinstance(value,bool) or not 0<=value<=100:
+            raise ValueError("invalid need or value")
         old=p.needs[need]; p.needs[need]=value
         if need=="energy": p.energy=100-value
         if old!=value: self.emit("needs.changed",cause,(pid,),{"need":need,"from":old,"to":value})
     def satisfy_need(self,pid,need,amount,cause="need_satisfied"):
-        if amount<0: raise ValueError("amount must be non-negative")
+        if not isinstance(amount,int) or isinstance(amount,bool) or amount<0:
+            raise ValueError("amount must be a non-negative integer")
         p=self._person(pid)
         if need not in NEEDS: raise ValueError("unknown need")
         self.set_need(pid,need,max(0,p.needs[need]-amount),cause)
