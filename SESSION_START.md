@@ -14,7 +14,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **480** (417 kernel, 41 SaveStore, 22 scenari).
+- Inventario suite attuale: **481** (417 kernel, 42 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **479 test** sul commit `96c1b18845840eafcd435851de0d5c1e137ffde2`.
 - Ubuntu: 479 superati; Windows: 478 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -59,6 +59,7 @@
 - Journaled autosave rotation recovery: preserve and fsync all existing autosave primary/backup files before mutation; recover the previous complete set under the shared lock after process termination; rollback is idempotent when recovery itself is interrupted.
 - Narrowly matched orphan cleanup for interrupted autosave journal publication temp files; regression proves exact hidden-name matching and preserves malformed/similarly named unrelated files.
 - Version-2 autosave rotation journals record per-staged-file SHA-256 digests; recovery preflights every digest before mutation and remains backward-compatible with version-1 journals. Corrupted staged-copy regression proves fail-closed behaviour.
+- Backward-compatible autosave journal format: new v2 journals include per-staged-file SHA-256 digests checked before any live-path mutation; v1 recovery remains supported and is covered by a positive regression.
 
 ## Ancora incompleto
 
