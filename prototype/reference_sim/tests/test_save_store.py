@@ -233,6 +233,35 @@ class SaveStoreTests(unittest.TestCase):
         self.assertEqual(slots[0]["slot_id"], "manual-1")
         self.assertEqual(slots[0]["status"], "valid")
 
+    def test_list_slots_reports_backup_only_slot_as_recoverable(self):
+        world = make_world()
+        self.store.save_slot("manual-1", world)
+        world.advance(5)
+        self.store.save_slot("manual-1", world)
+        Path(self.temp.name, "manual-1.json").unlink()
+
+        slots = self.store.list_slots()
+
+        self.assertEqual(len(slots), 1)
+        self.assertEqual(slots[0]["slot_id"], "manual-1")
+        self.assertEqual(slots[0]["generation"], 1)
+        self.assertEqual(slots[0]["status"], "backup_recoverable")
+        self.assertTrue(slots[0]["has_backup"])
+
+    def test_list_slots_reports_recovery_when_primary_is_corrupt(self):
+        world = make_world()
+        self.store.save_slot("manual-1", world)
+        world.advance(5)
+        self.store.save_slot("manual-1", world)
+        Path(self.temp.name, "manual-1.json").write_text("{broken", encoding="utf-8")
+
+        slots = self.store.list_slots()
+
+        self.assertEqual(len(slots), 1)
+        self.assertEqual(slots[0]["generation"], 1)
+        self.assertEqual(slots[0]["status"], "recoverable_from_backup")
+        self.assertTrue(slots[0]["has_backup"])
+
     def test_delete_slot_removes_primary_and_backup(self):
         world = make_world()
         self.store.save_slot("manual-1", world)
