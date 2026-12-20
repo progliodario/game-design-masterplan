@@ -245,8 +245,10 @@ def main() -> None:
         fail("project-state CI Python matrix must cover supported CPython 3.11 through 3.15")
     if ci_state.get("schedule_utc") != "17 4 * * 1" or ci_state.get("permissions") != {"contents": "read"}:
         fail("project-state CI schedule or least-privilege permissions are inconsistent")
-    if ci_state.get("action_versions") != {"checkout": "v7", "setup_python": "v7"}:
-        fail("project-state CI action versions are inconsistent")
+    if ci_state.get("action_versions") != {"checkout": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1", "setup_python": "v7.1.0@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"}:
+        fail("project-state CI action pins are inconsistent")
+    if security_state.get("checkout_action") != "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1":
+        fail("project-state CodeQL checkout action pin is inconsistent")
     if security_state.get("languages") != ["actions", "python"] or security_state.get("codeql_action_major") != "v4":
         fail("project-state CodeQL language coverage or action major is inconsistent")
     if security_state.get("schedule_utc") != "43 5 * * 1":
