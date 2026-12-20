@@ -42,6 +42,7 @@
 - NPC personal-activity interruption with causal reason/timing, no premature completion effects and need-driven replanning through the existing activity planner
 - Read-only explain_autonomous_activity decision trace shared by the planner, exposing ordered candidates, deterministic selection and blocker/unavailable reasons without mutating simulation state
 - SimulationBridge v1.4 read_activity_plan locked detached read model for the kernel's deterministic explainable NPC activity selection
+- SimulationBridge v1.5 bounded event-backed NPC memory evidence read model; detached causal metadata, explicit participant-event provenance and no invented confidence/decay
 
 ## Ancora incompleto
 
