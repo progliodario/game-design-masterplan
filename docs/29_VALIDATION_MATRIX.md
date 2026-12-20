@@ -409,3 +409,6 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 
 
 | A later staged autosave copy is missing while an earlier copy exists | Preflight every journal entry and target before mutating any live autosave path | Multi-entry missing-copy regression verifies all current target bytes remain unchanged |
+
+
+| A later live autosave destination is a directory or special path | Reject the recovery set during preflight before replacing or deleting any earlier target | Multi-entry directory-destination regression verifies the earlier file remains unchanged |

@@ -238,3 +238,8 @@ Added two deterministic ENOSPC regressions. A failure while copying the pre-rota
 ### 10.27 Autosave recovery preflight before mutation
 
 Recovery now validates every journal-listed staging copy and every live autosave destination in a complete first pass, before replacing or deleting any autosave path. This closes a partial-rollback edge case where a missing later staged copy could be discovered after an earlier generation had already been restored. Added a multi-entry regression that verifies both current target files remain byte-for-byte unchanged when the second staged copy is absent. The journal and staging directory remain for diagnosis. No save schema, envelope, retention or gameplay behavior changed.
+
+
+### 10.28 Autosave recovery destination-type preflight
+
+Added a second multi-entry regression for a non-regular live destination. Even with valid staged copies, a directory at a later autosave target must be rejected during the preflight pass before any earlier target is replaced. The test verifies the earlier file remains unchanged and journal/stage are retained. This complements the missing-later-staged-copy case and verifies both halves of the recovery preflight.

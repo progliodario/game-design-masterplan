@@ -546,6 +546,31 @@ SaveStore(sys.argv[1]).list_slots()
         self.assertTrue(journal.exists())
         self.assertTrue(stage.is_dir())
 
+    def test_autosave_rotation_preflights_destination_types_before_mutating_slots(self):
+        journal, stage = self.store._autosave_rotation_paths()
+        stage.mkdir()
+        (stage / "autosave-1.json").write_text("staged-generation-1", encoding="utf-8")
+        (stage / "autosave-2.json").write_text("staged-generation-2", encoding="utf-8")
+        journal.write_text(
+            json.dumps({
+                "version": 1,
+                "files": ["autosave-1.json", "autosave-2.json"],
+            }),
+            encoding="utf-8",
+        )
+        first = Path(self.temp.name, "autosave-1.json")
+        second = Path(self.temp.name, "autosave-2.json")
+        first.write_text("current-generation-1", encoding="utf-8")
+        second.mkdir()
+
+        with self.assertRaisesRegex(SaveIntegrityError, "not a regular file"):
+            self.store.list_slots()
+
+        self.assertEqual(first.read_text(encoding="utf-8"), "current-generation-1")
+        self.assertTrue(second.is_dir())
+        self.assertTrue(journal.exists())
+        self.assertTrue(stage.is_dir())
+
     def test_autosave_rotation_staging_disk_full_preserves_generations(self):
         world = make_world()
         for minute in (0, 1, 2):

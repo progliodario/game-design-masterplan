@@ -278,3 +278,8 @@ Added two deterministic ENOSPC regressions. If staging-copy creation fails befor
 ## Autosave recovery preflight hardening
 
 Found and fixed a partial-recovery validation edge case: a missing later staged file could previously be detected after an earlier autosave target had already been restored. Recovery now preflights every staged file and every target path before mutating any live autosave path. A multi-entry regression verifies both current targets remain byte-for-byte unchanged when the later staged copy is missing. Current source inventory: 477 tests (417 kernel/bridge, 38 SaveStore, 22 scenarios); CI #419 / CodeQL #228 verified the previous 476-test baseline. New exact-SHA verification is pending.
+
+
+## Autosave destination-type preflight
+
+Added a second multi-entry recovery regression: when all staged copies exist but a later live destination is a directory, recovery must fail during preflight before replacing an earlier target. The test verifies unchanged earlier target bytes and retention of journal/stage. Current source inventory: 478 tests (417 kernel/bridge, 39 SaveStore, 22 scenarios); CI #421 / CodeQL #230 verified the previous 477-test baseline. New exact-SHA verification is pending.

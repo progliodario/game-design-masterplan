@@ -143,3 +143,6 @@ Low-storage fault injection now covers both sides of the journal boundary. If st
 
 
 Recovery now performs a complete preflight pass over all journal entries and all live autosave destinations before restoring or deleting any path. This prevents a malformed/incomplete later staging entry from being discovered only after earlier generations have already been modified. A multi-entry regression supplies the first staged copy but omits the second, then verifies that neither current target is changed and the journal/stage are retained. The change improves fail-closed atomicity at the validation boundary; it does not turn the subsequent multi-file restore into a filesystem transaction.
+
+
+The preflight also rejects non-regular live destination paths (for example, a directory at a reserved autosave filename) before any earlier generation is touched. A second multi-entry regression provides valid staged copies but places a directory at the later target; the first target must remain byte-for-byte unchanged and the journal/stage must remain available.
