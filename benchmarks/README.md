@@ -21,6 +21,16 @@ benchmarks/
 
 Use stable engine identifiers such as `unreal` or `godot`; folder names are not endorsements.
 
+## Reusable capture templates
+
+- `templates/manifest.template.json` records the exact build, source, sanitized device, workload and evidence metadata. Replace placeholders and keep `privacy_reviewed` false until the manifest has been checked.
+- `templates/frame-times.csv` records per-frame timing and CPU/GPU timings.
+- `templates/memory.csv` records process and graphics memory samples.
+- `templates/simulation.csv` separates logical NPC counts from rendered actors and records simulation/decision costs.
+- `templates/android-thermal.csv` records thermal state, clocks, frame-time, memory and battery/power observations.
+
+The CSV files contain headers only; they are schemas for future measurements, not benchmark results.
+
 ## Evidence procedure
 
 1. Copy `REPORT_TEMPLATE.md` to the run folder as `report.md`.
