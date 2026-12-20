@@ -65,7 +65,7 @@ Load order:
 
 - `list_slots()` lists both primary-backed and backup-only slots with slot ID, generation, timestamp, status and backup availability. A valid primary is `valid`; a missing primary with a valid backup is `backup_recoverable`; a damaged primary with a valid backup is `recoverable_from_backup`; slots with no valid copy are `corrupt`. Case-only filename collisions are reported as `case_conflict`; Windows-reserved names are omitted. Primary and fallback backup envelopes are validated before their status is reported.
 - `delete_slot(slot_id)` removes both the primary and its backup, and reports whether either existed.
-- `autosave(world, keep=3)` rotates `autosave-1` to `autosave-2`, and so on, then writes the newest world to `autosave-1`.
+- `autosave(world, keep=3)` snapshots the existing autosave files into a fsynced recovery stage, publishes a journal under the directory lock, rotates the configured slots, writes the new `autosave-1`, then removes the journal to commit. If the process exits during rotation, the next locked SaveStore operation restores the previous complete set before reading or mutating slots.
 - Retention must be an integer from 1 to 10. The default is three autosave slots.
 - Autosaves are local files. No cloud synchronization or remote account is involved.
 
@@ -127,3 +127,10 @@ SaveStore operations now serialize across processes through a persistent `.save-
 The Windows writer lock now uses `msvcrt.LK_NBLCK` in a bounded-interval retry loop. Python documents that `LK_LOCK` retries only ten times at one-second intervals before raising; Microsoft documents `EACCES` as the lock-violation errno for a non-blocking attempt. The helper retries only `EACCES` at 50 ms intervals and immediately propagates unrelated errors such as an invalid descriptor. This aligns the Windows wait behavior with the blocking POSIX `flock(LOCK_EX)` path without imposing a fixed ten-second acquisition ceiling. The lock is still released in the existing `finally` block.
 
 A deterministic regression simulates twelve consecutive contention responses followed by acquisition, then confirms a non-contention descriptor error is not swallowed. This tests the retry policy without adding a slow ten-second sleep to every Windows CI run. It does not qualify network filesystems or establish Android storage guarantees. References: [Python `msvcrt.locking`](https://docs.python.org/3/library/msvcrt.html#msvcrt.locking), [Microsoft `_locking`](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/locking?view=msvc-170).
+
+
+## Interrupted autosave rotation recovery
+
+Autosave rotation is a multi-file operation and cannot be made atomic by a sequence of individual `os.replace` calls. Before changing any autosave path, SaveStore now copies all existing `autosave-1` through `autosave-10` primary and backup files into a dedicated staging directory, fsyncs the copies, and atomically publishes a versioned recovery journal. The journal is the transaction marker. The new autosave is committed only after rotation and primary save succeed and the journal is removed.
+
+Every public locked SaveStore operation checks for a pending journal first. Recovery restores the original file set from the preserved staging copies; it copies rather than consumes them, making recovery itself idempotent if another process termination interrupts rollback. A malformed journal, missing stage, symlink or invalid staged file fails closed instead of guessing. Orphan staging data without a journal is safe to remove because mutation starts only after journal publication. This is a cooperating-local-process recovery protocol, not a physical power-loss qualification or a network-filesystem guarantee.

@@ -219,10 +219,12 @@ class SaveStore:
         covered by this guarantee.
         """
         with self._writer_lock():
+            self._recover_autosave_rotation_unlocked()
             return self._cleanup_orphaned_temps_unlocked()
 
     def save_slot(self, slot_id: str, world: World) -> dict:
         with self._writer_lock():
+            self._recover_autosave_rotation_unlocked()
             return self._save_slot_unlocked(slot_id, world)
 
     def _save_slot_unlocked(self, slot_id: str, world: World) -> dict:
@@ -265,6 +267,7 @@ class SaveStore:
 
     def load_slot(self, slot_id: str) -> World:
         with self._writer_lock():
+            self._recover_autosave_rotation_unlocked()
             return self._load_slot_unlocked(slot_id)
 
     def _load_slot_unlocked(self, slot_id: str) -> World:
@@ -290,6 +293,7 @@ class SaveStore:
 
     def list_slots(self) -> list[dict]:
         with self._writer_lock():
+            self._recover_autosave_rotation_unlocked()
             return self._list_slots_unlocked()
 
     def _list_slots_unlocked(self) -> list[dict]:
@@ -393,26 +397,157 @@ class SaveStore:
 
     def delete_slot(self, slot_id: str) -> bool:
         with self._writer_lock():
+            self._recover_autosave_rotation_unlocked()
             primary, backup = self._paths(slot_id)
             existed = primary.exists() or backup.exists()
             primary.unlink(missing_ok=True)
             backup.unlink(missing_ok=True)
             return existed
 
+    def _fsync_directory_path(self, directory: Path) -> None:
+        if os.name != "posix":
+            return
+        flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+        descriptor = os.open(directory, flags)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+
+    def _autosave_rotation_paths(self) -> tuple[Path, Path]:
+        return (
+            self.root_dir / ".autosave-rotation.json",
+            self.root_dir / ".autosave-rotation-stage",
+        )
+
+    def _recover_autosave_rotation_unlocked(self) -> None:
+        """Roll back an interrupted multi-file autosave rotation, idempotently.
+
+        A durable journal is published only after every previous autosave file
+        has been copied and fsynced into the staging directory. Recovery copies
+        those originals back (never consumes the staged copies), so recovery
+        itself can be interrupted and safely retried by the next locked caller.
+        """
+        journal, stage = self._autosave_rotation_paths()
+        if not journal.exists():
+            if journal.is_symlink():
+                raise SaveIntegrityError("autosave rotation journal must not be a symlink")
+            if stage.is_symlink():
+                raise SaveIntegrityError("autosave rotation staging path must not be a symlink")
+            if stage.exists():
+                shutil.rmtree(stage)
+                self._fsync_directory()
+            return
+        if journal.is_symlink() or not journal.is_file():
+            raise SaveIntegrityError("autosave rotation journal is not a regular file")
+        if stage.is_symlink() or not stage.is_dir():
+            raise SaveIntegrityError("autosave rotation staging data is missing or invalid")
+        try:
+            manifest = json.loads(journal.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise SaveIntegrityError("autosave rotation journal cannot be read") from exc
+        if not isinstance(manifest, dict) or manifest.get("version") != 1:
+            raise SaveIntegrityError("unsupported autosave rotation journal")
+        filenames = manifest.get("files")
+        allowed = {
+            f"autosave-{index}.json{suffix}"
+            for index in range(1, 11)
+            for suffix in ("", ".bak")
+        }
+        if (not isinstance(filenames, list)
+                or any(not isinstance(name, str) or name not in allowed for name in filenames)
+                or len(filenames) != len(set(filenames))):
+            raise SaveIntegrityError("autosave rotation journal contains invalid filenames")
+        saved = set(filenames)
+        for index in range(1, 11):
+            for suffix in ("", ".bak"):
+                name = f"autosave-{index}.json{suffix}"
+                target = self.root_dir / name
+                if name not in saved:
+                    if target.is_dir() and not target.is_symlink():
+                        raise SaveIntegrityError(f"autosave path is a directory: {name}")
+                    target.unlink(missing_ok=True)
+                    continue
+                source = stage / name
+                if source.is_symlink() or not source.is_file():
+                    raise SaveIntegrityError(f"autosave recovery copy is missing: {name}")
+                descriptor, temp_name = tempfile.mkstemp(
+                    prefix=f".autosave-{index}.", suffix=".tmp", dir=self.root_dir
+                )
+                temp_path = Path(temp_name)
+                try:
+                    with os.fdopen(descriptor, "wb") as destination, source.open("rb") as original:
+                        shutil.copyfileobj(original, destination)
+                        destination.flush()
+                        os.fsync(destination.fileno())
+                    os.replace(temp_path, target)
+                    self._fsync_directory()
+                finally:
+                    temp_path.unlink(missing_ok=True)
+        self._fsync_directory()
+        journal.unlink()
+        self._fsync_directory()
+        shutil.rmtree(stage)
+        self._fsync_directory()
+
+    def _begin_autosave_rotation_unlocked(self) -> None:
+        journal, stage = self._autosave_rotation_paths()
+        if journal.exists() or stage.exists():
+            self._recover_autosave_rotation_unlocked()
+        stage.mkdir()
+        filenames = []
+        for index in range(1, 11):
+            for suffix in ("", ".bak"):
+                name = f"autosave-{index}.json{suffix}"
+                source = self.root_dir / name
+                if not source.exists() and not source.is_symlink():
+                    continue
+                if source.is_symlink() or not source.is_file():
+                    raise SaveIntegrityError(f"autosave path is not a regular file: {name}")
+                destination = stage / name
+                shutil.copy2(source, destination)
+                with destination.open("rb") as handle:
+                    os.fsync(handle.fileno())
+                filenames.append(name)
+        self._fsync_directory_path(stage)
+        self._fsync_directory()
+        self._atomic_write(journal, json.dumps(
+            {"version": 1, "files": sorted(filenames)},
+            sort_keys=True, separators=(",", ":")
+        ))
+
+    def _finish_autosave_rotation_unlocked(self) -> None:
+        journal, stage = self._autosave_rotation_paths()
+        journal.unlink()
+        self._fsync_directory()
+        shutil.rmtree(stage)
+        self._fsync_directory()
+
     def autosave(self, world: World, keep: int = 3) -> dict:
         with self._writer_lock():
+            self._recover_autosave_rotation_unlocked()
             if not isinstance(keep, int) or isinstance(keep, bool) or not 1 <= keep <= 10:
                 raise ValueError("autosave retention must be between 1 and 10")
-            for index in range(keep, 1, -1):
-                source, source_backup = self._paths(f"autosave-{index - 1}")
-                target, target_backup = self._paths(f"autosave-{index}")
-                target.unlink(missing_ok=True)
-                target_backup.unlink(missing_ok=True)
-                if source.exists():
-                    os.replace(source, target)
-                if source_backup.exists():
-                    os.replace(source_backup, target_backup)
-            if keep == 1:
-                _, backup = self._paths("autosave-1")
-                backup.unlink(missing_ok=True)
-            return self._save_slot_unlocked("autosave-1", world)
+            self._begin_autosave_rotation_unlocked()
+            try:
+                for index in range(keep, 1, -1):
+                    source, source_backup = self._paths(f"autosave-{index - 1}")
+                    target, target_backup = self._paths(f"autosave-{index}")
+                    target.unlink(missing_ok=True)
+                    target_backup.unlink(missing_ok=True)
+                    if source.exists():
+                        os.replace(source, target)
+                    if source_backup.exists():
+                        os.replace(source_backup, target_backup)
+                if keep == 1:
+                    _, backup = self._paths("autosave-1")
+                    backup.unlink(missing_ok=True)
+                result = self._save_slot_unlocked("autosave-1", world)
+                self._finish_autosave_rotation_unlocked()
+                return result
+            except BaseException:
+                # Restore the previous complete rotation before surfacing an
+                # ordinary failure. A process kill leaves the durable journal
+                # for the next operation to recover under the same lock.
+                self._recover_autosave_rotation_unlocked()
+                raise

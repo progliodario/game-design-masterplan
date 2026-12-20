@@ -403,6 +403,58 @@ store.save_slot("manual-1", world)
         self.assertEqual(self.store.load_slot("autosave-3").clock, datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
         self.assertEqual(len([x for x in self.store.list_slots() if x["slot_id"].startswith("autosave-")]), 3)
 
+    def test_abrupt_exit_during_autosave_rotation_restores_previous_generations(self):
+        world = make_world()
+        for minute in (0, 1, 2):
+            world.advance(1 if minute else 0)
+            self.store.autosave(world, keep=3)
+
+        before = {
+            index: self.store.load_slot(f"autosave-{index}").clock
+            for index in range(1, 4)
+        }
+        script = """
+import os
+import sys
+from datetime import datetime, timezone
+from lifesim import SaveStore, World
+import lifesim.save_store as save_store_module
+
+real_replace = os.replace
+def replace_then_terminate(source, target):
+    real_replace(source, target)
+    if os.path.basename(target) == "autosave-3.json":
+        os._exit(75)
+
+save_store_module.os.replace = replace_then_terminate
+store = SaveStore(sys.argv[1])
+world = World(datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+world.advance(20)
+store.autosave(world, keep=3)
+"""
+        env = os.environ.copy()
+        source_dir = str(Path(__file__).resolve().parents[1] / "src")
+        env["PYTHONPATH"] = source_dir + os.pathsep + env.get("PYTHONPATH", "")
+        result = subprocess.run(
+            [sys.executable, "-c", script, self.temp.name],
+            cwd=Path(__file__).resolve().parents[1],
+            env=env,
+            check=False,
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, 75)
+        # A read-only slot listing performs journal recovery before exposing
+        # metadata; the operation can therefore be safely retried after a kill.
+        slots = self.store.list_slots()
+        self.assertEqual(
+            {slot["slot_id"] for slot in slots if slot["slot_id"].startswith("autosave-")},
+            {"autosave-1", "autosave-2", "autosave-3"},
+        )
+        for index, expected_clock in before.items():
+            self.assertEqual(self.store.load_slot(f"autosave-{index}").clock, expected_clock)
+        self.assertFalse(Path(self.temp.name, ".autosave-rotation.json").exists())
+        self.assertFalse(Path(self.temp.name, ".autosave-rotation-stage").exists())
+
     def test_manual_slots_are_independent(self):
         world = make_world()
         self.store.save_slot("manual-1", world)
