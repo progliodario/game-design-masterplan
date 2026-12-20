@@ -1,0 +1,108 @@
+# CONTINUATION — LIFE SIMULATION WORLD
+
+> **Scopo:** pagina di consegna autonoma per una nuova chat o un nuovo assistente. La repository deve bastare per riprendere il progetto senza consultare conversazioni precedenti.
+
+## Avvio rapido obbligatorio
+
+1. Leggere questo file e [AGENTS.md](AGENTS.md).
+2. Leggere [project-state.json](project-state.json): contiene stato strutturato, vincoli operativi, evidenze di test e priorità.
+3. Controllare su GitHub lo stato **attuale** di main, i branch, le PR aperte e le ultime esecuzioni Actions. I riferimenti di commit e CI qui riportati sono una fotografia verificata, non sostituiscono il controllo live.
+4. Consultare [README.md](README.md), poi i documenti specifici elencati nella sezione Fonti di verità.
+5. Continuare direttamente su main, con test e documentazione aggiornati. Non chiedere all'utente di ripetere decisioni già registrate qui.
+
+## Identità e obiettivo
+
+**LIFE SIMULATION WORLD** è un progetto di simulatore di vita open-world 3D, moderno, realistico, inizialmente single-player, con abitanti autonomi, sistemi interconnessi e conseguenze persistenti. Piattaforme prioritarie: Windows e Android. Il nome è provvisorio.
+
+La repository contiene un masterplan di design esteso e un prototipo di simulazione di riferimento in Python, indipendente dal motore. **Non contiene ancora il gioco 3D finale né una vertical slice giocabile.** Non descrivere il prototipo Python come gioco completo.
+
+## Vincoli operativi non negoziabili
+
+- **Branch:** mantenere soltanto main; commit direttamente su main.
+- **Niente branch di lavoro o pull request**, salvo richiesta esplicita successiva del proprietario.
+- Non eliminare tag o cronologia commit per pulire la repository.
+- Non convertire mai una proposta in decisione approvata senza esplicita approvazione.
+- Unreal Engine 5.9 è un candidato PROPOSTO, **non un motore selezionato**. La scelta resta aperta fino a prove comparative e decisione esplicita.
+- Non usare le specifiche del PC personale del proprietario come vincolo per i requisiti del gioco. Definire profili Windows minimi e consigliati generici e indipendenti.
+- Target di spesa: €0. Nessun acquisto, servizio, asset, plugin o dipendenza a pagamento senza approvazione esplicita.
+- Single-player prima; multiplayer rinviato.
+- Tenere allineate le documentazioni italiana e inglese.
+- Non inventare benchmark, FPS, risultati su dispositivi fisici o capacità non implementate.
+- Ogni cambiamento significativo deve avere requisiti, criteri di accettazione, test e documentazione.
+
+## Stato tecnico verificato da cui ripartire
+
+All'ultima verifica documentata:
+- branch remoto unico: main;
+- nessuna PR aperta;
+- test di riferimento: **373** (327 kernel, 24 save-store, 22 scenari);
+- Ubuntu: 373 superati;
+- Windows: 372 superati e 1 skip intenzionale per il test che richiede due nomi file distinti con sola differenza di maiuscole/minuscole;
+- Python 3.11;
+- ultima evidenza CI verificata: [GitHub Actions #179](https://github.com/progliodario/game-design-masterplan/actions/runs/50568578481), esito SUCCESS, commit di evidenza b015ce1f94fbcc208872835f84d675b18ebd5606.
+
+Questi numeri sono un **baseline storico verificato**, non una garanzia sullo stato corrente: controllare sempre la CI dopo ogni nuova modifica e usare il risultato più recente completato.
+
+## Cosa esiste nel prototipo
+
+Il kernel di riferimento copre, con diversi livelli di profondità e test: identità e tempo del mondo; eventi causali; NPC, bisogni, attività, orari e spostamenti; relazioni e interazioni sociali; età e famiglia; lavoro, attività commerciali ed economia; inventari, contenitori e capacità di trasporto; abitazioni, affitti e utenze; meteo e transizioni; strade, veicoli, traffico e chiusure; trasporto pubblico con coincidenze, tariffe, pass e interruzioni; snapshot, migrazioni e salvataggi locali con checksum, backup e autosave.
+
+Per i dettagli effettivi fare riferimento al codice e ai test in prototype/reference_sim/, non a questa sintesi.
+
+## Cosa NON è ancora realizzato
+
+- motore definitivo scelto e progetto di produzione;
+- mondo 3D, personaggio giocabile, camera, animazioni, audio e UI integrati;
+- collegamento di produzione tra motore e kernel;
+- streaming regionale e LOD di simulazione in produzione;
+- pacchetti Windows/Android;
+- benchmark su dispositivi fisici e qualificazione termica;
+- vertical slice 3D giocabile.
+
+## Prossime priorità consigliate
+
+1. Definire il confine d'integrazione tra motore e kernel, ownership dello stato, API/event bridge e determinismo, senza scegliere prematuramente il motore.
+2. Preparare una piccola slice tecnica 3D e un workload benchmark ripetibile per Windows e Android.
+3. Approfondire la pianificazione NPC: piani interrompibili, provenienza di conoscenze/memorie, ripianificazione e test di lunga durata.
+4. Rafforzare i salvataggi con test d'interruzione processo, disco pieno, durabilità directory e recupero specifico per piattaforma.
+5. Aggiornare backlog, requisiti, decision log, matrice di validazione e rapporti di test in modo coerente.
+
+Il backlog corrente e le dipendenze hanno precedenza nel decidere l'ordine concreto: [docs/28_IMPLEMENTATION_BACKLOG.md](docs/28_IMPLEMENTATION_BACKLOG.md).
+
+## Fonti di verità e ordine di lettura
+
+1. [Decision log](docs/06_DECISION_LOG.md): decisioni approvate, proposte e questioni aperte.
+2. [Requirements](docs/05_REQUIREMENTS.md) e [accepted questionnaire baseline](docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md): requisiti del proprietario.
+3. [Technical architecture](docs/07_TECHNICAL_ARCHITECTURE.md), [engine evaluation](docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md) e [benchmark execution plan](docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md).
+4. [Implementation backlog](docs/28_IMPLEMENTATION_BACKLOG.md) e [validation matrix](docs/29_VALIDATION_MATRIX.md).
+5. [Reference prototype README](prototype/reference_sim/README.md), codice e test.
+6. [Reference prototype test report](docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md).
+7. [Benchmark guide](benchmarks/README.md) e [report template](benchmarks/REPORT_TEMPLATE.md).
+
+Questa pagina e project-state.json aiutano a orientarsi, ma non sostituiscono le specifiche dettagliate né prevalgono sulle decisioni esplicite.
+
+## Comandi standard
+
+Da root della repository, eseguire:
+
+    python scripts/validate_project_integrity.py
+    cd prototype/reference_sim
+    PYTHONPATH=src python -m unittest discover -s tests -v
+    python run_demo.py
+
+Su Windows PowerShell, per la suite:
+
+    $env:PYTHONPATH = "src"
+    python -m unittest discover -s tests -v
+
+## Procedura per ogni ripresa
+
+- Verificare lo stato live della repository prima di agire.
+- Individuare una singola unità di lavoro ad alto valore dal backlog.
+- Leggere i file e i test interessati prima di modificarli.
+- Definire prima il comportamento atteso e i test; poi implementare.
+- Eseguire integrity check e suite completa; correggere ogni regressione.
+- Aggiornare la documentazione e questo handoff solo quando cambia lo stato operativo.
+- Committare direttamente su main.
+- Controllare il commit finale e attendere la CI sullo SHA esatto; non dichiarare successo mentre è ancora in esecuzione.
+- Lasciare la repository in uno stato che una nuova chat possa comprendere senza spiegazioni esterne.
