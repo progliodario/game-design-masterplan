@@ -178,25 +178,37 @@ class SaveStore:
     def list_slots(self) -> list[dict]:
         slots = []
         names_by_casefold: dict[str, set[str]] = {}
+        primary_names: set[str] = set()
+        backup_names: set[str] = set()
+
         for candidate in self.root_dir.iterdir():
             if candidate.name.endswith(".json.bak"):
                 existing = candidate.name[:-len(".json.bak")]
+                backup_names.add(existing)
             elif candidate.name.endswith(".json"):
                 existing = candidate.name[:-len(".json")]
+                primary_names.add(existing)
             else:
                 continue
             if re.fullmatch(r"[A-Za-z0-9_-]{1,48}", existing):
                 names_by_casefold.setdefault(existing.casefold(), set()).add(existing)
-        for path in sorted(self.root_dir.glob("*.json")):
-            slot_id = path.stem
+
+        # Include backup-only slots: a previous generation may be the only
+        # surviving save after an interrupted or externally damaged write.
+        slot_names = sorted(primary_names | backup_names, key=lambda value: (value.casefold(), value))
+        for slot_id in slot_names:
             if re.fullmatch(r"[A-Za-z0-9_-]{1,48}", slot_id) is None:
                 continue
             try:
                 self._validate_slot_id(slot_id)
             except ValueError:
                 continue
-            has_backup = path.with_name(path.name + ".bak").exists()
-            if len(names_by_casefold.get(slot_id.casefold(), {slot_id})) > 1:
+
+            primary = self.root_dir / f"{slot_id}.json"
+            backup = self.root_dir / f"{slot_id}.json.bak"
+            has_backup = backup.exists()
+            collisions = names_by_casefold.get(slot_id.casefold(), {slot_id})
+            if len(collisions) > 1:
                 slots.append({
                     "slot_id": slot_id,
                     "generation": None,
@@ -205,17 +217,61 @@ class SaveStore:
                     "has_backup": has_backup,
                 })
                 continue
-            try:
-                envelope, _ = self._read_envelope(path)
+
+            if primary.exists():
+                try:
+                    envelope, _ = self._read_envelope(primary)
+                    slots.append({
+                        "slot_id": slot_id,
+                        "generation": envelope["generation"],
+                        "saved_at": envelope.get("saved_at"),
+                        "status": "valid",
+                        "has_backup": has_backup,
+                    })
+                    continue
+                except SaveIntegrityError:
+                    pass
+
+                if backup.exists():
+                    try:
+                        envelope, _ = self._read_envelope(backup)
+                        slots.append({
+                            "slot_id": slot_id,
+                            "generation": envelope["generation"],
+                            "saved_at": envelope.get("saved_at"),
+                            "status": "recoverable_from_backup",
+                            "has_backup": True,
+                        })
+                        continue
+                    except SaveIntegrityError:
+                        pass
                 slots.append({
                     "slot_id": slot_id,
-                    "generation": envelope["generation"],
-                    "saved_at": envelope.get("saved_at"),
-                    "status": "valid",
+                    "generation": None,
+                    "saved_at": None,
+                    "status": "corrupt",
                     "has_backup": has_backup,
                 })
-            except SaveIntegrityError:
-                slots.append({"slot_id": slot_id, "generation": None, "saved_at": None, "status": "corrupt", "has_backup": has_backup})
+                continue
+
+            if backup.exists():
+                try:
+                    envelope, _ = self._read_envelope(backup)
+                    slots.append({
+                        "slot_id": slot_id,
+                        "generation": envelope["generation"],
+                        "saved_at": envelope.get("saved_at"),
+                        "status": "backup_recoverable",
+                        "has_backup": True,
+                    })
+                except SaveIntegrityError:
+                    slots.append({
+                        "slot_id": slot_id,
+                        "generation": None,
+                        "saved_at": None,
+                        "status": "corrupt",
+                        "has_backup": True,
+                    })
         return slots
 
     def delete_slot(self, slot_id: str) -> bool:
