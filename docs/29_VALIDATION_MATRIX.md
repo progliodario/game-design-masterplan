@@ -79,6 +79,7 @@ Required invariant checks:
 - product identity/category/unit fields are non-empty strings and base prices are non-negative integer cents;
 - business capital/operating costs are non-negative integer cents, reputation is integer 0–100 and service capacities are positive integers;
 - service duration/progress and service-order prices use strict non-boolean integers; material and optional order identifiers are validated before use, and service definitions are revalidated at registration;
+- lease and restock financial values/counters are strict non-boolean integers; lease months and restock timestamps are parsed canonically, and mutable records are revalidated before settlement/delivery;
 - no NPC with invalid home/work references;
 - building capacity is a positive integer and condition is an integer in 0–100;
 - no relationship edge referencing a missing person;
