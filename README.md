@@ -100,6 +100,7 @@ Fast path / Avvio rapido: [SESSION_START.md](SESSION_START.md) → [AGENTS.md](A
 72. [Time-limited public transport fare passes](docs/72_TIME_LIMITED_PUBLIC_TRANSPORT_PASSES.md)
 73. [Engine benchmark execution plan](docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md)
 74. [Engine simulation bridge contract / Contratto del bridge di simulazione](docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md)
+75. [NPC evidence independence and source reliability](docs/75_NPC_EVIDENCE_INDEPENDENCE_AND_SOURCE_RELIABILITY.md)
 
 ## Status vocabulary
 
