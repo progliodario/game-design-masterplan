@@ -39,7 +39,7 @@ The outer JSON envelope currently uses `format_version = 1` and stores:
 - `checksum`: SHA-256 digest of the canonicalized world snapshot;
 - `world`: the world snapshot, including its own independent `schema_version`.
 
-Canonicalization sorts object keys and uses compact UTF-8 JSON before hashing. Loading recomputes the digest and compares it with the stored checksum using a constant-time comparison. A valid checksum detects accidental modification or corruption; it is not a digital signature and does not protect against a malicious party who can rewrite both data and checksum.
+Canonicalization sorts object keys and uses compact UTF-8 JSON before hashing. Loading recomputes the digest and compares it with the stored checksum using a constant-time comparison. A valid checksum detects accidental modification or corruption; it is not a digital signature and does not protect against a malicious party who can rewrite both data and checksum. Before loading the world, the envelope validator requires `format_version` to be an actual integer (not a boolean or float) equal to the supported version, `generation` to be a positive integer (not a boolean), and `saved_at` to be a parseable timezone-aware UTC ISO timestamp. Invalid metadata makes the save invalid and allows the normal backup-recovery path to run.
 
 The current world snapshot schema is v28. `World.from_json` applies sequential migrations from supported older schemas before validating references. The save envelope version and world schema version serve different purposes and must not be conflated.
 
@@ -84,7 +84,7 @@ The save-store test module currently checks:
 - independence of manual slots;
 - path-traversal rejection;
 - Windows reserved-device-name rejection, case-insensitive slot lookup/overwrite/deletion, and explicit case-collision detection in `list_slots()`;
-- Windows and Linux CI coverage for slot naming and lookup; the test that requires two distinct filenames differing only by case runs on case-sensitive filesystems and is intentionally skipped when the target filesystem resolves both names to the same file;
+- Windows and Linux CI coverage for slot naming, lookup, and strict save-envelope metadata validation; the test that requires two distinct filenames differing only by case runs on case-sensitive filesystems and is intentionally skipped when the target filesystem resolves both names to the same file;
 - slot metadata listing and deletion.
 
 The reference test suite runs with:

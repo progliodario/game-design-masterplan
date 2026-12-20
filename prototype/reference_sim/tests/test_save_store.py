@@ -116,6 +116,41 @@ class SaveStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(SaveIntegrityError, "primary and backup are invalid"):
             self.store.load_slot("manual-1")
 
+    def _rewrite_save_metadata(self, **changes):
+        path = Path(self.temp.name, "metadata.json")
+        envelope = json.loads(path.read_text(encoding="utf-8"))
+        envelope.update(changes)
+        path.write_text(json.dumps(envelope), encoding="utf-8")
+        return path
+
+    def test_save_envelope_rejects_non_integer_or_unsupported_versions(self):
+        for version in (True, 1.0, "1", None, 2):
+            with self.subTest(format_version=version):
+                self.store.save_slot("metadata", make_world())
+                self._rewrite_save_metadata(format_version=version)
+                with self.assertRaises(SaveIntegrityError):
+                    self.store.load_slot("metadata")
+                self.store.delete_slot("metadata")
+
+    def test_save_envelope_requires_valid_timezone_aware_utc_timestamp(self):
+        for saved_at in (None, "", "not-a-timestamp", "2026-01-01T08:00:00",
+                         "2026-01-01T08:00:00+01:00"):
+            with self.subTest(saved_at=saved_at):
+                self.store.save_slot("metadata", make_world())
+                self._rewrite_save_metadata(saved_at=saved_at)
+                with self.assertRaises(SaveIntegrityError):
+                    self.store.load_slot("metadata")
+                self.store.delete_slot("metadata")
+
+    def test_save_envelope_requires_positive_integer_generation_not_boolean(self):
+        for generation in (True, 1.0, 0, "1"):
+            with self.subTest(generation=generation):
+                self.store.save_slot("metadata", make_world())
+                self._rewrite_save_metadata(generation=generation)
+                with self.assertRaises(SaveIntegrityError):
+                    self.store.load_slot("metadata")
+                self.store.delete_slot("metadata")
+
     def test_checksum_detects_modified_world_data(self):
         self.store.save_slot("manual-1", make_world())
         path = Path(self.temp.name, "manual-1.json")
