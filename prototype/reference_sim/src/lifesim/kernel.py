@@ -477,6 +477,18 @@ class ServiceOrder:
         for field_name,value in (("assigned worker",self.assigned_worker_id),("payment transaction",self.payment_transaction_id),("refund transaction",self.refund_transaction_id)):
             if value is not None and (not isinstance(value,str) or not value.strip()):
                 raise ValueError(f"invalid service order {field_name} ID")
+        if not isinstance(self.created_at,str):
+            raise ValueError("service order creation timestamp must be a string")
+        if self.created_at:
+            try: created=datetime.fromisoformat(self.created_at)
+            except ValueError: raise ValueError("service order creation timestamp must be timezone-aware") from None
+            if created.tzinfo is None: raise ValueError("service order creation timestamp must be timezone-aware")
+        if self.status=="in_progress" and self.assigned_worker_id is None:
+            raise ValueError("active service order requires an assigned worker")
+        if self.status=="completed" and self.assigned_worker_id is None:
+            raise ValueError("completed service order requires an assigned worker")
+        if self.status=="cancelled" and self.refund_transaction_id is None:
+            raise ValueError("cancelled service order requires a refund transaction")
 
 @dataclass
 class Interactable:
@@ -2095,9 +2107,12 @@ class World:
         return order
     def _service_order(self,order_id):
         if order_id not in self.service_orders: raise ValueError(f"unknown service order: {order_id}")
-        return self.service_orders[order_id]
+        order=self.service_orders[order_id]
+        order.__post_init__()
+        return order
     def assign_service_order(self,order_id,worker_id):
         order=self._service_order(order_id); worker=self._person(worker_id)
+        self.services[order.service_id].__post_init__()
         if order.status!="queued": raise ValueError("only queued service orders can be assigned")
         business=self._business(order.business_id); service=self.services[order.service_id]
         if business.status!="active": raise ValueError("service provider is not active")
@@ -2141,6 +2156,7 @@ class World:
         return None
     def advance_service_order(self,order_id,minutes):
         order=self._service_order(order_id); service=self.services[order.service_id]
+        service.__post_init__()
         if order.status!="in_progress": raise ValueError("only active service orders can progress")
         if not isinstance(minutes,int) or isinstance(minutes,bool) or minutes<=0 or order.elapsed_minutes+minutes>service.duration_minutes:
             raise ValueError("service progress must be positive and cannot exceed its duration")
