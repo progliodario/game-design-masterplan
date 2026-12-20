@@ -42,8 +42,8 @@ A future claim record should be a typed proposition, not a free-text string. The
 
 - **subject:** stable domain entity ID or an explicitly typed unresolved reference.
 - **predicate:** controlled, versioned relation identifier, not arbitrary prose.
-- **object/value:** typed entity, scalar, enum or bounded structured value as required by the predicate.
-Polarity is recorded on each claim assertion as positive, negative or unknown. It is deliberately excluded from claim identity so that opposing assertions can be compared against the same proposition without being collapsed into one assertion.
+- **object/value:** typed entity, scalar, enum or bounded structured value as required by the predicate. It is part of the proposition identity.
+- **assertion polarity:** positive, negative or unknown, recorded on each claim assertion and excluded from claim identity. A negative assertion denies the exact canonical proposition; it does not silently replace its object/value with a different value.
 - **temporal scope:** explicit instant or interval, with timezone/clock semantics defined by the domain. Do not substitute event timestamp for the claim's full validity interval.
 - **spatial scope:** stable location/entity ID or a declared non-spatial marker when the predicate does not require place.
 - **qualifiers:** only predicate-declared typed qualifiers that affect meaning.
@@ -125,8 +125,9 @@ Use explicit comparison outcomes rather than a Boolean:
 - unknown: incomplete, incomparable or version-mismatched identity.
 
 Examples:
-- “The shop is closed at 10:00” and “the shop is open at 10:00” may be contradictory if subject, predicate, location, time and other qualifiers match.
-- “The shop is closed at 10:00” and “the shop is open at 18:00” are not contradictory merely because the predicate is the same.
+- “The shop is open at 10:00” asserted positively and “the shop is open at 10:00” explicitly denied may be contradictory if subject, predicate, location, time and other qualifiers match.
+- “The shop is open at 10:00” and “the shop is open at 18:00” are different claims because their temporal scopes differ; they are not contradictory merely because the predicate is the same.
+- “The shop is open” and “the shop is closed” encoded as different state values are different claim identities. A domain-specific exclusivity rule may compare those values as incompatible, but that is not same-claim polarity contradiction and must not be inferred generically.
 - “A person entered building A” and “a person entered building B” are different claims unless an explicit higher-level claim relates them.
 - Two reports of one access event may be separate assertions of the same claim; this does not make the reports independent.
 
