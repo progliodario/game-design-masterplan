@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import dataclass
+import json
 import re
 from threading import RLock
 from typing import Any
@@ -158,4 +159,4 @@ class SimulationBridge:
         as a per-render-frame polling mechanism.
         """
         with self.__lock:
-            return deepcopy(self.__world.snapshot())
+            return json.loads(self.__world.to_json())
