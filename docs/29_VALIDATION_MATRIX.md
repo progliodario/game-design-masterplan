@@ -235,5 +235,6 @@ The bridge memory read is validated as a bounded, locked, read-only DTO over exi
 | Read the default memory page | Return the newest bounded records in chronological order | Memory pagination test |
 | Continue with `next_before_sequence` | Return the next older page without gaps or duplicate event IDs | Memory pagination test |
 | Reach the oldest page | Return `has_older=false` and no next cursor | Memory pagination test |
+| Append evidence between page requests | Preserve the existing older-page cursor; expose the new event only in a fresh latest-page read | Memory pagination test |
 | Supply a negative, boolean, non-integer or string cursor | Reject the read without changing world state | Memory cursor validation test |
 | Read an older page when any stored memory reference is dangling | Reject instead of silently hiding corrupted history | Existing dangling-reference test |

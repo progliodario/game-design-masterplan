@@ -2365,6 +2365,11 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertTrue(latest["has_older"])
         self.assertEqual(latest["next_before_sequence"],latest["records"][0]["sequence"])
 
+        # A later event must not move an already-issued older-page cursor.
+        appended=self.world.emit(
+            "memory.fixture.appended","pagination_fixture",("npc-1",),
+            {"ordinal":"later"}
+        )
         middle=self.bridge.read_memories(
             "npc-1",limit=2,before_sequence=latest["next_before_sequence"]
         )
@@ -2381,6 +2386,9 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         combined=[item["event_id"] for page in (latest,middle,oldest) for item in page["records"]]
         self.assertEqual(len(combined),len(set(combined)))
         self.assertEqual(len(combined),5)
+        self.assertNotIn(appended.event_id,combined)
+        fresh=self.bridge.read_memories("npc-1",limit=2)
+        self.assertEqual([item["payload"]["ordinal"] for item in fresh["records"]],[5,"later"])
 
     def test_read_memories_validates_exclusive_page_cursor(self):
         for cursor in (-1,True,False,1.5,"2"):

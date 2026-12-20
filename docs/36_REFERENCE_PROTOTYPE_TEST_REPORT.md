@@ -1,6 +1,6 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Latest verified baseline:** CI run #275 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs with 447 tests and CodeQL run #84 completed both Python and GitHub Actions analysis on exact SHA `a1aeaa672cfc9464d9ef0a20b86826e740d36c15`. The current 449-test memory-pagination increment awaits exact-SHA verification. Windows has one intentional case-insensitive filesystem skip. CodeQL completion does not mean zero alerts or completed triage.  
+**Latest verified baseline before the bounded-page-buffer increment:** CI run [#277](https://github.com/progliodario/game-design-masterplan/actions/runs/50629667227) completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs with 449 tests, and CodeQL run [#86](https://github.com/progliodario/game-design-masterplan/actions/runs/50629667306) completed both Python and GitHub Actions analysis on exact SHA `ca7809d0f61cc5f7d617bebf568c75550fa58870`. Ubuntu ran 449 tests successfully; Windows ran 449 with 448 passed and one intentional case-insensitive filesystem skip. The bounded-page-buffer increment below still requires verification on its own resulting SHA. CodeQL completion does not mean zero alerts or completed triage.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current suite inventory and pre-change verification baseline
@@ -114,3 +114,8 @@ Cleanup is performed only while the same exclusive directory lock used by save/l
 ## 7. Host persistence port v1.3
 
 Eight regression tests cover `SimulationPersistence`: save/load round-trip and idempotent command replay after restore; missing-slot handling; detached slot metadata; primary/backup deletion; autosave rotation; backup recovery; type validation; and advancing/saving a loaded bridge as a new generation. All file-level integrity, migration, locking and recovery semantics remain delegated to the existing SaveStore suite.
+
+
+## Bounded NPC memory pagination follow-up
+
+The existing memory-pagination regression now also appends a new event after the newest page has been read. It verifies that the older-page cursor remains anchored to the original event sequence, the historical traversal contains no duplicate or omitted records, and a fresh latest-page query includes the appended event. The test count remains 449 because this extends an existing test method. The read implementation now buffers at most the requested page of detached DTOs; constructing the event-ID index and validating every memory reference remain proportional to the world log and personal history, respectively. No memory retention, confidence, save compatibility or NPC-belief semantics were changed.

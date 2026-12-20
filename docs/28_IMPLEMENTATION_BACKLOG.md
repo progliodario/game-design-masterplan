@@ -163,3 +163,8 @@ Centralized JSON-safe detachment for source payloads used by `share_memory` and 
 ### 10.12 Bounded NPC memory history pagination — reference v1.9
 
 Extended `SimulationBridge.read_memories` with an optional exclusive `before_sequence` cursor and `next_before_sequence` response. The default continues returning the latest bounded page; clients can pass the returned cursor to walk backwards through older evidence. Cursor validation is strict, records remain chronological within pages, and all memory references are checked for dangling IDs even when outside the current page. Two regressions cover multi-page traversal without gaps/duplicates and invalid/empty cursors. No schema migration or mutation.
+
+
+### 10.13 Bounded intermediate memory for history pagination
+
+Optimized `SimulationBridge.read_memories` to retain only the newest eligible page while scanning the person's references. Detached DTO buffering is now bounded by the requested `limit` instead of growing with the full personal history; the world event-ID index and full dangling-reference validation remain proportional to their source collections. Extended the existing pagination regression to append a new event between page requests and prove that previously issued exclusive cursors still return the same older history while a fresh latest-page read sees the append. No new test case or save-schema change is introduced.

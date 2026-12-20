@@ -436,26 +436,32 @@ class SimulationBridge:
                 raise ValueError(f"unknown person: {person_id}")
             event_by_id = {event.event_id: (index + 1, event)
                            for index, event in enumerate(self.__world.events)}
-            records = []
+            cursor = len(self.__world.events) + 1 if before_sequence is None else before_sequence
+            # Keep only the newest eligible page while still validating every
+            # stored reference, including records older than the returned page.
+            page: list[dict[str, Any]] = []
+            eligible_count = 0
             for event_id in person.memories:
                 found = event_by_id.get(event_id)
                 if found is None:
                     raise ValueError("person memory references an unknown event")
                 sequence, event = found
-                records.append({
+                if sequence >= cursor:
+                    continue
+                page.append({
                     "sequence": sequence, "event_id": event.event_id,
                     "timestamp": event.timestamp, "kind": event.kind,
                     "cause": event.cause, "participants": list(event.participants),
                     "payload": event.payload,
                     "provenance": ("communication" if event.kind == "npc.memory_shared" else
-                                  "observation" if event.kind == "npc.memory_observed" else
-                                  "participant_event"),
+                                   "observation" if event.kind == "npc.memory_observed" else
+                                   "participant_event"),
                     "confidence": None, "retention": "event_log_lifetime",
                 })
-            cursor = len(self.__world.events) + 1 if before_sequence is None else before_sequence
-            eligible = [record for record in records if record["sequence"] < cursor]
-            page = eligible[-limit:]
-            has_older = len(eligible) > len(page)
+                eligible_count += 1
+                if len(page) > limit:
+                    page.pop(0)
+            has_older = eligible_count > len(page)
             next_cursor = page[0]["sequence"] if has_older and page else None
             detached = json.loads(json.dumps(page, ensure_ascii=False, allow_nan=False))
             return {"person_id": person_id, "records": detached,
