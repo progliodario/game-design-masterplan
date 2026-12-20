@@ -32,3 +32,10 @@ Only direct single-line journeys are currently planned. There are no transfers, 
 - Insufficient fare prevents departure without advancing time.
 - Transit lines survive snapshot restoration.
 - Older snapshots migrate to schema v26.
+
+
+## Multi-line connections and transfers
+
+The planner now searches across multiple lines using a time-dependent earliest-arrival search. It can remain aboard the same line across consecutive segments without paying again, or transfer to another line at a shared stop. A fixed configurable transfer buffer (three minutes by default) is added before searching the next departure. Each new boarding incurs that line's fare; total affordability is checked before any fare is collected, so an unaffordable multi-leg trip leaves balances and world time unchanged. The journey result exposes ordered legs, line IDs, transfer count, total wait/ride time and payment transaction IDs.
+
+The model still assumes the passenger is already at a stop and that transfers occur at the same stop node. It does not model walking between platforms, station layout, accessibility, fare integration, missed connections caused by disruptions or capacity.
