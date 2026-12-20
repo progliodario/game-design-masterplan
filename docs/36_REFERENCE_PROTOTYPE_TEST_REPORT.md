@@ -274,3 +274,8 @@ The `Service` constructor now rejects malformed identity/name/category fields, b
 ## Strict lease and restock-order validation
 
 Lease constructors now reject malformed identifiers, booleans/fractions in financial values and counters, invalid statuses, impossible/non-canonical dates and malformed settlement months. Restock-order constructors reject malformed IDs, non-integer quantities/costs, invalid statuses/payment IDs and malformed or naive timestamps. Monthly rent settlement and restock delivery revalidate records before applying financial or inventory effects. Regression cases extend existing lease and restock test methods; the test-function inventory and save schema remain unchanged.
+
+
+## Strict legal-incident and work-task validation
+
+Legal incidents now reject malformed IDs/types, boolean or out-of-range severity, invalid fines, malformed/duplicate witness IDs, naive/invalid timestamps and unsupported statuses. Work tasks reject malformed IDs, non-integer or non-positive durations/wages, invalid progress/status, malformed optional timestamps and payment transaction IDs. Existing work-task operations and legal-fine payment revalidate records before applying effects. Regression cases extend existing test methods; the test-function inventory and save schema remain unchanged.
