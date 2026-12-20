@@ -104,10 +104,17 @@ The following original backlog goals now have working reference-kernel equivalen
 
 1. **Engine feasibility gate:** benchmark at least the leading engine candidate on generic Windows minimum/recommended profiles and the named Android reference device; keep the engine decision PROPOSED until evidence is recorded.
 2. **Executable 3D slice:** establish a clean engine project, player movement/camera, one streamed-or-bounded district, interactable interiors and one Windows build before scaling content.
-3. **Simulation integration:** define the engine-to-kernel boundary, authoritative state ownership, deterministic time advancement and event bridge.
+3. **Simulation integration:** extend the implemented engine-neutral reference façade with validated gameplay commands, compact read models and a kernel-owned persistence port; implement an engine-specific adapter only after the benchmark and approval gates.
 4. **NPC planning depth:** replace first-priority activity selection with interruptible plans, memory/knowledge provenance and robust replanning; add long-run scenario tests.
 5. **Persistence hardening:** backup-only and corrupt-primary recovery states are exposed and regression-tested; POSIX atomic replacement now fsyncs the containing directory and the existing round-trip regression checks the platform-aware fsync calls. Fault injection now covers ENOSPC before replacement, abrupt process termination both before and after replacement, and directory-fsync failure after replacement. Cross-process writer policy and locking are now implemented with a two-process regression. Remaining work is network-filesystem qualification, Windows/Android durability qualification and player-facing slot UI. Exact-pattern orphan-temp reclamation now runs under the shared lock and has focused positive/negative tests.
 6. **Transit depth:** retain authored schedules for now; later evaluate fare zones, caps, integrated operator settlement, real-time disruptions, capacity and mid-journey replanning as separate proposed tasks.
 7. **Production pipeline:** content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.
 
 Do not begin mass world population or hundreds of deeply simulated jobs before the executable vertical slice and its performance budgets are stable.
+
+
+### 10.3 Engine-neutral host boundary — reference v1
+
+A first reversible boundary is now implemented in `prototype/reference_sim/src/lifesim/engine_bridge.py` and specified in [document 74](74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md). It exposes authoritative clock reads, whole-minute advancement, bounded causal-event pages and detached snapshots without binding the kernel to Unreal, Godot or another engine.
+
+This is deliberately partial: it is not the production engine bridge and it does not expose player gameplay commands, live entity references, save-slot operations or a packaged host. The next integration task is to define validated command/read-model contracts from the accepted vertical-slice actions, while keeping SaveStore behind the kernel.

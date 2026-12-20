@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**380 test cases in the current suite; CI expects 380 Ubuntu passes and 379 Windows passes plus one intentional case-filesystem skip on Windows**; verified by GitHub Actions run #241 on commit `87434e07fcd5f9772330f6fc60ae68ef26d87a1d` (all 10 jobs passed); including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip. [View CI run #240](https://github.com/progliodario/game-design-masterplan/actions/runs/50575879237).
+**395 test cases in the current suite; CI expects 395 Ubuntu passes and 394 Windows passes plus one intentional case-filesystem skip on Windows**; verified by GitHub Actions run #241 on commit `87434e07fcd5f9772330f6fc60ae68ef26d87a1d` (all 10 jobs passed); including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip. [View CI run #240](https://github.com/progliodario/game-design-masterplan/actions/runs/50575879237).
 
 ## Run tests
 ```bash
@@ -58,3 +58,8 @@ Each SaveStore directory uses a persistent `.save-store.lock` file with an OS-ma
 ### Orphaned temporary-file reclamation
 
 After acquiring the directory-wide advisory lock, SaveStore can remove abandoned primary-write files matching its exact `.<slot>.<8-character-token>.tmp` pattern and interrupted backup-copy files matching `<slot>.json.bak.tmp`. A public `cleanup_orphaned_temps()` operation returns the number removed, and every save/autosave reclaims them before starting a new write. The lock prevents a cooperating active writer from owning a matching temp file during cleanup. Unrelated temp files and symlinks are left untouched. Network filesystems and processes that bypass SaveStore's lock are not qualified; no age-based deletion or broad `*.tmp` sweep is used.
+
+
+## Engine-neutral host boundary (reference v1)
+
+`lifesim.engine_bridge.SimulationBridge` exposes the authoritative world clock, bounded event pages, whole-minute world advancement and detached JSON-compatible snapshots. The bridge serializes calls and returns copied DTOs; it does not expose live kernel entities. The engine decision remains open. This reference façade is not an engine plugin, gameplay command API, packaged build or proof of a playable 3D integration. See [the bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).

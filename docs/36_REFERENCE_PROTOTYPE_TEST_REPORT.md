@@ -1,15 +1,16 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — GitHub Actions run #241 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on commit `87434e07fcd5f9772330f6fc60ae68ef26d87a1d`: Ubuntu 380/380 passed; Windows 379 passed with one intentional case-filesystem skip. CodeQL run #50 completed both Python and GitHub Actions analysis successfully on the same commit. Scan completion does not mean zero alerts or completed triage.  
+**Previous baseline:** CI run #245 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on `03408954ff1b9be79aa9af7a1ab2cec0bd31f78a` with the prior 380-test inventory; CodeQL run #54 completed both Python and GitHub Actions analysis on that same commit. This change adds 15 bridge tests (395 current tests); only CI and CodeQL runs whose head SHA exactly matches the new commit verify the expanded source. Scan completion does not mean zero alerts or completed triage.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
-## 1. Current suite inventory and verified baseline
+## 1. Current suite inventory and pre-change verification baseline
 
-The current suite contains **380 test cases** (327 kernel tests, 31 save-store tests and 22 scenario tests). The four SaveStore fault-injection cases, cross-process writer serialization and two orphan-temp reclamation regressions are verified on the exact source commit. Run #241: https://github.com/progliodario/game-design-masterplan/actions/runs/50575879237 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 380/380; Windows: 379 passed and one intentional filesystem-specific skip. Run #216: https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 378/378; Windows: 377 passed and one intentional filesystem-specific skip.
+The current suite contains **395 test cases** (342 kernel tests, 31 save-store tests and 22 scenario tests). The 15 new kernel tests exercise the engine-neutral SimulationBridge v1 contract. The previous 380-test baseline is verified by run #245: https://github.com/progliodario/game-design-masterplan/actions/runs/50576782587 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). The expanded 395-test suite must be judged from the CI run whose head SHA matches the commit that adds these tests. Run #216: https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 378/378; Windows: 377 passed and one intentional filesystem-specific skip.
 
 - Python standard library only; no third-party dependency.
 
 Coverage includes:
+- engine-neutral host bridge v1: strict whole-minute advancement and receipts, explicit contract version, authoritative clock reads, bounded event pagination/cursor validation and gap detection, detached event payloads and JSON snapshots, cursor continuity after snapshot restore, and serialized concurrent advancement;
 - duplicate identity rejection;
 - world time advancement and prevention of reverse time;
 - daily schedule recurrence;

@@ -1,0 +1,90 @@
+# Engine simulation bridge contract / Contratto del bridge di simulazione
+
+**Status:** reference façade v1 IMPLEMENTED; production engine adapter PROPOSED. The engine decision remains OPEN.  
+**Scope:** a small, engine-neutral host boundary over the Python reference kernel. This is not a production bridge, engine plugin, packaged game or approval of Unreal Engine or Godot.
+
+## 1. Purpose and decision boundary / Scopo e perimetro decisionale
+
+The reference kernel already owns the authoritative world clock, entities, domain rules, event history and versioned snapshots. A future 3D host needs a narrow interface that does not make engine objects authoritative or couple simulation rules to a particular engine.
+
+Il bridge introduce soltanto un primo contratto tecnico reversibile. Non seleziona il motore, non cambia la direzione creativa e non amplia la vertical slice approvata. Unreal Engine 5.9 remains a candidate only; the engine-selection benchmark and explicit owner approval remain mandatory.
+
+## 2. State ownership / Proprietà dello stato
+
+| Concern | Owner | Rule |
+|---|---|---|
+| World clock and simulation-time advancement | Reference kernel | The kernel alone advances authoritative world time and runs due simulation systems. |
+| People, buildings, economy, relationships, transport and other domain state | Reference kernel | Stable domain IDs identify entities; engine actor IDs are temporary presentation handles. |
+| Causal event history and domain outcomes | Reference kernel | Events describe state changes; the host consumes copies and must not invent authoritative outcomes. |
+| Save schema, migration, checksums and slot recovery | Kernel and SaveStore | The host must not parse, rewrite or bypass the save envelope. |
+| Input capture, rendering, animation, audio, UI and interpolation | Future engine host | These are presentation/input concerns and do not become authoritative simulation data. |
+| Transient visual effects and frame-local state | Future engine host | They may be reconstructed from snapshots/events and can be discarded/rebuilt. |
+
+The rule is one-way: the host requests bounded simulation operations and observes detached results. The kernel must not depend on engine headers, actor lifetimes, renderer state, UI objects or frame callbacks.
+
+## 3. Contract v1 / Interfaccia v1
+
+The Python reference implementation is `prototype/reference_sim/src/lifesim/engine_bridge.py`. Public types are re-exported from `lifesim`.
+
+### Version and operations
+
+- `SimulationBridge(world: World)` accepts one existing kernel World. `CONTRACT_VERSION = 1` identifies this host contract; it is independent of the current world snapshot schema (v28).
+- `read_clock() -> str` returns the authoritative world timestamp in ISO 8601 form, preserving its stored timezone offset.
+- `advance_world(minutes: int) -> AdvanceReceipt` accepts a non-negative integer number of simulation minutes (booleans and fractional values are rejected). It delegates to `World.advance`, not to renderer frame time.
+- `read_events(after_sequence=0, limit=128) -> EventPage` returns at most 4096 detached events after a one-based sequence cursor. Sequence zero means no events have been consumed. The returned `next_sequence` is the last event consumed; supply it on the next call. A future cursor is rejected.
+- `read_snapshot() -> dict` returns a detached, JSON-compatible copy of the current kernel snapshot. Use it for controlled bootstrap, diagnostics or rebuilding presentation state, not for per-frame polling.
+
+### Data transfer objects
+
+- `AdvanceReceipt`: start/end timestamps, requested whole minutes, first/last emitted event sequence (or null when no event was emitted), and emitted event count.
+- `BridgeEvent`: sequence, stable event ID, kind, timestamp, cause, participant IDs and a deep-copied payload.
+- `EventPage`: tuple of detached events, continuation cursor and a flag indicating whether more events are available.
+
+Current event IDs use the kernel's `evt-NNNNNN` format. The bridge verifies that IDs in a returned page match the contiguous event-log sequence. The event log is currently append-only and included in world snapshots; cursors are observation progress, not domain state or a separate save record. Presentation consumers should use event IDs to avoid replaying the same one-shot effect after a rebuild.
+
+The DTO dataclasses are frozen, and mutable payload dictionaries are deep-copied. Mutating a received payload or snapshot cannot mutate the authoritative world. The Python boundary is an API discipline, not a security sandbox: once a host gives a World to the bridge, it must stop using the original reference for direct mutation.
+
+## 4. Time and frame-rate separation / Separazione tra tempo e frame
+
+The world clock is authoritative and advances only in integer-minute steps through the bridge. The host must never pass render-frame delta, wall-clock time or a floating-point duration directly to the kernel.
+
+A future host loop may accumulate elapsed frame time and convert it into whole simulation minutes according to the game's chosen time scale. It must preserve fractional remainder and any intentional backlog rather than silently dropping time. The project has not selected a default real-time-to-world-time ratio, pause policy or time-scale UX; those remain gameplay/design decisions, not assumptions embedded in this bridge.
+
+The kernel's `advance` method remains responsible for schedules, needs, journeys, weather transitions, settlements and other due systems. A host should not reimplement those rules in its tick loop.
+
+## 5. Threading and lifecycle / Threading e ciclo di vita
+
+Every public bridge operation is serialized with an internal re-entrant lock. The integration contract assumes a single logical simulation writer: after ownership is handed to the bridge, all world mutation goes through that bridge (or a future command port on the same simulation executor). The lock cannot protect against code that bypasses the bridge and mutates the original World directly.
+
+Rendering and UI threads should consume detached DTOs/snapshots and enqueue future commands; they must not retain live Person, Building, Event or other kernel model objects. A production C++/engine adapter will need an explicit queue/executor implementation with equivalent ordering and back-pressure rules.
+
+## 6. Persistence boundary / Confine della persistenza
+
+SaveStore remains the only reference-prototype slot/envelope implementation. Its checksums, generation selection, backup recovery, locking and migrations must not be bypassed by an engine adapter. Snapshot schema v28 belongs to kernel persistence; bridge contract v1 is a separate interface version.
+
+The v1 façade intentionally does not expose save, load, slot enumeration, gameplay action dispatch or direct mutation of domain entities. The future engine should call a kernel-owned persistence service rather than serialize actor state into an independent competing save format. A persisted host cursor is not needed to preserve simulation correctness; after load, consumers can re-read the event log or rebuild presentation from a snapshot.
+
+## 7. Explicit non-goals / Cosa non fa
+
+- No Unreal/Godot selection, engine project, plugin, C++ binding or packaged build.
+- No player controller, camera, physics, animation, audio, UI or renderer integration.
+- No gameplay command/action API; no engine-side authority over inventory, money, schedules, relationships or other domain rules.
+- No new time-scale, pause, autosave or creative gameplay decision.
+- No Windows/Android performance, memory, thermal or compatibility claim.
+- No claim that the playable vertical slice or production engine-to-simulation integration is complete.
+
+## 8. Acceptance and regression coverage / Accettazione e test
+
+The reference tests verify contract versioning, constructor validation, authoritative clock reads, strict whole-minute inputs, exact advancement receipts, zero-minute no-op behaviour, bounded event pagination, cursor validation, gap detection, detached event payloads, detached JSON snapshots, cursor continuity after snapshot restore and serialized concurrent advancement. The complete reference suite, repository integrity validator and deterministic district smoke test remain mandatory.
+
+A production adapter is a separate task and must additionally prove:
+1. equivalent command ordering on its simulation executor;
+2. no live kernel-model references crossing into render/UI code;
+3. stable entity identity across actor unload/reload and snapshot rebuild;
+4. correct event consumption under pause, backlog and scene transitions;
+5. save/load through the kernel persistence service;
+6. a reproducible Windows and Android packaged vertical slice under the benchmark plan in [document 73](73_ENGINE_BENCHMARK_EXECUTION_PLAN.md).
+
+## 9. Next implementation step / Prossimo passo
+
+Extend this read/clock façade with a validated command port for the small set of player actions actually required by [the vertical-slice specification](13_VERTICAL_SLICE_SPEC.md) and [the interaction verb catalogue](26_INTERACTION_VERB_CATALOGUE.md). Define compact, stable read models for nearby people/objects before adding high-volume polling. Keep SaveStore behind a kernel-owned persistence port. Implement an engine-specific adapter only after the open engine benchmark gate is passed and the owner explicitly approves the engine.

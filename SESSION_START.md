@@ -14,11 +14,12 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario test: **380** (327 kernel, 31 SaveStore, 22 scenari).
+- Inventario suite attuale: **395** (342 kernel, 31 SaveStore, 22 scenari).
+- Ultima suite CI registrata: **380 test** sul commit `03408954ff1b9be79aa9af7a1ab2cec0bd31f78a`.
 - Ubuntu: 380 superati; Windows: 379 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #241](https://github.com/progliodario/game-design-masterplan/actions/runs/50575879237) — success; SHA verificato `87434e07fcd5f9772330f6fc60ae68ef26d87a1d`.
-- CodeQL: [run #50](https://github.com/progliodario/game-design-masterplan/actions/runs/50575879254) — success; SHA `87434e07fcd5f9772330f6fc60ae68ef26d87a1d` (analisi completata non significa triage degli alert).
+- CI: [run #245](https://github.com/progliodario/game-design-masterplan/actions/runs/50576782587) — success; SHA verificato `03408954ff1b9be79aa9af7a1ab2cec0bd31f78a`.
+- CodeQL: [run #54](https://github.com/progliodario/game-design-masterplan/actions/runs/50576782687) — success; SHA `03408954ff1b9be79aa9af7a1ab2cec0bd31f78a` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -34,12 +35,13 @@
 - POSIX SaveStore directory-entry fsync after atomic replacement; regression coverage for ENOSPC, abrupt process exit before and after replacement, and post-replacement directory-fsync failure
 - Cross-process SaveStore advisory locking for save, autosave, load, list and delete operations; two-process generation-serialization regression
 - Safe orphan SaveStore temp-file reclamation under the shared cross-process advisory lock, with exact filename matching and unrelated-file/symlink preservation tests
+- Engine-neutral SimulationBridge v1 reference façade for authoritative clock reads, whole-minute advancement, bounded event pages and detached snapshots; no gameplay command port or engine adapter
 
 ## Ancora incompleto
 
 - Final engine selection and production engine project
 - Playable 3D world, player controller, camera, animation, audio and game UI
-- Integrated engine-to-simulation bridge
+- Production engine adapter, gameplay command API and integrated engine-to-simulation bridge
 - Production region streaming and hierarchical simulation LOD
 - Windows and Android distributable builds
 - Physical-device performance and thermal benchmark evidence
@@ -47,8 +49,8 @@
 
 ## Prossime priorità
 
-1. Audit and define engine-to-kernel integration boundary and authoritative state ownership without locking an engine prematurely.
-2. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload.
+1. Extend SimulationBridge with validated gameplay commands, compact read models and a kernel-owned persistence port based on the vertical-slice action set; the v1 reference façade is implemented but is not an engine adapter.
+2. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload after the open engine-selection gate.
 3. Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.
 4. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI. Exact-pattern orphan-temp reclamation is implemented and tested in the current suite.
 5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
@@ -70,7 +72,7 @@
 - Stato strutturato, vincoli, prove e priorità: `project-state.json`.
 - Decisioni e stato proposta/approvazione: `docs/06_DECISION_LOG.md`.
 - Requisiti e baseline proprietario: `docs/05_REQUIREMENTS.md`, `docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md`.
-- Architettura e prove motore: `docs/07_TECHNICAL_ARCHITECTURE.md`, `docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md`, `docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md`.
+- Architettura e prove motore: `docs/07_TECHNICAL_ARCHITECTURE.md`, `docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md`, `docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md`, `docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md`.
 - Task e validazione: `docs/28_IMPLEMENTATION_BACKLOG.md`, `docs/29_VALIDATION_MATRIX.md`.
 - Codice/test prototipo: `prototype/reference_sim/`; report: `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
 - Handoff completo: `CONTINUATION.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.

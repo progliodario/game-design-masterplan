@@ -16,19 +16,31 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation; not the final game and contains no 3D presentation",
+    "executable_prototype": "Engine-independent Python reference simulation with an engine-neutral SimulationBridge v1 façade; not the final game and contains no 3D presentation",
     "platforms": [
       "Windows",
       "Android"
     ],
     "multiplayer": "Deferred; single-player first",
     "spending_target_eur": 0,
-    "paid_dependencies_require_owner_approval": true
+    "paid_dependencies_require_owner_approval": true,
+    "engine_simulation_bridge": {
+      "contract_version": 1,
+      "status": "Reference façade implemented; production engine adapter and gameplay command port remain incomplete",
+      "operations": [
+        "authoritative clock read",
+        "whole-minute world advancement",
+        "bounded causal-event paging",
+        "detached JSON-compatible snapshot"
+      ],
+      "kernel_snapshot_schema": 28,
+      "engine_selected": false
+    }
   },
   "verified_reference_tests": {
-    "total": 380,
+    "total": 395,
     "modules": {
-      "kernel": 327,
+      "kernel": 342,
       "save-store": 31,
       "scenario": 22
     },
@@ -44,14 +56,15 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 241,
-      "run_id": 50575879237,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50575879237",
-      "evidence_commit": "87434e07fcd5f9772330f6fc60ae68ef26d87a1d",
+      "run_number": 245,
+      "run_id": 50576782587,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50576782587",
+      "evidence_commit": "03408954ff1b9be79aa9af7a1ab2cec0bd31f78a",
       "conclusion": "success",
-      "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)"
+      "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
+      "test_total": 380
     },
-    "note": "Verified: CI run #241 passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on 87434e07fcd5f9772330f6fc60ae68ef26d87a1d. The 380-test suite passed (327 kernel, 31 SaveStore, 22 scenario); Ubuntu 380/380, Windows 379 passed plus one intentional case-filesystem skip. CI also checked the generated SESSION_START.md, repository integrity, complete suite and deterministic district smoke test. CodeQL run #50 completed successfully on the same commit for Python and GitHub Actions; scan completion does not mean zero alerts or completed triage. Session startup is staged through SESSION_START.md, AGENTS.md and project-state.json, then task-specific source reads. This is not physical power-loss or network-filesystem qualification.",
+    "note": "Repository-recorded pre-change baseline: CI run #245 passed 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on 03408954ff1b9be79aa9af7a1ab2cec0bd31f78a with 380 tests (327 kernel, 31 SaveStore, 22 scenario); CodeQL run #54 completed Python and GitHub Actions analysis on that same SHA. The current source inventory is 395 tests (342 kernel, 31 SaveStore, 22 scenario), including 15 SimulationBridge v1 tests. The baseline record intentionally does not self-reference the commit that contains these additions; use exact-head-SHA CI and CodeQL runs to verify the expanded source. CodeQL completion is not alert triage. This is not physical power-loss or network-filesystem qualification.",
     "tested_python_versions": [
       "3.11",
       "3.12",
@@ -71,20 +84,21 @@
     "Local save slots, checksums, atomic replacement, backups, recovery, autosaves and cross-platform slot naming",
     "POSIX SaveStore directory-entry fsync after atomic replacement; regression coverage for ENOSPC, abrupt process exit before and after replacement, and post-replacement directory-fsync failure",
     "Cross-process SaveStore advisory locking for save, autosave, load, list and delete operations; two-process generation-serialization regression",
-    "Safe orphan SaveStore temp-file reclamation under the shared cross-process advisory lock, with exact filename matching and unrelated-file/symlink preservation tests"
+    "Safe orphan SaveStore temp-file reclamation under the shared cross-process advisory lock, with exact filename matching and unrelated-file/symlink preservation tests",
+    "Engine-neutral SimulationBridge v1 reference façade for authoritative clock reads, whole-minute advancement, bounded event pages and detached snapshots; no gameplay command port or engine adapter"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
     "Playable 3D world, player controller, camera, animation, audio and game UI",
-    "Integrated engine-to-simulation bridge",
+    "Production engine adapter, gameplay command API and integrated engine-to-simulation bridge",
     "Production region streaming and hierarchical simulation LOD",
     "Windows and Android distributable builds",
     "Physical-device performance and thermal benchmark evidence",
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "Audit and define engine-to-kernel integration boundary and authoritative state ownership without locking an engine prematurely.",
-    "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload.",
+    "Extend SimulationBridge with validated gameplay commands, compact read models and a kernel-owned persistence port based on the vertical-slice action set; the v1 reference façade is implemented but is not an engine adapter.",
+    "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload after the open engine-selection gate.",
     "Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.",
     "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI. Exact-pattern orphan-temp reclamation is implemented and tested in the current suite.",
     "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."
@@ -146,12 +160,13 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 241,
-        "run_id": 50575879237,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50575879237",
-        "evidence_commit": "87434e07fcd5f9772330f6fc60ae68ef26d87a1d",
+        "run_number": 245,
+        "run_id": 50576782587,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50576782587",
+        "evidence_commit": "03408954ff1b9be79aa9af7a1ab2cec0bd31f78a",
         "conclusion": "success",
-        "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)"
+        "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
+        "test_total": 380
       }
     },
     "security_analysis": {
@@ -177,20 +192,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 50,
-        "run_id": 50575879254,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50575879254",
-        "evidence_commit": "87434e07fcd5f9772330f6fc60ae68ef26d87a1d",
+        "run_number": 54,
+        "run_id": 50576782687,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50576782687",
+        "evidence_commit": "03408954ff1b9be79aa9af7a1ab2cec0bd31f78a",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 50,
-        "run_id": 50575879254,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50575879254",
-        "evidence_commit": "87434e07fcd5f9772330f6fc60ae68ef26d87a1d",
+        "run_number": 54,
+        "run_id": 50576782687,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50576782687",
+        "evidence_commit": "03408954ff1b9be79aa9af7a1ab2cec0bd31f78a",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed"
@@ -207,16 +222,16 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-20T03:32:27Z",
-    "main_head": "87434e07fcd5f9772330f6fc60ae68ef26d87a1d",
+    "checked_at_utc": "2026-12-20T03:41:27Z",
+    "main_head": "03408954ff1b9be79aa9af7a1ab2cec0bd31f78a",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50575879237,
+    "ci_run_id": 50576782587,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50575879254,
+    "codeql_latest_known_run_id": 50576782687,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50575879254
+    "codeql_last_completed_successful_run_id": 50576782687
   }
 }

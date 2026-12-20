@@ -221,12 +221,15 @@ def main() -> None:
     state_modules = state_tests.get("modules", {})
     if any(state_modules.get(name) != count for name, count in counts.items()):
         fail(f"project-state module counts {state_modules} do not match actual {counts}")
-    if state_tests.get("ubuntu", {}).get("passed") != total:
-        fail("project-state Ubuntu pass count does not match actual test total")
-    windows_state = state_tests.get("windows", {})
-    if windows_state.get("passed") != total - 1 or windows_state.get("skipped") != 1:
-        fail("project-state Windows result must document the single platform-specific skip")
     latest_ci = state_tests.get("latest_verified_run", {})
+    verified_total = latest_ci.get("test_total", total)
+    if not isinstance(verified_total, int) or isinstance(verified_total, bool) or not 1 <= verified_total <= total:
+        fail("project-state verified test total is invalid")
+    if state_tests.get("ubuntu", {}).get("passed") != verified_total:
+        fail("project-state Ubuntu result does not match its verified run")
+    windows_state = state_tests.get("windows", {})
+    if windows_state.get("passed") != verified_total - 1 or windows_state.get("skipped") != 1:
+        fail("project-state Windows result must document the single platform-specific skip")
     if latest_ci.get("conclusion") != "success" or not latest_ci.get("url") or not latest_ci.get("evidence_commit"):
         fail("project-state latest verified CI evidence is incomplete")
 

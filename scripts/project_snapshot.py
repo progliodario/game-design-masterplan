@@ -59,13 +59,20 @@ def make_snapshot() -> str:
             f"project-state test inventory is stale: state={evidence.get('modules')}, "
             f"actual={counts}, total={total}"
         )
-    if evidence.get("ubuntu", {}).get("passed") != total:
-        raise ValueError("project-state Ubuntu pass count does not match test inventory")
+    ci = evidence["latest_verified_run"]
+    verified_total = ci.get("test_total", total)
+    if (
+        not isinstance(verified_total, int)
+        or isinstance(verified_total, bool)
+        or not 1 <= verified_total <= total
+    ):
+        raise ValueError("project-state verified test total is invalid")
+    if evidence.get("ubuntu", {}).get("passed") != verified_total:
+        raise ValueError("project-state Ubuntu result does not match its verified run")
     windows = evidence.get("windows", {})
-    if windows.get("passed") != total - 1 or windows.get("skipped") != 1:
+    if windows.get("passed") != verified_total - 1 or windows.get("skipped") != 1:
         raise ValueError("project-state Windows result must retain its one intentional skip")
 
-    ci = evidence["latest_verified_run"]
     security = state["automation"]["security_analysis"]["last_verified_run"]
     project = state["project"]
     current = state["current_status"]
@@ -93,8 +100,9 @@ def make_snapshot() -> str:
         "",
         "## Ultima baseline tecnica verificata",
         "",
-        f"- Inventario test: **{total}** ({counts['kernel']} kernel, {counts['save-store']} SaveStore, "
+        f"- Inventario suite attuale: **{total}** ({counts['kernel']} kernel, {counts['save-store']} SaveStore, "
         f"{counts['scenario']} scenari).",
+        f"- Ultima suite CI registrata: **{verified_total} test** sul commit `{ci['evidence_commit']}`.",
         f"- Ubuntu: {evidence['ubuntu']['passed']} superati; Windows: {windows['passed']} superati, "
         f"{windows['skipped']} skip intenzionale per filesystem case-insensitive.",
         f"- Python: {evidence['python']}.",
@@ -132,7 +140,7 @@ def make_snapshot() -> str:
         "- Stato strutturato, vincoli, prove e priorità: `project-state.json`.",
         "- Decisioni e stato proposta/approvazione: `docs/06_DECISION_LOG.md`.",
         "- Requisiti e baseline proprietario: `docs/05_REQUIREMENTS.md`, `docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md`.",
-        "- Architettura e prove motore: `docs/07_TECHNICAL_ARCHITECTURE.md`, `docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md`, `docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md`.",
+        "- Architettura e prove motore: `docs/07_TECHNICAL_ARCHITECTURE.md`, `docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md`, `docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md`, `docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md`.",
         "- Task e validazione: `docs/28_IMPLEMENTATION_BACKLOG.md`, `docs/29_VALIDATION_MATRIX.md`.",
         "- Codice/test prototipo: `prototype/reference_sim/`; report: `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.",
         "- Handoff completo: `CONTINUATION.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.",

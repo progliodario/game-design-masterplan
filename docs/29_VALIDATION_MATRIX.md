@@ -29,6 +29,7 @@ Every test report should identify:
 | Weather | Change state | Weather + travel + schedule | Seasonal/regional transitions |
 | Transport | Walk route | Mode + schedule + fare | Disruption and replanning |
 | Save/load | Save and reload | Multi-system transaction | Crash/low-storage recovery |
+| Engine bridge | Read the authoritative clock and advance exact minutes | Event cursor pagination, detached snapshots and snapshot-restore continuity | Concurrent host requests, event backlog and actor-reload continuity in a production adapter |
 
 ## 3. Platform matrix
 

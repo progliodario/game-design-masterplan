@@ -1,7 +1,8 @@
 import json
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, Vehicle, TransitLine, TransitPass
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, Vehicle, TransitLine, TransitPass, SimulationBridge
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -2201,3 +2202,117 @@ class KernelTests(unittest.TestCase):
         self.world.close_transit_line("line-1","service disruption")
         plan=self.world.plan_transit_journey("npc-1","stop-b")
         self.assertEqual(plan["line_ids"],["line-express"])
+
+
+
+class SimulationBridgeTests(unittest.TestCase):
+    def setUp(self):
+        self.world=World(datetime(2026,1,1,8,0,tzinfo=timezone.utc))
+        self.bridge=SimulationBridge(self.world)
+
+    def test_contract_version_is_explicit(self):
+        self.assertEqual(self.bridge.CONTRACT_VERSION,1)
+
+    def test_constructor_requires_a_world(self):
+        with self.assertRaisesRegex(TypeError,"requires a World"):
+            SimulationBridge(object())
+
+    def test_read_clock_returns_the_authoritative_world_time(self):
+        self.assertEqual(self.bridge.read_clock(),"2026-01-01T08:00:00+00:00")
+        self.bridge.advance_world(3)
+        self.assertEqual(self.bridge.read_clock(),self.world.clock.isoformat())
+
+    def test_advance_world_rejects_non_integer_and_boolean_minutes(self):
+        for invalid in (True,False,1.5,"2",None):
+            with self.subTest(minutes=invalid):
+                with self.assertRaisesRegex(ValueError,"non-negative integer"):
+                    self.bridge.advance_world(invalid)
+
+    def test_advance_world_rejects_negative_minutes(self):
+        with self.assertRaisesRegex(ValueError,"non-negative integer"):
+            self.bridge.advance_world(-1)
+
+    def test_advance_world_returns_exact_time_and_event_receipt(self):
+        receipt=self.bridge.advance_world(5)
+        self.assertEqual(receipt.start_time,"2026-01-01T08:00:00+00:00")
+        self.assertEqual(receipt.end_time,"2026-01-01T08:05:00+00:00")
+        self.assertEqual(receipt.advanced_minutes,5)
+        self.assertEqual(receipt.emitted_event_count,1)
+        self.assertEqual(receipt.first_event_sequence,1)
+        self.assertEqual(receipt.last_event_sequence,1)
+        self.assertEqual(self.world.events[-1].kind,"world.time_advanced")
+
+    def test_zero_minute_advance_is_a_no_op(self):
+        receipt=self.bridge.advance_world(0)
+        self.assertEqual(receipt.start_time,receipt.end_time)
+        self.assertEqual(receipt.advanced_minutes,0)
+        self.assertEqual(receipt.emitted_event_count,0)
+        self.assertIsNone(receipt.first_event_sequence)
+        self.assertIsNone(receipt.last_event_sequence)
+        self.assertEqual(self.world.events,[])
+
+    def test_event_pages_are_ordered_and_resume_after_the_last_sequence(self):
+        first=self.world.emit("test.first","bridge_fixture")
+        second=self.world.emit("test.second","bridge_fixture")
+        page_one=self.bridge.read_events(limit=1)
+        self.assertEqual([event.event_id for event in page_one.events],[first.event_id])
+        self.assertEqual(page_one.events[0].sequence,1)
+        self.assertEqual(page_one.next_sequence,1)
+        self.assertTrue(page_one.has_more)
+        page_two=self.bridge.read_events(after_sequence=page_one.next_sequence,limit=1)
+        self.assertEqual([event.event_id for event in page_two.events],[second.event_id])
+        self.assertEqual(page_two.events[0].sequence,2)
+        self.assertEqual(page_two.next_sequence,2)
+        self.assertFalse(page_two.has_more)
+
+    def test_event_reader_rejects_invalid_or_future_cursors(self):
+        for cursor in (-1,True,1.5,"1",None):
+            with self.subTest(cursor=cursor):
+                with self.assertRaisesRegex(ValueError,"non-negative integer"):
+                    self.bridge.read_events(after_sequence=cursor)
+        with self.assertRaisesRegex(ValueError,"ahead of the event log"):
+            self.bridge.read_events(after_sequence=1)
+
+    def test_event_reader_rejects_invalid_page_sizes(self):
+        for limit in (0,-1,True,1.5,"2",SimulationBridge.MAX_EVENT_PAGE_SIZE+1):
+            with self.subTest(limit=limit):
+                with self.assertRaisesRegex(ValueError,"limit must be an integer"):
+                    self.bridge.read_events(limit=limit)
+
+    def test_event_reader_detects_non_contiguous_event_ids(self):
+        self.world.emit("test.first","bridge_fixture")
+        self.world.events.append(self.world.events[0])
+        with self.assertRaisesRegex(ValueError,"event log is not contiguous"):
+            self.bridge.read_events()
+
+    def test_event_payloads_are_detached_from_authoritative_history(self):
+        event=self.world.emit("test.payload","bridge_fixture",payload={"nested":{"value":1}})
+        page=self.bridge.read_events()
+        page.events[0].payload["nested"]["value"]=99
+        self.assertEqual(self.world.events[0].event_id,event.event_id)
+        self.assertEqual(self.world.events[0].payload["nested"]["value"],1)
+
+    def test_snapshot_is_json_compatible_and_detached(self):
+        self.world.add_person(Person("bridge-npc","Bridge NPC",money_cents=500))
+        snapshot=self.bridge.read_snapshot()
+        self.assertEqual(json.loads(json.dumps(snapshot)),snapshot)
+        snapshot["people"]["bridge-npc"]["money_cents"]=0
+        self.assertEqual(self.world.people["bridge-npc"].money_cents,500)
+
+    def test_event_cursor_survives_snapshot_restore_and_new_events(self):
+        first=self.world.emit("test.first","bridge_fixture")
+        self.assertEqual(self.bridge.read_events(limit=1).events[0].event_id,first.event_id)
+        restored=World.from_json(self.world.to_json())
+        second=restored.emit("test.second","bridge_fixture")
+        restored_bridge=SimulationBridge(restored)
+        page=restored_bridge.read_events(after_sequence=1)
+        self.assertEqual([event.event_id for event in page.events],[second.event_id])
+        self.assertEqual(page.events[0].sequence,2)
+        self.assertFalse(page.has_more)
+
+    def test_concurrent_bridge_advances_are_serialized(self):
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            receipts=list(executor.map(self.bridge.advance_world,[1,1,1,1]))
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:04")
+        self.assertEqual(sum(receipt.emitted_event_count for receipt in receipts),4)
+        self.assertEqual(len(self.bridge.read_events(limit=10).events),4)

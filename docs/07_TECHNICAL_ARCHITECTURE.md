@@ -243,3 +243,12 @@ The world model should not force all sensual or affectionate behaviour into priv
 ## 17. Android tiering after the POCO F7 baseline
 
 The POCO F7 is the first high-capability reference. It should be used to establish a stable high-quality Android profile. Broad Android support still requires a lower-tier matrix and reduced profiles for weaker devices. Do not equate the POCO F7 benchmark with compatibility across all Android devices.
+
+
+## 18. Engine-to-kernel reference boundary
+
+The first engine-neutral host façade is documented in [document 74 — Engine simulation bridge contract](74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md) and prototyped in `prototype/reference_sim/src/lifesim/engine_bridge.py`.
+
+The reference API owns only the boundary that can be validated without selecting an engine: read the authoritative clock, advance the world in whole simulation minutes, consume bounded causal-event pages and obtain detached JSON-compatible snapshots. The kernel remains authoritative for all domain rules, entities, time and persistence. Engine rendering/input systems must not hold live kernel model objects or advance world time from render-frame deltas.
+
+This is a reference contract, not an integrated adapter. Gameplay commands, compact read models, a kernel-owned persistence port and an actual Windows/Android engine host remain future work. The engine stays OPEN; Unreal Engine 5.9 remains PROPOSED only until the benchmark and owner-approval gates are satisfied.
