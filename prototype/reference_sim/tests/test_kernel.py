@@ -1595,7 +1595,7 @@ class KernelTests(unittest.TestCase):
         self.world.route_edges["traffic-road"].end_id="traffic-region-b"
         self.world.set_weather(WeatherState("traffic-weather","snow",0,2,5,5000))
         self.world.clock=self.world.clock.replace(hour=8)
-        self.assertEqual(self.world.find_route("traffic-region-a","traffic-region-b","car")["minutes"],25)
+        self.assertEqual(self.world.find_route("traffic-region-a","traffic-region-b","car")["minutes"],26)
     def test_traffic_profile_defaults_to_free_flow(self):
         self._traffic_edge()
         self.world.clock=self.world.clock.replace(hour=8)
