@@ -186,3 +186,21 @@ The detached SimulationBridge memory read model now resolves causal source roots
 Four regressions cover convergent branches from one root, two genuinely distinct roots, separation of hypothesis/counter roots and cycle/malformed-lineage rejection. The source inventory is 469 tests (416 kernel/bridge, 31 SaveStore, 22 scenarios). Exact SHA `77f9781e4ca61982897b3f8209574f9b3fa0eb79` passed CI [#367](https://github.com/progliodario/game-design-masterplan/actions/runs/50645915308), all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs (Ubuntu 469 passed; Windows 468 passed plus one intentional filesystem-case skip), and CodeQL [#176](https://github.com/progliodario/game-design-masterplan/actions/runs/50645915398), both Python and GitHub Actions. CodeQL completion does not mean zero alerts or completed triage.
 
 This is causal provenance accounting only. Different roots do not prove independent witnesses; the count is not corroboration, confidence or truth. No save-schema migration, automatic adjudication, confidence weighting or behavioural integration is introduced. Next priority is to define conservative evidence-dependence and source-reliability semantics, retaining unresolved outcomes when independence is unknown.
+
+
+
+## Latest NPC epistemic design contracts — claim identity and evidence dependence
+
+Documents 75 and 76 are coordinated PROPOSED design contracts only; neither authorizes runtime implementation.
+
+- [Document 76](docs/76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md) separates normalized claim identity, individual assertion identity/polarity, event-log identity, incident identity and explicit evidence links. Claim identity uses typed, versioned fields; object/value belongs to claim identity, while positive/negative/unknown polarity belongs to each assertion and does not change the claim ID. A negative assertion denies the same canonical proposition; a different state value is a different claim and requires an explicit domain-specific incompatibility rule if it is to be compared as mutually exclusive.
+- Document 76 prohibits free-text/fuzzy/NLP identity inference, causal-root-to-incident inference, timestamp substitution and generalization of the legal-access incident ID. Missing links remain unknown; malformed/dangling/cyclic links fail closed.
+- [Document 75](docs/75_NPC_EVIDENCE_INDEPENDENCE_AND_SOURCE_RELIABILITY.md) defines claim-relative three-valued dependency across causal roots, observers, information paths, incidents and instruments/channels. Distinct event roots do not prove independent evidence; independent observers of one shared incident remain distinct observations.
+- Document 19, backlog item 10.22, and validation-matrix section 24 cross-reference these contracts. The backlog explicitly preserves the owner gate for a bounded claim vocabulary and narrow domain.
+- No claim DTO, persistence schema, migration, incident clustering, NLP extraction, dependency classifier, confidence/reliability score, truth adjudication or NPC behavioural effect has been introduced. Snapshot schema remains v28.
+
+The polarity boundary was audited and corrected in document 76's Italian summary and canonicalization rules, then reflected in backlog item 10.22. The validation matrix distinguishes same-claim opposite-polarity assertions from different state values. Do not reopen this semantic choice unless the owner approves a different policy.
+
+Verification: the preceding code-bearing commit `d0cda71bce0f9d27b327e75275283dddbc57580f` passed CI #394 (10/10 jobs) and CodeQL #203 (Python and Actions). Later documentation-only commits were superseded while their runs were in progress; therefore the latest documentation HEAD must be checked against its own CI and CodeQL runs before claiming exact-HEAD verification. No local tests were run in this work session.
+
+Next safe step: wait for exact-HEAD CI/CodeQL; then continue a cross-document semantic audit. Implementation remains blocked on owner approval of a bounded claim vocabulary, domain-specific typed values and time/location semantics.
