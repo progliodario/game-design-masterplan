@@ -14,7 +14,7 @@ Questa specifica definisce come distinguere una proposizione (claim), una sua si
 - Un **incident** è un'occorrenza del mondo che può essere descritta da più eventi. Un evento comune non dimostra da solo l'identità di un incidente più ampio.
 - L'identità di claim deve derivare da campi strutturati e da una versione esplicita della normalizzazione; non da somiglianza testuale, embedding, nomi visualizzati o inferenza NLP implicita.
 - Il collegamento tra un evento e un claim o incidente deve essere esplicito, tipizzato e proveniente da una fonte autorizzata. Se manca, il collegamento è unknown, non dedotto.
-- Due claim sono equivalenti solo quando coincidono tutti i campi identitari obbligatori dopo normalizzazione versionata. Ambito temporale, luogo, polarità o qualificatori differenti possono renderli distinti.
+- Due claim sono equivalenti solo quando coincidono tutti i campi identitari obbligatori dopo normalizzazione versionata. Ambito temporale, luogo, valore/oggetto o qualificatori materiali differenti possono renderli distinti. La polarità resta invece un attributo della singola asserzione e non modifica l'identità del claim.
 - La contraddizione richiede lo stesso claim canonico e ambiti compatibili, con asserzioni di polarità incompatibile. Differenze di dettaglio non sono automaticamente contraddizioni.
 - L'attuale LegalIncident.incident_id identifica una specifica entità di incidente legale, non una chiave universale per ogni evento, fatto o accadimento. Non va riutilizzata come identità generica.
 - Nessuna migrazione schema v28, modifica al comportamento degli NPC, adjudication o punteggio di confidenza è autorizzata.
@@ -54,7 +54,7 @@ This tuple is a design shape, not an approved runtime DTO. Exact required fields
 ### 2.1 Canonicalization rules
 
 1. Normalize only typed values with explicit domain rules (for example, enum spelling or integer units).
-2. Preserve distinctions that change proposition identity: units, time interval, location, entity identity and material qualifiers. Preserve assertion polarity separately; opposite polarities can be contradictory assertions of the same claim.
+2. Preserve distinctions that change proposition identity: object/value, units, time interval, location, entity identity and material qualifiers. Preserve assertion polarity separately; opposite polarities can be contradictory assertions of the same claim.
 3. Do not canonicalize free text by lowercasing, stemming, translation, fuzzy matching or semantic similarity and then claim identity.
 4. Do not derive stable entity IDs from display names. Aliases require an explicit, versioned alias registry and a collision policy.
 5. Reject malformed typed values. Missing required identity fields produce an unidentifiable claim, not a wildcard that matches everything.
