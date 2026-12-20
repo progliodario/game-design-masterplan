@@ -1609,7 +1609,7 @@ class KernelTests(unittest.TestCase):
         self._traffic_edge()
         data=self.world.snapshot(); data["schema_version"]=24
         restored=World.from_json(json.dumps(data))
-        self.assertEqual(restored.SCHEMA_VERSION,25)
+        self.assertEqual(restored.SCHEMA_VERSION,26)
         self.assertEqual(restored.route_edges["traffic-road"].traffic_by_hour_permille,{})
     def test_traffic_profile_rejects_invalid_hours_and_factors(self):
         with self.assertRaises(ValueError): RouteEdge("bad","a","b",1,1,["car"],traffic_by_hour_permille={"24":1200})
@@ -1620,6 +1620,7 @@ class KernelTests(unittest.TestCase):
 
     def _transit_fixture(self,clock=None,weekdays=None,fare=200):
         if clock is not None: self.world.clock=clock
+        else: self.world.clock=self.world.clock.replace(minute=2)
         for stop in ("stop-a","stop-b","stop-c"):
             self.world.add_route_node(RouteNode(stop,stop))
         self.world.people["npc-1"].location_id="stop-a"
