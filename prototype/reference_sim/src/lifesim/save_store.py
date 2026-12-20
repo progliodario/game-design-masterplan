@@ -111,11 +111,27 @@ class SaveStore:
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temp_path, target)
+            self._fsync_directory()
         finally:
             try:
                 temp_path.unlink(missing_ok=True)
             except OSError:
                 pass
+
+    def _fsync_directory(self) -> None:
+        """Persist directory-entry changes on POSIX after an atomic replacement.
+
+        The standard library does not expose a portable directory-fsync operation
+        on Windows, so that platform retains file fsync plus os.replace semantics.
+        """
+        if os.name != "posix":
+            return
+        flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+        descriptor = os.open(self.root_dir, flags)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
 
     def save_slot(self, slot_id: str, world: World) -> dict:
         primary, backup = self._paths(slot_id)

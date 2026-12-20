@@ -23,7 +23,11 @@ class SaveStoreTests(unittest.TestCase):
 
     def test_save_and_load_round_trip(self):
         world = make_world()
-        result = self.store.save_slot("manual-1", world)
+        with patch("lifesim.save_store.os.fsync", wraps=os.fsync) as sync_file:
+            result = self.store.save_slot("manual-1", world)
+        # POSIX persists both file contents and the replaced directory entry;
+        # Windows currently exposes only the file fsync through the stdlib.
+        self.assertEqual(sync_file.call_count, 2 if os.name == "posix" else 1)
         restored = self.store.load_slot("manual-1")
         self.assertEqual(restored.snapshot(), world.snapshot())
         self.assertEqual(result["generation"], 1)

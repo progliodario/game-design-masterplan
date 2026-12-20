@@ -110,3 +110,8 @@ Su Windows PowerShell, per la suite:
 - Committare direttamente su main.
 - Controllare il commit finale e attendere la CI sullo SHA esatto; non dichiarare successo mentre è ancora in esecuzione.
 - Lasciare la repository in uno stato che una nuova chat possa comprendere senza spiegazioni esterne.
+
+
+## Latest engineering continuation note
+
+The reference SaveStore now requests POSIX directory-entry durability by fsyncing its save directory after `os.replace`. The existing save/load round-trip regression verifies both file and directory fsync calls on POSIX; Windows currently retains file fsync plus atomic replacement because the Python standard library does not expose a portable directory-fsync path there. This does not establish power-loss safety or production durability. Remaining persistence work: process-kill/interruption fault injection, disk-full handling, Windows/Android qualification, concurrent-writer policy and tests, then player-facing slot UI. Check live Actions for the commit that contains this note before treating it as VERIFIED.

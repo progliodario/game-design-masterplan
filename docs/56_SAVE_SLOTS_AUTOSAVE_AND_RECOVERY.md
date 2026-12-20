@@ -107,3 +107,8 @@ Not yet implemented or proven:
 - migration UX and rollback policy for incompatible future formats.
 
 **Important:** this reference implementation demonstrates tested local save mechanics. It is not evidence that the final game's save system is already integrated or production-qualified.
+
+
+## Directory-entry durability in the reference implementation
+
+The reference SaveStore now calls directory fsync after successful POSIX atomic replacement. Its regression coverage verifies the file fsync plus the directory fsync call on POSIX. Windows currently retains file fsync and `os.replace`; directory-entry durability is platform-dependent and remains an explicit qualification gap. Process termination, power loss, low-storage behaviour, concurrent writers and target-platform durability still require dedicated fault-injection tests before production claims.

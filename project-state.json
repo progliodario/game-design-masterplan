@@ -68,7 +68,8 @@
     "Households, housing leases, rent, utility metering, bills and appliance consumption",
     "Road routing, vehicles, fuel, wear, repairs, traffic profiles and temporary closures",
     "Scheduled public transport, transfers, walking access, service closures, fares and time-limited operator-bound passes",
-    "Local save slots, checksums, atomic replacement, backups, recovery, autosaves and cross-platform slot naming"
+    "Local save slots, checksums, atomic replacement, backups, recovery, autosaves and cross-platform slot naming",
+    "POSIX SaveStore directory-entry fsync after atomic replacement; platform-aware regression assertion for file and directory fsync calls"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -83,7 +84,7 @@
     "Audit and define engine-to-kernel integration boundary and authoritative state ownership without locking an engine prematurely.",
     "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload.",
     "Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.",
-    "Continue save-system hardening with process-interruption, disk-full, directory-durability and platform recovery tests.",
+    "Continue save-system hardening with process-interruption, disk-full, Windows/Android durability qualification, concurrent-writer policy/tests and player-facing slot UI; POSIX directory fsync after atomic replacement is now implemented and regression-checked.",
     "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."
   ],
   "resume_protocol": [

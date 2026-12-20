@@ -91,3 +91,8 @@ Test:
 - autosave status is accurately reported;
 - migration preserves supported state and can roll back;
 - world continuity survives region unload and app restart.
+
+
+## Reference SaveStore durability note
+
+The engine-independent Python reference SaveStore flushes and fsyncs the temporary save file before atomic replacement. On POSIX it now also fsyncs the containing directory after `os.replace`, so the directory-entry update is explicitly requested to reach durable storage. The Windows standard-library path currently performs file fsync and atomic replacement but has no equivalent portable directory-fsync implementation. A directory-fsync error is surfaced to the caller after replacement; the file may already be visible, so the caller must treat the durability outcome as uncertain and re-inspect the slot rather than assuming rollback. This is an incremental reference-kernel improvement, not proof of power-loss safety on any target device.
