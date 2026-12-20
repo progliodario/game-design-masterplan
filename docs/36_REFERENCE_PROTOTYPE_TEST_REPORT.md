@@ -1,6 +1,6 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED for the successful GitHub Actions run linked below; branch changes require a fresh CI result.  
+**Status:** VERIFIED — 344 tests passed in GitHub Actions run #93 on Python 3.11.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 **Scope:** engine-independent logic prototype only; not a packaged game.
 
@@ -8,10 +8,10 @@
 
 The GitHub Actions reference simulation test suite completed successfully:
 
-- **344 tests expected on the current branch** (331 previously verified tests plus 13 new transit-pass regression tests; confirm the branch's latest CI run before treating this count as verified).
+- **344 tests passed** (310 kernel tests, 12 save-store tests and 22 scenario tests).
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run: https://github.com/progliodario/game-design-masterplan/actions/workflows/reference-simulation-tests.yml
+- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50562926290
 
 Coverage includes:
 - duplicate identity rejection;
@@ -71,7 +71,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The expected result on the current branch is 344 passing tests. The test report must be regenerated after every code change; it is not a permanent guarantee.
+The verified result for run #93 is 344 passing tests. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 
