@@ -522,6 +522,59 @@ SaveStore(sys.argv[1]).list_slots()
         self.assertEqual(target.read_text(encoding="utf-8"), "current-content")
         self.assertTrue(journal.exists())
 
+    def test_autosave_rotation_staging_disk_full_preserves_generations(self):
+        world = make_world()
+        for minute in (0, 1, 2):
+            world.advance(1 if minute else 0)
+            self.store.autosave(world, keep=3)
+        before = {
+            index: self.store.load_slot(f"autosave-{index}").clock
+            for index in range(1, 4)
+        }
+        journal, stage = self.store._autosave_rotation_paths()
+
+        with patch(
+            "lifesim.save_store.shutil.copy2",
+            side_effect=OSError(errno.ENOSPC, "simulated full disk while staging"),
+        ):
+            with self.assertRaises(OSError) as raised:
+                self.store.autosave(make_world(), keep=3)
+
+        self.assertEqual(raised.exception.errno, errno.ENOSPC)
+        self.assertFalse(journal.exists())
+        self.assertTrue(stage.is_dir())
+        self.store.list_slots()
+        self.assertFalse(stage.exists())
+        for index, expected_clock in before.items():
+            self.assertEqual(self.store.load_slot(f"autosave-{index}").clock, expected_clock)
+
+    def test_autosave_recovery_disk_full_retains_journal_for_retry(self):
+        world = make_world()
+        self.store.autosave(world, keep=3)
+        journal, stage = self.store._autosave_rotation_paths()
+        with self.store._writer_lock():
+            self.store._begin_autosave_rotation_unlocked()
+        target = Path(self.temp.name, "autosave-1.json")
+        target.write_text("current-damaged-content", encoding="utf-8")
+
+        with patch(
+            "lifesim.save_store.os.fsync",
+            side_effect=OSError(errno.ENOSPC, "simulated full disk during rollback"),
+        ):
+            with self.assertRaises(OSError) as raised:
+                self.store.list_slots()
+
+        self.assertEqual(raised.exception.errno, errno.ENOSPC)
+        self.assertTrue(journal.exists())
+        self.assertTrue(stage.is_dir())
+        self.assertEqual(target.read_text(encoding="utf-8"), "current-damaged-content")
+
+        # A later attempt can use the preserved staged original and finish rollback.
+        self.store.list_slots()
+        self.assertFalse(journal.exists())
+        self.assertFalse(stage.exists())
+        self.assertEqual(self.store.load_slot("autosave-1").clock, world.clock)
+
     def test_manual_slots_are_independent(self):
         world = make_world()
         self.store.save_slot("manual-1", world)

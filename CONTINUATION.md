@@ -268,3 +268,8 @@ Exact-SHA verification: commit `cbd851c96a9d9bd48da701f85a2b830917cffdd6`, CI #4
 ## Autosave journal validation — fail-closed regressions
 
 Added negative tests for malformed journal JSON, a missing staging directory, and a missing staged recovery file. Each confirms recovery fails with `SaveIntegrityError`, retains the journal and does not overwrite the affected current target. Updated the validation matrix to remove its stale statement that autosave process recovery remained unimplemented. Current suite inventory: 474 tests (417 kernel/bridge, 35 SaveStore, 22 scenarios); exact-SHA verification is pending. No local tests were run.
+
+
+## Autosave recovery under simulated low storage
+
+Added two deterministic ENOSPC regressions. If staging-copy creation fails before journal publication, no autosave path has been mutated and the next locked operation reclaims the orphan staging directory. If rollback cannot fsync its temporary restored copy, the journal and staged originals remain available and a later attempt can finish recovery without overwriting the current target. These tests complement the malformed-journal, missing-stage and missing-copy fail-closed tests. Current source inventory: 476 tests (417 kernel/bridge, 37 SaveStore, 22 scenarios); the latest completed baseline is CI #418 / CodeQL #227 on `d75e9b08a160bbb78006a056cfcad196245549e1` with 474 tests. No local tests were run.

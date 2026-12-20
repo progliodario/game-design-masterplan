@@ -402,3 +402,7 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 | Autosave recovery journal contains malformed JSON | Raise SaveIntegrityError; do not expose or mutate slots | Malformed-journal regression verifies current slot bytes remain unchanged |
 | Autosave recovery journal exists but staging directory is missing | Raise SaveIntegrityError; retain journal for diagnosis | Missing-stage regression |
 | Journal names a staged file that is missing or a symlink | Raise SaveIntegrityError before replacing that target | Missing staged-copy regression verifies target bytes remain unchanged |
+
+
+| Disk fills while creating the autosave staging snapshot, before journal publication | Existing autosave generations remain untouched; an orphan staging directory without a journal is reclaimed by the next locked operation | ENOSPC injection during staging copy, then list/load generation checks |
+| Disk fills while restoring a journaled autosave generation | Keep the journal and staged originals; do not replace the target; allow a later recovery retry | ENOSPC injection at recovery-file fsync, followed by successful retry |

@@ -137,3 +137,6 @@ Every public locked SaveStore operation checks for a pending journal first. Reco
 
 
 The fail-closed path has negative regressions for malformed journal JSON, a missing staging directory, and a journal entry whose staged copy is absent. Each test verifies that recovery does not overwrite the affected current slot file. A journal that cannot be trusted is retained for diagnosis rather than silently discarded. These tests do not qualify physical power-loss durability or storage exhaustion.
+
+
+Low-storage fault injection now covers both sides of the journal boundary. If staging fails before journal publication, no autosave path has been mutated and the next locked operation reclaims the orphan stage. If rollback cannot fsync its temporary restored copy, the journal and staged originals remain available and a later attempt can finish recovery. These tests exercise simulated ENOSPC at selected boundaries, not exhaustive disk exhaustion or physical power-loss behavior.

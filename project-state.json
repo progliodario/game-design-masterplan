@@ -52,33 +52,33 @@
     }
   },
   "verified_reference_tests": {
-    "total": 474,
+    "total": 476,
     "modules": {
       "kernel": 417,
-      "save-store": 35,
+      "save-store": 37,
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 471,
+      "passed": 474,
       "skipped": 0
     },
     "windows": {
-      "passed": 470,
+      "passed": 473,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 416,
-      "run_id": 50657341074,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657341074",
-      "evidence_commit": "699f372f55b54637bd042588b1991329644b2942",
+      "run_number": 418,
+      "run_id": 50657988841,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657988841",
+      "evidence_commit": "d75e9b08a160bbb78006a056cfcad196245549e1",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 471
+      "test_total": 474
     },
-    "note": "The 474-test suite (417 kernel/bridge, 35 SaveStore, 22 scenarios) is the current source inventory; the last completed exact-SHA verification is CI #416 on 699f372f55b54637bd042588b1991329644b2942 with 471 tests. This change adds three fail-closed regressions for malformed autosave journal JSON, a missing staging directory, and a missing staged recovery copy; each checks that the current target file is not overwritten. New 474-test inventory awaits exact-SHA CI/CodeQL. Journaled rollback remains process-interruption protection, not physical power-loss, low-storage or network-filesystem qualification."
+    "note": "The current source inventory is 476 tests (417 kernel/bridge, 37 SaveStore, 22 scenarios). The latest completed exact-SHA suite is CI #418 on d75e9b08a160bbb78006a056cfcad196245549e1 with 474 tests (Ubuntu 474 passed; Windows 473 passed plus one intentional filesystem-case skip); CodeQL #227 completed Python and Actions analysis on the same SHA. This source increment adds two ENOSPC regressions: staging-copy failure before journal publication must preserve all generations and allow orphan-stage cleanup; rollback-file fsync failure must preserve the journal/staged originals and permit a later retry. The new 476-test inventory awaits exact-SHA verification. These targeted injections do not qualify arbitrary storage exhaustion, physical power loss or network filesystems."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -188,23 +188,23 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 416,
-        "run_id": 50657341074,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657341074",
-        "evidence_commit": "699f372f55b54637bd042588b1991329644b2942",
+        "run_number": 418,
+        "run_id": 50657988841,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657988841",
+        "evidence_commit": "d75e9b08a160bbb78006a056cfcad196245549e1",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 471
+        "test_total": 474
       },
       "latest_attempt": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 416,
-        "run_id": 50657341074,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657341074",
-        "evidence_commit": "699f372f55b54637bd042588b1991329644b2942",
+        "run_number": 418,
+        "run_id": 50657988841,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657988841",
+        "evidence_commit": "d75e9b08a160bbb78006a056cfcad196245549e1",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 471,
+        "test_total": 474,
         "status": "completed_success"
       }
     },
@@ -231,20 +231,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 225,
-        "run_id": 50657341078,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657341078",
-        "evidence_commit": "699f372f55b54637bd042588b1991329644b2942",
+        "run_number": 227,
+        "run_id": 50657988881,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657988881",
+        "evidence_commit": "d75e9b08a160bbb78006a056cfcad196245549e1",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 225,
-        "run_id": 50657341078,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657341078",
-        "evidence_commit": "699f372f55b54637bd042588b1991329644b2942",
+        "run_number": 227,
+        "run_id": 50657988881,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657988881",
+        "evidence_commit": "d75e9b08a160bbb78006a056cfcad196245549e1",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"

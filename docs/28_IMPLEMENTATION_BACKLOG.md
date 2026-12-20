@@ -228,3 +228,8 @@ The Windows SaveStore path no longer uses `msvcrt.LK_LOCK`, whose documented ten
 ### 10.25 Journaled autosave recovery — fail-closed validation
 
 Added negative tests for malformed journal JSON, missing staging directories and missing staged recovery copies. Each test confirms that SaveStore raises `SaveIntegrityError`, preserves the journal for diagnosis and does not overwrite the affected current slot file. Corrected the validation matrix to reflect that process-interruption recovery is implemented; remaining gaps are physical power-loss, low-storage and network-filesystem qualification. No save envelope, slot naming, world schema or runtime gameplay behavior changed.
+
+
+### 10.26 Autosave recovery under simulated low storage
+
+Added two deterministic ENOSPC regressions. A failure while copying the pre-rotation staging snapshot occurs before journal publication and must leave all existing autosave generations intact; the next locked operation reclaims the orphan staging directory. A failure while fsyncing a restored rollback copy must retain the journal and staged originals, leave the current target unchanged, and permit a later recovery retry. No save format, snapshot schema, autosave retention policy or gameplay behavior changed. These targeted fault injections do not qualify arbitrary storage exhaustion or physical power loss.
