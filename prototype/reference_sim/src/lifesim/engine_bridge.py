@@ -495,9 +495,22 @@ class SimulationBridge:
                 next_active = active | {event_id}
 
                 if source_event.kind == "npc.memory_shared":
-                    root_id = payload.get("root_source_event_id", payload.get("source_event_id"))
+                    immediate_source_id = payload.get("source_event_id")
+                    lineage = payload.get("lineage_event_ids")
+                    root_id = payload.get("root_source_event_id", immediate_source_id)
                     if not isinstance(root_id, str) or not root_id.strip():
                         raise ValueError("shared memory has invalid root source lineage")
+                    if lineage is not None:
+                        if (not isinstance(lineage, list) or not lineage
+                                or any(not isinstance(item, str) or not item.strip() for item in lineage)
+                                or len(lineage) != len(set(lineage))):
+                            raise ValueError("shared memory has malformed source lineage")
+                        if (lineage[0] != root_id or lineage[-1] != immediate_source_id
+                                or any(item not in event_by_id for item in lineage)):
+                            raise ValueError("shared memory source lineage does not match its event references")
+                        depth = payload.get("transmission_depth")
+                        if not isinstance(depth, int) or isinstance(depth, bool) or depth != len(lineage):
+                            raise ValueError("shared memory has invalid transmission depth")
                     return resolve_source_roots(root_id, next_active)
 
                 if source_event.kind == "npc.memory_observed":
