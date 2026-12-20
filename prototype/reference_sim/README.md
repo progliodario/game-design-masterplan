@@ -112,3 +112,8 @@ Social retellings now carry a stable root event ID, ordered lineage and transmis
 ## Sender-authored NPC retelling variants (reference v1.11)
 
 The share_memory command can carry a structured paraphrase, summary or uncertain account alongside the untouched original source payload. Reporter and immediate source-event IDs are retained in an ordered history across relays; later accounts append instead of replacing earlier ones. Each account is JSON-bounded to 16 KiB and the history to eight entries. This records authored versions without claiming truth, belief, automatic semantic drift or independent corroboration.
+
+
+## Bounded multi-recipient NPC memory propagation (reference v1.12)
+
+The tenth idempotent host command, `share_memory_many`, fans one owned event out to two through eight distinct co-located recipients. Every target is prevalidated before delivery; each recipient receives its own communication event and memory reference, while all branches preserve the same root source and copied retelling history. Later relays keep distinct immediate lineage, making convergent branches traceable without treating them as independent roots. The operation is bounded and retry-safe; it does not infer corroboration, belief, confidence or truth. See the [bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).
