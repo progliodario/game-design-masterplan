@@ -164,6 +164,18 @@ class KernelTests(unittest.TestCase):
         self.world.assign_home("npc-1","home-1")
         with self.assertRaises(ValueError): self.world.assign_home("npc-2","home-1")
         self.assertEqual(self.world.people["npc-1"].home_id,"home-1")
+        for invalid_capacity in (True,1.5,0,-1,None):
+            with self.subTest(capacity=invalid_capacity):
+                with self.assertRaises(ValueError):
+                    Building("bad-capacity","Invalid","residential",capacity=invalid_capacity)
+        for invalid_condition in (True,1.5,-1,101,None):
+            with self.subTest(condition=invalid_condition):
+                with self.assertRaises(ValueError):
+                    Building("bad-condition","Invalid","residential",condition=invalid_condition)
+        for invalid_identity in ((None,"Flat","residential"),("home","","residential"),("home","Flat",1)):
+            with self.subTest(identity=invalid_identity):
+                with self.assertRaises(ValueError):
+                    Building(invalid_identity[0],invalid_identity[1],invalid_identity[2])
     def test_reassign_home_removes_old_occupancy(self):
         self.world.add_building(Building("home-1","Flat 1","residential"))
         self.world.add_building(Building("home-2","Flat 2","residential"))

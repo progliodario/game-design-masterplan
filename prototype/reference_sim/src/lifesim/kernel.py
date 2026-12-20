@@ -120,7 +120,12 @@ class Building:
     occupants:list[str]=field(default_factory=list)
     condition:int=100
     def __post_init__(self):
-        if not self.building_id.strip() or self.capacity<1 or not 0<=self.condition<=100: raise ValueError("invalid building")
+        if (not isinstance(self.building_id,str) or not self.building_id.strip()
+                or not isinstance(self.name,str) or not self.name.strip()
+                or not isinstance(self.building_type,str) or not self.building_type.strip()
+                or not isinstance(self.capacity,int) or isinstance(self.capacity,bool) or self.capacity<1
+                or not isinstance(self.condition,int) or isinstance(self.condition,bool) or not 0<=self.condition<=100):
+            raise ValueError("invalid building")
 
 @dataclass
 class StorageContainer:

@@ -244,3 +244,8 @@ The public `set_relationship` method now rejects non-string/blank dimensions and
 ## Strict person identity and balance validation
 
 The `Person` constructor now rejects non-string/blank identities and non-integer, boolean or negative money balances. This keeps the person ledger in integer cents and avoids malformed identities entering the world index. Regression cases extend the existing transaction atomicity test, leaving the 481-test function inventory unchanged. No ledger semantics or snapshot schema migration changed. Exact-SHA CI/CodeQL verification is tracked by the commit-level workflow results rather than pre-recorded here.
+
+
+## Strict building definition validation
+
+The `Building` constructor now rejects malformed identity/name/type fields, boolean or fractional capacities, non-positive capacity, and boolean, fractional or out-of-range condition values. Regression coverage extends the existing building-capacity test, leaving the 481-test function inventory unchanged. No occupancy, housing or persistence semantics changed. Exact-SHA CI/CodeQL verification is tracked by the commit-level workflow results rather than pre-recorded here.

@@ -76,6 +76,7 @@ Required invariant checks:
 - no duplicate financial transactions;
 - person account balances are non-negative integer cents and person IDs are non-empty strings;
 - no NPC with invalid home/work references;
+- building capacity is a positive integer and condition is an integer in 0–100;
 - no relationship edge referencing a missing person;
 - relationship dimensions are non-empty strings and values are integer-valued within 0–100;
 - no inaccessible critical destination without documented reason;

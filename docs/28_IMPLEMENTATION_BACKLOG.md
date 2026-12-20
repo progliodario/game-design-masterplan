@@ -258,3 +258,8 @@ Hardened `World.set_relationship` so relationship dimensions must be non-empty s
 ### 10.31 Strict person identity and balance validation
 
 The `Person` constructor now validates that person IDs are non-empty strings and balances are non-boolean integers of non-negative cents. This prevents malformed identifiers and fractional/boolean balances from entering the authoritative ledger state. Regression cases extend the existing insufficient-funds transaction test; no transaction rules, save schema or test-function count changed.
+
+
+### 10.32 Strict building definition validation
+
+The `Building` constructor now requires non-empty string identity/name/type fields, a positive non-boolean integer capacity and an integer condition in the inclusive 0–100 range. This prevents fractional occupancy thresholds and invalid condition state from entering the world model. Regression cases extend the existing building-capacity test; no housing rules, snapshot schema or test-function count changed.
