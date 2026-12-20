@@ -279,3 +279,8 @@ Lease constructors now reject malformed identifiers, booleans/fractions in finan
 ## Strict legal-incident and work-task validation
 
 Legal incidents now reject malformed IDs/types, boolean or out-of-range severity, invalid fines, malformed/duplicate witness IDs, naive/invalid timestamps and unsupported statuses. Work tasks reject malformed IDs, non-integer or non-positive durations/wages, invalid progress/status, malformed optional timestamps and payment transaction IDs. Existing work-task operations and legal-fine payment revalidate records before applying effects. Regression cases extend existing test methods; the test-function inventory and save schema remain unchanged.
+
+
+## Strict social, household, storage and utility record validation
+
+Interactables, storage containers, households, family links, consent requests and utility accounts now enforce explicit identifier, collection, numeric, timestamp and status invariants. High-impact operations revalidate mutable records before applying interactions, access changes, consent transitions, family-link changes or utility billing. Regression cases extend existing test methods; the test-function inventory and save schema remain unchanged.
