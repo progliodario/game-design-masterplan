@@ -299,8 +299,14 @@ class Product:
     need_relief:dict[str,int]=field(default_factory=dict)
     weight_grams:int=0
     def __post_init__(self):
-        if not self.product_id.strip() or not self.name.strip() or not self.category.strip() or not self.unit.strip() or self.base_price_cents<0:
+        if (not isinstance(self.product_id,str) or not self.product_id.strip()
+                or not isinstance(self.name,str) or not self.name.strip()
+                or not isinstance(self.category,str) or not self.category.strip()
+                or not isinstance(self.unit,str) or not self.unit.strip()
+                or not isinstance(self.base_price_cents,int) or isinstance(self.base_price_cents,bool) or self.base_price_cents<0):
             raise ValueError("invalid product definition")
+        if not isinstance(self.need_relief,dict):
+            raise ValueError("product need relief must be a mapping")
         if not isinstance(self.weight_grams,int) or isinstance(self.weight_grams,bool) or self.weight_grams<0: raise ValueError("product weight must be non-negative grams")
         if any(need not in NEEDS or not isinstance(amount,int) or isinstance(amount,bool) or not 0<=amount<=100 for need,amount in self.need_relief.items()):
             raise ValueError("product need relief must use known needs and values in range 0..100")

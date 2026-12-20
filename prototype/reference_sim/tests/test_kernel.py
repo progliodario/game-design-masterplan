@@ -784,6 +784,16 @@ class KernelTests(unittest.TestCase):
     def test_product_rejects_invalid_need_relief(self):
         with self.assertRaises(ValueError): Product("bad","Bad","food","unit",100,{"unknown_need":20})
         with self.assertRaises(ValueError): Product("bad","Bad","food","unit",100,{"hunger":-1})
+        for invalid_price in (True,1.5,-1,"100",None):
+            with self.subTest(price=invalid_price):
+                with self.assertRaises(ValueError):
+                    Product("bad-price","Bad","food","unit",invalid_price)
+        for invalid_fields in ((None,"Bad","food","unit"),("bad","","food","unit"),("bad","Bad",None,"unit"),("bad","Bad","food",1)):
+            with self.subTest(fields=invalid_fields):
+                with self.assertRaises(ValueError):
+                    Product(invalid_fields[0],invalid_fields[1],invalid_fields[2],invalid_fields[3])
+        with self.assertRaises(ValueError):
+            Product("bad-relief","Bad","food","unit",100,None)
     def test_consuming_non_food_product_does_not_change_needs(self):
         self.world.add_product(Product("tool-kit","Tool kit","tools","kit",1000))
         person=self.world.people["npc-1"]; person.inventory["tool-kit"]=1

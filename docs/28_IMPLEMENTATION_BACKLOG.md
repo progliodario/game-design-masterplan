@@ -268,3 +268,8 @@ The `Building` constructor now requires non-empty string identity/name/type fiel
 ### 10.33 Strict job definition validation
 
 The `Job` constructor now requires non-empty string identity/title/employer fields, a non-negative integer wage in cents, an integer minimum-skill threshold in 0–100, and valid optional skill/business identifiers. This prevents fractional wage accounting and invalid qualification thresholds from entering job definitions. Regression cases extend the existing hiring-qualification test; no career progression rules, save schema or test-function count changed.
+
+
+### 10.34 Strict product definition validation
+
+The `Product` constructor now requires non-empty string identity/name/category/unit fields, a non-negative integer base price in cents and a mapping for need relief. Existing per-need validation and non-negative integer weight validation remain in force. Regression cases extend the existing invalid-need-relief test; no commerce pricing rules, snapshot schema or test-function count changed.
