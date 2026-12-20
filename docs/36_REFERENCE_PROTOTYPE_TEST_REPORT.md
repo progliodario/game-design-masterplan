@@ -284,3 +284,8 @@ Legal incidents now reject malformed IDs/types, boolean or out-of-range severity
 ## Strict social, household, storage and utility record validation
 
 Interactables, storage containers, households, family links, consent requests and utility accounts now enforce explicit identifier, collection, numeric, timestamp and status invariants. High-impact operations revalidate mutable records before applying interactions, access changes, consent transitions, family-link changes or utility billing. Regression cases extend existing test methods; the test-function inventory and save schema remain unchanged.
+
+
+## Strict route, weather and appliance record validation
+
+Route graph records reject malformed identifiers, modes, non-integer distance/time, invalid flags and malformed traffic profiles. Weather states reject invalid region/condition, non-finite or out-of-range numeric values, invalid visibility and malformed timestamps; forecasts validate state and timezone-aware effective times. Appliances validate identifier fields, utility-rate mappings, state and usage remainders. Registration and operational entry points revalidate mutable records before route, weather or metering effects. Regression cases extend existing test methods; the test-function inventory and save schema remain unchanged.
