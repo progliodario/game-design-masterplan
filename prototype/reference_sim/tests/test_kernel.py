@@ -2004,6 +2004,12 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(purchased["valid_from"],self.world.clock.isoformat())
         self.assertEqual(purchased["expires_at"],"2026-01-01T09:02:00+00:00")
         self.assertEqual(purchased["transaction_id"],"txn-000001")
+        for timestamp in (None,"invalid","2026-01-01T08:00:00"):
+            with self.subTest(timestamp=timestamp):
+                with self.assertRaises(ValueError): TransitPass("bad","npc-1",["bus"],timestamp,"2026-01-01T09:00:00+00:00",100,"treasury")
+        fare_pass=self.world.transit_passes["day-bus"]
+        fare_pass.valid_from=None
+        with self.assertRaises(ValueError): self.world.plan_transit_journey("npc-1","stop-b")
 
     def test_active_mode_scoped_transit_pass_waives_boarding_fare(self):
         self._transit_fixture()
@@ -2209,6 +2215,15 @@ class KernelTests(unittest.TestCase):
         with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",["a","b"],[5],10,60,30,[0],100,"treasury")
         with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",["a","b"],[5],10,60,90,[7],100,"treasury")
         with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",["a","b"],[5],10,60,90,[0],-1,"treasury")
+        for weekdays in (None,[True],[0,0],[7]):
+            with self.subTest(weekdays=weekdays):
+                with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",["a","b"],[5],10,60,90,weekdays,100,"treasury")
+        for stops in (None,["a",1],["a","a"]):
+            with self.subTest(stops=stops):
+                with self.assertRaises(ValueError): TransitLine("bad","Bad","bus",stops,[5],10,60,90,[0],100,"treasury")
+        line=TransitLine("bad","Bad","bus",["a","b"],[5],10,60,90,[0],100,"treasury")
+        line.bidirectional=1
+        with self.assertRaises(ValueError): line.__post_init__()
     def test_transit_line_rejects_unknown_stops(self):
         with self.assertRaises(ValueError):
             self.world.add_transit_line(TransitLine("line","Line","bus",["missing-a","missing-b"],[5],10,0,60,[0],100,"treasury"))
