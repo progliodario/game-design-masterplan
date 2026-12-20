@@ -38,8 +38,9 @@ All'ultima verifica documentata:
 - test di riferimento: **373** (327 kernel, 24 save-store, 22 scenari);
 - Ubuntu: 373 superati;
 - Windows: 372 superati e 1 skip intenzionale per il test che richiede due nomi file distinti con sola differenza di maiuscole/minuscole;
-- Python 3.11;
-- ultima evidenza CI verificata: [GitHub Actions #188](https://github.com/progliodario/game-design-masterplan/actions/runs/50568811006), esito SUCCESS, commit di evidenza bdf6fbd0ddbb3edba5730e396f0af739f77fa455.
+- Baseline test storico Python 3.11; il workflow CI ora verifica anche CPython 3.11, 3.12, 3.13, 3.14 e 3.15 su Ubuntu e Windows. Python 3.10 è stato rimosso dalla matrice perché ha raggiunto EOL il 2026-10-01.
+- La configurazione corrente esegue compilazione, integrity check, suite completa e smoke test dello scenario; CodeQL analizza Python e GitHub Actions.
+- Ultima evidenza CI completata prima dell’aggiornamento della matrice: [GitHub Actions #197](https://github.com/progliodario/game-design-masterplan/actions/runs/50569614123), SUCCESS, commit 8f555cedaa2c93406c6b0e47d08636b6a888cf6e. Verificare sempre il run sul commit corrente prima di dichiarare la matrice aggiornata come VERIFIED.
 
 Questi numeri sono un **baseline storico verificato**, non una garanzia sullo stato corrente: controllare sempre la CI dopo ogni nuova modifica e usare il risultato più recente completato.
 

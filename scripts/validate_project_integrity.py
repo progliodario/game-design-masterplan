@@ -80,7 +80,7 @@ def main() -> None:
 
     # The repository must remain independently resumable without chat history.
     required_state_paths = (
-        "project", "current_status", "verified_reference_tests",
+        "project", "current_status", "verified_reference_tests", "automation",
         "implemented_reference_systems", "not_yet_complete",
         "next_priorities", "resume_protocol", "source_of_truth_order",
     )
@@ -226,7 +226,7 @@ def main() -> None:
         "concurrency cancellation": "cancel-in-progress: true",
         "bounded CI runtime": "timeout-minutes: 20",
         "Ubuntu and Windows matrix": "os: [ubuntu-latest, windows-latest]",
-        "supported Python compatibility matrix": 'python-version: ["3.10", "3.11", "3.12", "3.13"]',
+        "supported Python compatibility matrix": 'python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]',
         "checkout credential hardening": "persist-credentials: false",
         "Node 24 compatible checkout action": "uses: actions/checkout@v7",
         "Node 24 compatible Python setup action": "uses: actions/setup-python@v7",
@@ -235,6 +235,23 @@ def main() -> None:
         "complete reference test suite": "python -m unittest discover -s tests -v",
         "sample district smoke test": "python run_demo.py",
     }
+    automation = project_state["automation"]
+    ci_state = automation.get("continuous_integration", {})
+    security_state = automation.get("security_analysis", {})
+    expected_os = ["ubuntu-latest", "windows-latest"]
+    if ci_state.get("matrix", {}).get("operating_systems") != expected_os:
+        fail("project-state CI operating-system matrix does not match the required Ubuntu/Windows coverage")
+    if ci_state.get("matrix", {}).get("python_versions") != ["3.11", "3.12", "3.13", "3.14", "3.15"]:
+        fail("project-state CI Python matrix must cover supported CPython 3.11 through 3.15")
+    if ci_state.get("schedule_utc") != "17 4 * * 1" or ci_state.get("permissions") != {"contents": "read"}:
+        fail("project-state CI schedule or least-privilege permissions are inconsistent")
+    if ci_state.get("action_versions") != {"checkout": "v7", "setup_python": "v7"}:
+        fail("project-state CI action versions are inconsistent")
+    if security_state.get("languages") != ["actions", "python"] or security_state.get("codeql_action_major") != "v4":
+        fail("project-state CodeQL language coverage or action major is inconsistent")
+    if security_state.get("schedule_utc") != "43 5 * * 1":
+        fail("project-state CodeQL schedule is inconsistent")
+
     missing_workflow_features = [
         label for label, fragment in required_workflow_fragments.items()
         if fragment not in workflow
@@ -266,6 +283,15 @@ def main() -> None:
     )
     if any(fragment not in codeql_workflow for fragment in required_codeql_fragments):
         fail("CodeQL workflow is missing a required trigger, language, security permission or fork-safety safeguard")
+
+    codeql_permissions_match = re.search(
+        r"(?ms)^permissions:\\n(?P<body>(?:[ ]{2,}[^\\n]*\\n)+)",
+        codeql_workflow,
+    )
+    if not codeql_permissions_match or [line.strip() for line in codeql_permissions_match.group("body").splitlines() if line.strip()] != ["contents: read"]:
+        fail("CodeQL workflow top-level permissions must remain contents: read")
+    if "timeout-minutes: 30" not in codeql_workflow:
+        fail("CodeQL workflow must have a bounded 30-minute job timeout")
 
     print(
         "Project integrity OK: "

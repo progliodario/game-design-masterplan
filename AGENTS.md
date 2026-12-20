@@ -61,7 +61,15 @@ Reference suite:
     cd prototype/reference_sim
     PYTHONPATH=src python -m unittest discover -s tests -v
 
-CI must pass on both ubuntu-latest and windows-latest. A platform-specific skip must be explained and intentional. Verify the run for the exact final commit SHA.
+CI must pass on both ubuntu-latest and windows-latest for CPython 3.11–3.15. The workflow must compile all Python sources, run the repository-integrity validator, execute the complete unit suite and smoke-test the deterministic district. CodeQL must complete for Python and GitHub Actions. A platform-specific skip must be explained and intentional. Verify the runs for the exact final commit SHA.
+
+## Automation policy
+
+- Keep `.github/workflows/reference-simulation-tests.yml` and `.github/workflows/codeql.yml` least-privileged, bounded by timeouts and concurrency-aware.
+- Preserve the CI matrix across Windows and Ubuntu and all supported CPython minor lines recorded in `project-state.json`.
+- Do not enable automatic dependency-update PR workflows: the repository owner requires direct commits to `main` and no work branches or PRs. Update official action major tags deliberately and verify CI/CodeQL on the resulting `main` commit.
+- Keep CodeQL scheduled and triggered by pushes to `main`, same-repository pull requests, and manual dispatch; do not broaden write permissions to fork-originated PRs.
+- Do not report a security-alert count or zero vulnerabilities from workflow success alone; distinguish scan completion from findings review.
 
 ## Handoff quality
 

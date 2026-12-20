@@ -1,6 +1,6 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — GitHub Actions run #173 passed on Ubuntu and Windows with Python 3.11. Ubuntu: 373/373 tests passed. Windows: 372 passed, 1 intentional skip because two filenames differing only by case cannot coexist on that filesystem.  
+**Status:** The reference suite contains 373 test cases. The new CI configuration targets CPython 3.11–3.15 on Ubuntu and Windows; verify the latest Actions run on the exact current commit before treating the full matrix as VERIFIED. A previous 8-job matrix run (#197) passed across Python 3.10–3.13, with all test steps successful.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current verified coverage
@@ -10,7 +10,7 @@ The GitHub Actions reference simulation suite completed successfully on both ope
 - **373 test cases** (327 kernel tests, 24 save-store tests and 22 scenario tests): all 373 passed on Ubuntu; 372 passed and one filesystem-specific test was skipped on Windows.
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run #173: https://github.com/progliodario/game-design-masterplan/actions/runs/50568514030
+- Previous completed compatibility evidence, CI run #197: https://github.com/progliodario/game-design-masterplan/actions/runs/50569614123 (Python 3.10–3.13 × Ubuntu/Windows; success). The current workflow expands coverage to Python 3.11–3.15.
 
 Coverage includes:
 - duplicate identity rejection;
@@ -71,7 +71,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The verified result for run #173 is 373 passing tests on Ubuntu and 372 passing tests plus one intentional filesystem-specific skip on Windows. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+For the previous completed matrix, 373 tests passed on Ubuntu and 372 passed plus one intentional filesystem-specific skip on Windows. The compatibility matrix has since been expanded to CPython 3.11–3.15; its current-commit result is authoritative. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 

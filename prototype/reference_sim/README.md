@@ -27,7 +27,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
-Python 3.10+ recommended. No third-party dependencies.
+Python 3.11+ recommended. Python 3.10 reached end of life on 2026-10-01. No third-party dependencies.
 
 ## Run sample scenario
 ```bash

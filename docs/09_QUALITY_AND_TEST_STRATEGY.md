@@ -143,13 +143,18 @@ A release candidate must not ship with:
 
 ## 8. Repository integrity checks
 
-The reference-simulation CI runs `scripts/validate_project_integrity.py` on both Ubuntu and Windows before the Python test suite. This dependency-free check verifies:
-- every numbered design specification exists and is linked exactly once from the README index;
-- local Markdown links in the root README, benchmark plan/report, benchmark guide, prototype README and test report resolve inside the repository;
-- the benchmark manifest template matches its JSON Schema, and telemetry CSV templates have non-empty, unique headers;
-- README links do not point to missing or unindexed numbered documents;
-- the kernel, SaveStore and scenario test counts are derived from Python syntax and match the test report;
-- the README and prototype README cross-platform test totals match the actual test count and the documented Windows-only case-filesystem skip;
-- the CI workflow retains both Linux and Windows runners.
+The repository has two complementary GitHub Actions workflows:
 
-This prevents stale document indexes and copied test-count claims from silently diverging from the repository. The check validates repository consistency; it does not replace the actual test jobs or hardware qualification.
+- `.github/workflows/reference-simulation-tests.yml` runs on pushes to `main`, pull requests, manual dispatch and a weekly schedule. It uses a 2 × 5 compatibility matrix (Ubuntu/Windows × CPython 3.11–3.15), compiles all project Python sources, runs the dependency-free integrity validator, executes the full reference-simulation suite and smoke-tests the deterministic district. It uses read-only repository permissions, bounded job timeouts, concurrency cancellation, and current Node 24-compatible checkout/setup-python action releases.
+- `.github/workflows/codeql.yml` runs on pushes to `main`, same-repository pull requests, manual dispatch and a weekly schedule. It analyzes Python and GitHub Actions with the supported CodeQL Action v4. Only that job receives `security-events: write`; top-level permissions remain read-only, fork-originated PRs are excluded from the write-enabled analysis, and checkout credentials are not persisted.
+
+The integrity validator checks the required triggers, matrix, least-privilege permissions, action versions, concurrency, timeouts, compile/test/demo steps, CodeQL languages and fork guard against the actual workflow files and machine-readable state. It also verifies:
+- every numbered design specification exists and is linked exactly once from the README index;
+- local Markdown links in the root README, continuation handoff, benchmark plan/report, benchmark guide, prototype README and test report resolve inside the repository;
+- the benchmark manifest template matches its JSON Schema, and telemetry CSV templates have non-empty, unique headers;
+- the kernel, SaveStore and scenario test counts are derived from Python syntax and match the test report;
+- cross-platform test totals match the actual count and the documented Windows-only case-filesystem skip.
+
+Python 3.10 was removed from the current test matrix because it reached end of life on 2026-10-01. The prototype's minimum recommended runtime is now Python 3.11. Automatic dependency-update PR workflows are deliberately not enabled because the repository's operating policy requires direct commits to `main` and no automatic PRs.
+
+These checks reduce drift and catch compatibility regressions, but a successful CI/CodeQL run does not mean the scan has no alerts and does not replace manual alert triage, hardware qualification, or packaged-game testing.

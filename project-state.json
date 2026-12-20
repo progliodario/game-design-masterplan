@@ -93,5 +93,77 @@
     "Current implementation and tests under prototype/reference_sim/",
     "docs/28_IMPLEMENTATION_BACKLOG.md and docs/29_VALIDATION_MATRIX.md",
     "This file and CONTINUATION.md are navigation and operational handoff; they do not override detailed specifications"
-  ]
+  ],
+  "automation": {
+    "continuous_integration": {
+      "workflow_path": ".github/workflows/reference-simulation-tests.yml",
+      "triggers": [
+        "push to main",
+        "pull_request",
+        "workflow_dispatch",
+        "weekly schedule"
+      ],
+      "schedule_utc": "17 4 * * 1",
+      "matrix": {
+        "operating_systems": [
+          "ubuntu-latest",
+          "windows-latest"
+        ],
+        "python_versions": [
+          "3.11",
+          "3.12",
+          "3.13",
+          "3.14",
+          "3.15"
+        ]
+      },
+      "steps": [
+        "compileall of scripts and reference prototype",
+        "repository integrity and documentation validation",
+        "complete unittest suite",
+        "deterministic sample-district smoke test"
+      ],
+      "timeout_minutes": 20,
+      "permissions": {
+        "contents": "read"
+      },
+      "action_versions": {
+        "checkout": "v7",
+        "setup_python": "v7"
+      },
+      "concurrency": "cancel superseded runs for the same workflow/ref"
+    },
+    "security_analysis": {
+      "workflow_path": ".github/workflows/codeql.yml",
+      "triggers": [
+        "push to main",
+        "same-repository pull_request",
+        "workflow_dispatch",
+        "weekly schedule"
+      ],
+      "schedule_utc": "43 5 * * 1",
+      "languages": [
+        "actions",
+        "python"
+      ],
+      "codeql_action_major": "v4",
+      "permissions": {
+        "contents": "read",
+        "security-events": "write"
+      },
+      "fork_pull_request_policy": "Skip the write-enabled CodeQL job for fork-originated pull requests; the normal CI workflow remains read-only.",
+      "timeout_minutes": 30,
+      "checkout_action_major": "v7",
+      "last_verified_run": {
+        "workflow": "CodeQL security analysis",
+        "run_number": 6,
+        "run_id": 50569614103,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50569614103",
+        "evidence_commit": "8f555cedaa2c93406c6b0e47d08636b6a888cf6e",
+        "conclusion": "success",
+        "coverage": "9 Python files and 2 GitHub Actions workflow files"
+      }
+    },
+    "verification_policy": "A successful run on the exact current main commit is required before claiming that commit is verified. CodeQL workflow success means analysis/upload completed; it does not by itself establish that the alerts view is empty or findings have been triaged."
+  }
 }
