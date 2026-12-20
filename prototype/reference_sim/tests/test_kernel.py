@@ -729,6 +729,10 @@ class KernelTests(unittest.TestCase):
             with self.subTest(optional_id=invalid_optional_id):
                 with self.assertRaises(ValueError):
                     ServiceOrder("bad-optional","service","business","customer",100,assigned_worker_id=invalid_optional_id)
+        for timestamp in (None,"invalid","2026-01-01T08:00:00"):
+            with self.subTest(timestamp=timestamp):
+                with self.assertRaises(ValueError): ServiceOrder("bad-time","service","business","customer",100,created_at=timestamp)
+        with self.assertRaises(ValueError): ServiceOrder("bad-state","service","business","customer",100,status="in_progress")
         mutated_service=Service("mutated-service","Repair","repair",60)
         mutated_service.materials={"":1}
         event_count=len(self.world.events)
