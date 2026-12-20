@@ -29,7 +29,7 @@
     "total": 373,
     "modules": {
       "kernel": 327,
-      "save_store": 24,
+      "save-store": 24,
       "scenario": 22
     },
     "ubuntu": {
