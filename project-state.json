@@ -59,26 +59,26 @@
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 465,
+      "passed": 469,
       "skipped": 0
     },
     "windows": {
-      "passed": 464,
+      "passed": 468,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 338,
-      "run_id": 50644250274,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50644250274",
-      "evidence_commit": "dc3c64c8018d18b01b16a4b543a31b77de3f3083",
+      "run_number": 367,
+      "run_id": 50645915308,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50645915308",
+      "evidence_commit": "77f9781e4ca61982897b3f8209574f9b3fa0eb79",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 465
+      "test_total": 469
     },
-    "note": "Current source inventory is 469 tests (416 kernel/bridge, 31 SaveStore, 22 scenarios). The latest verified baseline is CI #348 and CodeQL #157 on exact SHA 2151c81a53e40a037cea364a000be0e3ea9389c9 with 465 tests (Ubuntu 465 passed; Windows 464 passed plus one intentional filesystem-case skip). Four v1.13 causal source-root reconciliation regressions await exact-SHA CI and CodeQL. Distinct event roots are not treated as independent witnesses, confidence or truth."
+    "note": "The current 469-test suite (416 kernel/bridge, 31 SaveStore, 22 scenarios) is verified by CI #367 on exact SHA 77f9781e4ca61982897b3f8209574f9b3fa0eb79: Ubuntu 469 passed; Windows 468 passed plus one intentional filesystem-case skip. CodeQL #176 completed Python and GitHub Actions analysis on the same SHA. Causal source-root counts describe distinct event roots only; they do not prove independent witnesses, confidence or truth."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -185,13 +185,13 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 338,
-        "run_id": 50644250274,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50644250274",
-        "evidence_commit": "dc3c64c8018d18b01b16a4b543a31b77de3f3083",
+        "run_number": 367,
+        "run_id": 50645915308,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50645915308",
+        "evidence_commit": "77f9781e4ca61982897b3f8209574f9b3fa0eb79",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 465
+        "test_total": 469
       }
     },
     "security_analysis": {
@@ -217,20 +217,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 147,
-        "run_id": 50644250275,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50644250275",
-        "evidence_commit": "dc3c64c8018d18b01b16a4b543a31b77de3f3083",
+        "run_number": 176,
+        "run_id": 50645915398,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50645915398",
+        "evidence_commit": "77f9781e4ca61982897b3f8209574f9b3fa0eb79",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 147,
-        "run_id": 50644250275,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50644250275",
-        "evidence_commit": "dc3c64c8018d18b01b16a4b543a31b77de3f3083",
+        "run_number": 176,
+        "run_id": 50645915398,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50645915398",
+        "evidence_commit": "77f9781e4ca61982897b3f8209574f9b3fa0eb79",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
@@ -248,15 +248,15 @@
   },
   "last_live_reconciliation": {
     "checked_at_utc": "2026-12-20T15:32:00Z",
-    "main_head": "dc3c64c8018d18b01b16a4b543a31b77de3f3083",
+    "main_head": "77f9781e4ca61982897b3f8209574f9b3fa0eb79",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50644250274,
+    "ci_run_id": 50645915308,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50644250275,
+    "codeql_latest_known_run_id": 50645915398,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50644250275
+    "codeql_last_completed_successful_run_id": 50645915398
   }
 }
