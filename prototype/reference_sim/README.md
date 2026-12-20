@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**364 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50564671163).
+**368 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50564671163).
 
 ## Run tests
 ```bash
@@ -35,7 +35,7 @@ PYTHONPATH=src python run_demo.py
 ```
 
 ## Current limitations
-- SaveStore uses atomic file replacement, checksum validation, one previous-generation backup and rotating local autosaves. It is not yet integrated with an engine UI, cloud sync, encryption or multi-process locking. Schema migrations are implemented sequentially through v28.
+- SaveStore uses atomic file replacement, checksum validation, one previous-generation backup, rotating local autosaves and cross-platform slot IDs with case-insensitive lookup and Windows reserved-name rejection. It is not yet integrated with an engine UI, cloud sync, encryption or multi-process locking. Schema migrations are implemented sequentially through v28.
 - NPC commute planning supports authored foot/bike/car routes, departure-time transit schedules and arrival-deadline transit planning with a latest-feasible-departure search; autonomous transport-mode selection is not yet implemented. Hourly car-traffic profiles affect route choice at departure time, but there is no live vehicle counting, emergent congestion, traffic-light logic, crowding, live disruptions or mid-journey rerouting. Cross-midnight arrival windows are not yet modeled. Weather forecasts can schedule deterministic regional state changes; physical climate/front generation and seasonal forecast models remain future work.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Jobs not linked to a business still use synthetic employer accounts with a large test balance. Business-linked payroll uses actual business cash.
