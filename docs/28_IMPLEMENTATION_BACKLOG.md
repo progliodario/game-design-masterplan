@@ -304,3 +304,7 @@ Route nodes and edges now validate identifiers, labels, endpoint/mode collection
 ### 10.41 Route and weather revalidation at use time
 
 Route lookup now revalidates every registered node and edge and confirms endpoint references before building the path graph. Weather-derived route calculations revalidate active weather states, and pending forecasts are revalidated before they can be applied. This closes mutation-after-registration gaps without changing route costs, weather formulas, event schemas or save versions. Regression cases extend existing route and weather tests.
+
+### 10.42 Strict public-transport line and pass validation
+
+Transit lines now validate string identifiers, stop and segment collections, unique weekdays, schedule/fare integer fields, boolean direction/closure flags and consistent closure metadata. Transit passes safely parse ordered timezone-aware validity intervals. Registration, journey planning, line closure/reopening and scheduled closure processing revalidate mutable transit records before planning or changing service state. Existing transit tests include malformed collection, flag and timestamp regressions.
