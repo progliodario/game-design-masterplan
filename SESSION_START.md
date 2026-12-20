@@ -15,11 +15,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **449** (396 kernel, 31 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **447 test** sul commit `a1aeaa672cfc9464d9ef0a20b86826e740d36c15`.
-- Ubuntu: 447 superati; Windows: 446 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Ultima suite CI registrata: **449 test** sul commit `e467b45b70d5f8f260fc7782863e31470b83f682`.
+- Ubuntu: 449 superati; Windows: 448 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #275](https://github.com/progliodario/game-design-masterplan/actions/runs/50629221365) — success; SHA verificato `a1aeaa672cfc9464d9ef0a20b86826e740d36c15`.
-- CodeQL: [run #80](https://github.com/progliodario/game-design-masterplan/actions/runs/50628114488) — success; SHA `d39b5842bf561ed528f477a96a3d8efad4629af8` (analisi completata non significa triage degli alert).
+- CI: [run #279](https://github.com/progliodario/game-design-masterplan/actions/runs/50630596370) — success; SHA verificato `e467b45b70d5f8f260fc7782863e31470b83f682`.
+- CodeQL: [run #88](https://github.com/progliodario/game-design-masterplan/actions/runs/50630596420) — success; SHA `e467b45b70d5f8f260fc7782863e31470b83f682` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -47,6 +47,7 @@
 - SimulationBridge v1.7 direct same-tick co-located event observation command with causal source evidence, observation provenance and idempotent retries
 - Strict shared JSON-detachment validation for NPC memory source evidence, with rejected-command receipts and no partial transfer/observation events
 - Bounded backward pagination for event-backed NPC memory history using exclusive event-sequence cursors, preserving the latest-page default and validating dangling references
+- Versioned content provenance manifest and dependency-free license metadata validation; initial catalogue intentionally empty
 
 ## Ancora incompleto
 
@@ -60,11 +61,10 @@
 
 ## Prossime priorità
 
-1. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.
-2. Extend evidence-backed NPC knowledge with explicit inference and rumour records, calibrated confidence, decay/retention and long-run tests; later add sensory range/occlusion and supported remote channels without omniscience, then connect planning to validated knowledge.
-3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
-4. Prepare content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.
-5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
+1. Extend evidence-backed NPC knowledge with explicit inference and rumour records, calibrated confidence, decay/retention and long-run tests; later add sensory range/occlusion and supported remote channels without omniscience, then connect planning to validated knowledge.
+2. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
+3. Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.
+4. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
 
 ## Ripresa rapida
 
@@ -72,7 +72,7 @@
 2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
 3. Leggere `CONTINUATION.md` solo se serve dettaglio di consegna; aprire decision log, requisiti, architettura, backlog, specifiche, codice e test soltanto per l'attività scelta.
 4. Scegliere un'attività pronta e ad alto valore; ispezionare dipendenze e criteri di accettazione prima di modificare.
-5. Fare una modifica coerente e contenuta, aggiungere test, eseguire integrity + suite completa e aggiornare i documenti pertinenti.
+5. Fare una modifica coerente, aggiungere test, eseguire integrity + suite completa e aggiornare i documenti pertinenti.
 6. Committare soltanto con il flusso autorizzato; proteggere gli aggiornamenti con expected SHA.
 7. Verificare CI e CodeQL sullo SHA esatto del codice; dichiarare onestamente i run ancora in corso.
 8. Aggiornare `project-state.json` e `CONTINUATION.md` solo quando cambia lo stato operativo. Rigenerare questo file con `python scripts/project_snapshot.py --write`.
