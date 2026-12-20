@@ -70,9 +70,40 @@ def main() -> None:
     prototype_readme = read_text("prototype/reference_sim/README.md")
     report = read_text("docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md")
     workflow = read_text(".github/workflows/reference-simulation-tests.yml")
+    continuation = read_text("CONTINUATION.md")
+    agent_instructions = read_text("AGENTS.md")
+    try:
+        project_state = json.loads(read_text("project-state.json"))
+    except json.JSONDecodeError as exc:
+        fail(f"project-state.json is invalid: {exc}")
+
+    # The repository must remain independently resumable without chat history.
+    required_state_paths = (
+        "project", "current_status", "verified_reference_tests",
+        "implemented_reference_systems", "not_yet_complete",
+        "next_priorities", "resume_protocol", "source_of_truth_order",
+    )
+    if any(key not in project_state for key in required_state_paths):
+        fail("project-state.json is missing a required continuity section")
+    if project_state.get("schema_version") != 1:
+        fail("unsupported project-state.json schema_version")
+    if project_state["project"].get("default_branch") != "main":
+        fail("project state must declare main as the default branch")
+    if project_state["project"].get("branch_policy") != "main-only":
+        fail("project state must declare the main-only branch policy")
+    if "CONTINUATION.md" not in readme or "AGENTS.md" not in readme or "project-state.json" not in readme:
+        fail("README must link the complete project continuation entry point")
+    if "chat history" not in continuation.lower() or "directly su main" not in continuation.lower():
+        fail("CONTINUATION.md must explain repository-only handoff and direct-main workflow")
+    if "Do not rely on chat history" not in agent_instructions:
+        fail("AGENTS.md must state that the repository is the durable project memory")
+    engine_state = project_state["current_status"].get("engine", {})
+    if engine_state.get("status") != "OPEN" or engine_state.get("candidate_status") != "PROPOSED only; not selected or approved":
+        fail("project state must preserve the engine decision as open and the candidate as proposed")
 
     local_links_checked = validate_local_markdown_links([
         "README.md",
+        "CONTINUATION.md",
         "docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md",
         "benchmarks/README.md",
         "benchmarks/REPORT_TEMPLATE.md",
@@ -141,6 +172,22 @@ def main() -> None:
     }
     counts = {name: count_test_functions(path) for name, path in modules.items()}
     total = sum(counts.values())
+
+    # Keep the machine-readable handoff test baseline aligned with the actual suite.
+    state_tests = project_state["verified_reference_tests"]
+    if state_tests.get("total") != total:
+        fail(f"project-state test total {state_tests.get('total')} does not match actual {total}")
+    state_modules = state_tests.get("modules", {})
+    if any(state_modules.get(name) != count for name, count in counts.items()):
+        fail(f"project-state module counts {state_modules} do not match actual {counts}")
+    if state_tests.get("ubuntu", {}).get("passed") != total:
+        fail("project-state Ubuntu pass count does not match actual test total")
+    windows_state = state_tests.get("windows", {})
+    if windows_state.get("passed") != total - 1 or windows_state.get("skipped") != 1:
+        fail("project-state Windows result must document the single platform-specific skip")
+    latest_ci = state_tests.get("latest_verified_run", {})
+    if latest_ci.get("conclusion") != "success" or not latest_ci.get("url") or not latest_ci.get("evidence_commit"):
+        fail("project-state latest verified CI evidence is incomplete")
 
     report_match = re.search(
         r"\*\*(\d+) test cases\*\* \((\d+) kernel tests, (\d+) save-store tests and (\d+) scenario tests\)",
