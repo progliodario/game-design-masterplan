@@ -14,7 +14,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **478** (417 kernel, 39 SaveStore, 22 scenari).
+- Inventario suite attuale: **479** (417 kernel, 40 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **478 test** sul commit `da6adb94bd06a919cb1a6110dba99112974b8cbd`.
 - Ubuntu: 478 superati; Windows: 477 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -57,6 +57,7 @@
 - Iterative, request-local memoized NPC evidence source-root traversal, with deep-chain regression coverage and unchanged persistence schema
 - Windows SaveStore advisory-lock acquisition retries documented EACCES contention with LK_NBLCK at 50 ms intervals; unrelated descriptor errors propagate immediately
 - Journaled autosave rotation recovery: preserve and fsync all existing autosave primary/backup files before mutation; recover the previous complete set under the shared lock after process termination; rollback is idempotent when recovery itself is interrupted.
+- Narrowly matched orphan cleanup for interrupted autosave journal publication temp files; regression proves exact hidden-name matching and preserves malformed/similarly named unrelated files.
 
 ## Ancora incompleto
 
