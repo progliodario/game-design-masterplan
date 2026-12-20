@@ -219,6 +219,13 @@ class KernelTests(unittest.TestCase):
         job.active_workers=None
         with self.assertRaises(ValueError): self.world.hire("npc-2","job-1")
         self.assertIsNone(self.world.people["npc-2"].job_id)
+        for workers in (None,[None],["npc-1","npc-1"]):
+            with self.subTest(workers=workers):
+                with self.assertRaises(ValueError): Job("bad-workers","Mechanic","Garage",1800,active_workers=workers)
+        job=self.world.jobs["job-1"]
+        job.active_workers=None
+        with self.assertRaises(ValueError): self.world.hire("npc-2","job-1")
+        self.assertIsNone(self.world.people["npc-2"].job_id)
     def test_work_shift_pays_and_records_experience(self):
         self.world.add_job(Job("job-1","Clerk","Market",1500))
         self.world.hire("npc-1","job-1")
