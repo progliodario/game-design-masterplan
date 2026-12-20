@@ -1209,6 +1209,7 @@ class World:
         self.emit("environment.weather_forecast_added","weather_forecast",( ),{"region_id":region_id,"effective_at":forecast.effective_at,"condition":state.condition})
         return forecast
     def _process_weather_forecasts(self):
+        for forecast in self.weather_forecasts: forecast.__post_init__()
         due=[]
         while self.weather_forecasts and datetime.fromisoformat(self.weather_forecasts[0].effective_at)<=self.clock:
             due.append(self.weather_forecasts.pop(0))
@@ -1219,6 +1220,7 @@ class World:
         for node_id in (edge.start_id,edge.end_id):
             weather=self.weather.get(self.route_nodes[node_id].region_id)
             if weather is None: continue
+            weather.__post_init__()
             factor={"clear":1.0,"cloudy":1.01,"rain":1.0,"snow":1.25,"storm":1.35,"fog":1.05}[weather.condition]
             if weather.condition=="rain":
                 factor+=min(0.35,weather.precipitation_mm_per_hour*(0.012 if mode=="walk" else 0.022 if mode=="bike" else 0.008))
@@ -1466,6 +1468,11 @@ class World:
         return {**plan,"transaction_ids":[tx.transaction_id for tx in transactions],
             "transaction_id":transactions[0].transaction_id if len(transactions)==1 else None}
     def find_route(self,start_id,end_id,mode="walk"):
+        for node in self.route_nodes.values(): node.__post_init__()
+        for edge in self.route_edges.values():
+            edge.__post_init__()
+            if edge.start_id not in self.route_nodes or edge.end_id not in self.route_nodes:
+                raise ValueError("route edge endpoint missing")
         if start_id not in self.route_nodes or end_id not in self.route_nodes: raise ValueError("unknown route endpoint")
         if start_id==end_id: return {"nodes":[start_id],"distance_m":0,"minutes":0}
         graph={node:[] for node in self.route_nodes}
