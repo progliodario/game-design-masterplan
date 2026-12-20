@@ -28,6 +28,14 @@ class KernelTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"requires a destination_id"):
             Person("missing-arrival-destination","Invalid",schedule=[{"arrival_time":"09:00","activity":"work"}])
 
+    def test_person_transit_schedule_requires_destination(self):
+        with self.assertRaisesRegex(ValueError,"transit travel requires a destination_id"):
+            Person("missing-transit-destination","Invalid",schedule=[{"time":"08:00","travel_mode":"transit"}])
+
+    def test_person_work_task_schedule_requires_an_arrival_time(self):
+        with self.assertRaisesRegex(ValueError,"work_task_id requires arrival_time"):
+            Person("task-without-arrival","Invalid",schedule=[{"time":"08:00","work_task_id":"task-1"}])
+
     def test_person_schedule_rejects_unsupported_or_malformed_travel_modes(self):
         for mode in ("teleport",[]):
             with self.subTest(mode=mode):
