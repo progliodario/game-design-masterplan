@@ -4,7 +4,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Included systems
 - Stable person, building, product, business and job identifiers, with age/life-stage progression, flexible directed family links, purchased goods carried in personal inventory, weight-based carry limits, person-to-person transfers and consumable effects on daily needs.
-- World clock, daily schedule recurrence, hourly need updates, need-driven NPC activities (eat, drink, shower, sleep, rest and household socializing with explicit same-household/co-location validation), arrival-time-aware NPC commutes that reject overlapping personal activities or vehicle occupancy, and departure-time public-transit commutes that honor owner-bound fare passes without repeat charges.
+- World clock, daily schedule recurrence, hourly need updates, need-driven NPC activities (eat, drink, shower, sleep, rest and household socializing with explicit same-household/co-location validation), arrival-time-aware NPC commutes that reject overlapping personal activities or vehicle occupancy, with validated schedule schemas and strict clock inputs, and departure-time public-transit commutes that honor owner-bound fare passes without repeat charges.
 - Hunger, thirst, hygiene, fatigue, stress and social-contact pressure.
 - Home assignment with capacity and occupancy consistency, flexible households, shared finances, residential leases, deposits, monthly rent, arrears, landlord accounts, metered utility bills and appliance-driven electricity consumption.
 - Business accounts, product catalogues, stock purchases, customer sales, opening hours, automatic reorder policies, paid supplier orders, scheduled deliveries, daily operating costs, insolvency recovery and business-funded payroll.
@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**355 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50564671163).
+**364 tests passed** in GitHub Actions on Python 3.11, including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip. [View CI run](https://github.com/progliodario/game-design-masterplan/actions/runs/50564671163).
 
 ## Run tests
 ```bash
