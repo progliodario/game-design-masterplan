@@ -60,13 +60,17 @@ def validate_manifest(data: object) -> list[str]:
             errors.append(f"{p}.license_id must identify a verified third-party license")
         if not isinstance(item.get("attribution"),str): errors.append(f"{p}.attribution must be a string")
         platforms=item.get("platforms")
-        if not isinstance(platforms,list) or not platforms or any(x not in {"windows","android"} for x in platforms) or len(platforms)!=len(set(platforms)):
+        if not isinstance(platforms,list) or not platforms or any(not isinstance(x,str) or x not in {"windows","android"} for x in platforms):
+            errors.append(f"{p}.platforms must contain unique windows/android values")
+        elif len(platforms)!=len(set(platforms)):
             errors.append(f"{p}.platforms must contain unique windows/android values")
         deps=item.get("dependencies")
         if not isinstance(deps,list) or any(not isinstance(x,str) for x in deps):
             errors.append(f"{p}.dependencies must be an array of IDs")
-        elif len(deps)!=len(set(deps)): errors.append(f"{p}.dependencies must not contain duplicates")
-        elif ident in deps: errors.append(f"{p}.dependencies must not include the asset itself")
+        elif len(deps)!=len(set(deps)):
+            errors.append(f"{p}.dependencies must not contain duplicates")
+        elif ident in deps:
+            errors.append(f"{p}.dependencies must not include the asset itself")
     for i,item in enumerate(data["assets"]):
         if isinstance(item,dict) and isinstance(item.get("dependencies"),list):
             for dep in item["dependencies"]:
