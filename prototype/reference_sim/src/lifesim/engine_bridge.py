@@ -81,7 +81,7 @@ class SimulationBridge:
     MAX_EVENT_PAGE_SIZE = 4096
     _EVENT_ID = re.compile(r"^evt-(\d+)$")
     _COMMAND_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "social_interaction", "share_memory", "purchase_product", "consume_product"})
+    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "social_interaction", "share_memory", "observe_event", "purchase_product", "consume_product"})
 
     def __init__(self, world: World):
         if not isinstance(world, World):
@@ -226,6 +226,13 @@ class SimulationBridge:
             event = self.__world.share_memory(actor_id, target_id, source_event_id, channel)
             return {"event_id": event.event_id, "source_event_id": source_event_id,
                     "sender_id": actor_id, "recipient_id": target_id, "channel": channel}, True
+
+        if action == "observe_event":
+            self._check_argument_keys(arguments, {"source_event_id"})
+            source_event_id = self._required_text(arguments["source_event_id"], "source_event_id")
+            event = self.__world.observe_event(actor_id, source_event_id)
+            return {"event_id": event.event_id, "source_event_id": source_event_id,
+                    "observer_id": actor_id, "provenance": "observation"}, True
 
         if action == "purchase_product":
             self._required_text(target_id, "target_id")
@@ -433,7 +440,9 @@ class SimulationBridge:
                     "timestamp": event.timestamp, "kind": event.kind,
                     "cause": event.cause, "participants": list(event.participants),
                     "payload": event.payload,
-                    "provenance": "communication" if event.kind == "npc.memory_shared" else "participant_event",
+                    "provenance": ("communication" if event.kind == "npc.memory_shared" else
+                                  "observation" if event.kind == "npc.memory_observed" else
+                                  "participant_event"),
                     "confidence": None, "retention": "event_log_lifetime",
                 })
             detached = json.loads(json.dumps(records, ensure_ascii=False, allow_nan=False))

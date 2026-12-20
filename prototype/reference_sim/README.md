@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**444 test cases in the current suite; CI expects 444 Ubuntu passes and 443 Windows passes plus one intentional case-filesystem skip on Windows**; verified by GitHub Actions run #271 on current commit `d39b5842bf561ed528f477a96a3d8efad4629af8` (all 10 jobs passed); including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip and bridge-level SimulationPersistence slot round-trip, restored command idempotency, backup recovery and autosave rotation. The explainable-planner source is verified by CI run #259 and CodeQL run #68; the three bridge activity-plan and two event-backed memory read-model tests are verified by CI run #267 and CodeQL run #76; the two explicit memory-communication tests are verified by CI run #271 and CodeQL run #80 on the exact current SHA. [View CI run #254](https://github.com/progliodario/game-design-masterplan/actions/runs/50623301084).
+**446 test cases in the current suite; latest verified baseline is 444 Ubuntu passes and 443 Windows passes plus one intentional case-filesystem skip on Windows**; CI run #271 on commit `d39b5842bf561ed528f477a96a3d8efad4629af8` verified the prior 444-test source (all 10 jobs passed), while the two v1.7 observation tests await exact-SHA verification; including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip and bridge-level SimulationPersistence slot round-trip, restored command idempotency, backup recovery and autosave rotation. The explainable-planner source is verified by CI run #259 and CodeQL run #68; the three bridge activity-plan and two event-backed memory read-model tests are verified by CI run #267 and CodeQL run #76; the two explicit memory-communication tests are verified by CI run #271 and CodeQL run #80; the two direct-observation tests await exact-SHA verification. [View CI run #254](https://github.com/progliodario/game-design-masterplan/actions/runs/50623301084).
 
 ## Run tests
 ```bash
@@ -67,7 +67,7 @@ After acquiring the directory-wide advisory lock, SaveStore can remove abandoned
 
 ## Host command port and compact read model (reference v1.1)
 
-The bridge now maps six player/NPC actions directly to existing kernel methods: object interaction, travel, social interaction, explicit memory sharing, purchase and product consumption. Stable command IDs, SHA-256 request fingerprints and persisted event-log receipts make identical retries idempotent, including after world snapshot restore. A compact `read_person` model supports targeted UI refresh. These additions do not select or integrate an engine; SaveStore and the production host adapter remain future work. See [the bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).
+The bridge now maps seven player/NPC actions directly to existing kernel methods: object interaction, travel, social interaction, explicit memory sharing, direct event observation, purchase and product consumption. Stable command IDs, SHA-256 request fingerprints and persisted event-log receipts make identical retries idempotent, including after world snapshot restore. A compact `read_person` model supports targeted UI refresh. These additions do not select or integrate an engine; SaveStore and the production host adapter remain future work. See [the bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).
 
 
 ## Nearby-entity and interaction-option reads (reference v1.2)
@@ -83,3 +83,8 @@ The bridge now maps six player/NPC actions directly to existing kernel methods: 
 ## Explicit NPC memory communication (reference v1.6)
 
 A sixth idempotent bridge command, `share_memory`, delegates to the kernel and transfers one existing event to a co-located recipient. The resulting `npc.memory_shared` event carries detached source evidence; the recipient memory read model labels the record `communication`, without claiming belief or comprehension. See the [bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).
+
+
+## Direct NPC observation provenance (reference v1.7)
+
+The seventh idempotent bridge command, `observe_event`, records a conservative direct witness event only when the observer is a non-participant co-located with all source participants at the source event's current simulation tick. The read model labels this evidence `observation`, separate from participation and communication. This is not a full sensory/occlusion model. See [the bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).

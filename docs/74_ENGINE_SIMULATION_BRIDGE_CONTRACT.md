@@ -68,7 +68,7 @@ The v1.2 reference façade exposes five allowlisted gameplay commands and detach
 
 - No Unreal/Godot selection, engine project, plugin, C++ binding or packaged build.
 - No player controller, camera, physics, animation, audio, UI or renderer integration.
-- No arbitrary domain mutation API: only the six allowlisted reference commands are exposed, and the kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
+- No arbitrary domain mutation API: only the seven allowlisted reference commands are exposed, and the kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
 - No new time-scale, pause, autosave or creative gameplay decision.
 - No Windows/Android performance, memory, thermal or compatibility claim.
 - No claim that the playable vertical slice or production engine-to-simulation integration is complete.
@@ -158,3 +158,8 @@ This read model is intended for future host diagnostics and developer inspection
 ## 20. Explicit in-person memory communication — reference v1.6
 
 The allowlisted host command `share_memory` accepts a source event ID and a recipient person ID. The kernel requires two distinct people at the same non-null location, an event that exists in the authoritative log and is already present in the sender's memory references. The initial implementation deliberately supports only `in_person`; phone/online transfer and inferred rumours are not silently simulated. A successful transfer emits `npc.memory_shared` with sender/recipient, channel and a detached copy of the source event's causal metadata and payload. The new event is attached to both participants' event-backed memory references. The memory read model labels this event's provenance `communication`, while ordinary participant events remain `participant_event`. Confidence is still null: successful transfer does not prove that the recipient agrees with, believes or correctly interprets the information. Stable command IDs make retries idempotent, including after snapshot restore. No snapshot schema change is required.
+
+
+## 21. Direct same-tick observation — reference v1.7
+
+The allowlisted `observe_event` command records a narrow form of direct observation. The source event must exist, have at least one participant, have the exact current world timestamp, and not list the observer as a participant. The observer and every source participant must have the same non-null location at that tick. A successful call emits `npc.memory_observed` for the observer, with detached source-event metadata/payload and the explicit `co_located_same_tick` observation mode. The memory read model labels this record `observation`; ordinary participant-linked events remain `participant_event`, and communicated events remain `communication`. This is a conservative witness rule, not a general perception simulation: visual range, occlusion, hearing, attention, line of sight, sensory modality and comprehension are not inferred. A stale event cannot be retrospectively witnessed through this command. Stable command IDs make retries idempotent. No snapshot schema change is required.

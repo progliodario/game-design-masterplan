@@ -148,3 +148,8 @@ Documentation/state checkpoint `25c8a4df78ef835fb3e8b7f2e801a942198f9ac6` passed
 ## Final exact-HEAD verification — v1.6
 
 Exact HEAD `d39b5842bf561ed528f477a96a3d8efad4629af8` passed CI run #271 (10/10 matrix jobs, 444 tests) and CodeQL run #80 (Python and GitHub Actions both successful). Snapshot freshness, repository-integrity checks, full test suite and deterministic district smoke test all passed. Ubuntu passed 444; Windows passed 443 with one intentional case-insensitive filesystem skip. CodeQL success records analysis completion, not alert triage.
+
+
+## Latest NPC memory increment — direct observation provenance v1.7
+
+Added `World.observe_event(observer_id, source_event_id)` and the seventh idempotent bridge command `observe_event`. It only accepts a source event at the current world tick, with one or more participants, and a non-participant observer co-located with every participant. It emits `npc.memory_observed` with detached source metadata/payload and `co_located_same_tick` mode; `read_memories` labels the record `observation`, distinct from `participant_event` and `communication`. Two regression tests cover successful readback/idempotent retry and rejection of remote, stale and participant cases. No schema migration; snapshot remains v28. This is not a complete sensory model and does not infer line of sight, hearing, attention or comprehension. Current inventory: 446 tests (393 kernel, 31 SaveStore, 22 scenarios); exact-SHA CI and CodeQL are pending.

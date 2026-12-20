@@ -2397,6 +2397,52 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertTrue(replay.replayed)
         self.assertEqual(len(self.world.events),events)
 
+    def test_observe_event_records_direct_same_tick_co_located_evidence(self):
+        for person_id in ("player-1","npc-1"):
+            self.world.people[person_id].location_id="plaza"
+        source=self.world.emit("social.greeted","fixture",("player-1","npc-1"),
+                               {"topic":"weather","nested":{"detail":"rain"}})
+        self.world.people["observer-1"]=Person("observer-1","Witness",location_id="plaza")
+        receipt=self.bridge.dispatch_command(
+            "cmd-observe","observer-1","observe_event",arguments={"source_event_id":source.event_id}
+        )
+        self.assertTrue(receipt.success)
+        self.assertEqual(receipt.result["provenance"],"observation")
+        observed=next(event for event in self.world.events if event.event_id==receipt.result["event_id"])
+        self.assertEqual(observed.kind,"npc.memory_observed")
+        self.assertEqual(observed.payload["source_event_id"],source.event_id)
+        self.assertEqual(observed.payload["observation_mode"],"co_located_same_tick")
+        model=self.bridge.read_memories("observer-1")
+        record=next(item for item in model["records"] if item["event_id"]==observed.event_id)
+        self.assertEqual(record["provenance"],"observation")
+        self.assertIsNone(record["confidence"])
+        self.assertEqual(record["payload"]["source_payload"]["nested"]["detail"],"rain")
+        replay=self.bridge.dispatch_command(
+            "cmd-observe","observer-1","observe_event",arguments={"source_event_id":source.event_id}
+        )
+        self.assertTrue(replay.replayed)
+        self.assertEqual(len([event for event in self.world.events if event.kind=="npc.memory_observed"]),1)
+
+    def test_observe_event_rejects_non_witnesses_and_stale_events(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        self.world.people["observer-1"]=Person("observer-1","Witness",location_id="elsewhere")
+        source=self.world.emit("social.greeted","fixture",("player-1","npc-1"),{"topic":"weather"})
+        remote=self.bridge.dispatch_command(
+            "cmd-remote-observe","observer-1","observe_event",arguments={"source_event_id":source.event_id}
+        )
+        self.assertEqual(remote.status,"rejected")
+        self.assertIn("co-located",remote.error_message)
+        self.world.people["observer-1"].location_id="plaza"
+        self.world.advance(1)
+        stale=self.bridge.dispatch_command(
+            "cmd-stale-observe","observer-1","observe_event",arguments={"source_event_id":source.event_id}
+        )
+        self.assertEqual(stale.status,"rejected")
+        self.assertIn("current world tick",stale.error_message)
+        with self.assertRaisesRegex(ValueError,"participant cannot separately observe"):
+            self.world.observe_event("player-1",source.event_id)
+
     def test_share_memory_rejects_unknown_or_unavailable_evidence(self):
         self.world.people["player-1"].location_id="plaza"
         self.world.people["npc-1"].location_id="elsewhere"
@@ -2440,7 +2486,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
     def test_supported_commands_are_explicit_and_versioned(self):
         self.assertEqual(self.bridge.CONTRACT_VERSION,1)
         self.assertEqual(self.bridge.SUPPORTED_COMMANDS,{
-            "interact","travel","social_interaction","share_memory","purchase_product","consume_product"
+            "interact","travel","social_interaction","share_memory","observe_event","purchase_product","consume_product"
         })
 
     def test_interaction_command_executes_and_replay_does_not_duplicate_events(self):

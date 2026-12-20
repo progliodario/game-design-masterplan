@@ -650,6 +650,34 @@ class World:
              "source_participants":list(source.participants),
              "source_payload":source_payload},
         )
+    def observe_event(self,observer_id,source_event_id):
+        """Record direct, co-located witnessing of an event at its current world tick."""
+        observer=self._person(observer_id)
+        if not isinstance(source_event_id,str) or not source_event_id.strip():
+            raise ValueError("source_event_id must be a non-empty string")
+        source=next((event for event in self.events if event.event_id==source_event_id),None)
+        if source is None: raise ValueError("unknown source event")
+        if observer_id in source.participants:
+            raise ValueError("event participant cannot separately observe the same event")
+        if not source.participants:
+            raise ValueError("direct observation requires at least one present event participant")
+        if source.timestamp!=self.clock.isoformat():
+            raise ValueError("direct observation must occur at the source event's current world tick")
+        if observer.location_id is None:
+            raise ValueError("observer must have a concrete location")
+        participants=[self._person(pid) for pid in source.participants]
+        if any(person.location_id!=observer.location_id for person in participants):
+            raise ValueError("observer must be co-located with every event participant")
+        if source_event_id in observer.memories:
+            raise ValueError("observer already has this source event in memory")
+        payload=json.loads(json.dumps(source.payload,ensure_ascii=False,allow_nan=False))
+        return self.emit(
+            "npc.memory_observed","direct_co_located_observation",(observer_id,),
+            {"observer_id":observer_id,"source_event_id":source.event_id,
+             "source_kind":source.kind,"source_timestamp":source.timestamp,
+             "source_cause":source.cause,"source_participants":list(source.participants),
+             "source_payload":payload,"observation_mode":"co_located_same_tick"},
+        )
     def add_person(self,p):
         if not isinstance(p,Person): raise ValueError("person object required")
         _validate_person_schedule(p.schedule)

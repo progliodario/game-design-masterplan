@@ -14,7 +14,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **444** (391 kernel, 31 SaveStore, 22 scenari).
+- Inventario suite attuale: **446** (393 kernel, 31 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **444 test** sul commit `d39b5842bf561ed528f477a96a3d8efad4629af8`.
 - Ubuntu: 444 superati; Windows: 443 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -44,6 +44,7 @@
 - SimulationBridge v1.4 read_activity_plan locked detached read model for the kernel's deterministic explainable NPC activity selection
 - Event-backed NPC memory evidence read model with detached causal metadata; no invented observation, confidence or decay
 - SimulationBridge v1.6 explicit in-person NPC memory communication command with causal source-event evidence, communication provenance and idempotent retries
+- SimulationBridge v1.7 direct same-tick co-located event observation command with causal source evidence, observation provenance and idempotent retries
 
 ## Ancora incompleto
 
@@ -58,7 +59,7 @@
 ## Prossime priorità
 
 1. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.
-2. Extend provenance-aware NPC knowledge to supported phone/online channels and explicit inference/rumour records, with no omniscience, calibrated confidence and long-run retention tests; then connect planning to those facts without omniscience.
+2. Extend evidence-backed NPC knowledge with explicit inference and rumour records, calibrated confidence, decay/retention and long-run tests; later add sensory range/occlusion and supported remote channels without omniscience, then connect planning to validated knowledge.
 3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
 4. Prepare content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.
 5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.

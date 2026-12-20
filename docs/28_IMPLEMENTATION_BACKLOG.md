@@ -148,3 +148,8 @@ Added `SimulationBridge.read_memories(person_id, limit=64)` as a bounded, locked
 ### 10.9 Explicit NPC memory communication — reference v1.6
 
 Added a sixth idempotent bridge command, `share_memory`, backed by `World.share_memory`. The kernel validates distinct co-located people, source-event existence and sender possession before emitting a causal communication event with detached source evidence. `read_memories` classifies that event as `communication` without fabricating confidence. Two regressions cover successful transfer/readback/idempotent retry and rejection of remote, unowned and missing evidence. The snapshot schema remains v28. Phone/online communication, inference, rumour distortion and retention/decay remain open.
+
+
+### 10.10 Direct NPC observation provenance — reference v1.7
+
+Added the seventh idempotent bridge command, `observe_event`, backed by `World.observe_event`. It accepts only a current-tick event with at least one participant, requires a non-participant observer co-located with every source participant, and emits `npc.memory_observed` with detached source evidence. `read_memories` labels the resulting record `observation`, distinct from `participant_event` and `communication`. Two tests cover successful readback/idempotent retry and rejection of remote, stale and participant observations. No schema migration: snapshot remains v28. Sensory range/occlusion/attention, inference, rumour distortion, confidence calibration and retention/decay remain open.

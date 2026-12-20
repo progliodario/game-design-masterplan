@@ -206,3 +206,14 @@ The bridge memory read is validated as a bounded, locked, read-only DTO over exi
 | Sender lacks the source event, source ID is unknown, or people are not co-located | Reject the command without transferring information | Memory transfer precondition test |
 | Read communicated memory | Preserve source event identity and payload; confidence remains unset | Memory transfer/readback test |
 
+
+
+### Direct observation provenance v1.7
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Non-participant observer is co-located with all event participants at the source event's current tick | Append one causal `npc.memory_observed` event containing detached source evidence; memory read model reports `observation` | Direct observation/readback test |
+| Retry the same stable command ID | Return the prior receipt without emitting a duplicate observation event | Direct observation idempotency test |
+| Observer is remote, source event is stale, or observer is already a source participant | Reject; do not create an observation record | Direct observation precondition test |
+| Read observed memory | Preserve source identity/payload; do not claim sensory modality, confidence or comprehension | Direct observation/readback test |
+

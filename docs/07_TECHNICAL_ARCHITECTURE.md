@@ -294,3 +294,8 @@ The engine-neutral host read model can now inspect a person's existing event-bac
 ## 20. Explicit NPC memory communication — reference v1.6
 
 The engine-neutral command port now supports an explicit, idempotent `share_memory` action. It delegates to the kernel, which requires co-location and sender possession of the source event, then records a causal communication event with a detached source-event payload. The recipient's memory read model distinguishes the transfer from generic event participation. This is a narrow, observable transfer mechanic; it does not assert belief, comprehension or certainty, and does not yet model remote channels, rumours or inference.
+
+
+## 21. Direct NPC observation provenance — reference v1.7
+
+The reference host command port now distinguishes direct observation from participation and communication. `observe_event` delegates to a kernel rule requiring a current-tick source event, a non-participant observer and co-location with every event participant. The resulting causal event stores detached source evidence and is projected as `observation`. This deliberately conservative rule does not pretend to model sensory range, occlusion, attention or comprehension; those require a richer spatial/sensory model. Snapshot compatibility is unchanged.
