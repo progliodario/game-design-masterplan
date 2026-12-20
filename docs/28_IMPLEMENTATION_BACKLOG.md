@@ -288,3 +288,7 @@ The `Service` constructor now validates non-empty string identity/name/category 
 ### 10.37 Strict lease and restock-order validation
 
 Lease records now require non-empty string identifiers, strict integer-cent financial values and counters, supported string statuses, canonical ISO dates and real YYYY-MM settlement months. Restock orders now require non-empty identifiers, strict positive integer quantities/costs, supported statuses, valid optional payment IDs and ordered timezone-aware timestamps. Monthly rent settlement and restock delivery revalidate mutable records before changing balances, arrears, inventory or event history. Regression cases extend existing lease and restock tests; no new test function or save-schema change.
+
+### 10.38 Strict legal-incident and work-task validation
+
+Legal incidents now validate required identifiers, incident type, non-boolean severity, positive integer-cent fines, unique non-empty witness IDs, timezone-aware timestamps and supported statuses. Work tasks now validate identifiers, strict integer duration/wage/progress, supported statuses, optional timestamps and payment transaction IDs. Work-task access and legal-fine payment revalidate mutable records before changing progress, money, status or event history. Regression cases extend existing test methods; no new test function or save-schema change.
