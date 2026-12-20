@@ -1993,6 +1993,9 @@ class World:
                    "destination_id":item.get("destination_id"),"reason":reason,
                    "arrival_time":item.get("arrival_time")})
     def _begin_scheduled_journey(self,p,item,index,key,route):
+        if p.active_journey is not None or p.current_activity is not None or p.active_vehicle_id is not None:
+            self._miss_scheduled_arrival(p,item,index,key,"person_already_occupied")
+            return
         journey={"schedule_key":key,"schedule_index":index,"origin_id":p.location_id,
                  "destination_id":item["destination_id"],"mode":item.get("travel_mode","walk"),
                  "total_minutes":route["minutes"],"remaining_minutes":route["minutes"],
