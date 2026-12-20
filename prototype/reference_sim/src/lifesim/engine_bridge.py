@@ -81,7 +81,7 @@ class SimulationBridge:
     MAX_EVENT_PAGE_SIZE = 4096
     _EVENT_ID = re.compile(r"^evt-(\d+)$")
     _COMMAND_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "social_interaction", "share_memory", "observe_event", "infer_memory", "purchase_product", "consume_product"})
+    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "social_interaction", "share_memory", "observe_event", "infer_memory", "contest_memory", "purchase_product", "consume_product"})
 
     def __init__(self, world: World):
         if not isinstance(world, World):
@@ -244,6 +244,18 @@ class SimulationBridge:
             return {"event_id": event.event_id, "source_event_ids": list(source_event_ids),
                     "observer_id": actor_id, "provenance": "inference",
                     "epistemic_status": "hypothesis"}, True
+
+        if action == "contest_memory":
+            if target_id is not None:
+                raise ValueError("contest_memory does not accept a target_id")
+            self._check_argument_keys(arguments, {"hypothesis_event_id", "counter_event_ids"})
+            hypothesis_event_id = self._required_text(arguments["hypothesis_event_id"], "hypothesis_event_id")
+            counter_event_ids = arguments["counter_event_ids"]
+            event = self.__world.contest_memory(actor_id, hypothesis_event_id, counter_event_ids)
+            return {"event_id": event.event_id, "hypothesis_event_id": hypothesis_event_id,
+                    "counter_event_ids": list(counter_event_ids), "observer_id": actor_id,
+                    "provenance": "contestation", "epistemic_status": "contested",
+                    "resolution_status": "unresolved"}, True
 
         if action == "purchase_product":
             self._required_text(target_id, "target_id")
@@ -467,7 +479,10 @@ class SimulationBridge:
                     "provenance": ("communication" if event.kind == "npc.memory_shared" else
                                    "observation" if event.kind == "npc.memory_observed" else
                                    "inference" if event.kind == "npc.memory_inferred" else
+                                   "contestation" if event.kind == "npc.memory_contested" else
                                    "participant_event"),
+                    "epistemic_status": event.payload.get("epistemic_status"),
+                    "resolution_status": event.payload.get("resolution_status"),
                     "confidence": None, "retention": "event_log_lifetime",
                 })
                 eligible_count += 1

@@ -2506,6 +2506,81 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"lowercase stable label"):
             self.world.infer_memory("player-1",[first.event_id,first.event_id+"x"],"Not Valid")
 
+    def test_contest_memory_preserves_hypothesis_and_counter_evidence_as_unresolved(self):
+        first=self.world.emit("shop.closed","fixture",("player-1",),{"place":"market"})
+        second=self.world.emit("shop.closed","fixture",("player-1",),{"place":"bakery"})
+        hypothesis=self.world.infer_memory("player-1",[first.event_id,second.event_id],"shared_schedule_pattern")
+        counter=self.world.emit("shop.opened","fixture",("player-1",),{"place":"market","day":"holiday"})
+        before=len(self.world.events)
+        receipt=self.bridge.dispatch_command("cmd-contest","player-1","contest_memory",
+            arguments={"hypothesis_event_id":hypothesis.event_id,"counter_event_ids":[counter.event_id]})
+        self.assertTrue(receipt.success)
+        self.assertEqual(receipt.result["epistemic_status"],"contested")
+        self.assertEqual(receipt.result["resolution_status"],"unresolved")
+        contested=next(event for event in self.world.events if event.event_id==receipt.result["event_id"])
+        self.assertEqual(contested.kind,"npc.memory_contested")
+        self.assertEqual(contested.payload["hypothesis_evidence"]["event_id"],hypothesis.event_id)
+        self.assertEqual(contested.payload["hypothesis_evidence"]["payload"]["epistemic_status"],"hypothesis")
+        self.assertEqual(contested.payload["counter_evidence"][0]["payload"]["day"],"holiday")
+        self.assertEqual(len(self.world.events),before+2)
+        record=next(item for item in self.bridge.read_memories("player-1")["records"] if item["event_id"]==contested.event_id)
+        self.assertEqual(record["provenance"],"contestation")
+        self.assertEqual(record["epistemic_status"],"contested")
+        self.assertEqual(record["resolution_status"],"unresolved")
+        self.assertIsNone(record["confidence"])
+        replay=self.bridge.dispatch_command("cmd-contest","player-1","contest_memory",
+            arguments={"hypothesis_event_id":hypothesis.event_id,"counter_event_ids":[counter.event_id]})
+        self.assertTrue(replay.replayed)
+        self.assertEqual(len(self.world.events),before+2)
+
+    def test_contested_hypothesis_can_be_shared_without_resolving_it(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        first=self.world.emit("shop.closed","fixture",("player-1",),{"place":"market"})
+        second=self.world.emit("shop.closed","fixture",("player-1",),{"place":"bakery"})
+        hypothesis=self.world.infer_memory("player-1",[first.event_id,second.event_id],"shared_schedule_pattern")
+        counter=self.world.emit("shop.opened","fixture",("player-1",),{"place":"market"})
+        contested=self.world.contest_memory("player-1",hypothesis.event_id,[counter.event_id])
+        shared=self.bridge.dispatch_command("cmd-contested-share","player-1","share_memory","npc-1",
+            {"source_event_id":contested.event_id,"channel":"in_person"})
+        self.assertTrue(shared.success)
+        received=next(event for event in self.world.events if event.event_id==shared.result["event_id"])
+        self.assertEqual(received.payload["source_kind"],"npc.memory_contested")
+        self.assertEqual(received.payload["source_payload"]["epistemic_status"],"contested")
+        self.assertEqual(received.payload["source_payload"]["resolution_status"],"unresolved")
+
+    def test_contest_memory_rejects_non_hypotheses_unknown_or_unowned_evidence(self):
+        first=self.world.emit("shop.closed","fixture",("player-1",),{"place":"market"})
+        second=self.world.emit("shop.closed","fixture",("player-1",),{"place":"bakery"})
+        hypothesis=self.world.infer_memory("player-1",[first.event_id,second.event_id],"pattern")
+        unowned=self.world.emit("shop.opened","fixture",("npc-1",),{"place":"market"})
+        plain=self.world.emit("shop.opened","fixture",("player-1",),{"place":"bakery"})
+        with self.assertRaisesRegex(ValueError,"between 1 and 8"):
+            self.world.contest_memory("player-1",hypothesis.event_id,[])
+        with self.assertRaisesRegex(ValueError,"duplicates"):
+            self.world.contest_memory("player-1",hypothesis.event_id,[plain.event_id,plain.event_id])
+        with self.assertRaisesRegex(ValueError,"unknown counter-evidence"):
+            self.world.contest_memory("player-1",hypothesis.event_id,["evt-999999"])
+        with self.assertRaisesRegex(ValueError,"does not have counter-evidence"):
+            self.world.contest_memory("player-1",hypothesis.event_id,[unowned.event_id])
+        with self.assertRaisesRegex(ValueError,"not an unresolved inference hypothesis"):
+            self.world.contest_memory("player-1",first.event_id,[plain.event_id])
+        with self.assertRaisesRegex(ValueError,"cannot cite the hypothesis itself"):
+            self.world.contest_memory("player-1",hypothesis.event_id,[hypothesis.event_id])
+        with self.assertRaisesRegex(ValueError,"does not have the hypothesis"):
+            self.world.contest_memory("npc-1",hypothesis.event_id,[plain.event_id])
+
+    def test_contest_memory_rejects_malformed_counter_evidence_without_partial_event(self):
+        first=self.world.emit("shop.closed","fixture",("player-1",),{"place":"market"})
+        second=self.world.emit("shop.closed","fixture",("player-1",),{"place":"bakery"})
+        hypothesis=self.world.infer_memory("player-1",[first.event_id,second.event_id],"pattern")
+        counter=self.world.emit("shop.opened","fixture",("player-1",),{"place":"market"})
+        counter.payload["invalid"]=float("nan")
+        before=len(self.world.events)
+        with self.assertRaisesRegex(ValueError,"JSON-compatible"):
+            self.world.contest_memory("player-1",hypothesis.event_id,[counter.event_id])
+        self.assertEqual(len(self.world.events),before)
+
     def test_observe_event_records_direct_same_tick_co_located_evidence(self):
         for person_id in ("player-1","npc-1"):
             self.world.people[person_id].location_id="plaza"
@@ -2625,7 +2700,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
     def test_supported_commands_are_explicit_and_versioned(self):
         self.assertEqual(self.bridge.CONTRACT_VERSION,1)
         self.assertEqual(self.bridge.SUPPORTED_COMMANDS,{
-            "interact","travel","social_interaction","share_memory","observe_event","infer_memory","purchase_product","consume_product"
+            "interact","travel","social_interaction","share_memory","observe_event","infer_memory","contest_memory","purchase_product","consume_product"
         })
 
     def test_interaction_command_executes_and_replay_does_not_duplicate_events(self):

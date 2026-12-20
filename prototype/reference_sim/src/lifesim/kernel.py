@@ -689,6 +689,54 @@ class World:
              "epistemic_status":"hypothesis"},
         )
 
+    def contest_memory(self,observer_id,hypothesis_event_id,counter_event_ids):
+        """Record counter-evidence without deciding which account is true."""
+        observer=self._person(observer_id)
+        if not isinstance(hypothesis_event_id,str) or not hypothesis_event_id.strip():
+            raise ValueError("hypothesis_event_id must be a non-empty event ID")
+        if not isinstance(counter_event_ids,list) or not 1<=len(counter_event_ids)<=8:
+            raise ValueError("counter_event_ids must contain between 1 and 8 event IDs")
+        if any(not isinstance(event_id,str) or not event_id.strip() for event_id in counter_event_ids):
+            raise ValueError("counter_event_ids must contain non-empty strings")
+        if len(counter_event_ids)!=len(set(counter_event_ids)):
+            raise ValueError("counter_event_ids must not contain duplicates")
+        event_by_id={event.event_id:event for event in self.events}
+        hypothesis=event_by_id.get(hypothesis_event_id)
+        if hypothesis is None:
+            raise ValueError("unknown hypothesis event")
+        if hypothesis_event_id not in observer.memories:
+            raise ValueError("observer does not have the hypothesis in memory")
+        if hypothesis.kind!="npc.memory_inferred" or hypothesis.payload.get("epistemic_status")!="hypothesis":
+            raise ValueError("source event is not an unresolved inference hypothesis")
+        counter_evidence=[]
+        for event_id in counter_event_ids:
+            if event_id==hypothesis_event_id:
+                raise ValueError("counter-evidence cannot cite the hypothesis itself")
+            source=event_by_id.get(event_id)
+            if source is None:
+                raise ValueError(f"unknown counter-evidence event: {event_id}")
+            if event_id not in observer.memories:
+                raise ValueError(f"observer does not have counter-evidence in memory: {event_id}")
+            counter_evidence.append({
+                "event_id":source.event_id,"kind":source.kind,"timestamp":source.timestamp,
+                "cause":source.cause,"participants":list(source.participants),
+                "payload":_detached_json_copy(source.payload,"counter-evidence payload"),
+            })
+        hypothesis_evidence={
+            "event_id":hypothesis.event_id,"kind":hypothesis.kind,
+            "timestamp":hypothesis.timestamp,"cause":hypothesis.cause,
+            "participants":list(hypothesis.participants),
+            "payload":_detached_json_copy(hypothesis.payload,"hypothesis payload"),
+        }
+        return self.emit(
+            "npc.memory_contested","explicit_counter_evidence",(observer_id,),
+            {"observer_id":observer_id,"hypothesis_event_id":hypothesis_event_id,
+             "hypothesis_evidence":hypothesis_evidence,
+             "counter_event_ids":list(counter_event_ids),
+             "counter_evidence":counter_evidence,
+             "epistemic_status":"contested","resolution_status":"unresolved"},
+        )
+
     def observe_event(self,observer_id,source_event_id):
         """Record direct, co-located witnessing of an event at its current world tick."""
         observer=self._person(observer_id)
