@@ -76,6 +76,7 @@ Required invariant checks:
 - no duplicate financial transactions;
 - no NPC with invalid home/work references;
 - no relationship edge referencing a missing person;
+- relationship dimensions are non-empty strings and values are integer-valued within 0–100;
 - no inaccessible critical destination without documented reason;
 - no time reversal except explicit rollback/load;
 - no event without valid cause metadata for event types that require it.

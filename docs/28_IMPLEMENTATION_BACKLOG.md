@@ -248,3 +248,8 @@ Added a second multi-entry regression for a non-regular live destination. Even w
 ### 10.29 Strict NPC need input validation
 
 Hardened the `Person` constructor and public need-mutation methods against non-integer, boolean, out-of-range and unknown need values. `set_need` now accepts only integer values from 0 to 100; `satisfy_need` accepts only non-negative integer amounts. The constructor also validates its energy mirror and rejects unknown need keys before filling omitted known needs with zero. Regression coverage extends an existing test method, so the published test-function inventory is unchanged. No snapshot schema or gameplay priority changes.
+
+
+### 10.30 Strict relationship input validation
+
+Hardened `World.set_relationship` so relationship dimensions must be non-empty strings and relationship values must be non-boolean integers in the inclusive 0–100 range. Invalid calls are rejected before relationship state or event history is changed. Regression cases extend the existing directed-relationship test; no save schema, relationship model or social-interaction balance changed.

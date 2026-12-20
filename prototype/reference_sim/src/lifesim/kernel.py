@@ -2092,7 +2092,9 @@ class World:
         return {"accepted":accepted,"event_id":event.event_id,"action_id":action_id,"channel":channel}
     def set_relationship(self,a,b,dimension,value):
         self._person(a); self._person(b)
-        if a==b or not dimension.strip() or not 0<=value<=100: raise ValueError("invalid relationship")
+        if (a==b or not isinstance(dimension,str) or not dimension.strip()
+                or not isinstance(value,int) or isinstance(value,bool) or not 0<=value<=100):
+            raise ValueError("invalid relationship")
         self.relationships[(a,b,dimension)]=value
         self.emit("relationship.changed","social_interaction",(a,b),{"from":a,"to":b,"dimension":dimension,"value":value})
     def _account_balance(self,account_id):

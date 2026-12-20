@@ -234,3 +234,8 @@ New autosave rotations now publish journal version 2 with a SHA-256 digest for e
 ## Strict NPC need and energy input validation
 
 The `Person` constructor now rejects unknown need keys, non-integer and boolean need values, and energy values outside the integer range 0–100. The public `set_need` and `satisfy_need` mutation methods now reject booleans, floats, strings and out-of-range amounts rather than allowing invalid state or failing later with incidental type errors. Regression cases extend the existing bounded-need test method; the 481-test function inventory is unchanged. No save schema migration or NPC planner behaviour changed. Exact-SHA CI/CodeQL verification is tracked by the commit-level workflow results rather than pre-recorded here.
+
+
+## Strict relationship input validation
+
+The public `set_relationship` method now rejects non-string/blank dimensions and boolean, floating-point, string or out-of-range relationship values. The regression verifies rejected calls leave both relationship state and event history unchanged. Coverage extends the existing directed-relationship test, so the 481-test function inventory is unchanged. No relationship balance, persistence schema or save migration changed. Exact-SHA CI/CodeQL verification is tracked by the commit-level workflow results rather than pre-recorded here.

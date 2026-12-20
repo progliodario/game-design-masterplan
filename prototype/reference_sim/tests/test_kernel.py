@@ -131,6 +131,17 @@ class KernelTests(unittest.TestCase):
         self.world.set_relationship("npc-1","npc-2","trust",70)
         self.assertEqual(self.world.relationships[("npc-1","npc-2","trust")],70)
         self.assertNotIn(("npc-2","npc-1","trust"),self.world.relationships)
+        event_count=len(self.world.events)
+        for invalid_dimension in ("",None,1):
+            with self.subTest(dimension=invalid_dimension):
+                with self.assertRaises(ValueError):
+                    self.world.set_relationship("npc-1","npc-2",invalid_dimension,50)
+        for invalid_value in (True,1.5,"70",-1,101,None):
+            with self.subTest(value=invalid_value):
+                with self.assertRaises(ValueError):
+                    self.world.set_relationship("npc-1","npc-2","trust",invalid_value)
+        self.assertEqual(len(self.world.events),event_count)
+        self.assertEqual(self.world.relationships[("npc-1","npc-2","trust")],70)
     def test_transfer_atomic_on_insufficient_funds(self):
         with self.assertRaises(ValueError): self.world.transfer("npc-2","npc-1",1001,"test")
         self.assertEqual(self.world.people["npc-2"].money_cents,1000)
