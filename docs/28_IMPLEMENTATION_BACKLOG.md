@@ -308,3 +308,7 @@ Route lookup now revalidates every registered node and edge and confirms endpoin
 ### 10.42 Strict public-transport line and pass validation
 
 Transit lines now validate string identifiers, stop and segment collections, unique weekdays, schedule/fare integer fields, boolean direction/closure flags and consistent closure metadata. Transit passes safely parse ordered timezone-aware validity intervals. Registration, journey planning, line closure/reopening and scheduled closure processing revalidate mutable transit records before planning or changing service state. Existing transit tests include malformed collection, flag and timestamp regressions.
+
+### 10.43 Strict vehicle and building occupancy validation
+
+Vehicles validate all string identifiers, supported types, fuel/condition/odometer fields and unique permitted-driver IDs. Buildings validate occupant collection types, unique person IDs and capacity. World registration and vehicle driving/refueling/repair revalidate mutable records before financial or movement effects; home assignment revalidates the target building. Regression cases extend existing vehicle/building tests.
