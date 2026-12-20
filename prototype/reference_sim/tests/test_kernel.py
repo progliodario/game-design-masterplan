@@ -2536,7 +2536,6 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         invalid=(
             {"mode":"invented","content":{"notice":"test"}},
             {"mode":"summary","content":[]},
-            {"mode":"summary","content":{"bad":float("nan")}},
             {"mode":"summary","content":{"text":"x"*17000}},
             {"mode":"summary","content":{"notice":"test"},"extra":True},
         )
@@ -2548,8 +2547,21 @@ class SimulationBridgeCommandTests(unittest.TestCase):
                     {"source_event_id":source.event_id,"retelling":retelling}
                 )
                 self.assertFalse(receipt.success)
-                self.assertEqual(len(self.world.events),before)
-                self.assertNotIn(receipt.result.get("event_id"),{event.event_id for event in self.world.events})
+                self.assertEqual(receipt.status,"rejected")
+                self.assertEqual(receipt.emitted_event_count,0)
+                appended=self.world.events[before:]
+                self.assertEqual(len(appended),1)
+                self.assertEqual(appended[0].kind,"bridge.command_recorded")
+                self.assertFalse(any(event.kind=="npc.memory_shared" for event in appended))
+
+        before=len(self.world.events)
+        with self.assertRaisesRegex(ValueError,"JSON-compatible"):
+            self.bridge.dispatch_command(
+                "cmd-invalid-retelling-nan","player-1","share_memory","npc-1",
+                {"source_event_id":source.event_id,
+                 "retelling":{"mode":"summary","content":{"bad":float("nan")}}}
+            )
+        self.assertEqual(len(self.world.events),before)
 
     def test_memory_sharing_rejects_malformed_stored_retelling_history(self):
         for person_id in ("player-1","npc-1","npc-2"):
