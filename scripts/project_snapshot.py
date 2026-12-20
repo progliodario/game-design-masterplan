@@ -77,7 +77,7 @@ def make_snapshot() -> str:
     lines = [
         "# SESSION START — LIFE SIMULATION WORLD",
         "",
-        " > Brief operativo compatto generato da `python scripts/project_snapshot.py --write`. "
+        "> Brief operativo compatto generato da `python scripts/project_snapshot.py --write`. "
         "La repository è la memoria durevole; prima di modificare controllare comunque GitHub live.",
         "",
         "## Identità e vincoli non negoziabili",
@@ -99,11 +99,11 @@ def make_snapshot() -> str:
         f"{windows['skipped']} skip intenzionale per filesystem case-insensitive.",
         f"- Python: {evidence['python']}.",
         f"- CI: [run #{ci['run_number']}]({ci['url']}) — {ci['conclusion']}; "
-        f"evidence SHA `{ci['evidence_commit']}`.",
+        f"SHA verificato `{ci['evidence_commit']}`.",
         f"- CodeQL: [run #{security['run_number']}]({security['url']}) — {security['conclusion']}; "
-        f"evidence SHA `{security['evidence_commit']}` (analisi completata non significa triage degli alert).",
-        "- These are the last recorded verified baselines, not proof about today's live HEAD. "
-        "Match live run SHA to live HEAD before claiming the current commit is verified.",
+        f"SHA `{security['evidence_commit']}` (analisi completata non significa triage degli alert).",
+        "- Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. "
+        "Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.",
         "",
         "## Sistemi implementati — solo orientamento",
         "",
