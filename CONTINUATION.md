@@ -36,13 +36,13 @@ La repository contiene un masterplan di design esteso e un prototipo di simulazi
 All'ultima verifica documentata:
 - branch remoto unico: main;
 - nessuna PR aperta;
-- inventario test corrente: **380** (327 kernel, 31 save-store, 22 scenari);
-- Ultimo baseline verificato: Ubuntu 378 superati; i due nuovi test di cleanup attendono la CI sullo SHA corrente;
+- test di riferimento verificati: **380** (327 kernel, 31 save-store, 22 scenari);
+- Ubuntu: 380 superati; Windows: 379 superati e 1 skip intenzionale per filesystem case-insensitive;
 - Windows: 377 superati e 1 skip intenzionale per il test che richiede due nomi file distinti con sola differenza di maiuscole/minuscole;
 - Compatibilità verificata: CPython 3.11, 3.12, 3.13, 3.14 e 3.15 su Ubuntu e Windows (10 job completati con successo). Python 3.10 è stato rimosso perché ha raggiunto EOL il 2026-10-01.
 - Ogni job esegue compilazione, integrity check, suite completa da 373 test e smoke test dello scenario deterministico; Windows ha uno skip intenzionale per il test che richiede due file con sola differenza di maiuscole/minuscole.
-- Ultima evidenza CI: [GitHub Actions #216](https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191), SUCCESS, commit `373d13e4afc10e19d3b7c97b304679536fdc1339`.
-- Ultima analisi CodeQL: [GitHub Actions #25](https://github.com/progliodario/game-design-masterplan/actions/runs/50573780208), SUCCESS su Python e GitHub Actions. Un esito success indica che l’analisi è terminata e i risultati sono stati caricati; non equivale a dichiarare che non esistano alert o che siano stati tutti triagiati.
+- Ultima evidenza CI: [GitHub Actions #227](https://github.com/progliodario/game-design-masterplan/actions/runs/50574286574), SUCCESS, commit `638eb71b2bfb4d709f148b2d9bc4894136948474`.
+- Ultima analisi CodeQL: [GitHub Actions #36](https://github.com/progliodario/game-design-masterplan/actions/runs/50574286546), SUCCESS su Python e GitHub Actions. Un esito success indica che l’analisi è terminata e i risultati sono stati caricati; non equivale a dichiarare che non esistano alert o che siano stati tutti triagiati.
 - Per qualsiasi commit successivo, verificare sempre il run sullo SHA esatto corrente prima di dichiararlo VERIFIED.
 
 Questi numeri sono un **baseline storico verificato**, non una garanzia sullo stato corrente: controllare sempre la CI dopo ogni nuova modifica e usare il risultato più recente completato.
@@ -141,4 +141,9 @@ SaveStore now serializes save, autosave, load, list and delete operations across
 
 The SaveStore now exposes `cleanup_orphaned_temps()` and automatically invokes the same cleanup before each save/autosave. It acquires the existing cross-process exclusive lock, removes only (a) primary-write temps matching `.<slot>.<8-character-token>.tmp` and (b) interrupted backup copies matching `<slot>.json.bak.tmp`, skips symlinks, and leaves unrelated or malformed `.tmp` files untouched. No age heuristic is needed for cooperating processes because an active writer holds the lock for the entire write. This is not safe against external writers that bypass SaveStore and is not qualified on network filesystems.
 
-The current suite inventory is 380 tests (327 kernel, 31 save-store, 22 scenario). The last verified baseline is still CI #216 / CodeQL #25 on `373d13e4afc10e19d3b7c97b304679536fdc1339` with 378 tests; the two new cleanup tests must not be called VERIFIED until CI and CodeQL complete on the exact current `main` SHA. The engine remains OPEN and Unreal Engine 5.9 remains PROPOSED only.
+CI #227 and CodeQL #36 completed successfully on exact implementation SHA `638eb71b2bfb4d709f148b2d9bc4894136948474`. The 380-test suite passed on all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs: Ubuntu 380/380; Windows 379 passed plus one intentional case-filesystem skip. The two orphan-temp cleanup regressions are VERIFIED. CodeQL completed for Python and GitHub Actions; alert triage was not independently reviewed. The engine remains OPEN and Unreal Engine 5.9 remains PROPOSED only.
+
+
+## Latest verified continuation — 2026-12-20
+
+Implementation SHA: `638eb71b2bfb4d709f148b2d9bc4894136948474`. CI #227: https://github.com/progliodario/game-design-masterplan/actions/runs/50574286574. CodeQL #36: https://github.com/progliodario/game-design-masterplan/actions/runs/50574286546. The current 380-test suite (327 kernel, 31 SaveStore, 22 scenario) passed across CPython 3.11–3.15 on Ubuntu and Windows (10/10 jobs); Ubuntu 380 passed, Windows 379 passed plus one intentional case-filesystem skip. Safe orphan-temp reclamation is implemented and verified. This is not physical power-loss or network-filesystem qualification. The engine remains OPEN; Unreal Engine 5.9 remains PROPOSED only.
