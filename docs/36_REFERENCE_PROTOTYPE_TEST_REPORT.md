@@ -1,11 +1,11 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — GitHub Actions run #216 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on commit `373d13e4afc10e19d3b7c97b304679536fdc1339`: Ubuntu 378/378 passed; Windows 377 passed with one intentional case-filesystem skip. CodeQL run #25 also completed successfully on the same commit for Python and GitHub Actions; scan completion does not mean zero alerts.  
+**Status:** VERIFIED — GitHub Actions run #227 completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on commit `638eb71b2bfb4d709f148b2d9bc4894136948474`: Ubuntu 380/380 passed; Windows 379 passed with one intentional case-filesystem skip. CodeQL run #36 also completed successfully on the same commit for Python and GitHub Actions; scan completion does not mean zero alerts.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current suite inventory and verified baseline
 
-The current suite contains **380 test cases** (327 kernel tests, 31 save-store tests and 22 scenario tests). The four SaveStore fault-injection cases, cross-process writer serialization and two orphan-temp reclamation regressions are included; the two newest tests await exact-SHA CI verification. Run #216: https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 378/378; Windows: 377 passed and one intentional filesystem-specific skip.
+The current suite contains **380 test cases** (327 kernel tests, 31 save-store tests and 22 scenario tests). The four SaveStore fault-injection cases, cross-process writer serialization and two orphan-temp reclamation regressions are verified on the exact source commit. Run #227: https://github.com/progliodario/game-design-masterplan/actions/runs/50574286574 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 380/380; Windows: 379 passed and one intentional filesystem-specific skip. Run #216: https://github.com/progliodario/game-design-masterplan/actions/runs/50573780191 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 378/378; Windows: 377 passed and one intentional filesystem-specific skip.
 
 - Python standard library only; no third-party dependency.
 
@@ -68,7 +68,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Run #213 verified all 378 tests on Ubuntu and 377 tests plus one intentional filesystem-specific skip on Windows for each supported Python minor version. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+Historical run #213 verified the earlier 378-test suite; the current exact-SHA evidence is run #227 as recorded above. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 
