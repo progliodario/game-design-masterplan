@@ -39,6 +39,9 @@ class ContentManifestTests(unittest.TestCase):
         self.assertTrue(validate_manifest({"schema_version":True,"assets":[]}))
     def test_non_object_record_is_rejected(self):
         self.assertTrue(validate_manifest({"schema_version":1,"assets":[None]}))
+    def test_unhashable_enum_values_are_rejected_without_crashing(self):
+        item=asset(source_type=[],status={})
+        self.assertTrue(validate_manifest({"schema_version":1,"assets":[item]}))
 
 
 if __name__=="__main__": unittest.main()

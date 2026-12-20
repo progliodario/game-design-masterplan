@@ -43,8 +43,9 @@ def validate_manifest(data: object) -> list[str]:
             if not isinstance(item.get(key),str) or not item[key].strip():
                 errors.append(f"{p}.{key} must be a non-empty string")
         kind=item.get("source_type")
-        if kind not in {"original","third_party","procedural"}: errors.append(f"{p}.source_type is invalid")
-        if item.get("status") not in {"draft","review","approved","blocked"}: errors.append(f"{p}.status is invalid")
+        if not isinstance(kind,str) or kind not in {"original","third_party","procedural"}: errors.append(f"{p}.source_type is invalid")
+        status=item.get("status")
+        if not isinstance(status,str) or status not in {"draft","review","approved","blocked"}: errors.append(f"{p}.status is invalid")
         uri=item.get("source_uri")
         if not isinstance(uri,str):
             errors.append(f"{p}.source_uri must be a string")
