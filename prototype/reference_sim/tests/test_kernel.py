@@ -2445,6 +2445,59 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertTrue(replay.replayed)
         self.assertEqual(len(self.world.events),events)
 
+    def test_memory_sharing_tracks_root_lineage_across_social_relay(self):
+        for person_id in ("player-1","npc-1"):
+            self.world.people[person_id].location_id="plaza"
+        self.world.add_person(Person("npc-2","Second neighbour",location_id="plaza"))
+        source=self.world.emit("world.notice","fixture",("player-1",),{"notice":"bridge closed"})
+        first=self.bridge.dispatch_command("cmd-relay-1","player-1","share_memory","npc-1",
+            {"source_event_id":source.event_id,"channel":"in_person"})
+        self.assertTrue(first.success)
+        first_event=next(event for event in self.world.events if event.event_id==first.result["event_id"])
+        self.assertEqual(first_event.payload["root_source_event_id"],source.event_id)
+        self.assertEqual(first_event.payload["lineage_event_ids"],[source.event_id])
+        self.assertEqual(first_event.payload["transmission_depth"],1)
+        second=self.bridge.dispatch_command("cmd-relay-2","npc-1","share_memory","npc-2",
+            {"source_event_id":first_event.event_id,"channel":"in_person"})
+        self.assertTrue(second.success)
+        second_event=next(event for event in self.world.events if event.event_id==second.result["event_id"])
+        self.assertEqual(second_event.payload["root_source_event_id"],source.event_id)
+        self.assertEqual(second_event.payload["lineage_event_ids"],[source.event_id,first_event.event_id])
+        self.assertEqual(second_event.payload["transmission_depth"],2)
+        record=next(item for item in self.bridge.read_memories("npc-2")["records"] if item["event_id"]==second_event.event_id)
+        self.assertEqual(record["payload"]["root_source_event_id"],source.event_id)
+        self.assertEqual(record["payload"]["transmission_depth"],2)
+
+    def test_memory_sharing_stops_after_eight_transmissions(self):
+        for index in range(1,10):
+            person_id=f"relay-{index}"
+            self.world.add_person(Person(person_id,f"Relay {index}",location_id="plaza"))
+        self.world.people["player-1"].location_id="plaza"
+        source=self.world.emit("world.notice","fixture",("player-1",),{"notice":"test"})
+        sender="player-1"
+        source_id=source.event_id
+        for index in range(1,9):
+            recipient=f"relay-{index}"
+            receipt=self.bridge.dispatch_command(f"cmd-depth-{index}",sender,"share_memory",recipient,
+                {"source_event_id":source_id,"channel":"in_person"})
+            self.assertTrue(receipt.success)
+            source_id=receipt.result["event_id"]
+            sender=recipient
+        before=len(self.world.events)
+        with self.assertRaisesRegex(ValueError,"maximum transmission depth"):
+            self.world.share_memory(sender,"relay-9",source_id,"in_person")
+        self.assertEqual(len(self.world.events),before)
+
+    def test_memory_sharing_rejects_malformed_existing_lineage(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        self.world.add_person(Person("npc-2","Second neighbour",location_id="plaza"))
+        source=self.world.emit("world.notice","fixture",("player-1",),{"notice":"test"})
+        shared=self.world.share_memory("player-1","npc-1",source.event_id)
+        shared.payload["lineage_event_ids"]=[source.event_id,source.event_id]
+        with self.assertRaisesRegex(ValueError,"invalid source lineage"):
+            self.world.share_memory("npc-1","npc-2",shared.event_id)
+
     def test_infer_memory_records_multiple_owned_sources_as_a_hypothesis(self):
         first=self.world.emit("shop.closed","fixture",("player-1",),{"place":"market"})
         second=self.world.emit("shop.closed","fixture",("player-1",),{"place":"bakery"})

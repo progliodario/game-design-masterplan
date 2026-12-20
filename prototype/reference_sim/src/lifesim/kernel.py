@@ -650,13 +650,35 @@ class World:
         if source_event_id in recipient.memories:
             raise ValueError("recipient already has the source event in memory")
         source_payload=_detached_json_copy(source.payload,"source event payload")
+        if source.kind=="npc.memory_shared":
+            lineage=source.payload.get("lineage_event_ids")
+            if lineage is None:
+                root=source.payload.get("source_event_id")
+                if not isinstance(root,str) or not root.strip():
+                    raise ValueError("shared memory has invalid root source lineage")
+                lineage=[root,source.event_id]
+            elif (not isinstance(lineage,list) or not lineage
+                  or any(not isinstance(item,str) or not item.strip() for item in lineage)
+                  or len(lineage)!=len(set(lineage))):
+                raise ValueError("shared memory has invalid source lineage")
+            else:
+                lineage=list(lineage)+[source.event_id]
+            root=source.payload.get("root_source_event_id",lineage[0])
+            if root!=lineage[0]:
+                raise ValueError("shared memory root does not match its source lineage")
+        else:
+            root=source.event_id
+            lineage=[source.event_id]
+        if len(lineage)>8:
+            raise ValueError("memory sharing exceeds maximum transmission depth")
         return self.emit(
             "npc.memory_shared","in_person_memory_sharing",(sender_id,recipient_id),
             {"sender_id":sender_id,"recipient_id":recipient_id,"channel":channel,
              "source_event_id":source.event_id,"source_kind":source.kind,
              "source_timestamp":source.timestamp,"source_cause":source.cause,
              "source_participants":list(source.participants),
-             "source_payload":source_payload},
+             "source_payload":source_payload,"root_source_event_id":root,
+             "lineage_event_ids":lineage,"transmission_depth":len(lineage)},
         )
     def infer_memory(self,observer_id,source_event_ids,inference_type):
         """Record an explicit, evidence-linked hypothesis without asserting truth."""
