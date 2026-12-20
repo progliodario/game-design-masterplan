@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**456 test cases in the current suite; CI expects 456 Ubuntu passes and 455 Windows passes plus one intentional case-filesystem skip on Windows**; the four counter-evidence/contestation regressions await exact-SHA verification.
+**459 test cases in the current suite; CI expects 459 Ubuntu passes and 458 Windows passes plus one intentional case-filesystem skip on Windows**; the three bounded rumour-lineage regressions await exact-SHA verification.
 
 ## Run tests
 ```bash
@@ -104,3 +104,6 @@ The NPC memory evidence path supports explicit `infer_memory` hypotheses backed 
 
 
 NPC knowledge also supports explicit counter-evidence through `contest_memory`. A held inference can be marked contested by one to eight distinct remembered events; the event preserves both sides, reports `resolution_status=unresolved`, and can be shared without promoting either account to fact. This is an evidence record, not automatic adjudication.
+
+
+Social retellings now carry a stable root event ID, ordered lineage and transmission depth. Chains stop at eight hops and malformed lineage is rejected; a retelling is not counted as independent root evidence.

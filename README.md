@@ -130,7 +130,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-**456 test cases in the current suite; CI expects 456 Ubuntu passes and 455 Windows passes plus one platform-appropriate skip**; latest verified source baseline: CI #297 passed all 10 matrix jobs on `d853a5393e6541ba662c3d6d6e07ebefcc75e793` with 452 reference tests; four contestation regressions await exact-SHA verification. The content-manifest suite has 11 tests. 403 kernel/bridge, 31 SaveStore and 22 scenario cases.
+**459 test cases in the current suite; CI expects 459 Ubuntu passes and 458 Windows passes plus one platform-appropriate skip**; latest verified source baseline: CI #300 passed all 10 matrix jobs on `132e29a1c388a9d04b7fdd1f8908a3c43ac57829` with 456 reference tests; three rumour-lineage regressions await exact-SHA verification. The content-manifest suite has 11 tests. 406 kernel/bridge, 31 SaveStore and 22 scenario cases.
 
 ## First implementation milestone
 
@@ -151,3 +151,6 @@ The engine-neutral SimulationBridge also exposes `read_activity_plan(person_id)`
 
 
 NPC knowledge now includes explicit inference hypotheses and counter-evidence records. Contested knowledge preserves both evidence sides, remains unresolved until further rules exist, and can be communicated without promoting either account to fact.
+
+
+Social retellings preserve a stable source lineage and are bounded to eight transmissions. Repeated retellings remain traceable to their original root and are not represented as independent evidence.

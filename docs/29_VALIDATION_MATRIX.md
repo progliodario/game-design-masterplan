@@ -277,3 +277,14 @@ Inference records are authored hypotheses, not truth claims or a calibrated prob
 | Share a contestation in person | Recipient sees contested/unresolved status preserved in nested source evidence | Contestation relay test |
 
 Contestation means evidence is in tension, not that either side has been proven. Resolution and confidence remain unset.
+
+
+## 19. Bounded NPC rumour lineage
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Share an original event, then relay the communication | Preserve the same root ID and append each immediate source event in order | Two-hop lineage test |
+| Attempt a ninth transmission hop | Reject before appending a communication event | Maximum-depth test |
+| Stored shared event contains duplicate or malformed lineage | Reject rather than silently resetting provenance | Malformed-lineage test |
+
+A retelling is a new communication event but not a new independent root. The current limit is eight transmission hops.

@@ -183,3 +183,8 @@ Added `World.infer_memory` and the eighth idempotent host command, `infer_memory
 ### 10.16 Explicit NPC counter-evidence and unresolved contestation — reference v1.9
 
 Added `World.contest_memory` and the ninth idempotent host command. It accepts an owned inference hypothesis and one to eight distinct counter-evidence events already held by the same NPC. The new `npc.memory_contested` event stores detached evidence on both sides and explicit `epistemic_status=contested`, `resolution_status=unresolved`; the original hypothesis remains immutable. The memory read model labels `contestation` provenance. Four regressions cover source ownership/type/shape, malformed evidence without partial append, readback/idempotency and communication relay without automatic resolution. No schema migration; evidence weighting, confidence, automatic adjudication and behavioural integration remain open.
+
+
+### 10.17 Bounded NPC rumour lineage — reference v1.10
+
+Extended `share_memory` to retain `root_source_event_id`, ordered `lineage_event_ids` and `transmission_depth`. Relayed communication inherits its original root and appends the immediate source event to the chain; the chain is capped at eight hops. Invalid/duplicate lineage is rejected before any event append, while older shared records without lineage fields receive a conservative two-element fallback on their next relay. Three regressions cover lineage across two people, maximum-depth rejection and malformed stored lineage. Repeated retellings therefore remain traceable to their source rather than being mistaken for independent root events. Semantic distortion and evidence independence remain future work.

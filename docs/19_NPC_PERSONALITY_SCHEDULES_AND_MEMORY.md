@@ -169,3 +169,8 @@ The reference kernel and host bridge now expose an explicit `infer_memory` opera
 ## 21. Explicit counter-evidence and unresolved contestation — reference v1.9
 
 The reference kernel and bridge now support `contest_memory`: an NPC can attach one to eight distinct remembered counter-evidence events to an existing inference hypothesis that it already holds. The resulting `npc.memory_contested` record preserves detached copies of both the hypothesis and counter-evidence, labels the epistemic state `contested` and the resolution state `unresolved`, and does not erase or rewrite the original hypothesis. The memory read model exposes `contestation` provenance and the two explicit status fields. The existing communication path can relay the contestation without silently resolving it. Four regressions cover evidence ownership and validation, malformed evidence atomicity, readback/idempotency and relay. No confidence score, automatic adjudication, plan/relationship effect or save-schema migration is introduced.
+
+
+## 22. Bounded source lineage for social retelling — reference v1.10
+
+Memory sharing now carries a stable root event ID, the ordered event lineage and a transmission depth. Retelling an already-shared record extends the existing lineage rather than presenting the retelling as a new independent root. Transmission is bounded to eight hops; malformed or inconsistent lineage is rejected before an event is appended. Legacy shared events without lineage metadata are handled conservatively by reconstructing the immediate root from their stored source event ID. Three regressions cover two-hop lineage, the depth bound and malformed lineage rejection. This is provenance tracking, not a model of semantic distortion, belief or independent corroboration.
