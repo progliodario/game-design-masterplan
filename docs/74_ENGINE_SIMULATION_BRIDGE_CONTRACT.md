@@ -109,6 +109,16 @@ The receipt distinguishes processing status (`completed` or `rejected`) from the
 
 This is still a reference Python contract. The cache is durable only because command receipts are appended to the world's existing event log and world snapshots include that log. A production engine adapter must preserve the same event-log/save contract. Save-slot operations remain owned by `SaveStore`; v1.1 does not add engine-side save/load or expose live mutable domain entities.
 
-## 11. Next implementation step / Prossimo passo
 
-Extend the v1.1 surface with compact nearby-entity/interaction-option read models and a kernel-owned persistence port. Keep player/NPC actions on the same validated command definitions. Implement an engine-specific adapter only after the open engine benchmark gate is passed and the owner explicitly approves the engine.
+
+## 12. Nearby entity and interaction-option read model / Entità vicine e opzioni
+
+`read_nearby(actor_id, location_id, after_cursor=None, limit=64)` returns a deterministic, bounded page of people and interactables sharing the same route-node location. "Nearby" in this reference contract means co-located at the same route node; it does not claim geometric radius, line-of-sight or collision queries.
+
+Each entity is a detached JSON-compatible dictionary with stable ID and type. Person entries expose only name and life stage. Interactable entries expose name, target type and available verbs. Public objects expose the six verbs currently accepted by `World.interact`; private/restricted objects expose no verbs unless the actor is the owner or has explicit permission. The read does not mutate world time or emit events.
+
+Entities are sorted by stable typed key (`interactable:<id>`, then `person:<id>`). Pass `next_cursor` unchanged to continue. A cursor absent from the current location is rejected as unknown/stale rather than silently skipping entities. Limits are 1–256. The host should refresh from the first page if location membership changes during pagination.
+
+## 13. Next implementation step / Prossimo passo
+
+Extend the v1.2 surface with a kernel-owned persistence port. Keep player/NPC actions on the same validated command definitions. Implement an engine-specific adapter only after the open engine benchmark gate is passed and the owner explicitly approves the engine.

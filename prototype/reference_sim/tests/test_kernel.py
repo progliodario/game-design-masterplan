@@ -2542,3 +2542,76 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertEqual(receipt.status,"rejected")
         self.assertIn("unexpected command arguments",receipt.error_message)
         self.assertFalse(self.world.interactables["lamp"].state.get("active",False))
+
+
+    def test_read_nearby_returns_only_co_located_entities_in_stable_order(self):
+        self.world.add_route_node(RouteNode("plaza","Plaza"))
+        self.world.add_route_node(RouteNode("home","Home"))
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        self.world.interactables["lamp-z"]=Interactable("lamp-z","Lamp Z","fixture",location_id="plaza")
+        self.world.interactables["door-a"]=Interactable("door-a","Door A","door",location_id="home")
+        page=self.bridge.read_nearby("player-1","plaza")
+        self.assertEqual([x["entity_id"] for x in page["entities"]],["lamp-z","npc-1","player-1"])
+        self.assertEqual(page["location_id"],"plaza")
+        self.assertFalse(page["has_more"])
+        self.assertIsNone(page["next_cursor"])
+
+    def test_read_nearby_cursor_pages_without_duplicates(self):
+        self.world.add_route_node(RouteNode("plaza","Plaza"))
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        self.world.interactables["lamp"]=Interactable("lamp","Lamp","fixture",location_id="plaza")
+        first=self.bridge.read_nearby("player-1","plaza",limit=2)
+        second=self.bridge.read_nearby("player-1","plaza",after_cursor=first["next_cursor"],limit=2)
+        self.assertEqual(len(first["entities"]),2)
+        self.assertTrue(first["has_more"])
+        self.assertEqual(len(second["entities"]),1)
+        self.assertFalse(second["has_more"])
+        self.assertIsNone(second["next_cursor"])
+        self.assertTrue(set(x["entity_id"] for x in first["entities"]).isdisjoint(x["entity_id"] for x in second["entities"]))
+
+    def test_read_nearby_hides_private_interaction_options_until_authorized(self):
+        self.world.add_route_node(RouteNode("home","Home"))
+        self.world.people["player-1"].location_id="home"
+        self.world.interactables["private-door"]=Interactable(
+            "private-door","Private door","door","private",owner_id="npc-1",location_id="home"
+        )
+        denied=self.bridge.read_nearby("player-1","home")
+        door=next(x for x in denied["entities"] if x["entity_id"]=="private-door")
+        self.assertEqual(door["available_interactions"],[])
+        self.world.people["player-1"].permissions.append("private-door")
+        allowed=self.bridge.read_nearby("player-1","home")
+        door=next(x for x in allowed["entities"] if x["entity_id"]=="private-door")
+        self.assertIn("open",door["available_interactions"])
+        self.assertEqual(len(door["available_interactions"]),6)
+
+    def test_read_nearby_returns_detached_entity_models(self):
+        self.world.add_route_node(RouteNode("plaza","Plaza"))
+        self.world.people["player-1"].location_id="plaza"
+        self.world.interactables["lamp"]=Interactable("lamp","Lamp","fixture",location_id="plaza")
+        page=self.bridge.read_nearby("player-1","plaza")
+        page["entities"][0]["available_interactions"].clear()
+        page["entities"][0]["name"]="Changed"
+        self.assertEqual(self.world.interactables["lamp"].name,"Lamp")
+        self.assertEqual(self.bridge.read_nearby("player-1","plaza")["entities"][0]["name"],"Lamp")
+
+    def test_read_nearby_validates_actor_location_cursor_and_limit(self):
+        self.world.add_route_node(RouteNode("plaza","Plaza"))
+        with self.assertRaisesRegex(ValueError,"unknown person"):
+            self.bridge.read_nearby("missing","plaza")
+        with self.assertRaisesRegex(ValueError,"unknown location"):
+            self.bridge.read_nearby("player-1","missing")
+        for invalid in (0,-1,True,1.5,"2",257):
+            with self.subTest(limit=invalid):
+                with self.assertRaisesRegex(ValueError,"limit must be an integer"):
+                    self.bridge.read_nearby("player-1","plaza",limit=invalid)
+        with self.assertRaisesRegex(ValueError,"unknown or stale"):
+            self.bridge.read_nearby("player-1","plaza",after_cursor="person:removed")
+
+    def test_read_nearby_returns_empty_page_for_empty_location(self):
+        self.world.add_route_node(RouteNode("empty","Empty"))
+        page=self.bridge.read_nearby("player-1","empty")
+        self.assertEqual(page["entities"],[])
+        self.assertFalse(page["has_more"])
+        self.assertIsNone(page["next_cursor"])

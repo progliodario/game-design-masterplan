@@ -304,6 +304,64 @@ class SimulationBridge:
             self.__command_cache[command_id] = (fingerprint, receipt)
             return CommandReceipt(**{**asdict(receipt), "result": deepcopy(receipt.result)})
 
+    def read_nearby(
+        self, actor_id: str, location_id: str,
+        after_cursor: str | None = None, limit: int = 64,
+    ) -> dict[str, Any]:
+        """Read a deterministic page of people and interactables at one route node."""
+        self._required_text(actor_id, "actor_id")
+        self._required_text(location_id, "location_id")
+        if after_cursor is not None:
+            self._required_text(after_cursor, "after_cursor")
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 256:
+            raise ValueError("limit must be an integer between 1 and 256")
+        with self.__lock:
+            if actor_id not in self.__world.people:
+                raise ValueError(f"unknown person: {actor_id}")
+            if location_id not in self.__world.route_nodes:
+                raise ValueError(f"unknown location: {location_id}")
+            entities = []
+            for person in self.__world.people.values():
+                if person.location_id == location_id:
+                    key = f"person:{person.person_id}"
+                    entities.append((key, {
+                        "entity_id":person.person_id,"entity_type":"person",
+                        "name":person.name,"life_stage":person.life_stage,
+                    }))
+            actor = self.__world.people[actor_id]
+            for target in self.__world.interactables.values():
+                if target.location_id != location_id:
+                    continue
+                permitted = (
+                    target.access_level == "public" or target.owner_id == actor_id
+                    or target.target_id in actor.permissions
+                )
+                key = f"interactable:{target.target_id}"
+                entities.append((key, {
+                    "entity_id":target.target_id,"entity_type":"interactable",
+                    "name":target.name,"target_type":target.target_type,
+                    "available_interactions":(
+                        ["inspect","use","open","close","activate","deactivate"]
+                        if permitted else []
+                    ),
+                }))
+            entities.sort(key=lambda item:item[0])
+            keys=[key for key,_ in entities]
+            if after_cursor is None:
+                start=0
+            else:
+                if after_cursor not in keys:
+                    raise ValueError("after_cursor is unknown or stale for this location")
+                start=keys.index(after_cursor)+1
+            selected=entities[start:start+limit]
+            end=start+len(selected)
+            return {
+                "location_id":location_id,
+                "entities":[deepcopy(item) for _,item in selected],
+                "next_cursor":selected[-1][0] if end<len(entities) and selected else None,
+                "has_more":end<len(entities),
+            }
+
     def read_person(self, person_id: str) -> dict[str, Any]:
         """Return a compact detached host read model for one persistent person."""
         self._required_text(person_id, "person_id")

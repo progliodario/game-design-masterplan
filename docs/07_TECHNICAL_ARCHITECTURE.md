@@ -259,3 +259,8 @@ This is a reference contract, not an integrated adapter. Gameplay commands, comp
 The reference host boundary has advanced to contract v1.1. In addition to clock, event and snapshot operations, `SimulationBridge.dispatch_command` exposes five existing kernel operations: interact with an object, travel, social interaction, purchase and consume a product. These are adapters, not copied gameplay rules. Every command uses a caller-supplied stable command ID, canonical request fingerprint and persisted result event so repeated requests cannot execute a purchase, trip or social change twice, even after world snapshot restoration.
 
 `read_person` provides a compact detached data transfer model for UI refreshes. Neither API exposes live kernel entities. The future engine still requires a near-entity/available-interaction read model, a kernel-owned persistence port and an explicit engine-specific adapter after the open benchmark/approval gate.
+
+
+## 20. Nearby-entity read model
+
+SimulationBridge v1.2 adds bounded, deterministic reads for people and interactables at the same route-node location. The host receives detached IDs/types and only the interaction verbs permitted by the kernel's existing public/owner/permission rules. Stable typed cursors allow pagination; stale cursors are rejected. No geometric proximity or line-of-sight behavior is implied. The production engine adapter and kernel-owned persistence port remain open.

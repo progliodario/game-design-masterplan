@@ -26,48 +26,49 @@
     "paid_dependencies_require_owner_approval": true,
     "engine_simulation_bridge": {
       "contract_version": 1,
-      "api_revision": 1,
-      "status": "Reference façade v1.1 exposes five validated kernel commands and compact person reads; production engine adapter and nearby-entity read models remain incomplete",
+      "api_revision": 2,
+      "status": "Reference façade v1.2 exposes five validated commands, compact person reads and bounded nearby-entity/interaction-option pages; production engine adapter and persistence port remain incomplete",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
         "bounded causal-event paging",
         "detached JSON-compatible snapshot",
         "validated idempotent commands: interact, travel, social_interaction, purchase_product, consume_product",
-        "compact person read model"
+        "compact person read model",
+        "bounded nearby people/interactable pages with stable cursors and access-aware interaction options"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": false
     }
   },
   "verified_reference_tests": {
-    "total": 413,
+    "total": 419,
     "modules": {
-      "kernel": 360,
+      "kernel": 366,
       "save-store": 31,
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 395,
+      "passed": 413,
       "skipped": 0
     },
     "windows": {
-      "passed": 394,
+      "passed": 412,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 247,
-      "run_id": 50577817448,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50577817448",
-      "evidence_commit": "f408bec3ab71dc6d672440b0d85183326a69d97e",
+      "run_number": 250,
+      "run_id": 50578439668,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50578439668",
+      "evidence_commit": "59d009de265f407afd7bacbaee6dc6a40fd2768d",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 395
+      "test_total": 413
     },
-    "note": "Last verified source baseline: CI run #247 passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on f408bec3ab71dc6d672440b0d85183326a69d97e with 395 tests (342 kernel, 31 SaveStore, 22 scenarios); CodeQL run #56 completed Python and GitHub Actions analysis on the same commit. Current inventory is 413 tests (360 kernel, 31 SaveStore, 22 scenarios), including 18 new SimulationBridge v1.1 command-port/read-model tests. Use exact-source-SHA CI/CodeQL runs to verify the new command layer. CodeQL completion is not alert triage. No physical power-loss or network-filesystem qualification is implied.",
+    "note": "Last verified source baseline: CI run #250 passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on 59d009de265f407afd7bacbaee6dc6a40fd2768d with 413 tests (360 kernel, 31 SaveStore, 22 scenarios). The current inventory is 419 tests (366 kernel, 31 SaveStore, 22 scenarios), including six new SimulationBridge v1.2 nearby-read tests. CodeQL run #59 is pending for that 413-test source baseline; current v1.2 code requires exact-SHA CI/CodeQL verification. CodeQL completion is not alert triage.",
     "tested_python_versions": [
       "3.11",
       "3.12",
@@ -88,9 +89,9 @@
     "POSIX SaveStore directory-entry fsync after atomic replacement; regression coverage for ENOSPC, abrupt process exit before and after replacement, and post-replacement directory-fsync failure",
     "Cross-process SaveStore advisory locking for save, autosave, load, list and delete operations; two-process generation-serialization regression",
     "Safe orphan SaveStore temp-file reclamation under the shared cross-process advisory lock, with exact filename matching and unrelated-file/symlink preservation tests",
-    "Engine-neutral SimulationBridge v1 reference façade for authoritative clock reads, whole-minute advancement, bounded event pages and detached snapshots; no gameplay command port or engine adapter",
     "SimulationBridge v1.1 validated command port for object interaction, travel, social interaction, purchase and product consumption; SHA-256 request fingerprints and persisted event-log receipts prevent duplicate execution across retries/snapshot restore",
-    "SimulationBridge v1.1 compact detached person read model for targeted host/UI refresh"
+    "SimulationBridge v1.1 compact detached person read model for targeted host/UI refresh",
+    "SimulationBridge v1.2 bounded nearby-entity and interaction-option read model; same-location query, stable typed cursors, detached DTOs and existing access-permission parity"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -102,8 +103,8 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "Add stable nearby-entity and available-interaction read models with bounded paging; expose no live kernel objects.",
     "Define a kernel-owned persistence service/port over SaveStore so a future host can save/load slots without duplicating the envelope, checksum, recovery or migration logic.",
+    "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.",
     "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.",
     "Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.",
     "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.",
@@ -166,13 +167,13 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 247,
-        "run_id": 50577817448,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50577817448",
-        "evidence_commit": "f408bec3ab71dc6d672440b0d85183326a69d97e",
+        "run_number": 250,
+        "run_id": 50578439668,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50578439668",
+        "evidence_commit": "59d009de265f407afd7bacbaee6dc6a40fd2768d",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 395
+        "test_total": 413
       }
     },
     "security_analysis": {
@@ -228,16 +229,16 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-20T03:53:43Z",
-    "main_head": "f408bec3ab71dc6d672440b0d85183326a69d97e",
+    "checked_at_utc": "2026-12-20T04:04:00Z",
+    "main_head": "59d009de265f407afd7bacbaee6dc6a40fd2768d",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50577817448,
+    "ci_run_id": 50578439668,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50577817397,
-    "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50577817397
+    "codeql_latest_known_run_id": 50578439794,
+    "codeql_latest_known_status": "in_progress",
+    "codeql_last_completed_successful_run_id": 50578264908
   }
 }

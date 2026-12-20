@@ -14,11 +14,11 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **413** (360 kernel, 31 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **395 test** sul commit `f408bec3ab71dc6d672440b0d85183326a69d97e`.
-- Ubuntu: 395 superati; Windows: 394 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Inventario suite attuale: **419** (366 kernel, 31 SaveStore, 22 scenari).
+- Ultima suite CI registrata: **413 test** sul commit `59d009de265f407afd7bacbaee6dc6a40fd2768d`.
+- Ubuntu: 413 superati; Windows: 412 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #247](https://github.com/progliodario/game-design-masterplan/actions/runs/50577817448) — success; SHA verificato `f408bec3ab71dc6d672440b0d85183326a69d97e`.
+- CI: [run #250](https://github.com/progliodario/game-design-masterplan/actions/runs/50578439668) — success; SHA verificato `59d009de265f407afd7bacbaee6dc6a40fd2768d`.
 - CodeQL: [run #56](https://github.com/progliodario/game-design-masterplan/actions/runs/50577817397) — success; SHA `f408bec3ab71dc6d672440b0d85183326a69d97e` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
@@ -35,9 +35,9 @@
 - POSIX SaveStore directory-entry fsync after atomic replacement; regression coverage for ENOSPC, abrupt process exit before and after replacement, and post-replacement directory-fsync failure
 - Cross-process SaveStore advisory locking for save, autosave, load, list and delete operations; two-process generation-serialization regression
 - Safe orphan SaveStore temp-file reclamation under the shared cross-process advisory lock, with exact filename matching and unrelated-file/symlink preservation tests
-- Engine-neutral SimulationBridge v1 reference façade for authoritative clock reads, whole-minute advancement, bounded event pages and detached snapshots; no gameplay command port or engine adapter
 - SimulationBridge v1.1 validated command port for object interaction, travel, social interaction, purchase and product consumption; SHA-256 request fingerprints and persisted event-log receipts prevent duplicate execution across retries/snapshot restore
 - SimulationBridge v1.1 compact detached person read model for targeted host/UI refresh
+- SimulationBridge v1.2 bounded nearby-entity and interaction-option read model; same-location query, stable typed cursors, detached DTOs and existing access-permission parity
 
 ## Ancora incompleto
 
@@ -51,8 +51,8 @@
 
 ## Prossime priorità
 
-1. Add stable nearby-entity and available-interaction read models with bounded paging; expose no live kernel objects.
-2. Define a kernel-owned persistence service/port over SaveStore so a future host can save/load slots without duplicating the envelope, checksum, recovery or migration logic.
+1. Define a kernel-owned persistence service/port over SaveStore so a future host can save/load slots without duplicating the envelope, checksum, recovery or migration logic.
+2. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.
 3. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.
 4. Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.
 5. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
