@@ -288,3 +288,15 @@ Contestation means evidence is in tension, not that either side has been proven.
 | Stored shared event contains duplicate or malformed lineage | Reject rather than silently resetting provenance | Malformed-lineage test |
 
 A retelling is a new communication event but not a new independent root. The current limit is eight transmission hops.
+
+
+## 20. Sender-authored rumour variants
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Share an original event with a structured paraphrase or summary | Preserve the detached original payload and record the sender-authored account separately | Source-preservation/readback test |
+| Relay a communication without changing its account | Inherit the ordered retelling history and stable original root | Relay-inheritance test |
+| Relay with a new uncertain account | Append reporter and immediate source-event identity without replacing earlier accounts | Multi-hop variant test |
+| Submit an unsupported mode, malformed/non-JSON/oversized content or corrupt stored history | Reject before appending a communication event | Atomic-input and stored-history tests |
+
+Retelling content is authored input, not verified truth or an independent evidence root. Each content object is limited to 16 KiB and each chain to eight recorded accounts.
