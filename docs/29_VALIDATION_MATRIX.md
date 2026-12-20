@@ -331,7 +331,7 @@ distinct_source_root_count counts causal event roots only. It is not a count of 
 | Scenario | Expected result |
 |---|---|
 | Same structured proposition with different wording | Same claim only if all versioned canonical fields match |
-| Same wording but different subject, polarity, time or place | Different claim identity where the differing field is material |
+| Same wording but different subject, time or place | Different claim identity where the differing field is material; opposite polarity is stored on separate assertions of the same claim |
 | Same event supports two propositions | Two explicit claim links; event ID remains singular |
 | Two events explicitly describe one incident | Preserve separate event IDs and one explicit incident ID |
 | Similar events have no incident link | Incident relation remains unknown |
