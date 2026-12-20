@@ -23,7 +23,8 @@ Use stable engine identifiers such as `unreal` or `godot`; folder names are not 
 
 ## Reusable capture templates
 
-- `templates/manifest.template.json` records the exact build, source, sanitized device, workload and evidence metadata. Replace placeholders and keep `privacy_reviewed` false until the manifest has been checked.
+- `templates/manifest.template.json` records the exact build, source, sanitized device, workload and evidence metadata. Validate its structure against `templates/manifest.schema.json`. Replace placeholders and keep `privacy_reviewed` false until the manifest has been checked.
+- `templates/manifest.schema.json` is the JSON Schema contract for manifests (draft 2020-12); it rejects unknown fields, malformed hashes and invalid numeric ranges.
 - `templates/frame-times.csv` records per-frame timing and CPU/GPU timings.
 - `templates/memory.csv` records process and graphics memory samples.
 - `templates/simulation.csv` separates logical NPC counts from rendered actors and records simulation/decision costs.
