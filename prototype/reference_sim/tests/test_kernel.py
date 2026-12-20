@@ -1841,3 +1841,48 @@ class KernelTests(unittest.TestCase):
         self.world.advance(1)
         self.assertIsNone(self.world.people["npc-1"].active_journey)
         self.assertTrue(any(event.kind=="npc.schedule_missed" and event.payload["reason"]=="transit_route_unavailable" for event in self.world.events))
+
+    def test_scheduled_transit_commute_departs_at_latest_feasible_minute(self):
+        self._transit_fixture()
+        self.world.people["npc-1"].schedule.append({"time":"08:02","arrival_time":"08:20","activity":"work",
+            "destination_id":"stop-b","travel_mode":"transit"})
+        self.world.advance(12)
+        self.assertIsNone(self.world.people["npc-1"].active_journey)
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:14")
+        self.world.advance(1)
+        self.assertIsNotNone(self.world.people["npc-1"].active_journey)
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:15")
+        self.world.advance(5)
+        self.assertEqual(self.world.people["npc-1"].location_id,"stop-b")
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:20")
+    def test_scheduled_transit_deadline_accounts_for_first_mile_walking(self):
+        self._transit_fixture()
+        self.world.add_route_node(RouteNode("walk-origin","Walk origin"))
+        self.world.add_route_edge(RouteEdge("walk-to-stop","walk-origin","stop-a",400,4,["walk"]))
+        self.world.people["npc-1"].location_id="walk-origin"
+        self.world.people["npc-1"].schedule.append({"time":"08:02","arrival_time":"08:20",
+            "destination_id":"stop-b","travel_mode":"transit"})
+        self.world.advance(9)
+        self.assertIsNone(self.world.people["npc-1"].active_journey)
+        self.world.advance(1)
+        self.assertIsNotNone(self.world.people["npc-1"].active_journey)
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:12")
+        self.world.advance(8)
+        self.assertEqual(self.world.people["npc-1"].location_id,"stop-b")
+        self.assertEqual(self.world.clock.strftime("%H:%M"),"08:20")
+    def test_scheduled_transit_arrival_deadline_missed_when_no_service_fits(self):
+        self._transit_fixture()
+        self.world.transit_lines["line-1"].first_departure_minute=9*60
+        self.world.transit_lines["line-1"].last_departure_minute=9*60
+        self.world.people["npc-1"].schedule.append({"time":"08:02","arrival_time":"08:20",
+            "destination_id":"stop-b","travel_mode":"transit"})
+        self.world.advance(18)
+        self.assertIsNone(self.world.people["npc-1"].active_journey)
+        self.assertTrue(any(event.kind=="npc.schedule_missed" and event.payload["reason"]=="no_transit_arrival_feasible" for event in self.world.events))
+    def test_latest_transit_departure_restores_world_clock_after_planning(self):
+        self._transit_fixture()
+        person=self.world.people["npc-1"]
+        deadline=datetime(2026,1,1,8,20,tzinfo=timezone.utc)
+        before=self.world.clock
+        self.world._latest_transit_departure(person,"stop-b",deadline)
+        self.assertEqual(self.world.clock,before)

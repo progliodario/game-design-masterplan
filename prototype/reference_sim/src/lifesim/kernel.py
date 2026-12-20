@@ -1916,14 +1916,15 @@ class World:
                   {"from":p.location_id,"to":item["destination_id"],"mode":journey["mode"],
                    "minutes":route["minutes"],"schedule_key":key})
         if route["minutes"]==0: self._finish_scheduled_journey(p,journey)
-    def _begin_scheduled_transit_journey(self,p,item,index,key):
+    def _begin_scheduled_transit_journey(self,p,item,index,key,plan=None):
         if p.active_journey is not None or p.current_activity is not None or p.active_vehicle_id is not None:
             self._miss_scheduled_arrival(p,item,index,key,"person_already_occupied")
             return
-        try: plan=self.plan_transit_journey(p.person_id,item["destination_id"])
-        except ValueError:
-            self._miss_scheduled_arrival(p,item,index,key,"transit_route_unavailable")
-            return
+        if plan is None:
+            try: plan=self.plan_transit_journey(p.person_id,item["destination_id"])
+            except ValueError:
+                self._miss_scheduled_arrival(p,item,index,key,"transit_route_unavailable")
+                return
         if p.money_cents<plan["fare_cents"]:
             self._miss_scheduled_arrival(p,item,index,key,"insufficient_transit_fare")
             return
@@ -1944,6 +1945,29 @@ class World:
              "minutes":plan["total_minutes"],"line_ids":plan["line_ids"],
              "fare_cents":plan["fare_cents"],"schedule_key":key})
         if plan["total_minutes"]==0: self._finish_scheduled_journey(p,journey)
+    def _latest_transit_departure(self,p,destination_id,arrival_deadline):
+        original_clock=self.clock
+        low=original_clock
+        high=arrival_deadline
+        best=None
+        while low<=high:
+            span_minutes=int((high-low).total_seconds()//60)
+            candidate=low+timedelta(minutes=span_minutes//2)
+            self.clock=candidate
+            try:
+                plan=self.plan_transit_journey(p.person_id,destination_id)
+                feasible=datetime.fromisoformat(plan["arrival_at"])<=arrival_deadline
+            except ValueError:
+                plan=None
+                feasible=False
+            finally:
+                self.clock=original_clock
+            if feasible:
+                best=(candidate,plan)
+                low=candidate+timedelta(minutes=1)
+            else:
+                high=candidate-timedelta(minutes=1)
+        return best
     def run_due_schedule(self):
         self._tick_scheduled_journeys()
         due=[]; now=self.clock.strftime("%H:%M"); day=self.clock.date().isoformat()
@@ -1972,6 +1996,15 @@ class World:
                 arrival_at=datetime.combine(self.clock.date(),arrival_clock,tzinfo=self.clock.tzinfo)
                 if self.clock>arrival_at:
                     self._miss_scheduled_arrival(p,item,i,key,"arrival_deadline_passed")
+                    continue
+                if item.get("travel_mode")=="transit":
+                    feasible=self._latest_transit_departure(p,destination,arrival_at)
+                    if feasible is None:
+                        if self.clock>=arrival_at: self._miss_scheduled_arrival(p,item,i,key,"no_transit_arrival_feasible")
+                    elif self.clock==feasible[0]:
+                        self._begin_scheduled_transit_journey(p,item,i,key,feasible[1])
+                    elif self.clock>feasible[0]:
+                        self._miss_scheduled_arrival(p,item,i,key,"transit_departure_window_missed")
                     continue
                 if p.active_journey is not None:
                     if self.clock>=arrival_at: self._miss_scheduled_arrival(p,item,i,key,"already_on_another_journey")
