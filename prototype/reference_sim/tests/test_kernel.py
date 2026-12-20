@@ -1293,4 +1293,81 @@ class KernelTests(unittest.TestCase):
         restored=World.from_json(json.dumps(data))
         self.assertEqual(restored.consent_requests,{})
 
-if __name__=="__main__": unittest.main()
+    def _secured_door(self,security=70,access="private",witnesses=0):
+        self.world.add_route_node(RouteNode("door-location","Door location"))
+        self.world.people["npc-1"].location_id="door-location"
+        for index in range(witnesses):
+            pid=f"witness-{index}"
+            self.world.add_person(Person(pid,f"Witness {index}"))
+            self.world.people[pid].location_id="door-location"
+        door=Interactable("private-door","Private door","door",access,owner_id="npc-2",security_level=security,location_id="door-location")
+        self.world.add_interactable(door)
+        return door
+    def test_unauthorized_access_without_security_or_witnesses_goes_unnoticed(self):
+        self._secured_door(security=0)
+        result=self.world.attempt_access("npc-1","private-door")
+        self.assertFalse(result["success"]); self.assertFalse(result["detected"])
+        self.assertEqual(self.world.legal_incidents,{})
+    def test_high_security_detects_unauthorized_entry_and_creates_incident(self):
+        self._secured_door(security=70)
+        result=self.world.attempt_access("npc-1","private-door")
+        self.assertTrue(result["detected"])
+        self.assertEqual(result["fine_cents"],1200)
+        self.assertEqual(len(self.world.legal_incidents),1)
+    def test_nearby_witnesses_can_detect_low_security_trespass(self):
+        self._secured_door(security=0,witnesses=2)
+        result=self.world.attempt_access("npc-1","private-door")
+        self.assertTrue(result["detected"])
+        incident=self.world.legal_incidents[result["incident_id"]]
+        self.assertEqual(len(incident.witness_ids),2)
+    def test_restricted_access_has_higher_abstract_fine(self):
+        self._secured_door(security=50,access="restricted")
+        result=self.world.attempt_access("npc-1","private-door")
+        self.assertEqual(result["fine_cents"],1500)
+        self.assertEqual(self.world.legal_incidents[result["incident_id"]].incident_type,"unauthorized_entry")
+    def test_public_interaction_does_not_create_legal_incident(self):
+        self.world.add_route_node(RouteNode("public-place","Public place"))
+        self.world.people["npc-1"].location_id="public-place"
+        self.world.add_interactable(Interactable("public-door","Public door","door",location_id="public-place"))
+        result=self.world.attempt_access("npc-1","public-door")
+        self.assertTrue(result["success"])
+        self.assertEqual(self.world.legal_incidents,{})
+    def test_owner_can_access_private_interactable(self):
+        self._secured_door(security=90)
+        self.world.people["npc-2"].location_id="door-location"
+        result=self.world.attempt_access("npc-2","private-door")
+        self.assertTrue(result["success"])
+        self.assertEqual(self.world.legal_incidents,{})
+    def test_person_can_pay_legal_fine_once(self):
+        self._secured_door(security=70)
+        result=self.world.attempt_access("npc-1","private-door")
+        before=self.world.people["npc-1"].money_cents
+        self.world.pay_legal_fine("npc-1",result["incident_id"])
+        self.assertEqual(self.world.people["npc-1"].money_cents,before-result["fine_cents"])
+        self.assertEqual(self.world.legal_incidents[result["incident_id"]].status,"paid")
+        with self.assertRaises(ValueError): self.world.pay_legal_fine("npc-1",result["incident_id"])
+    def test_insufficient_funds_do_not_mark_legal_fine_paid(self):
+        self._secured_door(security=70)
+        result=self.world.attempt_access("npc-1","private-door")
+        self.world.people["npc-1"].money_cents=0
+        with self.assertRaises(ValueError): self.world.pay_legal_fine("npc-1",result["incident_id"])
+        self.assertEqual(self.world.legal_incidents[result["incident_id"]].status,"open")
+    def test_legal_incident_survives_snapshot_round_trip(self):
+        self._secured_door(security=70)
+        result=self.world.attempt_access("npc-1","private-door")
+        restored=World.from_json(self.world.to_json())
+        self.assertEqual(restored.legal_incidents[result["incident_id"]].fine_cents,1200)
+        self.assertEqual(restored._legal_incident_counter,1)
+    def test_legal_incident_schema_v20_migration(self):
+        data=self.world.snapshot(); data["schema_version"]=20
+        data.pop("legal_incidents",None); data["counters"].pop("legal_incident",None)
+        restored=World.from_json(json.dumps(data))
+        self.assertEqual(restored.legal_incidents,{})
+    def test_interactable_security_level_is_bounded(self):
+        with self.assertRaises(ValueError): Interactable("bad","Bad","door",security_level=101)
+        with self.assertRaises(ValueError): Interactable("bad","Bad","door",security_level=-1)
+    def test_access_attempt_requires_physical_location(self):
+        self._secured_door(security=70)
+        self.world.people["npc-1"].location_id=None
+        with self.assertRaises(ValueError): self.world.attempt_access("npc-1","private-door")
+

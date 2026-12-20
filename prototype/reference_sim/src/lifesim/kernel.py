@@ -316,9 +316,34 @@ class Interactable:
     access_level:str="public"
     owner_id:str|None=None
     state:dict[str,Any]=field(default_factory=dict)
+    security_level:int=0
+    location_id:str|None=None
     def __post_init__(self):
         if not self.target_id.strip() or self.access_level not in ("public","private","restricted"):
             raise ValueError("invalid interactable identity or access level")
+        if not isinstance(self.security_level,int) or isinstance(self.security_level,bool) or not 0<=self.security_level<=100:
+            raise ValueError("security level must be an integer from 0 to 100")
+
+@dataclass
+class LegalIncident:
+    incident_id:str
+    person_id:str
+    target_id:str
+    incident_type:str
+    severity:int
+    fine_cents:int
+    witness_ids:list[str]
+    timestamp:str
+    status:str="open"
+    def __post_init__(self):
+        if not self.incident_id.strip() or not self.person_id.strip() or not self.target_id.strip():
+            raise ValueError("legal incident identifiers are required")
+        if self.incident_type not in ("trespass","unauthorized_entry") or self.severity not in (1,2):
+            raise ValueError("invalid legal incident type or severity")
+        if not isinstance(self.fine_cents,int) or isinstance(self.fine_cents,bool) or self.fine_cents<=0:
+            raise ValueError("legal fine must be positive integer cents")
+        datetime.fromisoformat(self.timestamp)
+        if self.status not in ("open","paid","dismissed"): raise ValueError("invalid legal incident status")
 
 @dataclass
 class RouteNode:
@@ -423,14 +448,14 @@ class Transaction:
     timestamp:str
 
 class World:
-    SCHEMA_VERSION=20
+    SCHEMA_VERSION=21
     def __init__(self,start:datetime|None=None):
         self.clock=start or datetime(2026,1,1,tzinfo=timezone.utc)
         if self.clock.tzinfo is None: raise ValueError("world clock must be timezone-aware")
-        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.households:dict[str,Household]={}; self.family_links:dict[str,FamilyLink]={}; self.consent_requests:dict[str,ConsentRequest]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
+        self.people:dict[str,Person]={}; self.buildings:dict[str,Building]={}; self.containers:dict[str,StorageContainer]={}; self.leases:dict[str,Lease]={}; self.households:dict[str,Household]={}; self.family_links:dict[str,FamilyLink]={}; self.consent_requests:dict[str,ConsentRequest]={}; self.legal_incidents:dict[str,LegalIncident]={}; self.utility_accounts:dict[str,UtilityAccount]={}; self.appliances:dict[str,Appliance]={}; self.jobs:dict[str,Job]={}; self.products:dict[str,Product]={}; self.businesses:dict[str,Business]={}; self.services:dict[str,Service]={}; self.service_orders:dict[str,ServiceOrder]={}; self.restock_orders:dict[str,RestockOrder]={}; self.treasury_cents=0; self.interactables:dict[str,Interactable]={}; self.route_nodes:dict[str,RouteNode]={}; self.route_edges:dict[str,RouteEdge]={}; self.weather:dict[str,WeatherState]={}; self.weather_forecasts:list[WeatherForecast]=[]
         self.events:list[Event]=[]; self.transactions:list[Transaction]=[]; self.work_tasks:dict[str,WorkTask]={}
         self.relationships:dict[tuple[str,str,str],int]={}
-        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0; self._family_link_counter=0; self._consent_counter=0
+        self._event_counter=0; self._transaction_counter=0; self._work_task_counter=0; self._service_order_counter=0; self._restock_order_counter=0; self._lease_counter=0; self._family_link_counter=0; self._consent_counter=0; self._legal_incident_counter=0
     def _person(self,pid):
         if pid not in self.people: raise ValueError(f"unknown person: {pid}")
         return self.people[pid]
@@ -464,8 +489,44 @@ class World:
     def add_interactable(self,target):
         if target.target_id in self.interactables: raise ValueError("duplicate interactable ID")
         if target.owner_id and target.owner_id not in self.people: raise ValueError("unknown interactable owner")
+        if target.location_id and target.location_id not in self.route_nodes: raise ValueError("unknown interactable location")
         self.interactables[target.target_id]=target
         self.emit("world.interactable_added","world_initialization",(),{"target_id":target.target_id})
+    def attempt_access(self,person_id,target_id,action="open"):
+        person=self._person(person_id)
+        if target_id not in self.interactables: raise ValueError("unknown interactable")
+        target=self.interactables[target_id]
+        if target.location_id and person.location_id!=target.location_id:
+            raise ValueError("person must be at the interactable location")
+        succeeded=self.interact(person_id,target_id,action)
+        if succeeded: return {"success":True,"detected":False,"incident_id":None,"fine_cents":0}
+        location=target.location_id or person.location_id
+        witnesses=sorted(p.person_id for p in self.people.values() if p.person_id!=person_id and location is not None and p.location_id==location)
+        detection_score=min(100,target.security_level+25*len(witnesses))
+        detected=detection_score>=50
+        if not detected:
+            self.emit("access.attempt_unnoticed","unauthorized_access_attempt",(person_id,),{"target_id":target_id,"action":action,"detection_score":detection_score})
+            return {"success":False,"detected":False,"incident_id":None,"fine_cents":0}
+        severity=2 if target.access_level=="restricted" else 1
+        fine=500+target.security_level*10+(500 if severity==2 else 0)
+        self._legal_incident_counter+=1
+        incident=LegalIncident(f"legal-incident-{self._legal_incident_counter:06d}",person_id,target_id,
+            "unauthorized_entry" if severity==2 else "trespass",severity,fine,witnesses,self.clock.isoformat())
+        self.legal_incidents[incident.incident_id]=incident
+        self.emit("legal.incident_created","detected_unauthorized_access",(person_id,*witnesses),
+                  {"incident_id":incident.incident_id,"target_id":target_id,"incident_type":incident.incident_type,
+                   "severity":severity,"fine_cents":fine,"witness_ids":witnesses})
+        self._adjust_need(person_id,"stress",5,"legal_incident")
+        return {"success":False,"detected":True,"incident_id":incident.incident_id,"fine_cents":fine}
+    def pay_legal_fine(self,person_id,incident_id):
+        self._person(person_id)
+        if incident_id not in self.legal_incidents: raise ValueError("unknown legal incident")
+        incident=self.legal_incidents[incident_id]
+        if incident.person_id!=person_id or incident.status!="open": raise ValueError("incident is not payable by this person")
+        tx=self.transfer(person_id,"treasury",incident.fine_cents,f"legal-fine:{incident_id}")
+        incident.status="paid"
+        self.emit("legal.fine_paid","legal_consequence",(person_id,),{"incident_id":incident_id,"fine_cents":incident.fine_cents,"transaction_id":tx.transaction_id})
+        return tx
     def grant_access(self,pid,target_id):
         p=self._person(pid)
         if target_id not in self.interactables: raise ValueError("unknown interactable")
@@ -1685,6 +1746,7 @@ class World:
           "households":{k:asdict(v) for k,v in sorted(self.households.items())},
           "family_links":{k:asdict(v) for k,v in sorted(self.family_links.items())},
           "consent_requests":{k:asdict(v) for k,v in sorted(self.consent_requests.items())},
+          "legal_incidents":{k:asdict(v) for k,v in sorted(self.legal_incidents.items())},
           "utility_accounts":{k:asdict(v) for k,v in sorted(self.utility_accounts.items())},
           "appliances":{k:asdict(v) for k,v in sorted(self.appliances.items())},
           "jobs":{k:asdict(v) for k,v in sorted(self.jobs.items())},
@@ -1699,7 +1761,7 @@ class World:
           "work_tasks":{k:asdict(v) for k,v in sorted(self.work_tasks.items())},
           "events":[asdict(x) for x in self.events],"transactions":[asdict(x) for x in self.transactions],
           "relationships":[{"from":a,"to":b,"dimension":d,"value":v} for (a,b,d),v in sorted(self.relationships.items())],
-          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter,"service_order":self._service_order_counter,"restock_order":self._restock_order_counter,"lease":self._lease_counter,"family_link":self._family_link_counter,"consent":self._consent_counter}}
+          "counters":{"event":self._event_counter,"transaction":self._transaction_counter,"work_task":self._work_task_counter,"service_order":self._service_order_counter,"restock_order":self._restock_order_counter,"lease":self._lease_counter,"family_link":self._family_link_counter,"consent":self._consent_counter,"legal_incident":self._legal_incident_counter}}
     def to_json(self): return json.dumps(self.snapshot(),ensure_ascii=False,sort_keys=True,indent=2)
     @classmethod
     def from_json(cls,source):
@@ -1733,6 +1795,8 @@ class World:
             d["schema_version"]=19; d.setdefault("family_links",{}); d.setdefault("counters",{}).setdefault("family_link",0)
         if d.get("schema_version")==19:
             d["schema_version"]=20; d.setdefault("consent_requests",{}); d.setdefault("counters",{}).setdefault("consent",0)
+        if d.get("schema_version")==20:
+            d["schema_version"]=21; d.setdefault("legal_incidents",{}); d.setdefault("counters",{}).setdefault("legal_incident",0)
         if d.get("schema_version")!=cls.SCHEMA_VERSION: raise ValueError("unsupported snapshot schema")
         w=cls(datetime.fromisoformat(d["clock"]))
         w.people={k:Person(**v) for k,v in d["people"].items()}
@@ -1742,13 +1806,14 @@ class World:
         w.households={k:Household(**v) for k,v in d.get("households",{}).items()}
         w.family_links={k:FamilyLink(**v) for k,v in d.get("family_links",{}).items()}
         w.consent_requests={k:ConsentRequest(**v) for k,v in d.get("consent_requests",{}).items()}
+        w.legal_incidents={k:LegalIncident(**v) for k,v in d.get("legal_incidents",{}).items()}
         w.utility_accounts={k:UtilityAccount(**v) for k,v in d.get("utility_accounts",{}).items()}
         w.appliances={k:Appliance(**v) for k,v in d.get("appliances",{}).items()}
         w.jobs={k:Job(**v) for k,v in d.get("jobs",{}).items()}; w.products={k:Product(**v) for k,v in d.get("products",{}).items()}; w.businesses={k:Business(**v) for k,v in d.get("businesses",{}).items()}; w.services={k:Service(**v) for k,v in d.get("services",{}).items()}; w.service_orders={k:ServiceOrder(**v) for k,v in d.get("service_orders",{}).items()}; w.restock_orders={k:RestockOrder(**v) for k,v in d.get("restock_orders",{}).items()}; w.treasury_cents=d.get("treasury_cents",0); w.interactables={k:Interactable(**v) for k,v in d.get("interactables",{}).items()}; w.route_nodes={k:RouteNode(**v) for k,v in d.get("route_nodes",{}).items()}; w.route_edges={k:RouteEdge(**v) for k,v in d.get("route_edges",{}).items()}; w.weather={k:WeatherState(**v) for k,v in d.get("weather",{}).items()}; w.weather_forecasts=[WeatherForecast(v["region_id"],v["effective_at"],WeatherState(**v["state"])) for v in d.get("weather_forecasts",[])]; w.work_tasks={k:WorkTask(**v) for k,v in d.get("work_tasks",{}).items()}
         w.events=[Event(x["event_id"],x["kind"],x["timestamp"],x["cause"],tuple(x["participants"]),x.get("payload",{})) for x in d["events"]]
         w.transactions=[Transaction(**x) for x in d["transactions"]]
         w.relationships={(x["from"],x["to"],x["dimension"]):x["value"] for x in d["relationships"]}
-        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0); w._lease_counter=d["counters"].get("lease",0); w._family_link_counter=d["counters"].get("family_link",0); w._consent_counter=d["counters"].get("consent",0)
+        w._event_counter=d["counters"]["event"]; w._transaction_counter=d["counters"]["transaction"]; w._work_task_counter=d["counters"].get("work_task",0); w._service_order_counter=d["counters"].get("service_order",0); w._restock_order_counter=d["counters"].get("restock_order",0); w._lease_counter=d["counters"].get("lease",0); w._family_link_counter=d["counters"].get("family_link",0); w._consent_counter=d["counters"].get("consent",0); w._legal_incident_counter=d["counters"].get("legal_incident",0)
         w._validate_references(); return w
     def _validate_references(self):
         for node_id,node in self.route_nodes.items():
@@ -1756,6 +1821,9 @@ class World:
         for appliance_id,appliance in self.appliances.items():
             if appliance_id!=appliance.appliance_id or appliance.building_id not in self.buildings or appliance.owner_id not in self.people: raise ValueError("invalid appliance reference")
             for utility_type in appliance.utility_usage_milliunits_per_hour: self._utility_account_for(appliance.building_id,utility_type)
+        for incident_id,incident in self.legal_incidents.items():
+            if incident_id!=incident.incident_id or incident.person_id not in self.people or incident.target_id not in self.interactables: raise ValueError("invalid legal incident reference")
+            if any(witness not in self.people for witness in incident.witness_ids): raise ValueError("invalid legal incident witness")
         for request_id,request in self.consent_requests.items():
             if request_id!=request.request_id or request.requester_id not in self.people or request.recipient_id not in self.people: raise ValueError("invalid consent request reference")
             if self.age_years(request.requester_id)<18 or self.age_years(request.recipient_id)<18: raise ValueError("consent request contains a minor")
