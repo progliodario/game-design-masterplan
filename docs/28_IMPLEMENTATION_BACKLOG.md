@@ -253,3 +253,8 @@ Hardened the `Person` constructor and public need-mutation methods against non-i
 ### 10.30 Strict relationship input validation
 
 Hardened `World.set_relationship` so relationship dimensions must be non-empty strings and relationship values must be non-boolean integers in the inclusive 0–100 range. Invalid calls are rejected before relationship state or event history is changed. Regression cases extend the existing directed-relationship test; no save schema, relationship model or social-interaction balance changed.
+
+
+### 10.31 Strict person identity and balance validation
+
+The `Person` constructor now validates that person IDs are non-empty strings and balances are non-boolean integers of non-negative cents. This prevents malformed identifiers and fractional/boolean balances from entering the authoritative ledger state. Regression cases extend the existing insufficient-funds transaction test; no transaction rules, save schema or test-function count changed.

@@ -239,3 +239,8 @@ The `Person` constructor now rejects unknown need keys, non-integer and boolean 
 ## Strict relationship input validation
 
 The public `set_relationship` method now rejects non-string/blank dimensions and boolean, floating-point, string or out-of-range relationship values. The regression verifies rejected calls leave both relationship state and event history unchanged. Coverage extends the existing directed-relationship test, so the 481-test function inventory is unchanged. No relationship balance, persistence schema or save migration changed. Exact-SHA CI/CodeQL verification is tracked by the commit-level workflow results rather than pre-recorded here.
+
+
+## Strict person identity and balance validation
+
+The `Person` constructor now rejects non-string/blank identities and non-integer, boolean or negative money balances. This keeps the person ledger in integer cents and avoids malformed identities entering the world index. Regression cases extend the existing transaction atomicity test, leaving the 481-test function inventory unchanged. No ledger semantics or snapshot schema migration changed. Exact-SHA CI/CodeQL verification is tracked by the commit-level workflow results rather than pre-recorded here.

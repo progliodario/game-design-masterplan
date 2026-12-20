@@ -146,6 +146,14 @@ class KernelTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.world.transfer("npc-2","npc-1",1001,"test")
         self.assertEqual(self.world.people["npc-2"].money_cents,1000)
         self.assertEqual(len(self.world.transactions),0)
+        for invalid_balance in (True,1.5,"100",-1,None):
+            with self.subTest(balance=invalid_balance):
+                with self.assertRaises(ValueError):
+                    Person("invalid-balance","Invalid",money_cents=invalid_balance)
+        for invalid_id in (None,1):
+            with self.subTest(person_id=invalid_id):
+                with self.assertRaises(ValueError):
+                    Person(invalid_id,"Invalid")
     def test_transfer_updates_balances_once(self):
         tx=self.world.transfer("npc-1","npc-2",500,"wage")
         self.assertEqual(tx.transaction_id,"txn-000001")

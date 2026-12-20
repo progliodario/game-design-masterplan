@@ -93,7 +93,9 @@ class Person:
     life_stage:str="adult"
     active_vehicle_id:str|None=None
     def __post_init__(self):
-        if not self.person_id.strip() or self.money_cents<0: raise ValueError("invalid person identity or balance")
+        if (not isinstance(self.person_id,str) or not self.person_id.strip()
+                or not isinstance(self.money_cents,int) or isinstance(self.money_cents,bool) or self.money_cents<0):
+            raise ValueError("invalid person identity or balance")
         _validate_person_schedule(self.schedule)
         date.fromisoformat(self.birth_date)
         if self.life_stage not in ("infant","child","teen","adult","elder"): raise ValueError("invalid life stage")
