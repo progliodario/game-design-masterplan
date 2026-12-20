@@ -1,1 +1,0 @@
-timestamp_utc,elapsed_ms,battery_temperature_c,thermal_status,cpu_clock_mhz,gpu_clock_mhz,frame_time_ms_p95,process_rss_bytes,battery_level_percent,power_draw_mw,charging,notes

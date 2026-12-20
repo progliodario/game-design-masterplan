@@ -1,1 +1,0 @@
-timestamp_utc,elapsed_ms,logical_npc_count,rendered_npc_count,active_agents,path_queries_per_second,simulation_update_ms_p95,decision_update_ms_p95,missed_schedule_events,deferred_jobs,notes

@@ -172,6 +172,22 @@ store.save_slot("manual-1", world)
         self.assertTrue(malformed_temp.exists())
         self.assertEqual(self.store.cleanup_orphaned_temps(), 0)
 
+    def test_cleanup_reclaims_interrupted_autosave_journal_temp_only(self):
+        root = Path(self.temp.name)
+        abandoned_journal_temp = root / "..autosave-rotation.abcdefgh.tmp"
+        unrelated_hidden_temp = root / "..autosave-rotation.short.tmp"
+        similarly_named_temp = root / "..autosave-rotationx.abcdefgh.tmp"
+        for path in (abandoned_journal_temp, unrelated_hidden_temp, similarly_named_temp):
+            path.write_text("orphan", encoding="utf-8")
+
+        removed = self.store.cleanup_orphaned_temps()
+
+        self.assertEqual(removed, 1)
+        self.assertFalse(abandoned_journal_temp.exists())
+        self.assertTrue(unrelated_hidden_temp.exists())
+        self.assertTrue(similarly_named_temp.exists())
+        self.assertEqual(self.store.cleanup_orphaned_temps(), 0)
+
     def test_save_automatically_reclaims_abandoned_temp_files_under_lock(self):
         root = Path(self.temp.name)
         abandoned_primary = root / ".manual-1.abcdefgh.tmp"

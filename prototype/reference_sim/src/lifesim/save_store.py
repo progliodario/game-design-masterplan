@@ -195,6 +195,7 @@ class SaveStore:
         """
         patterns = (
             re.compile(r"^\.[A-Za-z0-9_-]{1,48}\.[A-Za-z0-9_-]{8}\.tmp$"),
+            re.compile(r"^\.\.autosave-rotation\.[A-Za-z0-9_-]{8}\.tmp$"),
             re.compile(r"^[A-Za-z0-9_-]{1,48}\.json\.bak\.tmp$"),
         )
         removed = 0
