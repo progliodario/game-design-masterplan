@@ -63,7 +63,7 @@ Load order:
 
 ## 7. Slot listing, deletion and autosave / Elenco, eliminazione e autosave
 
-- `list_slots()` lists primary `.json` files with slot ID, generation, timestamp, validity status and whether a backup file exists. A corrupted primary is reported as `corrupt`; case-only filename collisions are reported as `case_conflict`; Windows-reserved names are omitted. Backup validity is checked only when loading.
+- `list_slots()` lists both primary-backed and backup-only slots with slot ID, generation, timestamp, status and backup availability. A valid primary is `valid`; a missing primary with a valid backup is `backup_recoverable`; a damaged primary with a valid backup is `recoverable_from_backup`; slots with no valid copy are `corrupt`. Case-only filename collisions are reported as `case_conflict`; Windows-reserved names are omitted. Primary and fallback backup envelopes are validated before their status is reported.
 - `delete_slot(slot_id)` removes both the primary and its backup, and reports whether either existed.
 - `autosave(world, keep=3)` rotates `autosave-1` to `autosave-2`, and so on, then writes the newest world to `autosave-1`.
 - Retention must be an integer from 1 to 10. The default is three autosave slots.
@@ -77,7 +77,7 @@ The save-store test module currently checks:
 - simulated failure at the final primary-file replacement, verifying that the previous primary remains valid/loadable, the backup exists, generation metadata remains correct and temporary files are cleaned up;
 - rejection with `SaveIntegrityError` when both the primary and previous-generation backup are corrupted, with no invalid state returned to the caller;
 - generation increments and backup creation;
-- recovery from a damaged or missing primary;
+- recovery from a damaged or missing primary, including explicit slot-list statuses for backup-only and corrupt-primary-but-recoverable saves;
 - rejection when no valid copy exists;
 - checksum mismatch detection;
 - autosave rotation and bounded retention;
