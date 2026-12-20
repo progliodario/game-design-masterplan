@@ -176,3 +176,8 @@ Illustrative fields: claim_id, evidence_event_id, root_event_ids, observer_ids, 
 6. Only after calibration tests, consider confidence/retention and explainable NPC planning integration.
 
 **Current decision:** design contract only. Independence detection, source reliability, confidence calibration, automatic adjudication and behavioural integration are not implemented or approved.
+
+
+## 13. Claim and incident identity prerequisite
+
+The detailed prerequisite contract is [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md). A dependency classifier must not be implemented until claim identity, assertion identity, incident identity and explicit evidence-link semantics are bounded and versioned. In particular, event IDs and causal roots are not incident IDs; free-text similarity is not claim identity; event timestamps are not automatically claim validity intervals; and the existing legal incident identifier remains scoped to the legal-access domain. Missing links remain unknown. Document 76 is also PROPOSED and authorizes no runtime schema, migration, claim extraction or behavioural integration.
