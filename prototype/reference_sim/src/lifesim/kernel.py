@@ -138,16 +138,18 @@ class StorageContainer:
     access_level:str="private"
     granted_person_ids:list[str]=field(default_factory=list)
     def __post_init__(self):
-        if not self.container_id.strip() or not self.name.strip() or not self.building_id.strip() or not self.owner_id.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.container_id,self.name,self.building_id,self.owner_id)):
             raise ValueError("storage container identifiers are required")
         if not isinstance(self.capacity_grams,int) or isinstance(self.capacity_grams,bool) or self.capacity_grams<=0:
             raise ValueError("storage capacity must be positive grams")
-        if self.access_level not in ("public","private","restricted"):
+        if not isinstance(self.access_level,str) or self.access_level not in ("public","private","restricted"):
             raise ValueError("invalid storage access level")
-        if any(not isinstance(q,int) or isinstance(q,bool) or q<0 for q in self.inventory.values()):
-            raise ValueError("storage inventory quantities must be non-negative integers")
-        if len(set(self.granted_person_ids))!=len(self.granted_person_ids):
-            raise ValueError("duplicate storage access grant")
+        if not isinstance(self.inventory,dict) or any(not isinstance(pid,str) or not pid.strip() or not isinstance(q,int) or isinstance(q,bool) or q<0 for pid,q in self.inventory.items()):
+            raise ValueError("storage inventory must contain non-negative integer quantities keyed by product IDs")
+        if (not isinstance(self.granted_person_ids,list)
+                or any(not isinstance(pid,str) or not pid.strip() for pid in self.granted_person_ids)
+                or len(set(self.granted_person_ids))!=len(self.granted_person_ids)):
+            raise ValueError("storage grants must contain unique person IDs")
 
 @dataclass
 class Lease:
@@ -201,14 +203,19 @@ class UtilityAccount:
     status:str="active"
     last_billed_month:str|None=None
     def __post_init__(self):
-        if not self.account_id.strip() or not self.building_id.strip() or not self.utility_type.strip() or not self.provider_account.strip() or not self.responsible_account.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.account_id,self.building_id,self.utility_type,self.provider_account,self.responsible_account)):
             raise ValueError("utility account identifiers are required")
         if not isinstance(self.rate_cents_per_unit,int) or isinstance(self.rate_cents_per_unit,bool) or self.rate_cents_per_unit<=0:
             raise ValueError("utility rate must be positive integer cents per unit")
         if any(not isinstance(x,int) or isinstance(x,bool) or x<0 for x in (self.usage_milliunits,self.arrears_cents,self.unpaid_periods)):
             raise ValueError("utility usage, arrears and missed periods must be non-negative integers")
-        if self.status not in ("active","arrears","disconnected"):
+        if not isinstance(self.status,str) or self.status not in ("active","arrears","disconnected"):
             raise ValueError("invalid utility account status")
+        if self.last_billed_month is not None:
+            if not isinstance(self.last_billed_month,str): raise ValueError("invalid utility billing month")
+            try: month=datetime.strptime(self.last_billed_month,"%Y-%m")
+            except ValueError: raise ValueError("invalid utility billing month") from None
+            if month.strftime("%Y-%m")!=self.last_billed_month: raise ValueError("invalid utility billing month")
 
 @dataclass
 class Appliance:
@@ -238,12 +245,20 @@ class Household:
     shared_money_cents:int=0
     created_at:str=""
     def __post_init__(self):
-        if not self.household_id.strip() or not self.name.strip() or not self.building_id.strip() or not self.organizer_id.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.household_id,self.name,self.building_id,self.organizer_id)):
             raise ValueError("household identifiers are required")
-        if not self.member_ids or len(set(self.member_ids))!=len(self.member_ids) or self.organizer_id not in self.member_ids:
+        if (not isinstance(self.member_ids,list) or not self.member_ids
+                or any(not isinstance(pid,str) or not pid.strip() for pid in self.member_ids)
+                or len(set(self.member_ids))!=len(self.member_ids) or self.organizer_id not in self.member_ids):
             raise ValueError("household requires unique members and an organizer who is a member")
         if not isinstance(self.shared_money_cents,int) or isinstance(self.shared_money_cents,bool) or self.shared_money_cents<0:
             raise ValueError("household shared funds must be non-negative integer cents")
+        if not isinstance(self.created_at,str):
+            raise ValueError("household creation timestamp must be a string")
+        if self.created_at:
+            try: created=datetime.fromisoformat(self.created_at)
+            except ValueError: raise ValueError("invalid household creation timestamp") from None
+            if created.tzinfo is None: raise ValueError("household creation timestamp must be timezone-aware")
 
 @dataclass
 class FamilyLink:
@@ -255,9 +270,14 @@ class FamilyLink:
     active:bool=True
     def __post_init__(self):
         allowed={"parent","guardian","adoptive_parent","step_parent","sibling","partner","spouse","chosen_family","caregiver","dependent","extended_relative"}
-        if not self.link_id.strip() or not self.source_person_id.strip() or not self.target_person_id.strip() or self.source_person_id==self.target_person_id or self.relation_type not in allowed:
+        if any(not isinstance(value,str) or not value.strip() for value in (self.link_id,self.source_person_id,self.target_person_id)):
             raise ValueError("invalid family link")
-        datetime.fromisoformat(self.created_at)
+        if self.source_person_id==self.target_person_id or not isinstance(self.relation_type,str) or self.relation_type not in allowed:
+            raise ValueError("invalid family link")
+        if not isinstance(self.created_at,str): raise ValueError("family link timestamp must be timezone-aware")
+        try: created=datetime.fromisoformat(self.created_at)
+        except ValueError: raise ValueError("family link timestamp must be timezone-aware") from None
+        if created.tzinfo is None: raise ValueError("family link timestamp must be timezone-aware")
         if not isinstance(self.active,bool): raise ValueError("family link active flag must be boolean")
 
 @dataclass
@@ -271,14 +291,21 @@ class ConsentRequest:
     expires_at:str
     status:str="pending"
     def __post_init__(self):
-        if not self.request_id.strip() or not self.requester_id.strip() or not self.recipient_id.strip() or self.requester_id==self.recipient_id:
+        if any(not isinstance(value,str) or not value.strip() for value in (self.request_id,self.requester_id,self.recipient_id)):
             raise ValueError("invalid consent request participants")
-        if self.interaction_type not in ("affection","kiss","intimate_contact") or self.channel not in ("in_person","phone","online"):
+        if self.requester_id==self.recipient_id:
+            raise ValueError("invalid consent request participants")
+        if not isinstance(self.interaction_type,str) or self.interaction_type not in ("affection","kiss","intimate_contact"):
             raise ValueError("unsupported consent interaction or channel")
-        created=datetime.fromisoformat(self.created_at); expires=datetime.fromisoformat(self.expires_at)
+        if not isinstance(self.channel,str) or self.channel not in ("in_person","phone","online"):
+            raise ValueError("unsupported consent interaction or channel")
+        if not isinstance(self.created_at,str) or not isinstance(self.expires_at,str):
+            raise ValueError("consent request timestamps must be ordered and timezone-aware")
+        try: created=datetime.fromisoformat(self.created_at); expires=datetime.fromisoformat(self.expires_at)
+        except ValueError: raise ValueError("consent request timestamps must be ordered and timezone-aware") from None
         if created.tzinfo is None or expires.tzinfo is None or expires<=created:
             raise ValueError("consent request timestamps must be ordered and timezone-aware")
-        if self.status not in ("pending","accepted","declined","withdrawn","completed","expired"):
+        if not isinstance(self.status,str) or self.status not in ("pending","accepted","declined","withdrawn","completed","expired"):
             raise ValueError("invalid consent request status")
 
 @dataclass
@@ -434,8 +461,15 @@ class Interactable:
     security_level:int=0
     location_id:str|None=None
     def __post_init__(self):
-        if not self.target_id.strip() or self.access_level not in ("public","private","restricted"):
-            raise ValueError("invalid interactable identity or access level")
+        if any(not isinstance(value,str) or not value.strip() for value in (self.target_id,self.name,self.target_type)):
+            raise ValueError("interactable identifiers are required")
+        if not isinstance(self.access_level,str) or self.access_level not in ("public","private","restricted"):
+            raise ValueError("invalid interactable access level")
+        for field_name,value in (("owner",self.owner_id),("location",self.location_id)):
+            if value is not None and (not isinstance(value,str) or not value.strip()):
+                raise ValueError(f"interactable {field_name} ID is invalid")
+        if not isinstance(self.state,dict) or any(not isinstance(key,str) or not key for key in self.state):
+            raise ValueError("interactable state must be a string-keyed dictionary")
         if not isinstance(self.security_level,int) or isinstance(self.security_level,bool) or not 0<=self.security_level<=100:
             raise ValueError("security level must be an integer from 0 to 100")
 
@@ -971,6 +1005,8 @@ class World:
         b.occupants.append(pid); p.home_id=bid
         self.emit("housing.home_assigned","residential_agreement",(pid,),{"building_id":bid})
     def add_interactable(self,target):
+        if not isinstance(target,Interactable): raise ValueError("invalid interactable")
+        target.__post_init__()
         if target.target_id in self.interactables: raise ValueError("duplicate interactable ID")
         if target.owner_id and target.owner_id not in self.people: raise ValueError("unknown interactable owner")
         if target.location_id and target.location_id not in self.route_nodes: raise ValueError("unknown interactable location")
@@ -1089,6 +1125,7 @@ class World:
         p=self._person(pid)
         if target_id not in self.interactables: raise ValueError("unknown interactable")
         target=self.interactables[target_id]
+        target.__post_init__()
         if action not in ("inspect","use","open","close","activate","deactivate"):
             raise ValueError("unsupported interaction verb")
         permitted=(target.access_level=="public" or target.owner_id==pid or target_id in p.permissions)
@@ -1559,7 +1596,9 @@ class World:
         self._maybe_auto_restock(business,product_id)
         return tx
     def add_storage_container(self,container):
-        if not isinstance(container,StorageContainer) or container.container_id in self.containers:
+        if not isinstance(container,StorageContainer): raise ValueError("invalid or duplicate storage container")
+        container.__post_init__()
+        if container.container_id in self.containers:
             raise ValueError("invalid or duplicate storage container")
         if container.building_id not in self.buildings or container.owner_id not in self.people:
             raise ValueError("storage container requires an existing building and owner")
@@ -1575,7 +1614,9 @@ class World:
         return container
     def _container(self,container_id):
         if container_id not in self.containers: raise ValueError(f"unknown storage container: {container_id}")
-        return self.containers[container_id]
+        container=self.containers[container_id]
+        container.__post_init__()
+        return container
     def _check_container_access(self,container,person_id):
         self._person(person_id)
         allowed=(person_id==container.owner_id or container.access_level=="public" or
@@ -1760,7 +1801,9 @@ class World:
             raise ValueError("only household members can authorize shared expenses")
         return self.transfer(f"household:{household_id}",payee_account,amount_cents,reason)
     def add_utility_account(self,account):
-        if not isinstance(account,UtilityAccount) or account.account_id in self.utility_accounts:
+        if not isinstance(account,UtilityAccount): raise ValueError("invalid or duplicate utility account")
+        account.__post_init__()
+        if account.account_id in self.utility_accounts:
             raise ValueError("invalid or duplicate utility account")
         if account.building_id not in self.buildings: raise ValueError("utility account requires an existing building")
         self._account_balance(account.provider_account); self._account_balance(account.responsible_account)
@@ -1771,6 +1814,7 @@ class World:
     def record_utility_usage(self,account_id,usage_milliunits):
         if account_id not in self.utility_accounts: raise ValueError("unknown utility account")
         account=self.utility_accounts[account_id]
+        account.__post_init__()
         if account.status=="disconnected": raise ValueError("utility service is disconnected")
         if not isinstance(usage_milliunits,int) or isinstance(usage_milliunits,bool) or usage_milliunits<=0:
             raise ValueError("utility usage must be a positive integer in milliunits")
@@ -1780,6 +1824,7 @@ class World:
     def settle_utility_bills(self):
         settled=[]; month=self.clock.strftime("%Y-%m")
         for account in sorted(self.utility_accounts.values(),key=lambda x:x.account_id):
+            account.__post_init__()
             if account.status=="disconnected" or account.last_billed_month==month: continue
             account.last_billed_month=month
             current_bill=account.usage_milliunits*account.rate_cents_per_unit//1000
@@ -2058,6 +2103,7 @@ class World:
         self._person(actor_person_id)
         if link_id not in self.family_links: raise ValueError("unknown family link")
         link=self.family_links[link_id]
+        link.__post_init__()
         if actor_person_id not in (link.source_person_id,link.target_person_id): raise ValueError("only a participant can end this family link")
         if not link.active: return False
         link.active=False
@@ -2090,6 +2136,7 @@ class World:
         if not isinstance(accepted,bool): raise ValueError("consent response must be boolean")
         if request_id not in self.consent_requests: raise ValueError("unknown consent request")
         request=self.consent_requests[request_id]
+        request.__post_init__()
         if request.recipient_id!=recipient_id: raise ValueError("only the recipient can respond to consent")
         if request.status!="pending": raise ValueError("consent request is no longer pending")
         if self.clock>=datetime.fromisoformat(request.expires_at):
@@ -2104,6 +2151,7 @@ class World:
         self._person(person_id)
         if request_id not in self.consent_requests: raise ValueError("unknown consent request")
         request=self.consent_requests[request_id]
+        request.__post_init__()
         if person_id not in (request.requester_id,request.recipient_id): raise ValueError("only a participant can withdraw consent")
         if request.status not in ("pending","accepted"): raise ValueError("consent can no longer be withdrawn")
         request.status="withdrawn"
@@ -2113,6 +2161,7 @@ class World:
         self._person(requester_id)
         if request_id not in self.consent_requests: raise ValueError("unknown consent request")
         request=self.consent_requests[request_id]
+        request.__post_init__()
         if request.requester_id!=requester_id or request.status!="accepted":
             raise ValueError("an accepted request from this requester is required")
         if self.clock>=datetime.fromisoformat(request.expires_at):
