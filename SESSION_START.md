@@ -15,11 +15,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **413** (360 kernel, 31 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **380 test** sul commit `03408954ff1b9be79aa9af7a1ab2cec0bd31f78a`.
-- Ubuntu: 380 superati; Windows: 379 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Ultima suite CI registrata: **395 test** sul commit `f408bec3ab71dc6d672440b0d85183326a69d97e`.
+- Ubuntu: 395 superati; Windows: 394 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #245](https://github.com/progliodario/game-design-masterplan/actions/runs/50576782587) — success; SHA verificato `03408954ff1b9be79aa9af7a1ab2cec0bd31f78a`.
-- CodeQL: [run #54](https://github.com/progliodario/game-design-masterplan/actions/runs/50576782687) — success; SHA `03408954ff1b9be79aa9af7a1ab2cec0bd31f78a` (analisi completata non significa triage degli alert).
+- CI: [run #247](https://github.com/progliodario/game-design-masterplan/actions/runs/50577817448) — success; SHA verificato `f408bec3ab71dc6d672440b0d85183326a69d97e`.
+- CodeQL: [run #56](https://github.com/progliodario/game-design-masterplan/actions/runs/50577817397) — success; SHA `f408bec3ab71dc6d672440b0d85183326a69d97e` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -36,6 +36,8 @@
 - Cross-process SaveStore advisory locking for save, autosave, load, list and delete operations; two-process generation-serialization regression
 - Safe orphan SaveStore temp-file reclamation under the shared cross-process advisory lock, with exact filename matching and unrelated-file/symlink preservation tests
 - Engine-neutral SimulationBridge v1 reference façade for authoritative clock reads, whole-minute advancement, bounded event pages and detached snapshots; no gameplay command port or engine adapter
+- SimulationBridge v1.1 validated command port for object interaction, travel, social interaction, purchase and product consumption; SHA-256 request fingerprints and persisted event-log receipts prevent duplicate execution across retries/snapshot restore
+- SimulationBridge v1.1 compact detached person read model for targeted host/UI refresh
 
 ## Ancora incompleto
 
@@ -49,11 +51,12 @@
 
 ## Prossime priorità
 
-1. Extend SimulationBridge with validated gameplay commands, compact read models and a kernel-owned persistence port based on the vertical-slice action set; the v1 reference façade is implemented but is not an engine adapter.
-2. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload after the open engine-selection gate.
-3. Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.
-4. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI. Exact-pattern orphan-temp reclamation is implemented and tested in the current suite.
-5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
+1. Add stable nearby-entity and available-interaction read models with bounded paging; expose no live kernel objects.
+2. Define a kernel-owned persistence service/port over SaveStore so a future host can save/load slots without duplicating the envelope, checksum, recovery or migration logic.
+3. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.
+4. Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.
+5. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
+6. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
 
 ## Ripresa rapida
 
