@@ -273,6 +273,9 @@ class KernelTests(unittest.TestCase):
         edge=self.world.route_edges["ab"]
         edge.traffic_by_hour_permille=None
         with self.assertRaises(ValueError): self.world.add_route_edge(edge)
+        edge.traffic_by_hour_permille={}
+        edge.distance_m=True
+        with self.assertRaises(ValueError): self.world.find_route("a","d","walk")
     def test_travel_updates_location_and_world_time(self):
         self.world.add_route_node(RouteNode("home","Home"))
         self.world.add_route_node(RouteNode("shop","Shop"))
@@ -440,6 +443,13 @@ class KernelTests(unittest.TestCase):
         state=WeatherState("default","clear")
         state.visibility_m=True
         with self.assertRaises(ValueError): self.world.set_weather(state)
+        self.world.add_route_node(RouteNode("weather-check-a","A"))
+        self.world.add_route_node(RouteNode("weather-check-b","B"))
+        self.world.add_route_edge(RouteEdge("weather-check-road","weather-check-a","weather-check-b",100,2,["walk"]))
+        current=WeatherState("default","clear")
+        self.world.set_weather(current)
+        current.wind_kph=True
+        with self.assertRaises(ValueError): self.world.find_route("weather-check-a","weather-check-b")
 
     def test_weather_forecast_applies_at_exact_simulated_time(self):
         self.world.add_route_node(RouteNode("forecast-a","A",region_id="forecast"))
