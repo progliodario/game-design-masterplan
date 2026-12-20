@@ -283,3 +283,8 @@ The `Business` constructor now requires non-empty string identity/name/sector fi
 ### 10.36 Strict service definition and order validation
 
 The `Service` constructor now validates non-empty string identity/name/category fields, positive integer duration, an optional non-empty required-skill identifier, an integer skill threshold in 0–100, and a mapping of non-empty product IDs to positive integer quantities. `ServiceOrder` now validates all required and optional identifiers, positive integer-cent prices, non-negative integer progress and a supported string status. `World.add_service` revalidates mutable service objects before registration, rejecting post-construction tampering without appending an event. Regression cases extend an existing service-progress test; queue, payment, dispatch and snapshot semantics are unchanged, as is the test-function count.
+
+
+### 10.37 Strict lease and restock-order validation
+
+Lease records now require non-empty string identifiers, strict integer-cent financial values and counters, supported string statuses, canonical ISO dates and real YYYY-MM settlement months. Restock orders now require non-empty identifiers, strict positive integer quantities/costs, supported statuses, valid optional payment IDs and ordered timezone-aware timestamps. Monthly rent settlement and restock delivery revalidate mutable records before changing balances, arrears, inventory or event history. Regression cases extend existing lease and restock tests; no new test function or save-schema change.
