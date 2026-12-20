@@ -1940,6 +1940,20 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(person.money_cents,before-200)
         self.assertEqual(person.location_id,"stop-a")
         self.assertEqual(person.active_journey["schedule_index"],index)
+    def test_scheduled_npc_transit_commute_uses_valid_fare_pass(self):
+        self._schedule_transit_commute()
+        self.world.buy_transit_pass("npc-1","npc-commuter-pass",60,["bus"],500,"treasury")
+        transactions_before=len(self.world.transactions)
+        balance_before=self.world.people["npc-1"].money_cents
+        self.world.advance(1)
+        person=self.world.people["npc-1"]
+        self.assertIsNotNone(person.active_journey)
+        self.assertEqual(person.active_journey["transit_fare_cents"],0)
+        self.assertEqual(person.active_journey["transit_plan"]["pass_ids"],["npc-commuter-pass"])
+        self.assertEqual(person.active_journey["transit_transaction_ids"],[])
+        self.assertEqual(len(self.world.transactions),transactions_before)
+        self.assertEqual(person.money_cents,balance_before)
+
     def test_scheduled_npc_transit_commute_arrives_and_completes_schedule(self):
         index=self._schedule_transit_commute()
         self.world.advance(1)
