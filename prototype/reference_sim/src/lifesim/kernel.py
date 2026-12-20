@@ -657,6 +657,37 @@ class World:
              "source_participants":list(source.participants),
              "source_payload":source_payload},
         )
+    def infer_memory(self,observer_id,source_event_ids,inference_type):
+        """Record an explicit, evidence-linked hypothesis without asserting truth."""
+        observer=self._person(observer_id)
+        if not isinstance(source_event_ids,list) or not 2<=len(source_event_ids)<=8:
+            raise ValueError("source_event_ids must contain between 2 and 8 event IDs")
+        if any(not isinstance(event_id,str) or not event_id.strip() for event_id in source_event_ids):
+            raise ValueError("source_event_ids must contain non-empty strings")
+        if len(source_event_ids)!=len(set(source_event_ids)):
+            raise ValueError("source_event_ids must not contain duplicates")
+        if not isinstance(inference_type,str) or re.fullmatch(r"[a-z][a-z0-9_]{0,63}",inference_type) is None:
+            raise ValueError("inference_type must be a lowercase stable label")
+        event_by_id={event.event_id:event for event in self.events}
+        evidence=[]
+        for event_id in source_event_ids:
+            source=event_by_id.get(event_id)
+            if source is None:
+                raise ValueError(f"unknown source event: {event_id}")
+            if event_id not in observer.memories:
+                raise ValueError(f"observer does not have source event in memory: {event_id}")
+            evidence.append({
+                "event_id":source.event_id,"kind":source.kind,"timestamp":source.timestamp,
+                "cause":source.cause,"participants":list(source.participants),
+                "payload":_detached_json_copy(source.payload,"source event payload"),
+            })
+        return self.emit(
+            "npc.memory_inferred","explicit_evidence_inference",(observer_id,),
+            {"observer_id":observer_id,"inference_type":inference_type,
+             "source_event_ids":list(source_event_ids),"source_evidence":evidence,
+             "epistemic_status":"hypothesis"},
+        )
+
     def observe_event(self,observer_id,source_event_id):
         """Record direct, co-located witnessing of an event at its current world tick."""
         observer=self._person(observer_id)

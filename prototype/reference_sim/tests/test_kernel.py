@@ -2445,6 +2445,67 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertTrue(replay.replayed)
         self.assertEqual(len(self.world.events),events)
 
+    def test_infer_memory_records_multiple_owned_sources_as_a_hypothesis(self):
+        first=self.world.emit("shop.closed","fixture",("player-1",),{"place":"market"})
+        second=self.world.emit("shop.closed","fixture",("player-1",),{"place":"bakery"})
+        receipt=self.bridge.dispatch_command(
+            "cmd-infer","player-1","infer_memory",
+            arguments={"source_event_ids":[first.event_id,second.event_id],"inference_type":"shared_schedule_pattern"}
+        )
+        self.assertTrue(receipt.success)
+        self.assertEqual(receipt.result["provenance"],"inference")
+        inferred=next(event for event in self.world.events if event.event_id==receipt.result["event_id"])
+        self.assertEqual(inferred.kind,"npc.memory_inferred")
+        self.assertEqual(inferred.payload["epistemic_status"],"hypothesis")
+        self.assertEqual(inferred.payload["source_event_ids"],[first.event_id,second.event_id])
+        self.assertEqual([item["payload"]["place"] for item in inferred.payload["source_evidence"]],["market","bakery"])
+        model=self.bridge.read_memories("player-1")
+        record=next(item for item in model["records"] if item["event_id"]==inferred.event_id)
+        self.assertEqual(record["provenance"],"inference")
+        self.assertIsNone(record["confidence"])
+        before=len(self.world.events)
+        replay=self.bridge.dispatch_command(
+            "cmd-infer","player-1","infer_memory",
+            arguments={"source_event_ids":[first.event_id,second.event_id],"inference_type":"shared_schedule_pattern"}
+        )
+        self.assertTrue(replay.replayed)
+        self.assertEqual(len(self.world.events),before)
+
+    def test_inferred_hypothesis_can_be_shared_without_becoming_a_fact(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        first=self.world.emit("shop.closed","fixture",("player-1",),{"place":"market"})
+        second=self.world.emit("shop.closed","fixture",("player-1",),{"place":"bakery"})
+        inferred=self.world.infer_memory("player-1",[first.event_id,second.event_id],"shared_schedule_pattern")
+        shared=self.bridge.dispatch_command(
+            "cmd-rumour","player-1","share_memory","npc-1",
+            {"source_event_id":inferred.event_id,"channel":"in_person"}
+        )
+        self.assertTrue(shared.success)
+        received=next(event for event in self.world.events if event.event_id==shared.result["event_id"])
+        self.assertEqual(received.kind,"npc.memory_shared")
+        self.assertEqual(received.payload["source_kind"],"npc.memory_inferred")
+        self.assertEqual(received.payload["source_payload"]["epistemic_status"],"hypothesis")
+        model=self.bridge.read_memories("npc-1")
+        record=next(item for item in model["records"] if item["event_id"]==received.event_id)
+        self.assertEqual(record["provenance"],"communication")
+        self.assertEqual(record["payload"]["source_kind"],"npc.memory_inferred")
+        self.assertEqual(record["payload"]["source_payload"]["epistemic_status"],"hypothesis")
+
+    def test_infer_memory_rejects_insufficient_duplicate_unknown_or_unowned_evidence(self):
+        first=self.world.emit("shop.closed","fixture",("player-1",),{"place":"market"})
+        second=self.world.emit("shop.closed","fixture",("npc-1",),{"place":"bakery"})
+        with self.assertRaisesRegex(ValueError,"between 2 and 8"):
+            self.world.infer_memory("player-1",[first.event_id],"pattern")
+        with self.assertRaisesRegex(ValueError,"duplicates"):
+            self.world.infer_memory("player-1",[first.event_id,first.event_id],"pattern")
+        with self.assertRaisesRegex(ValueError,"unknown source event"):
+            self.world.infer_memory("player-1",[first.event_id,"evt-999999"],"pattern")
+        with self.assertRaisesRegex(ValueError,"does not have source event"):
+            self.world.infer_memory("player-1",[first.event_id,second.event_id],"pattern")
+        with self.assertRaisesRegex(ValueError,"lowercase stable label"):
+            self.world.infer_memory("player-1",[first.event_id,first.event_id+"x"],"Not Valid")
+
     def test_observe_event_records_direct_same_tick_co_located_evidence(self):
         for person_id in ("player-1","npc-1"):
             self.world.people[person_id].location_id="plaza"
@@ -2564,7 +2625,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
     def test_supported_commands_are_explicit_and_versioned(self):
         self.assertEqual(self.bridge.CONTRACT_VERSION,1)
         self.assertEqual(self.bridge.SUPPORTED_COMMANDS,{
-            "interact","travel","social_interaction","share_memory","observe_event","purchase_product","consume_product"
+            "interact","travel","social_interaction","share_memory","observe_event","infer_memory","purchase_product","consume_product"
         })
 
     def test_interaction_command_executes_and_replay_does_not_duplicate_events(self):

@@ -81,7 +81,7 @@ class SimulationBridge:
     MAX_EVENT_PAGE_SIZE = 4096
     _EVENT_ID = re.compile(r"^evt-(\d+)$")
     _COMMAND_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "social_interaction", "share_memory", "observe_event", "purchase_product", "consume_product"})
+    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "social_interaction", "share_memory", "observe_event", "infer_memory", "purchase_product", "consume_product"})
 
     def __init__(self, world: World):
         if not isinstance(world, World):
@@ -233,6 +233,17 @@ class SimulationBridge:
             event = self.__world.observe_event(actor_id, source_event_id)
             return {"event_id": event.event_id, "source_event_id": source_event_id,
                     "observer_id": actor_id, "provenance": "observation"}, True
+
+        if action == "infer_memory":
+            if target_id is not None:
+                raise ValueError("infer_memory does not accept a target_id")
+            self._check_argument_keys(arguments, {"source_event_ids", "inference_type"})
+            source_event_ids = arguments["source_event_ids"]
+            inference_type = self._required_text(arguments["inference_type"], "inference_type")
+            event = self.__world.infer_memory(actor_id, source_event_ids, inference_type)
+            return {"event_id": event.event_id, "source_event_ids": list(source_event_ids),
+                    "observer_id": actor_id, "provenance": "inference",
+                    "epistemic_status": "hypothesis"}, True
 
         if action == "purchase_product":
             self._required_text(target_id, "target_id")
@@ -455,6 +466,7 @@ class SimulationBridge:
                     "payload": event.payload,
                     "provenance": ("communication" if event.kind == "npc.memory_shared" else
                                    "observation" if event.kind == "npc.memory_observed" else
+                                   "inference" if event.kind == "npc.memory_inferred" else
                                    "participant_event"),
                     "confidence": None, "retention": "event_log_lifetime",
                 })
