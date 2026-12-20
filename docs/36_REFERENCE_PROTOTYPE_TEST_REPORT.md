@@ -7,10 +7,10 @@
 
 The GitHub Actions reference simulation test suite completed successfully:
 
-- **261 tests passed**
+- **269 tests passed**
 - **0 failures**
 - Python standard library only; no third-party dependency.
-- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50558004323
+- CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50558141093
 
 Coverage includes:
 - duplicate identity rejection;
@@ -48,6 +48,7 @@ Coverage includes:
 - adult-only consent requests, recipient-controlled acceptance/decline, withdrawal, expiry, in-person co-location checks, one-time completion and schema v19-to-v20 migration;
 - access denial, deterministic security/witness detection, trespass/unauthorized-entry incidents, fines, fine payment and schema v20-to-v21 migration;
 - vehicle ownership, authorized drivers, household-shared vehicle access, route-based driving, fuel consumption, refueling transactions, weather-adjusted drive times and schema v21-to-v22 migration;
+- temporary/permanent route closures, detour selection, scheduled reopening, manual reopening, closure persistence and schema v22-to-v23 migration;
 - snapshot round-trip and schema/reference rejection;
 - contextual public/private interactions and explicit permissions; route graph shortest-time pathfinding, mode restrictions and travel-time advancement;
 - sample district population and cross-system scenario continuity.
@@ -60,7 +61,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The expected result is 261 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
+The expected result is 269 passing tests. The test report should be regenerated after every code change; it is not a permanent guarantee.
 
 ## 3. What this does not verify
 

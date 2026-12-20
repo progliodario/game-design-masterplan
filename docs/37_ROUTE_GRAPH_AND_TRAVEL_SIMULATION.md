@@ -35,3 +35,8 @@ The graph does not yet model traffic, timetable departures, transfers, fare calc
 ## Motor vehicle travel
 
 The route kernel now supports owned/shared fuel-powered vehicles. A vehicle uses car-mode route edges, consumes fuel based on route distance and its configured consumption rate, and moves with the driver. Driver access can be granted to named people or to all members of a household-owned vehicle. Refueling purchases use the shared financial ledger and credit a fuel provider. Weather changes drive time through the route planner; fuel consumption is based on distance.
+
+
+## Dynamic route closures
+
+Route edges can now be closed for an authored reason, either indefinitely or for a configured simulated duration. Closed edges are excluded from shortest-time pathfinding, so journeys use an alternate route when one exists. Temporary closures reopen automatically at their scheduled time; permanent closures require an explicit reopening event. Closure state survives JSON save/load. This is a deterministic incident/roadworks primitive, not a traffic simulation.
