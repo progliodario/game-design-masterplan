@@ -844,10 +844,11 @@ class World:
         self.transit_passes[pass_id]=fare_pass
         self.emit("transport.transit_pass_purchased","transit_pass_purchase",(person_id,),{"pass_id":pass_id,"modes":normalized_modes,"valid_from":fare_pass.valid_from,"expires_at":fare_pass.expires_at,"price_cents":price_cents,"transaction_id":tx.transaction_id})
         return {"pass_id":pass_id,"modes":normalized_modes,"valid_from":fare_pass.valid_from,"expires_at":fare_pass.expires_at,"price_cents":price_cents,"transaction_id":tx.transaction_id}
-    def _valid_transit_pass(self,person_id,mode,at_time):
+    def _valid_transit_pass(self,person_id,mode,at_time,operator_account):
         matches=[]
         for fare_pass in self.transit_passes.values():
-            if fare_pass.owner_id!=person_id or mode not in fare_pass.modes: continue
+            if (fare_pass.owner_id!=person_id or mode not in fare_pass.modes
+                    or fare_pass.seller_account!=operator_account): continue
             starts=datetime.fromisoformat(fare_pass.valid_from); expires=datetime.fromisoformat(fare_pass.expires_at)
             if starts<=at_time<expires: matches.append(fare_pass)
         return min(matches,key=lambda item:(datetime.fromisoformat(item.expires_at),item.pass_id)) if matches else None
@@ -956,7 +957,7 @@ class World:
                     ride_minutes=line.segment_minutes[segment_index]
                     next_arrival=departure+timedelta(minutes=ride_minutes)
                     wait_minutes=max(0,math.ceil((departure-arrival_so_far).total_seconds()/60))
-                    fare_pass=None if continuing else self._valid_transit_pass(person_id,line.mode,departure)
+                    fare_pass=None if continuing else self._valid_transit_pass(person_id,line.mode,departure,line.operator_account)
                     boarding_fare=0 if continuing or fare_pass is not None else line.fare_cents
                     leg={"leg_type":"transit","line_id":line.line_id,"mode":line.mode,"from":stop_id,"to":line.stop_ids[next_index],
                          "departure_at":departure.isoformat(),"arrival_at":next_arrival.isoformat(),
