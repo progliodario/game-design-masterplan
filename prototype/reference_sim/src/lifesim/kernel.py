@@ -451,14 +451,28 @@ class LegalIncident:
     timestamp:str
     status:str="open"
     def __post_init__(self):
-        if not self.incident_id.strip() or not self.person_id.strip() or not self.target_id.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.incident_id,self.person_id,self.target_id)):
             raise ValueError("legal incident identifiers are required")
-        if self.incident_type not in ("trespass","unauthorized_entry") or self.severity not in (1,2):
+        if not isinstance(self.incident_type,str) or self.incident_type not in ("trespass","unauthorized_entry"):
+            raise ValueError("invalid legal incident type or severity")
+        if not isinstance(self.severity,int) or isinstance(self.severity,bool) or self.severity not in (1,2):
             raise ValueError("invalid legal incident type or severity")
         if not isinstance(self.fine_cents,int) or isinstance(self.fine_cents,bool) or self.fine_cents<=0:
             raise ValueError("legal fine must be positive integer cents")
-        datetime.fromisoformat(self.timestamp)
-        if self.status not in ("open","paid","dismissed"): raise ValueError("invalid legal incident status")
+        if (not isinstance(self.witness_ids,list)
+                or any(not isinstance(value,str) or not value.strip() for value in self.witness_ids)
+                or len(set(self.witness_ids))!=len(self.witness_ids)):
+            raise ValueError("legal incident witnesses must be unique non-empty person IDs")
+        if not isinstance(self.timestamp,str):
+            raise ValueError("legal incident timestamp must be timezone-aware")
+        try:
+            instant=datetime.fromisoformat(self.timestamp)
+        except ValueError:
+            raise ValueError("legal incident timestamp must be timezone-aware") from None
+        if instant.tzinfo is None:
+            raise ValueError("legal incident timestamp must be timezone-aware")
+        if not isinstance(self.status,str) or self.status not in ("open","paid","dismissed"):
+            raise ValueError("invalid legal incident status")
 
 @dataclass
 class Vehicle:
@@ -637,14 +651,27 @@ class WorkTask:
     updated_at:str=""
     payment_transaction_id:str|None=None
     def __post_init__(self):
-        if not self.task_id.strip() or not self.person_id.strip() or not self.job_id.strip():
+        if any(not isinstance(value,str) or not value.strip() for value in (self.task_id,self.person_id,self.job_id)):
             raise ValueError("work task identifiers are required")
-        if self.planned_minutes<=0 or self.wage_cents_per_hour<=0:
-            raise ValueError("invalid work task duration or wage")
-        if not 0<=self.elapsed_minutes<=self.planned_minutes:
-            raise ValueError("work task progress is outside its planned duration")
-        if self.status not in ("offered","accepted","preparing","in_progress","paused","submitted","completed","failed","cancelled"):
+        if (not isinstance(self.planned_minutes,int) or isinstance(self.planned_minutes,bool) or self.planned_minutes<=0
+                or not isinstance(self.wage_cents_per_hour,int) or isinstance(self.wage_cents_per_hour,bool) or self.wage_cents_per_hour<=0
+                or not isinstance(self.elapsed_minutes,int) or isinstance(self.elapsed_minutes,bool)
+                or not 0<=self.elapsed_minutes<=self.planned_minutes):
+            raise ValueError("invalid work task duration, wage or progress")
+        if not isinstance(self.status,str) or self.status not in ("offered","accepted","preparing","in_progress","paused","submitted","completed","failed","cancelled"):
             raise ValueError("invalid work task status")
+        for field_name,value in (("created",self.created_at),("updated",self.updated_at)):
+            if not isinstance(value,str):
+                raise ValueError(f"work task {field_name} timestamp must be a string")
+            if value:
+                try:
+                    instant=datetime.fromisoformat(value)
+                except ValueError:
+                    raise ValueError(f"work task {field_name} timestamp is invalid") from None
+                if instant.tzinfo is None:
+                    raise ValueError(f"work task {field_name} timestamp must be timezone-aware")
+        if self.payment_transaction_id is not None and (not isinstance(self.payment_transaction_id,str) or not self.payment_transaction_id.strip()):
+            raise ValueError("invalid work task payment transaction ID")
 
 @dataclass
 class RestockOrder:
@@ -1047,6 +1074,7 @@ class World:
         self._person(person_id)
         if incident_id not in self.legal_incidents: raise ValueError("unknown legal incident")
         incident=self.legal_incidents[incident_id]
+        incident.__post_init__()
         if incident.person_id!=person_id or incident.status!="open": raise ValueError("incident is not payable by this person")
         tx=self.transfer(person_id,"treasury",incident.fine_cents,f"legal-fine:{incident_id}")
         incident.status="paid"
@@ -2227,7 +2255,9 @@ class World:
         return task
     def _work_task(self,task_id):
         if task_id not in self.work_tasks: raise ValueError(f"unknown work task: {task_id}")
-        return self.work_tasks[task_id]
+        task=self.work_tasks[task_id]
+        task.__post_init__()
+        return task
     def _set_work_task_status(self,task,status,cause):
         old=task.status; task.status=status; task.updated_at=self.clock.isoformat()
         self.emit("employment.task_status_changed",cause,(task.person_id,),
