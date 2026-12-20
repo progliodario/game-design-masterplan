@@ -81,7 +81,7 @@ class SimulationBridge:
     MAX_EVENT_PAGE_SIZE = 4096
     _EVENT_ID = re.compile(r"^evt-(\d+)$")
     _COMMAND_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "social_interaction", "share_memory", "observe_event", "infer_memory", "contest_memory", "purchase_product", "consume_product"})
+    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "social_interaction", "share_memory", "share_memory_many", "observe_event", "infer_memory", "contest_memory", "purchase_product", "consume_product"})
 
     def __init__(self, world: World):
         if not isinstance(world, World):
@@ -228,6 +228,28 @@ class SimulationBridge:
             return {"event_id": event.event_id, "source_event_id": source_event_id,
                     "sender_id": actor_id, "recipient_id": target_id, "channel": channel,
                     "retelling_count": len(event.payload["retelling_history"])}, True
+
+        if action == "share_memory_many":
+            if target_id is not None:
+                raise ValueError("share_memory_many does not accept a target_id")
+            self._check_argument_keys(
+                arguments, {"recipient_ids", "source_event_id"}, {"channel", "retelling"}
+            )
+            recipient_ids = arguments["recipient_ids"]
+            source_event_id = self._required_text(arguments["source_event_id"], "source_event_id")
+            channel = arguments.get("channel", "in_person")
+            self._required_text(channel, "channel")
+            events = self.__world.share_memory_many(
+                actor_id, recipient_ids, source_event_id, channel, arguments.get("retelling")
+            )
+            return {
+                "event_ids": [event.event_id for event in events],
+                "source_event_id": source_event_id,
+                "sender_id": actor_id,
+                "recipient_ids": list(recipient_ids),
+                "channel": channel,
+                "retelling_count": len(events[0].payload["retelling_history"]),
+            }, True
 
         if action == "observe_event":
             self._check_argument_keys(arguments, {"source_event_id"})
