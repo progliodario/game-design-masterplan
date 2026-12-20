@@ -312,3 +312,15 @@ Retelling content is authored input, not verified truth or an independent eviden
 | Two recipients later relay their separate branches to a common person | Preserve distinct immediate lineage while retaining the same root source ID | Convergent-branch lineage test |
 
 A fan-out is a delivery convenience, not corroboration. Every branch descended from the same root remains one source lineage; the implementation does not calculate independent witness counts or confidence.
+
+
+## 22. Causal source-root reconciliation v1.13
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Two distinct relay branches descend from the same source event and converge on one NPC | Both communication events resolve to the same single root; an inference citing both reports one distinct root | Convergent relay-root deduplication test |
+| An inference cites two genuinely different original events | Return both roots in stable source order and report a distinct-root count of two | Distinct original roots test |
+| An inference is contested by other evidence | Keep hypothesis and counter-evidence root lists separate; union is deduplicated and contested/unresolved status remains unchanged | Two-sided contestation roots test |
+| A source graph contains a cycle, missing source or malformed source list | Reject the read rather than inventing a root or silently dropping evidence | Cyclic/malformed source graph rejection tests |
+
+distinct_source_root_count counts causal event roots only. It is not a count of independent witnesses, a corroboration score, confidence or truth. Different roots may still share an underlying incident or dependent observer. No behavioural integration or persistence-schema migration is implied.
