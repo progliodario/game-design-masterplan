@@ -439,3 +439,6 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 
 
 - Service orders validate timezone-aware creation timestamps and lifecycle-dependent assignment/refund fields; mutable orders and service definitions are revalidated before assignment, progress and cancellation.
+
+
+- Jobs validate active-worker lists and unique person IDs; registration rejects unknown workers and hiring/work-task operations revalidate mutable job records and employer references before employment or payment effects.
