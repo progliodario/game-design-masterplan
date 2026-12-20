@@ -84,6 +84,7 @@ The save-store test module currently checks:
 - independence of manual slots;
 - path-traversal rejection;
 - Windows reserved-device-name rejection, case-insensitive slot lookup/overwrite/deletion, and explicit case-collision detection in `list_slots()`;
+- Windows and Linux CI coverage for slot naming and lookup; the test that requires two distinct filenames differing only by case runs on case-sensitive filesystems and is intentionally skipped when the target filesystem resolves both names to the same file;
 - slot metadata listing and deletion.
 
 The reference test suite runs with:

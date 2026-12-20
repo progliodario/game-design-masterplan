@@ -10,7 +10,12 @@ permissions:
 
 jobs:
   python-tests:
-    runs-on: ubuntu-latest
+    name: Python tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -20,4 +25,6 @@ jobs:
           python-version: "3.11"
       - name: Run reference simulation tests
         working-directory: prototype/reference_sim
-        run: PYTHONPATH=src python -m unittest discover -s tests -v
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v

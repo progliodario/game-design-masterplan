@@ -163,6 +163,8 @@ class SaveStoreTests(unittest.TestCase):
         self.store.save_slot("CaseSlot", make_world())
         primary = Path(self.temp.name, "CaseSlot.json")
         duplicate = Path(self.temp.name, "caseslot.json")
+        if duplicate.exists() and primary.samefile(duplicate):
+            self.skipTest("case-insensitive filesystems cannot store two case-only filenames")
         duplicate.write_text(primary.read_text(encoding="utf-8"), encoding="utf-8")
 
         with self.assertRaisesRegex(ValueError,"case-insensitive slot names"):
