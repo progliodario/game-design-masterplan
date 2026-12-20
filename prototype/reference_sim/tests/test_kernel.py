@@ -8,6 +8,52 @@ class KernelTests(unittest.TestCase):
         self.world=World(datetime(2026,1,1,8,0,tzinfo=timezone.utc))
         self.world.add_person(Person("npc-1","Ada",money_cents=2500,schedule=[{"time":"08:30","activity":"commute"}]))
         self.world.add_person(Person("npc-2","Luca",money_cents=1000))
+    def test_person_schedule_requires_a_list_of_objects(self):
+        with self.assertRaisesRegex(ValueError,"schedule must be a list"):
+            Person("bad-schedule-list","Invalid",schedule="08:00")
+        with self.assertRaisesRegex(ValueError,"entry 0 must be an object"):
+            Person("bad-schedule-item","Invalid",schedule=["08:00"])
+
+    def test_person_schedule_requires_strict_zero_padded_hhmm(self):
+        for invalid in ("25:00","8:00","08:60",None):
+            with self.subTest(value=invalid):
+                with self.assertRaises(ValueError):
+                    Person("bad-clock","Invalid",schedule=[{"time":invalid}])
+
+    def test_person_schedule_requires_time_or_arrival_time(self):
+        with self.assertRaisesRegex(ValueError,"requires time or arrival_time"):
+            Person("missing-schedule-clock","Invalid",schedule=[{"activity":"work"}])
+
+    def test_person_arrival_schedule_requires_destination(self):
+        with self.assertRaisesRegex(ValueError,"requires a destination_id"):
+            Person("missing-arrival-destination","Invalid",schedule=[{"arrival_time":"09:00","activity":"work"}])
+
+    def test_person_transit_schedule_requires_destination(self):
+        with self.assertRaisesRegex(ValueError,"transit travel requires a destination_id"):
+            Person("missing-transit-destination","Invalid",schedule=[{"time":"08:00","travel_mode":"transit"}])
+
+    def test_person_work_task_schedule_requires_an_arrival_time(self):
+        with self.assertRaisesRegex(ValueError,"work_task_id requires arrival_time"):
+            Person("task-without-arrival","Invalid",schedule=[{"time":"08:00","work_task_id":"task-1"}])
+
+    def test_person_schedule_rejects_unsupported_or_malformed_travel_modes(self):
+        for mode in ("teleport",[]):
+            with self.subTest(mode=mode):
+                with self.assertRaisesRegex(ValueError,"unsupported travel_mode"):
+                    Person("bad-travel-mode","Invalid",schedule=[{"time":"08:00","travel_mode":mode}])
+
+    def test_add_person_revalidates_schedule_mutated_after_construction(self):
+        person=Person("mutated-schedule","Invalid")
+        person.schedule=[None]
+        with self.assertRaisesRegex(ValueError,"entry 0 must be an object"):
+            self.world.add_person(person)
+
+    def test_snapshot_restore_rejects_malformed_person_schedule(self):
+        data=self.world.snapshot()
+        data["people"]["npc-1"]["schedule"]=[{"time":"24:00","activity":"work"}]
+        with self.assertRaisesRegex(ValueError,"must use HH:MM"):
+            World.from_json(json.dumps(data))
+
     def test_duplicate_identity_rejected(self):
         with self.assertRaises(ValueError): self.world.add_person(Person("npc-1","Duplicate"))
     def test_clock_advances_and_cannot_reverse(self):

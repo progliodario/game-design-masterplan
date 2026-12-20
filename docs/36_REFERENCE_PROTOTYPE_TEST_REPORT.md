@@ -1,13 +1,13 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
-**Status:** VERIFIED — 355 tests passed in GitHub Actions run #123 on Python 3.11.  
+**Status:** VERIFIED — 364 tests passed in GitHub Actions run #126 on Python 3.11.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 
 ## 1. Current verified coverage
 
 The GitHub Actions reference simulation test suite completed successfully:
 
-- **355 tests passed** (318 kernel tests, 15 save-store tests and 22 scenario tests).
+- **364 tests passed** (327 kernel tests, 15 save-store tests and 22 scenario tests).
 - **0 failures**
 - Python standard library only; no third-party dependency.
 - CI run: https://github.com/progliodario/game-design-masterplan/actions/runs/50564671163
@@ -25,6 +25,7 @@ Coverage includes:
 - rejection of unpaid task offers, progress overruns and premature submission;
 - work-task snapshot round-trip and schema v2 to v3 migration;
 - NPC scheduled departures, persistent travel progress, arrival and workplace task start; occupied NPCs (active personal activity, active journey or active vehicle) cannot start a second non-transit scheduled journey; conflict is recorded as a missed schedule with a reason;
+- NPC schedule input validation at Person construction, World.add_person and snapshot restoration, including list/object structure, strict HH:MM formatting, required arrival destination, supported travel mode and work-task/arrival dependencies;
 - missed departure windows, unreachable destinations and world-clock consistency;
 - regional weather persistence, validation and mode-specific travel-time penalties for rain, snow, wind and low visibility;
 - future weather transitions, exact simulated-time activation, timezone validation, duplicate rejection and forecast queue persistence;
@@ -70,7 +71,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The verified result for run #123 is 355 passing tests. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+The verified result for run #126 is 364 passing tests. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 
