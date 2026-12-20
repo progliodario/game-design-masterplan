@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**478 test cases in the current suite; CI expects 478 Ubuntu passes and 477 Windows passes plus one intentional case-filesystem skip on Windows**. Latest exact-SHA verification: CI #421 and CodeQL #230 completed on `5e30e44ad51b29bdc1534b5daa2473ed353f9ec7`; Ubuntu passed 477 and Windows passed 476 plus one intentional case-insensitive filesystem skip. One additional destination-type recovery-preflight regression is awaiting verification.
+**479 test cases in the current suite; the next CI run should produce 479 Ubuntu passes and 478 Windows passes plus one intentional case-filesystem skip on Windows**. Latest completed exact-SHA verification: CI #424 and CodeQL #233 completed on `a12d5969ae796914e0c198bd9eeef7928b224bc3`; Ubuntu passed 478 and Windows passed 477 plus one intentional case-insensitive filesystem skip. One additional regression verifies that the narrowly named temporary file left by interrupted autosave-journal publication is reclaimed, while malformed and similarly named unrelated files remain untouched; exact-SHA verification is pending.
 
 ## Run tests
 ```bash
