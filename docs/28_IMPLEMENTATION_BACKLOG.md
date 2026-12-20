@@ -153,3 +153,8 @@ Added a sixth idempotent bridge command, `share_memory`, backed by `World.share_
 ### 10.10 Direct NPC observation provenance — reference v1.7
 
 Added the seventh idempotent bridge command, `observe_event`, backed by `World.observe_event`. It accepts only a current-tick event with at least one participant, requires a non-participant observer co-located with every source participant, and emits `npc.memory_observed` with detached source evidence. `read_memories` labels the resulting record `observation`, distinct from `participant_event` and `communication`. Two tests cover successful readback/idempotent retry and rejection of remote, stale and participant observations. No schema migration: snapshot remains v28. Sensory range/occlusion/attention, inference, rumour distortion, confidence calibration and retention/decay remain open.
+
+
+### 10.11 Memory evidence payload hardening
+
+Centralized JSON-safe detachment for source payloads used by `share_memory` and `observe_event`. Unsupported Python objects, non-finite numeric values and cyclic structures now fail as a stable `ValueError`, which the bridge converts into its ordinary rejected-command receipt. A regression verifies both transfer paths reject malformed evidence without partial memory events. Snapshot schema remains v28.

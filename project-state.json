@@ -46,33 +46,33 @@
     }
   },
   "verified_reference_tests": {
-    "total": 446,
+    "total": 447,
     "modules": {
-      "kernel": 393,
+      "kernel": 394,
       "save-store": 31,
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 444,
+      "passed": 446,
       "skipped": 0
     },
     "windows": {
-      "passed": 443,
+      "passed": 445,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 271,
-      "run_id": 50628114487,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50628114487",
-      "evidence_commit": "d39b5842bf561ed528f477a96a3d8efad4629af8",
+      "run_number": 274,
+      "run_id": 50628858357,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50628858357",
+      "evidence_commit": "b6944af5482e6cec1be4a9e60cdaccf63fd3fa31",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 444
+      "test_total": 446
     },
-    "note": "Last verified source baseline: CI run #271 and CodeQL run #80 succeeded on exact SHA d39b5842bf561ed528f477a96a3d8efad4629af8 with 444 tests (391 kernel, 31 SaveStore, 22 scenarios). Current v1.7 inventory is 446 tests (393 kernel, 31 SaveStore, 22 scenarios); two direct-observation regressions await exact-SHA CI and CodeQL. Ubuntu passed 444; Windows passed 443 with one intentional case-insensitive filesystem skip. CodeQL completion is not alert triage.",
+    "note": "Last verified source baseline: CI run #274 and CodeQL run #83 both succeeded on exact SHA b6944af5482e6cec1be4a9e60cdaccf63fd3fa31 with 446 tests (393 kernel, 31 SaveStore, 22 scenarios). Current suite inventory is 447 tests (394 kernel, 31 SaveStore, 22 scenarios); the latest malformed-memory-source-payload hardening regression awaits exact-SHA CI and CodeQL. Ubuntu passed 446; Windows passed 445 with one intentional case-insensitive filesystem skip. CodeQL completion is not alert triage.",
     "tested_python_versions": [
       "3.11",
       "3.12",
@@ -102,7 +102,8 @@
     "SimulationBridge v1.4 read_activity_plan locked detached read model for the kernel's deterministic explainable NPC activity selection",
     "Event-backed NPC memory evidence read model with detached causal metadata; no invented observation, confidence or decay",
     "SimulationBridge v1.6 explicit in-person NPC memory communication command with causal source-event evidence, communication provenance and idempotent retries",
-    "SimulationBridge v1.7 direct same-tick co-located event observation command with causal source evidence, observation provenance and idempotent retries"
+    "SimulationBridge v1.7 direct same-tick co-located event observation command with causal source evidence, observation provenance and idempotent retries",
+    "Strict shared JSON-detachment validation for NPC memory source evidence, with rejected-command receipts and no partial transfer/observation events"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -239,16 +240,16 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-20T12:59:00Z",
-    "main_head": "d39b5842bf561ed528f477a96a3d8efad4629af8",
+    "checked_at_utc": "2026-12-20T13:06:00Z",
+    "main_head": "b6944af5482e6cec1be4a9e60cdaccf63fd3fa31",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50628114487,
+    "ci_run_id": 50628858357,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50628114488,
+    "codeql_latest_known_run_id": 50628858341,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50628114488
+    "codeql_last_completed_successful_run_id": 50628858341
   }
 }

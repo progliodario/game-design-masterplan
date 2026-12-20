@@ -163,3 +163,8 @@ The allowlisted host command `share_memory` accepts a source event ID and a reci
 ## 21. Direct same-tick observation — reference v1.7
 
 The allowlisted `observe_event` command records a narrow form of direct observation. The source event must exist, have at least one participant, have the exact current world timestamp, and not list the observer as a participant. The observer and every source participant must have the same non-null location at that tick. A successful call emits `npc.memory_observed` for the observer, with detached source-event metadata/payload and the explicit `co_located_same_tick` observation mode. The memory read model labels this record `observation`; ordinary participant-linked events remain `participant_event`, and communicated events remain `communication`. This is a conservative witness rule, not a general perception simulation: visual range, occlusion, hearing, attention, line of sight, sensory modality and comprehension are not inferred. A stale event cannot be retrospectively witnessed through this command. Stable command IDs make retries idempotent. No snapshot schema change is required.
+
+
+## 22. Source evidence payload validation — reference hardening
+
+Both `share_memory` and `observe_event` now pass source payloads through one JSON-detachment boundary. Non-serializable values, non-finite numbers and cyclic structures become a stable domain `ValueError` instead of leaking a raw JSON encoder exception through the bridge. The command port records the request as rejected and emits no partial memory-transfer or observation event. This is defensive validation of source evidence; the canonical event log remains unchanged, and the snapshot schema remains v28.

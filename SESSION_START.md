@@ -14,11 +14,11 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **446** (393 kernel, 31 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **444 test** sul commit `d39b5842bf561ed528f477a96a3d8efad4629af8`.
-- Ubuntu: 444 superati; Windows: 443 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Inventario suite attuale: **447** (394 kernel, 31 SaveStore, 22 scenari).
+- Ultima suite CI registrata: **446 test** sul commit `b6944af5482e6cec1be4a9e60cdaccf63fd3fa31`.
+- Ubuntu: 446 superati; Windows: 445 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #271](https://github.com/progliodario/game-design-masterplan/actions/runs/50628114487) — success; SHA verificato `d39b5842bf561ed528f477a96a3d8efad4629af8`.
+- CI: [run #274](https://github.com/progliodario/game-design-masterplan/actions/runs/50628858357) — success; SHA verificato `b6944af5482e6cec1be4a9e60cdaccf63fd3fa31`.
 - CodeQL: [run #80](https://github.com/progliodario/game-design-masterplan/actions/runs/50628114488) — success; SHA `d39b5842bf561ed528f477a96a3d8efad4629af8` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
@@ -45,6 +45,7 @@
 - Event-backed NPC memory evidence read model with detached causal metadata; no invented observation, confidence or decay
 - SimulationBridge v1.6 explicit in-person NPC memory communication command with causal source-event evidence, communication provenance and idempotent retries
 - SimulationBridge v1.7 direct same-tick co-located event observation command with causal source evidence, observation provenance and idempotent retries
+- Strict shared JSON-detachment validation for NPC memory source evidence, with rejected-command receipts and no partial transfer/observation events
 
 ## Ancora incompleto
 

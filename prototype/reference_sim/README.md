@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**446 test cases in the current suite; CI expects 446 Ubuntu passes and 445 Windows passes plus one intentional case-filesystem skip on Windows**; the previous 444-test source was verified by CI run #271 and CodeQL run #80, while the two v1.7 direct-observation tests await exact-SHA verification.
+**447 test cases in the current suite; CI expects 447 Ubuntu passes and 446 Windows passes plus one intentional case-filesystem skip on Windows**; CI run #274 and CodeQL run #83 verified the previous 446-test source on `b6944af5482e6cec1be4a9e60cdaccf63fd3fa31`; the malformed-source-payload hardening regression awaits exact-SHA verification.
 
 ## Run tests
 ```bash
@@ -88,3 +88,8 @@ A sixth idempotent bridge command, `share_memory`, delegates to the kernel and t
 ## Direct NPC observation provenance (reference v1.7)
 
 The seventh idempotent bridge command, `observe_event`, records a conservative direct witness event only when the observer is a non-participant co-located with all source participants at the source event's current simulation tick. The read model labels this evidence `observation`, separate from participation and communication. This is not a full sensory/occlusion model. See [the bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).
+
+
+## Memory evidence payload validation
+
+The kernel now rejects malformed source payloads through a shared JSON-detachment helper before either memory communication or direct observation can append a new evidence event. This turns unsupported objects and non-finite numbers into normal rejected bridge commands, rather than raw serialization exceptions. See [the bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).

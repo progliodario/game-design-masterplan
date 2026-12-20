@@ -299,3 +299,8 @@ The engine-neutral command port now supports an explicit, idempotent `share_memo
 ## 21. Direct NPC observation provenance — reference v1.7
 
 The reference host command port now distinguishes direct observation from participation and communication. `observe_event` delegates to a kernel rule requiring a current-tick source event, a non-participant observer and co-location with every event participant. The resulting causal event stores detached source evidence and is projected as `observation`. This deliberately conservative rule does not pretend to model sensory range, occlusion, attention or comprehension; those require a richer spatial/sensory model. Snapshot compatibility is unchanged.
+
+
+## 22. Memory evidence payload validation
+
+Source evidence copied by the memory communication and direct observation commands passes through a shared strict JSON-detachment helper. Non-JSON-compatible payloads fail at the kernel boundary with a stable domain validation error, allowing the bridge to record a rejected command rather than propagate encoder exceptions or emit partial evidence events. Existing snapshots and event payload contracts remain unchanged.

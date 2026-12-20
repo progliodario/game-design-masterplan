@@ -217,3 +217,12 @@ The bridge memory read is validated as a bounded, locked, read-only DTO over exi
 | Observer is remote, source event is stale, or observer is already a source participant | Reject; do not create an observation record | Direct observation precondition test |
 | Read observed memory | Preserve source identity/payload; do not claim sensory modality, confidence or comprehension | Direct observation/readback test |
 
+
+
+### Memory source-payload validation
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Share or observe an event whose payload contains an unsupported object or non-finite number | Return a normal rejected command receipt with a JSON-compatibility reason | Malformed memory evidence test |
+| Reject malformed source evidence | Do not append a partial `npc.memory_shared` or `npc.memory_observed` event | Malformed memory evidence test |
+| Copy a valid source payload | Preserve detached JSON data exactly | Existing communication and observation readback tests |

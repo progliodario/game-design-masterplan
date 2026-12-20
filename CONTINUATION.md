@@ -153,3 +153,8 @@ Exact HEAD `d39b5842bf561ed528f477a96a3d8efad4629af8` passed CI run #271 (10/10 
 ## Latest NPC memory increment — direct observation provenance v1.7
 
 Added `World.observe_event(observer_id, source_event_id)` and the seventh idempotent bridge command `observe_event`. It only accepts a source event at the current world tick, with one or more participants, and a non-participant observer co-located with every participant. It emits `npc.memory_observed` with detached source metadata/payload and `co_located_same_tick` mode; `read_memories` labels the record `observation`, distinct from `participant_event` and `communication`. Two regression tests cover successful readback/idempotent retry and rejection of remote, stale and participant cases. No schema migration; snapshot remains v28. This is not a complete sensory model and does not infer line of sight, hearing, attention or comprehension. Current inventory: 446 tests (393 kernel, 31 SaveStore, 22 scenarios); exact-SHA CI and CodeQL are pending.
+
+
+## Memory evidence payload hardening
+
+Centralized JSON-safe detachment for source event payloads in `World.share_memory` and `World.observe_event`. Unsupported objects, NaN/infinity and cyclic payloads are normalized to a stable `ValueError`; `SimulationBridge.dispatch_command` records a normal rejected receipt and emits no partial memory event. One regression exercises both command paths. Snapshot schema remains v28. Current suite inventory: 447 tests (394 kernel, 31 SaveStore, 22 scenarios). Baseline exact-SHA CI #274 and CodeQL #83 passed on `b6944af5482e6cec1be4a9e60cdaccf63fd3fa31` with 446 tests; the new hardening increment awaits verification.

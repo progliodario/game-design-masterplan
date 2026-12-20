@@ -2443,6 +2443,36 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"participant cannot separately observe"):
             self.world.observe_event("player-1",source.event_id)
 
+    def test_memory_transfer_rejects_non_json_source_payload_without_crashing_bridge(self):
+        self.world.people["player-1"].location_id="plaza"
+        self.world.people["npc-1"].location_id="plaza"
+        source=self.world.emit("world.notice","fixture",("player-1",),{"fact":"closed"})
+        source.payload["invalid"]=object()
+        before=len(self.world.events)
+        shared=self.bridge.dispatch_command(
+            "cmd-invalid-share","player-1","share_memory","npc-1",
+            {"source_event_id":source.event_id}
+        )
+        self.assertEqual(shared.status,"rejected")
+        self.assertIn("JSON-compatible",shared.error_message)
+        self.assertEqual(len(self.world.events),before+1)
+        self.assertFalse(any(event.kind=="npc.memory_shared" for event in self.world.events))
+
+        self.world.people["observer-1"]=Person("observer-1","Witness",location_id="plaza")
+        observed_source=self.world.emit(
+            "world.notice","fixture",("player-1",),{"fact":"unsafe numeric payload"}
+        )
+        observed_source.payload["invalid"]=float("nan")
+        before=len(self.world.events)
+        observed=self.bridge.dispatch_command(
+            "cmd-invalid-observe","observer-1","observe_event",
+            arguments={"source_event_id":observed_source.event_id}
+        )
+        self.assertEqual(observed.status,"rejected")
+        self.assertIn("JSON-compatible",observed.error_message)
+        self.assertEqual(len(self.world.events),before+1)
+        self.assertFalse(any(event.kind=="npc.memory_observed" for event in self.world.events))
+
     def test_share_memory_rejects_unknown_or_unavailable_evidence(self):
         self.world.people["player-1"].location_id="plaza"
         self.world.people["npc-1"].location_id="elsewhere"

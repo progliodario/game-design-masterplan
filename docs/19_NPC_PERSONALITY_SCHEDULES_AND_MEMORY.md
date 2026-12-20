@@ -149,3 +149,8 @@ The kernel and host bridge now support an explicit `share_memory` command for on
 ## 17. Direct observation provenance — reference v1.7
 
 A seventh host command, `observe_event`, records direct co-located witnessing of an event at its current simulation tick. The source event must have participants, must be timestamped at the current world clock, and the observer must be a non-participant located with every participant. The kernel emits `npc.memory_observed` containing detached source evidence and labels the memory read-model provenance `observation`. This conservative rule deliberately does not infer visual range, line of sight, hearing, attention, sensory capability or comprehension. Stale events and remote observers are rejected. Two regressions cover successful observation/readback/idempotent retry and rejection of remote, stale and participant cases. The legacy memory ID list and snapshot schema v28 remain unchanged.
+
+
+## 18. Source evidence payload validation
+
+The two memory-evidence transfer paths share a strict JSON-detachment helper. A malformed source payload (for example a Python object, NaN or a cycle) is rejected as a domain validation error. The bridge records a normal rejected command receipt without appending a partial `npc.memory_shared` or `npc.memory_observed` event. This preserves the existing event-log and snapshot representation; it does not change the evidence semantics or confidence model.

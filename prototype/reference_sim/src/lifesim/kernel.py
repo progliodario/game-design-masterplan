@@ -18,6 +18,13 @@ class Event:
     participants:tuple[str,...]
     payload:dict[str,Any]=field(default_factory=dict)
 
+def _detached_json_copy(value,field_name):
+    """Return a JSON-detached value or a stable domain validation error."""
+    try:
+        return json.loads(json.dumps(value,ensure_ascii=False,allow_nan=False))
+    except (TypeError,ValueError,OverflowError):
+        raise ValueError(f"{field_name} must contain only JSON-compatible values") from None
+
 def _validate_schedule_clock(value,field_name):
     if not isinstance(value,str):
         raise ValueError(f"{field_name} must use HH:MM")
@@ -641,7 +648,7 @@ class World:
             raise ValueError("sender does not have the source event in memory")
         if source_event_id in recipient.memories:
             raise ValueError("recipient already has the source event in memory")
-        source_payload=json.loads(json.dumps(source.payload,ensure_ascii=False,allow_nan=False))
+        source_payload=_detached_json_copy(source.payload,"source event payload")
         return self.emit(
             "npc.memory_shared","in_person_memory_sharing",(sender_id,recipient_id),
             {"sender_id":sender_id,"recipient_id":recipient_id,"channel":channel,
@@ -670,7 +677,7 @@ class World:
             raise ValueError("observer must be co-located with every event participant")
         if source_event_id in observer.memories:
             raise ValueError("observer already has this source event in memory")
-        payload=json.loads(json.dumps(source.payload,ensure_ascii=False,allow_nan=False))
+        payload=_detached_json_copy(source.payload,"source event payload")
         return self.emit(
             "npc.memory_observed","direct_co_located_observation",(observer_id,),
             {"observer_id":observer_id,"source_event_id":source.event_id,
