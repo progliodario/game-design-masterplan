@@ -1,8 +1,10 @@
 import json
+import os
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from lifesim import World, SaveStore, SaveIntegrityError, Person, RouteNode, TransitLine
 
@@ -57,6 +59,34 @@ class SaveStoreTests(unittest.TestCase):
         self.assertEqual(result["generation"], 2)
         self.assertTrue(Path(self.temp.name, "manual-1.json.bak").exists())
         self.assertEqual(self.store.load_slot("manual-1").clock, world.clock)
+
+    def test_failed_atomic_primary_replace_preserves_previous_save(self):
+        world = make_world()
+        original_clock = world.clock
+        self.store.save_slot("manual-1", world)
+        world.advance(5)
+
+        real_replace = os.replace
+
+        def fail_primary_replace(source, target):
+            if Path(target).name == "manual-1.json":
+                raise OSError("simulated failure before atomic primary replacement")
+            return real_replace(source, target)
+
+        with patch("lifesim.save_store.os.replace", side_effect=fail_primary_replace):
+            with self.assertRaises(OSError):
+                self.store.save_slot("manual-1", world)
+
+        # The old primary remains complete and loadable after the failed replace.
+        restored = self.store.load_slot("manual-1")
+        self.assertEqual(restored.clock, original_clock)
+        self.assertEqual(self.store.last_recovery, "primary")
+        slots = self.store.list_slots()
+        self.assertEqual(len(slots), 1)
+        self.assertEqual(slots[0]["generation"], 1)
+        self.assertEqual(slots[0]["status"], "valid")
+        self.assertTrue(Path(self.temp.name, "manual-1.json.bak").exists())
+        self.assertFalse(any(path.suffix == ".tmp" for path in Path(self.temp.name).iterdir()))
 
     def test_corrupt_primary_recovers_previous_backup(self):
         world = make_world()
