@@ -16,6 +16,12 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 - **Cost policy / Politica dei costi:** €0 spending target. Prefer free tools, original or permissively licensed assets, local builds and no mandatory paid online services.
 - **Owner approval / Approvazione:** creative direction belongs to the project owner. Recommendations are not approvals until explicitly accepted.
 
+## Continue from the repository / Riprendere il progetto
+
+**New chat or contributor? Start here:** [CONTINUATION.md](CONTINUATION.md) is the self-contained handoff; [AGENTS.md](AGENTS.md) defines permanent working rules; [project-state.json](project-state.json) contains the machine-readable project status and verified evidence. These files are the repository's operational memory and must be kept current.
+
+**Nuova chat o nuovo collaboratore?** Iniziare da [CONTINUATION.md](CONTINUATION.md), leggere le regole permanenti in [AGENTS.md](AGENTS.md) e lo stato strutturato in [project-state.json](project-state.json). Prima di ogni modifica verificare sempre lo stato live di main e della CI.
+
 ## Read first / Da leggere prima
 
 1. [Italian masterplan](docs/01_MASTERPLAN_IT.md)
