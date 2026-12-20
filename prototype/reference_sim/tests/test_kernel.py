@@ -644,6 +644,38 @@ class KernelTests(unittest.TestCase):
         self.world.assign_service_order(order.order_id,"npc-1")
         with self.assertRaises(ValueError): self.world.advance_service_order(order.order_id,61)
         self.assertEqual(order.elapsed_minutes,0)
+        for invalid_duration in (True,1.5,0,-1,None,"60"):
+            with self.subTest(duration=invalid_duration):
+                with self.assertRaises(ValueError):
+                    Service("bad-duration","Repair","repair",invalid_duration)
+        for invalid_skill in (True,1.5,-1,101,None):
+            with self.subTest(minimum_skill=invalid_skill):
+                with self.assertRaises(ValueError):
+                    Service("bad-skill","Repair","repair",60,minimum_skill=invalid_skill)
+        for invalid_materials in (None,[],{"":1},{"filter":True},{"filter":1.5},{"filter":0}):
+            with self.subTest(materials=invalid_materials):
+                with self.assertRaises(ValueError):
+                    Service("bad-materials","Repair","repair",60,materials=invalid_materials)
+        for invalid_required_skill in ("",1,[]):
+            with self.subTest(required_skill=invalid_required_skill):
+                with self.assertRaises(ValueError):
+                    Service("bad-required-skill","Repair","repair",60,required_skill=invalid_required_skill)
+        for invalid_amount in (True,1.5,0,-1,None,"4000"):
+            with self.subTest(price=invalid_amount):
+                with self.assertRaises(ValueError):
+                    ServiceOrder("bad-price","service","business","customer",invalid_amount)
+        for invalid_elapsed in (True,1.5,-1,None,"0"):
+            with self.subTest(elapsed=invalid_elapsed):
+                with self.assertRaises(ValueError):
+                    ServiceOrder("bad-elapsed","service","business","customer",100,elapsed_minutes=invalid_elapsed)
+        for invalid_id in (None,1,""):
+            with self.subTest(order_id=invalid_id):
+                with self.assertRaises(ValueError):
+                    ServiceOrder(invalid_id,"service","business","customer",100)
+        for invalid_optional_id in ("",1,[]):
+            with self.subTest(optional_id=invalid_optional_id):
+                with self.assertRaises(ValueError):
+                    ServiceOrder("bad-optional","service","business","customer",100,assigned_worker_id=invalid_optional_id)
     def test_queued_service_cancellation_refunds_customer_once(self):
         business=self._bookable_service(); before=self.world.people["npc-2"].money_cents
         order=self.world.book_service("service-shop","npc-2","service-repair")
