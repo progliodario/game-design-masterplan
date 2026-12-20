@@ -59,24 +59,24 @@
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 474,
+      "passed": 476,
       "skipped": 0
     },
     "windows": {
-      "passed": 473,
+      "passed": 475,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 418,
-      "run_id": 50657988841,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657988841",
-      "evidence_commit": "d75e9b08a160bbb78006a056cfcad196245549e1",
+      "run_number": 419,
+      "run_id": 50658415876,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50658415876",
+      "evidence_commit": "a11ff2e0383576ed9942f9246c699c006a591a3d",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 474
+      "test_total": 476
     },
     "note": "The current source inventory is 477 tests (417 kernel/bridge, 38 SaveStore, 22 scenarios). The latest completed exact-SHA baseline is CI #419 on a11ff2e0383576ed9942f9246c699c006a591a3d with 476 tests (Ubuntu 476 passed; Windows 475 passed plus one intentional filesystem-case skip); CodeQL #228 completed Python and Actions analysis on the same SHA. This increment adds a multi-entry journal-preflight regression: if a later staged copy is missing, every current target must remain unchanged because all recovery copies and destination types are now validated before any mutation. The new 477-test inventory awaits exact-SHA CI/CodeQL. Process-interruption and targeted ENOSPC tests do not qualify physical power loss or network filesystems."
   },
@@ -231,10 +231,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 227,
-        "run_id": 50657988881,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50657988881",
-        "evidence_commit": "d75e9b08a160bbb78006a056cfcad196245549e1",
+        "run_number": 228,
+        "run_id": 50658415854,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50658415854",
+        "evidence_commit": "a11ff2e0383576ed9942f9246c699c006a591a3d",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
