@@ -316,3 +316,7 @@ Vehicles validate all string identifiers, supported types, fuel/condition/odomet
 ### 10.44 Strict business catalog, schedule and reorder validation
 
 Businesses validate mapping types and keys for inventory, product/service prices, opening hours and reorder policies; reject boolean or invalid numeric values, malformed ISO settlement dates and non-canonical clock strings. Reorder policies validate all thresholds, quantities, delivery duration and supplier account IDs. Business registration, lookup and daily settlement revalidate mutable business records before economic effects. Existing business tests include malformed collection and post-registration mutation regressions.
+
+### 10.45 Strict service-order lifecycle validation
+
+Service orders validate creation timestamps and lifecycle-dependent fields: in-progress/completed orders require an assigned worker, while cancelled orders require a refund transaction. Service-order lookup revalidates mutable orders before assignment, progress and cancellation; service definitions are revalidated before assignment/progress. Existing service-order tests include malformed timestamps and impossible state combinations.
