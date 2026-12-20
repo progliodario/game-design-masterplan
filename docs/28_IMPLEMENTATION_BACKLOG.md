@@ -278,3 +278,8 @@ The `Product` constructor now requires non-empty string identity/name/category/u
 ### 10.35 Strict business definition validation
 
 The `Business` constructor now requires non-empty string identity/name/sector fields, a valid optional owner, non-negative integer-cent capital and operating costs, integer reputation in 0–100, and positive integer service/queue capacities. Existing inventory, price, status and opening-hours validation remains in place. Regression cases extend the existing business validation test; no economy balance, save schema or test-function count changed.
+
+
+### 10.36 Strict service definition and order validation
+
+The `Service` constructor now validates non-empty string identity/name/category fields, positive integer duration, an optional non-empty required-skill identifier, an integer skill threshold in 0–100, and a mapping of non-empty product IDs to positive integer quantities. `ServiceOrder` now validates all required and optional identifiers, positive integer-cent prices, non-negative integer progress and a supported string status. Regression cases extend an existing service-progress test; queue, payment, dispatch and snapshot semantics are unchanged, as is the test-function count.
