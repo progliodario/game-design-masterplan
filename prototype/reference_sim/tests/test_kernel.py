@@ -1073,7 +1073,8 @@ class KernelTests(unittest.TestCase):
             with self.subTest(start_date=invalid_date):
                 with self.assertRaises(ValueError):
                     Lease("bad-date","home","tenant","landlord",100,0,invalid_date,"2026-01")
-        lease=self._lease_fixture()
+        self.world.people["npc-2"].money_cents=50000
+        lease=self.world.create_lease("lease-home","npc-2","npc-1",10000,5000)
         lease.monthly_rent_cents=True
         with self.assertRaises(ValueError):
             self.world.settle_monthly_rent()
