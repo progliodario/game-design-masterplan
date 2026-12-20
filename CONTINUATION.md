@@ -41,8 +41,8 @@ All'ultima verifica documentata:
 - Windows: 372 superati e 1 skip intenzionale per il test che richiede due nomi file distinti con sola differenza di maiuscole/minuscole;
 - Compatibilità verificata: CPython 3.11, 3.12, 3.13, 3.14 e 3.15 su Ubuntu e Windows (10 job completati con successo). Python 3.10 è stato rimosso perché ha raggiunto EOL il 2026-10-01.
 - Ogni job esegue compilazione, integrity check, suite completa da 373 test e smoke test dello scenario deterministico; Windows ha uno skip intenzionale per il test che richiede due file con sola differenza di maiuscole/minuscole.
-- Ultima evidenza CI: [GitHub Actions #203](https://github.com/progliodario/game-design-masterplan/actions/runs/50570793820), SUCCESS, commit `bd55ec7158a2cda5e4c1d0b8de8488caf3616fe5`.
-- Ultima analisi CodeQL: [GitHub Actions #12](https://github.com/progliodario/game-design-masterplan/actions/runs/50570793783), SUCCESS su Python e GitHub Actions. Un esito success indica che l’analisi è terminata e i risultati sono stati caricati; non equivale a dichiarare che non esistano alert o che siano stati tutti triagiati.
+- Ultima evidenza CI: [GitHub Actions #205](https://github.com/progliodario/game-design-masterplan/actions/runs/50571721919), SUCCESS, commit `b59eaa026e4ec320504070f38189384896e3cde8`.
+- Ultima analisi CodeQL: [GitHub Actions #14](https://github.com/progliodario/game-design-masterplan/actions/runs/50571721934), SUCCESS su Python e GitHub Actions. Un esito success indica che l’analisi è terminata e i risultati sono stati caricati; non equivale a dichiarare che non esistano alert o che siano stati tutti triagiati.
 - Per qualsiasi commit successivo, verificare sempre il run sullo SHA esatto corrente prima di dichiararlo VERIFIED.
 
 Questi numeri sono un **baseline storico verificato**, non una garanzia sullo stato corrente: controllare sempre la CI dopo ogni nuova modifica e usare il risultato più recente completato.
