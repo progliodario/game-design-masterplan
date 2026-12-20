@@ -152,7 +152,7 @@ Add evidence references beside every score. Do not assign arbitrary weighted tot
 
 ## 9. Required benchmark report
 
-Create a dated report under `benchmarks/<engine>/<YYYY-MM-DD>/` (or an equivalent folder agreed before testing) containing:
+Create a dated report under `benchmarks/<engine>/<YYYY-MM-DD>/` (or an equivalent folder agreed before testing). Start from [`benchmarks/REPORT_TEMPLATE.md`](../benchmarks/REPORT_TEMPLATE.md) and follow [`benchmarks/README.md`](../benchmarks/README.md) for directory, evidence and privacy rules. The report must contain:
 1. executive result and recommendation;
 2. exact software/device manifest;
 3. commit/build/artifact hashes;
