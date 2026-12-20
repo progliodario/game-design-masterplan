@@ -130,3 +130,8 @@ A fourth new fault-injection regression terminates a subprocess immediately afte
 ## Latest exact-SHA handoff
 
 The current verified implementation commit is `bfb8ee4ed0c526ac2d073c146f96ed372b667511`. CI run #213 and CodeQL run #22 both completed successfully on that exact SHA. CI: 377 Ubuntu passes; 376 Windows passes and one intentional filesystem-specific skip. The 28 SaveStore tests include fault injection at four failure points. The engine remains OPEN; Unreal Engine 5.9 remains PROPOSED only. Keep the remaining concurrency and platform durability work separate from claims about production crash safety.
+
+
+## Cross-process SaveStore writer policy
+
+SaveStore now serializes save, autosave, load, list and delete operations across processes using a persistent `.save-store.lock` file and native OS advisory locks (`fcntl.flock` on POSIX; `msvcrt.locking` on Windows). The OS releases the lock when a process exits; the lock file remains intentionally. A regression launches two overlapping subprocess writers and asserts sequential generation advancement plus a valid previous-generation backup. The expanded suite contains 378 tests (327 kernel, 29 save-store, 22 scenario); this additional test awaits exact-SHA CI. Network filesystems that do not honor advisory locks are not qualified. Safe stale-temp reclamation remains deferred until ownership can be distinguished.

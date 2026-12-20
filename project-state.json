@@ -26,18 +26,18 @@
     "paid_dependencies_require_owner_approval": true
   },
   "verified_reference_tests": {
-    "total": 377,
+    "total": 378,
     "modules": {
       "kernel": 327,
-      "save-store": 28,
+      "save-store": 29,
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 377,
+      "passed": 378,
       "skipped": 0
     },
     "windows": {
-      "passed": 376,
+      "passed": 377,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
@@ -51,7 +51,7 @@
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)"
     },
-    "note": "Verified: run #213 passed all 10 CI jobs on bfb8ee4ed0c526ac2d073c146f96ed372b667511. Ubuntu 377/377; Windows 376 passed plus one intentional case-filesystem skip. The 28 SaveStore tests include ENOSPC before replacement, abrupt process termination before and after replacement, post-replacement directory-fsync failure, backup recovery and atomic-write regression coverage. CodeQL run #22 completed successfully on the same commit for Python and GitHub Actions; alert triage was not independently reviewed. This is software fault injection, not physical power-loss qualification.",
+    "note": "The current suite inventory is 378 tests (327 kernel, 29 save-store, 22 scenario). The latest verified baseline before the cross-process writer test is run #213 on bfb8ee4ed0c526ac2d073c146f96ed372b667511 (377 Ubuntu passes; 376 Windows passes and one intentional skip). The new concurrent-process writer regression is pending exact-SHA CI.",
     "tested_python_versions": [
       "3.11",
       "3.12",
@@ -69,7 +69,8 @@
     "Road routing, vehicles, fuel, wear, repairs, traffic profiles and temporary closures",
     "Scheduled public transport, transfers, walking access, service closures, fares and time-limited operator-bound passes",
     "Local save slots, checksums, atomic replacement, backups, recovery, autosaves and cross-platform slot naming",
-    "POSIX SaveStore directory-entry fsync after atomic replacement; regression coverage for ENOSPC, abrupt process exit before and after replacement, and post-replacement directory-fsync failure"
+    "POSIX SaveStore directory-entry fsync after atomic replacement; regression coverage for ENOSPC, abrupt process exit before and after replacement, and post-replacement directory-fsync failure",
+    "Cross-process SaveStore advisory locking for save, autosave, load, list and delete operations; two-process generation-serialization regression"
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -84,7 +85,7 @@
     "Audit and define engine-to-kernel integration boundary and authoritative state ownership without locking an engine prematurely.",
     "Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload.",
     "Improve NPC planning with interruptible plans, memory/knowledge provenance and long-run replanning tests.",
-    "Continue save-system hardening with multi-process writer policy/locking, safe stale-temp reclamation and Windows/Android durability qualification; current fault injection verifies ENOSPC and process termination on both sides of atomic replacement.",
+    "Continue save-system hardening with safe stale-temp reclamation and network-filesystem qualification; local cross-process advisory locking is now implemented and regression-tested, while Windows/Android storage durability still needs target qualification.",
     "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."
   ],
   "resume_protocol": [

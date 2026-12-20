@@ -125,3 +125,14 @@ These checks validate the reference-kernel proposal. Final-game ticket types, fa
 | Directory fsync failure after successful `os.replace` | Caller receives the durability error; the new primary may already be committed and must be re-inspected, not treated as rolled back | Post-replacement failure regression |
 
 These are deterministic fault-injection checks, not physical power-loss qualification. Stale temporary-file reclamation is deferred until concurrent-writer ownership can be distinguished safely.
+
+
+## 11. Cross-process SaveStore coordination
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Two processes save the same slot concurrently | Exclusive directory lock serializes generation selection and replacement; generations advance without lost updates | Concurrent subprocess writer test |
+| Writer exits while holding the lock | OS releases the advisory lock; later process can acquire it; persistent lock file is harmless | Process-termination tests plus native lock semantics |
+| Concurrent list/load/delete/autosave | Operations share the same exclusive lock and do not observe/interleave partial autosave rotation | Shared lock wrapper and existing slot/autosave regressions |
+
+Advisory-lock behaviour on network filesystems is not qualified. The SaveStore targets local filesystems with working native locks.

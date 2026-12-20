@@ -5,7 +5,7 @@
 
 ## 1. Current suite inventory and verified baseline
 
-The current suite contains **377 test cases** (327 kernel tests, 28 save-store tests and 22 scenario tests). The four new SaveStore fault-injection cases are verified on the exact source commit. Run #213: https://github.com/progliodario/game-design-masterplan/actions/runs/50573356950 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 377/377; Windows: 376 passed and one intentional filesystem-specific skip.
+The current suite contains **378 test cases** (327 kernel tests, 29 save-store tests and 22 scenario tests). The four SaveStore fault-injection cases and the new cross-process writer test are verified on the exact source commit. Run #213: https://github.com/progliodario/game-design-masterplan/actions/runs/50573356950 (CPython 3.11–3.15 × Ubuntu/Windows; all 10 jobs successful). Ubuntu: 377/377; Windows: 376 passed and one intentional filesystem-specific skip.
 
 - Python standard library only; no third-party dependency.
 
@@ -68,7 +68,7 @@ From `prototype/reference_sim`:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Run #213 verified all 377 tests on Ubuntu and 376 tests plus one intentional filesystem-specific skip on Windows for each supported Python minor version. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
+Run #213 verified all 378 tests on Ubuntu and 377 tests plus one intentional filesystem-specific skip on Windows for each supported Python minor version. Regenerate this report after every code or test change; the count is evidence for that commit, not a permanent guarantee.
 
 ## 3. What this does not verify
 

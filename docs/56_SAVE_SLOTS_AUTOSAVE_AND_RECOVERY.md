@@ -115,3 +115,8 @@ The reference SaveStore now calls directory fsync after successful POSIX atomic 
 
 
 An additional subprocess regression now terminates the writer after atomic replacement but before directory fsync. The new primary is verified loadable, and deleting it in the test confirms the previous generation remains recoverable from the backup. This checks process termination at both sides of the replacement boundary; it is not a physical power-loss test.
+
+
+## Cross-process writer coordination
+
+SaveStore operations now serialize across processes through a persistent `.save-store.lock` file and native advisory locking (`fcntl.flock` on POSIX, `msvcrt.locking` on Windows). Save, autosave, load, list and delete use the same exclusive lock. The operating system releases the lock when a writer exits, including abnormal process termination; the lock file remains and is ignored by slot discovery. The regression test launches two writers that deliberately overlap while reading the same generation and verifies that the final generation advances twice and the backup is valid. Network filesystems and storage providers that do not honor these advisory-lock semantics are not qualified.

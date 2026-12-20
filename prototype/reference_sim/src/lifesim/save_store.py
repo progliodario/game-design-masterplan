@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -25,6 +26,38 @@ class SaveStore:
         self.root_dir = Path(root_dir)
         self.root_dir.mkdir(parents=True, exist_ok=True)
         self.last_recovery: str | None = None
+
+    @contextmanager
+    def _writer_lock(self):
+        """Serialize SaveStore operations across processes on the same directory.
+
+        The lock file is persistent by design: the OS releases its advisory lock
+        when a process exits, so a crashed writer cannot leave a stale lock held.
+        """
+        lock_path = self.root_dir / ".save-store.lock"
+        with lock_path.open("a+b") as lock_file:
+            if os.name == "nt":
+                import msvcrt
+
+                lock_file.seek(0, os.SEEK_END)
+                if lock_file.tell() == 0:
+                    lock_file.write(b"\\0")
+                    lock_file.flush()
+                lock_file.seek(0)
+                msvcrt.locking(lock_file.fileno(), msvcrt.LK_LOCK, 1)
+                try:
+                    yield
+                finally:
+                    lock_file.seek(0)
+                    msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+                try:
+                    yield
+                finally:
+                    fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
     @staticmethod
     def _validate_slot_id(slot_id: str) -> str:
@@ -134,6 +167,10 @@ class SaveStore:
             os.close(descriptor)
 
     def save_slot(self, slot_id: str, world: World) -> dict:
+        with self._writer_lock():
+            return self._save_slot_unlocked(slot_id, world)
+
+    def _save_slot_unlocked(self, slot_id: str, world: World) -> dict:
         primary, backup = self._paths(slot_id)
         valid_generations = []
         primary_valid = False
@@ -171,6 +208,10 @@ class SaveStore:
         return {"slot_id": primary.stem, "generation": generation, "checksum": envelope["checksum"]}
 
     def load_slot(self, slot_id: str) -> World:
+        with self._writer_lock():
+            return self._load_slot_unlocked(slot_id)
+
+    def _load_slot_unlocked(self, slot_id: str) -> World:
         primary, backup = self._paths(slot_id)
         primary_error: Exception | None = None
         if primary.exists():
@@ -192,6 +233,10 @@ class SaveStore:
         raise FileNotFoundError(f"save slot not found: {slot_id}")
 
     def list_slots(self) -> list[dict]:
+        with self._writer_lock():
+            return self._list_slots_unlocked()
+
+    def _list_slots_unlocked(self) -> list[dict]:
         slots = []
         names_by_casefold: dict[str, set[str]] = {}
         primary_names: set[str] = set()
@@ -291,25 +336,27 @@ class SaveStore:
         return slots
 
     def delete_slot(self, slot_id: str) -> bool:
-        primary, backup = self._paths(slot_id)
-        existed = primary.exists() or backup.exists()
-        primary.unlink(missing_ok=True)
-        backup.unlink(missing_ok=True)
-        return existed
+        with self._writer_lock():
+            primary, backup = self._paths(slot_id)
+            existed = primary.exists() or backup.exists()
+            primary.unlink(missing_ok=True)
+            backup.unlink(missing_ok=True)
+            return existed
 
     def autosave(self, world: World, keep: int = 3) -> dict:
-        if not isinstance(keep, int) or isinstance(keep, bool) or not 1 <= keep <= 10:
-            raise ValueError("autosave retention must be between 1 and 10")
-        for index in range(keep, 1, -1):
-            source, source_backup = self._paths(f"autosave-{index - 1}")
-            target, target_backup = self._paths(f"autosave-{index}")
-            target.unlink(missing_ok=True)
-            target_backup.unlink(missing_ok=True)
-            if source.exists():
-                os.replace(source, target)
-            if source_backup.exists():
-                os.replace(source_backup, target_backup)
-        if keep == 1:
-            _, backup = self._paths("autosave-1")
-            backup.unlink(missing_ok=True)
-        return self.save_slot("autosave-1", world)
+        with self._writer_lock():
+            if not isinstance(keep, int) or isinstance(keep, bool) or not 1 <= keep <= 10:
+                raise ValueError("autosave retention must be between 1 and 10")
+            for index in range(keep, 1, -1):
+                source, source_backup = self._paths(f"autosave-{index - 1}")
+                target, target_backup = self._paths(f"autosave-{index}")
+                target.unlink(missing_ok=True)
+                target_backup.unlink(missing_ok=True)
+                if source.exists():
+                    os.replace(source, target)
+                if source_backup.exists():
+                    os.replace(source_backup, target_backup)
+            if keep == 1:
+                _, backup = self._paths("autosave-1")
+                backup.unlink(missing_ok=True)
+            return self._save_slot_unlocked("autosave-1", world)

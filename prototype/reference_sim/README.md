@@ -35,7 +35,7 @@ PYTHONPATH=src python run_demo.py
 ```
 
 ## Current limitations
-- SaveStore uses atomic file replacement, checksum validation, one previous-generation backup, rotating local autosaves and cross-platform slot IDs with case-insensitive lookup and Windows reserved-name rejection. It is not yet integrated with an engine UI, cloud sync, encryption or multi-process locking. Schema migrations are implemented sequentially through v28.
+- SaveStore uses atomic file replacement, checksum validation, one previous-generation backup, rotating local autosaves and cross-platform slot IDs with case-insensitive lookup and Windows reserved-name rejection. It is not yet integrated with an engine UI, cloud sync or encryption. SaveStore serializes save, autosave, load, list and delete operations across processes with a persistent OS-released lock file; stale temporary-file reclamation remains deferred. Schema migrations are implemented sequentially through v28.
 - NPC commute planning supports authored foot/bike/car routes, departure-time transit schedules and arrival-deadline transit planning with a latest-feasible-departure search; autonomous transport-mode selection is not yet implemented. Hourly car-traffic profiles affect route choice at departure time, but there is no live vehicle counting, emergent congestion, traffic-light logic, crowding, live disruptions or mid-journey rerouting. Cross-midnight arrival windows are not yet modeled. Weather forecasts can schedule deterministic regional state changes; physical climate/front generation and seasonal forecast models remain future work.
 - Need rates are scaffolding values, not final balance or scientific physiology.
 - Jobs not linked to a business still use synthetic employer accounts with a large test balance. Business-linked payroll uses actual business cash.
@@ -48,3 +48,8 @@ This prototype validates data rules and exposes design gaps. It must not be mist
 ### Save interruption and low-storage fault injection
 
 The SaveStore regression suite injects `ENOSPC` during temporary-file fsync and verifies the previous primary remains loadable and the in-process temporary file is cleaned. Subprocess tests terminate the writer abruptly both before atomic replacement (the previous primary remains valid and the orphan temporary file is ignored) and after replacement but before directory fsync (the new primary and previous-generation backup both remain loadable). A separate test injects directory-fsync failure after replacement and verifies the new primary is already committed and loadable even though the caller receives an I/O error. Orphan temporary files are deliberately not auto-deleted because, without a writer-locking protocol, a concurrent active writer could own one. Multi-process coordination and safe stale-file reclamation remain open.
+
+
+### Cross-process SaveStore serialization
+
+Each SaveStore directory uses a persistent `.save-store.lock` file with an OS-managed advisory lock (`fcntl.flock` on POSIX and `msvcrt.locking` on Windows). Save, autosave, load, list and delete operations take the same exclusive lock, so separate processes cannot race generation selection, backup rotation or autosave renames. The OS releases the lock if a process exits unexpectedly; the lock file itself is intentionally retained. A two-process regression forces both writers to contend after reading the primary and verifies sequential generations and a valid previous-generation backup. This does not provide network-filesystem guarantees; use a local filesystem with working advisory locks.

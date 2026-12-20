@@ -152,6 +152,52 @@ store.save_slot("manual-1", world)
         # are not yet coordinated.
         self.assertTrue(any(path.suffix == ".tmp" for path in Path(self.temp.name).iterdir()))
 
+    def test_concurrent_process_writers_serialize_slot_generations(self):
+        self.store.save_slot("manual-1", make_world())
+        script = """
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from lifesim import SaveStore, World
+
+original_read = SaveStore._read_envelope
+def delayed_read(path):
+    result = original_read(path)
+    if Path(path).name == "manual-1.json":
+        time.sleep(0.3)
+    return result
+
+SaveStore._read_envelope = staticmethod(delayed_read)
+store = SaveStore(sys.argv[1])
+world = World(datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+world.advance(int(sys.argv[2]))
+store.save_slot("manual-1", world)
+"""
+        env = os.environ.copy()
+        source_dir = str(Path(__file__).resolve().parents[1] / "src")
+        env["PYTHONPATH"] = source_dir + os.pathsep + env.get("PYTHONPATH", "")
+        cwd = Path(__file__).resolve().parents[1]
+        writers = [
+            subprocess.Popen(
+                [sys.executable, "-c", script, self.temp.name, str(minutes)],
+                cwd=cwd,
+                env=env,
+            )
+            for minutes in (5, 10)
+        ]
+        return_codes = [writer.wait(timeout=30) for writer in writers]
+
+        self.assertEqual(return_codes, [0, 0])
+        slots = self.store.list_slots()
+        self.assertEqual(len(slots), 1)
+        self.assertEqual(slots[0]["generation"], 3)
+        self.assertTrue(slots[0]["has_backup"])
+        backup_envelope, _ = SaveStore._read_envelope(
+            Path(self.temp.name, "manual-1.json.bak")
+        )
+        self.assertEqual(backup_envelope["generation"], 2)
+
     def test_abrupt_process_exit_after_replace_keeps_new_save_and_previous_backup(self):
         original_world = make_world()
         original_clock = original_world.clock
