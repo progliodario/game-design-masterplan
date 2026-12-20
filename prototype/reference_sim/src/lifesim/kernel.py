@@ -2138,7 +2138,16 @@ class World:
             raise ValueError("activity requires the person to be at home")
         if product_id is not None and (product_id not in self.products or person.inventory.get(product_id,0)<1):
             raise ValueError("activity requires an owned product")
-        if target_person_id is not None: self._person(target_person_id)
+        if activity_id=="socialize":
+            if target_person_id is None or target_person_id==person_id:
+                raise ValueError("social activity requires a different household member")
+            target=self._person(target_person_id)
+            if not person.household_id or person.household_id!=target.household_id:
+                raise ValueError("social activity requires a member of the same household")
+            if person.location_id is None or person.location_id!=target.location_id:
+                raise ValueError("social activity requires people to be co-located")
+        elif target_person_id is not None:
+            self._person(target_person_id)
         person.current_activity={"activity_id":activity_id,"duration_minutes":duration_minutes,
             "remaining_minutes":duration_minutes,"started_at":self.clock.isoformat(),
             "need_relief":dict(relief),"product_id":product_id,"target_person_id":target_person_id}
