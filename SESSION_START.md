@@ -14,12 +14,12 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **437** (384 kernel, 31 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **431 test** sul commit `3071ed64dddbf81244357ab118bdb38ab4c6758e`.
-- Ubuntu: 431 superati; Windows: 430 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Inventario suite attuale: **440** (387 kernel, 31 SaveStore, 22 scenari).
+- Ultima suite CI registrata: **437 test** sul commit `0e4ad345b9a76aa3f5585ac33db41b7eb9e1c32e`.
+- Ubuntu: 437 superati; Windows: 436 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #257](https://github.com/progliodario/game-design-masterplan/actions/runs/50623877448) — success; SHA verificato `3071ed64dddbf81244357ab118bdb38ab4c6758e`.
-- CodeQL: [run #66](https://github.com/progliodario/game-design-masterplan/actions/runs/50623877481) — success; SHA `3071ed64dddbf81244357ab118bdb38ab4c6758e` (analisi completata non significa triage degli alert).
+- CI: [run #259](https://github.com/progliodario/game-design-masterplan/actions/runs/50624835490) — success; SHA verificato `0e4ad345b9a76aa3f5585ac33db41b7eb9e1c32e`.
+- CodeQL: [run #68](https://github.com/progliodario/game-design-masterplan/actions/runs/50624835535) — success; SHA `0e4ad345b9a76aa3f5585ac33db41b7eb9e1c32e` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -41,6 +41,7 @@
 - SimulationBridge v1.3 SimulationPersistence service for detached bridge snapshot save/load, slot listing/deletion and autosave rotation through SaveStore; restored command receipts preserve idempotent retries
 - NPC personal-activity interruption with causal reason/timing, no premature completion effects and need-driven replanning through the existing activity planner
 - Read-only explain_autonomous_activity decision trace shared by the planner, exposing ordered candidates, deterministic selection and blocker/unavailable reasons without mutating simulation state
+- SimulationBridge v1.4 read_activity_plan locked detached read model for the kernel's deterministic explainable NPC activity selection
 
 ## Ancora incompleto
 
@@ -55,7 +56,7 @@
 ## Prossime priorità
 
 1. Prepare a minimal executable 3D feasibility slice and comparable Windows/Android benchmark workload only after the open engine-selection gate.
-2. Extend NPC planning beyond explainable need-based activity selection: interruptible goal queues, explicit priority/fallback rules, memory and knowledge provenance, and long-run replanning tests.
+2. Add bounded, provenance-aware NPC memory and knowledge primitives with explicit observation/communication/inference sources, confidence and long-run retention tests; then connect planning to those facts without omniscience.
 3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; qualify Windows/Android storage durability and design player-facing slot UI.
 4. Prepare content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.
 5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.

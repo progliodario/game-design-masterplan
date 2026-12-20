@@ -110,3 +110,12 @@ Exact commit `3071ed64dddbf81244357ab118bdb38ab4c6758e` passed CI run #257 (10/1
 ## Latest NPC planning increment — explainable activity selection
 
 Added `World.explain_autonomous_activity(person_id)`, a read-only deterministic decision trace. It exposes occupancy blockers, six ordered candidates, unmet thresholds and missing resource/location/social requirements, plus the exact selected action. `plan_autonomous_activity` delegates to this result so debug output and actual behaviour share one priority implementation. Six regressions cover non-mutation, fallback, home constraints, social target tie-breaking, blockers and product tie-breaking. Current suite inventory: 437 tests (384 kernel, 31 SaveStore, 22 scenarios). The last verified baseline is 431 tests on `3071ed64...`; this new source SHA must pass its own CI and CodeQL before being called verified.
+
+
+## Verification closeout — explainable NPC planning
+
+Exact commit `0e4ad345b9a76aa3f5585ac33db41b7eb9e1c32e` passed CI run #259 (10/10 matrix jobs, 437 tests) and CodeQL run #68 (Python and GitHub Actions both successful). Windows retains one intentional case-insensitive filename skip.
+
+## Latest host integration increment — activity-plan read model
+
+Added `SimulationBridge.read_activity_plan(person_id)`, a locked, detached JSON-compatible view over `World.explain_autonomous_activity`. The host can inspect candidate priorities, availability reasons and the selected action without triggering side effects or accessing live kernel entities. Three regression tests cover fidelity/non-mutation, unknown or blank identity and nested DTO detachment. Current suite inventory: 440 tests (387 kernel/bridge, 31 SaveStore, 22 scenarios). The 437-test baseline above is verified; the new 440-test source awaits exact-SHA CI and CodeQL.

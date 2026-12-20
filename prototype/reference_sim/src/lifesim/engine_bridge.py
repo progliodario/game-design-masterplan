@@ -386,6 +386,15 @@ class SimulationBridge:
             }
             return json.loads(json.dumps(model, ensure_ascii=False, allow_nan=False))
 
+    def read_activity_plan(self, person_id: str) -> dict[str, Any]:
+        """Return a detached, read-only explanation of one NPC's current activity plan."""
+        self._required_text(person_id, "person_id")
+        with self.__lock:
+            if person_id not in self.__world.people:
+                raise ValueError(f"unknown person: {person_id}")
+            explanation = self.__world.explain_autonomous_activity(person_id)
+            return json.loads(json.dumps(explanation, ensure_ascii=False, allow_nan=False))
+
     def read_clock(self) -> str:
         """Return the kernel's current timezone-aware world timestamp."""
         with self.__lock:

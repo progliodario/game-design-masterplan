@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**437 test cases in the current suite; CI expects 437 Ubuntu passes and 436 Windows passes plus one intentional case-filesystem skip on Windows**; verified by GitHub Actions run #254 on commit `d13e97308e9cf9a56a845865af43f7b26aa22e3d` (all 10 jobs passed); including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip and bridge-level SimulationPersistence slot round-trip, restored command idempotency, backup recovery and autosave rotation. The activity-interruption source is verified by CI run #257; the six new explainable-planner tests await exact-SHA CI verification. [View CI run #254](https://github.com/progliodario/game-design-masterplan/actions/runs/50623301084).
+**440 test cases in the current suite; CI expects 440 Ubuntu passes and 439 Windows passes plus one intentional case-filesystem skip on Windows**; verified by GitHub Actions run #254 on commit `d13e97308e9cf9a56a845865af43f7b26aa22e3d` (all 10 jobs passed); including work-task lifecycle, exactly-once payment, schema migration through v28, NPC commutes, weather-aware routing, scheduled weather transitions, the demo district's daily weather change and business/economy transactions, opening-hour constraints, service orders, insolvency recovery and mode- and operator-scoped fare passes, including exact activation/expiry boundaries, scheduled NPC use and verified file-based SaveStore round-trip and bridge-level SimulationPersistence slot round-trip, restored command idempotency, backup recovery and autosave rotation. The explainable-planner source is verified by CI run #259 and CodeQL run #68; the three new bridge activity-plan read-model tests await exact-SHA CI verification. [View CI run #254](https://github.com/progliodario/game-design-masterplan/actions/runs/50623301084).
 
 ## Run tests
 ```bash
@@ -73,3 +73,8 @@ The bridge now maps five player/NPC actions directly to existing kernel methods:
 ## Nearby-entity and interaction-option reads (reference v1.2)
 
 `SimulationBridge.read_nearby` returns bounded, stable pages of co-located people and interactables. Interaction verbs respect existing public/owner/permission checks; results are detached and do not mutate simulation state. The definition of nearby is the same route-node location, not a geometric radius. See [the bridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).
+
+
+## Explainable activity-plan host read
+
+`SimulationBridge.read_activity_plan(person_id)` returns a locked, detached JSON-compatible decision trace from the same deterministic planner used by the kernel. It is read-only and exposes candidate availability reasons and the selected activity without leaking live domain objects. See the [SimulationBridge contract](../../docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md).

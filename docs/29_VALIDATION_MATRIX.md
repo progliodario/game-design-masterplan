@@ -179,3 +179,14 @@ This is a reference-kernel activity primitive, not a complete interruptible goal
 | Multiple products have equal need relief | Select the same stable product-ID tie-break as the legacy planner | Product tie-break test |
 
 The explanation is a detached, read-only view over current state; it is not persisted as a long-term memory.
+
+
+## 15. Host-facing NPC activity explanation
+
+| Scenario | Expected result | Regression evidence |
+|---|---|---|
+| Host reads an eligible NPC plan | Return the same selected action and product as the kernel planner without side effects | Bridge plan fidelity/read-only test |
+| Host reads a blank or unknown person ID | Reject the request | Bridge identity validation test |
+| Host mutates nested candidate/selection DTO fields | Subsequent reads remain unchanged | Bridge detached nested DTO test |
+
+The read is serialized by the bridge lock and does not advance time or emit events.

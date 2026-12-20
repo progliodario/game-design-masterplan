@@ -279,3 +279,8 @@ The reference kernel can explicitly interrupt an active personal activity with a
 ## 17. Explainable NPC activity planning — reference increment
 
 `World.explain_autonomous_activity(person_id)` exposes a detached decision trace for the existing deterministic need planner. It reports occupation blockers, six ordered activity candidates, unavailable reasons (threshold, location, resource or social-target constraints), and the chosen action. `plan_autonomous_activity` now delegates to this read-only explanation before starting the selected activity. No snapshot schema change is required, and no new persistent NPC memory is implied. The query is suitable for a future developer inspector or engine read model, but is not yet a production bridge endpoint.
+
+
+## 18. Host-facing NPC activity explanation — reference v1.4
+
+The engine-neutral `SimulationBridge.read_activity_plan(person_id)` exposes the kernel's read-only deterministic activity explanation as a detached JSON-compatible DTO. It gives a host the exact priority candidates, availability reasons and selected activity without exposing live entities or triggering side effects. The bridge serializes the read under its lock. This supports a future developer inspector and targeted NPC debugging; it is not a player command, persistent memory store or production engine adapter.

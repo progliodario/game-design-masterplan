@@ -2827,3 +2827,36 @@ class SimulationActivityExplanationTests(unittest.TestCase):
             person.inventory[pid]=1
         explanation=self.world.explain_autonomous_activity(person.person_id)
         self.assertEqual(explanation["selected"]["product_id"],"food-z")
+
+
+class SimulationBridgeActivityPlanTests(unittest.TestCase):
+    def setUp(self):
+        self.world=World(datetime(2026,1,1,8,0,tzinfo=timezone.utc))
+        self.world.add_person(Person("host-npc","Host NPC"))
+        self.bridge=SimulationBridge(self.world)
+
+    def test_read_activity_plan_returns_explanation_without_mutating_world(self):
+        person=self.world.people["host-npc"]
+        person.needs["hunger"]=85
+        self.world.add_product(Product("meal","Meal","food","portion",100,{"hunger":30}))
+        person.inventory["meal"]=1
+        before=(self.world.clock,len(self.world.events),dict(person.needs),dict(person.inventory))
+        plan=self.bridge.read_activity_plan(person.person_id)
+        self.assertEqual(plan["status"],"ready")
+        self.assertEqual(plan["selected"]["activity_id"],"eat")
+        self.assertEqual(plan["selected"]["product_id"],"meal")
+        self.assertEqual(before,(self.world.clock,len(self.world.events),dict(person.needs),dict(person.inventory)))
+
+    def test_read_activity_plan_rejects_invalid_or_unknown_person(self):
+        for person_id in ("", "missing"):
+            with self.subTest(person_id=person_id):
+                with self.assertRaises(ValueError):
+                    self.bridge.read_activity_plan(person_id)
+
+    def test_read_activity_plan_returns_detached_nested_data(self):
+        first=self.bridge.read_activity_plan("host-npc")
+        first["candidates"][0]["need_relief"]["hunger"]=99
+        first["selected"]={"activity_id":"tampered"}
+        second=self.bridge.read_activity_plan("host-npc")
+        self.assertEqual(second["candidates"][0]["need_relief"],{})
+        self.assertNotEqual(second["selected"],{"activity_id":"tampered"})

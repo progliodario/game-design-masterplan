@@ -133,3 +133,8 @@ The reference kernel now exposes `World.interrupt_activity(person_id, reason)` f
 ### 10.6 Explainable NPC activity selection — reference increment
 
 Added a read-only `World.explain_autonomous_activity(person_id)` query. It reports occupancy blockers, all six ordered need/activity candidates, threshold and location/resource failures, selected product or social target, and the same deterministic priority choice used by `plan_autonomous_activity`. The planner now consumes that explanation result, keeping a single source of truth for selection. Six regression tests cover read-only behaviour, fallback after an unavailable higher-priority need, location constraints, stable social target choice, occupied-person blockers and deterministic product tie-breaking. This is decision transparency, not persistent memory or a full goal queue.
+
+
+### 10.7 Host read model for explainable NPC activity — reference v1.4
+
+Added `SimulationBridge.read_activity_plan(person_id)`, a locked, detached read-only DTO over the kernel's explainable need planner. Three regression tests cover selected-plan fidelity, non-mutation, unknown/blank IDs and nested-data isolation. The host can inspect the same decision trace the planner uses without receiving live domain objects. This remains a reference Python contract, not an engine plugin.

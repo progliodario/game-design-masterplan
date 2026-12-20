@@ -119,9 +119,9 @@ Each entity is a detached JSON-compatible dictionary with stable ID and type. Pe
 
 Entities are sorted by stable typed key (`interactable:<id>`, then `person:<id>`). Pass `next_cursor` unchanged to continue. A cursor absent from the current location is rejected as unknown/stale rather than silently skipping entities. Limits are 1–256. The host should refresh from the first page if location membership changes during pagination.
 
-## 13. Next implementation step / Prossimo passo
+## 13. Persistence port milestone
 
-Extend the v1.2 surface with a kernel-owned persistence port. Keep player/NPC actions on the same validated command definitions. Implement an engine-specific adapter only after the open engine benchmark gate is passed and the owner explicitly approves the engine.
+The v1.3 kernel-owned persistence port described above is implemented in the Python reference. The production engine adapter, packaged host and platform storage qualification remain open and owner/benchmark-gated.
 
 
 ## 11. Kernel-owned persistence service / Servizio di persistenza del kernel
@@ -141,3 +141,10 @@ The port guarantees a consistent point-in-time bridge snapshot under the bridge'
 ## 12. v1.3 persistence acceptance / Accettazione persistenza v1.3
 
 Regression coverage includes slot round-trip, restored command idempotency, missing-slot errors, detached slot metadata, delete semantics, autosave rotation, backup recovery, input type validation and save-after-load continuation. Existing SaveStore fault-injection, locking, checksum and migration tests remain the authority for file-level guarantees.
+
+
+## 14. Explainable activity read model / Read model delle attività NPC
+
+`read_activity_plan(person_id)` returns a detached JSON-compatible explanation from the kernel's deterministic need-based planner. It reports whether the person is blocked, the six ordered activity candidates, each candidate's availability reason and the selected action. It is read-only: it does not start an activity, consume a product, advance time or append an event. Unknown/blank person IDs are rejected. The bridge serializes this read under its own lock, and returned nested data is detached from authoritative world state.
+
+This read model is intended for future host diagnostics and developer inspection. It does not expose a mutable planner object, create persistent memories, or replace gameplay commands. The underlying explanation is transient and recomputed from current world state on each read.
