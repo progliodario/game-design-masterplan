@@ -176,6 +176,12 @@ class KernelTests(unittest.TestCase):
             with self.subTest(identity=invalid_identity):
                 with self.assertRaises(ValueError):
                     Building(invalid_identity[0],invalid_identity[1],invalid_identity[2])
+        for occupants in (None,[None],["npc-1","npc-1"],["npc-1","npc-2"]):
+            with self.subTest(occupants=occupants):
+                with self.assertRaises(ValueError): Building("invalid","Invalid","residential",capacity=1,occupants=occupants)
+        building=Building("tampered-building","Tampered","residential")
+        building.occupants=None
+        with self.assertRaises(ValueError): self.world.add_building(building)
     def test_reassign_home_removes_old_occupancy(self):
         self.world.add_building(Building("home-1","Flat 1","residential"))
         self.world.add_building(Building("home-2","Flat 2","residential"))
@@ -1805,6 +1811,16 @@ class KernelTests(unittest.TestCase):
     def test_vehicle_rejects_invalid_fuel_and_condition(self):
         with self.assertRaises(ValueError): Vehicle("bad","Bad","car","npc-1","somewhere",1000,2000,100)
         with self.assertRaises(ValueError): Vehicle("bad","Bad","car","npc-1","somewhere",1000,500,100,condition=101)
+        for drivers in (None,[None],["npc-1","npc-1"]):
+            with self.subTest(drivers=drivers):
+                with self.assertRaises(ValueError): Vehicle("bad","Bad","car","npc-1","somewhere",1000,500,100,permitted_driver_ids=drivers)
+        vehicle=self._vehicle_fixture(fuel=10000)
+        before_balance=self.world.people["npc-1"].money_cents
+        event_count=len(self.world.events)
+        vehicle.permitted_driver_ids=None
+        with self.assertRaises(ValueError): self.world.refuel_vehicle("npc-1","car-1",1000,"treasury",100)
+        self.assertEqual(self.world.people["npc-1"].money_cents,before_balance)
+        self.assertEqual(len(self.world.events),event_count)
     def test_driver_must_be_at_vehicle_location(self):
         self._vehicle_fixture()
         self.world.people["npc-1"].location_id="vehicle-destination"
