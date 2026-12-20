@@ -17,7 +17,7 @@ This is a technical extension of the reference simulation, not a commitment to t
 - a unique list of covered modes;
 - timezone-aware `valid_from` and `expires_at`;
 - purchase price in integer cents;
-- seller/operator account.
+- issuer/operator account, which must match the transport line's operating account for the pass to cover a boarding.
 
 Supported modes in this prototype: bus, tram, metro, train and ferry.
 
@@ -42,7 +42,7 @@ The validity interval is start-inclusive and expiry-exclusive:
 
 `valid_from <= boarding_time < expires_at`
 
-A pass only covers its owner and a mode explicitly listed on the pass. On a covered boarding, the leg fare is zero and the plan records the pass ID. If an itinerary uses multiple lines, coverage is evaluated separately for each new boarding. A pass can therefore cover a first leg and expire before a later transfer; the later leg then pays its normal fare.
+A pass only covers its owner, a mode explicitly listed on the pass and a line operated by the same account that issued the pass. A pass issued by one operator is not silently accepted by another operator. On a covered boarding, the leg fare is zero and the plan records the pass ID. If an itinerary uses multiple lines, coverage is evaluated separately for each new boarding. A pass can therefore cover a first leg and expire before a later transfer; the later leg then pays its normal fare.
 
 Continuing on the same line in the same direction is treated as one boarding under the existing fare rule. No second fare is charged merely because the passenger passes another stop.
 
@@ -59,12 +59,12 @@ Snapshot validation checks that each map key matches the pass ID, the owner exis
 The added regression coverage includes:
 - purchase debit, seller credit and validity timestamps;
 - ordinary fare waiver for a covered mode;
-- integrated coverage across a bus-to-tram transfer;
+- integrated coverage across a bus-to-tram transfer when both lines share the issuing operator;
 - partial coverage when only one mode is included;
 - validity checked at the actual departure instant;
 - expiry between two transfer boardings;
 - deterministic choice between overlapping passes;
-- owner-only eligibility;
+- owner-only eligibility and rejection on a different operator's line;
 - snapshot round-trip and v27-to-v28 migration;
 - rejection of unaffordable purchases and malformed products;
 - rejection of a pass with an unknown owner.
@@ -76,7 +76,7 @@ This prototype does not yet model:
 - daily/weekly/monthly calendar passes or calendar-day expiry;
 - fare caps, fare capping across modes or account-based best-fare calculation;
 - transfer windows, tap-in/tap-out validation or platform barriers;
-- agency-wide interoperability or settlement between multiple operators;
+- cross-operator acceptance or settlement between multiple operators;
 - concessions, age/student/senior eligibility, group/family tickets or staff privileges;
 - stored-value cards, passes with remaining trips, refunds or automatic renewal;
 - passenger capacity, inspection/fines for ticket evasion or real-time validation;
