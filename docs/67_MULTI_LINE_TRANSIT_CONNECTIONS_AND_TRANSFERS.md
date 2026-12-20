@@ -18,7 +18,7 @@ Each new line boarding incurs its line fare. Same-line continuation does not inc
 Transit line definitions are persisted in world snapshots. The route plan is derived at runtime and does not need separate persistence.
 
 ## Limits
-Passengers must already be located at a route node used as a transit stop. There is no walking to/from stops, walking between platforms, transfer station geometry, minimum connection guarantees, realtime disruption handling, missed connections, integrated fares, day/week passes, fare caps, passenger capacity or crowding. Transfer time is currently a fixed configurable buffer, not a station-specific value.
+Passengers can walk to/from stops using the route graph. Transfers still require a shared stop node; walking between separate platforms, station geometry, accessibility, fare integration, missed connections, day/week passes, fare caps, passenger capacity and crowding are not implemented. Transfer time is currently a fixed configurable buffer, not a station-specific value.
 
 ## Acceptance criteria
 - Earliest-arrival planning can combine two or more lines.
