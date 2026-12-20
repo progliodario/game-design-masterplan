@@ -143,3 +143,8 @@ Exact commit `bab723325725a791167f8af72d4f33a6284f2b6e` passed CI run #269 (10/1
 ## Documentation-head verification — v1.6 baseline
 
 Documentation/state checkpoint `25c8a4df78ef835fb3e8b7f2e801a942198f9ac6` passed CI run #270 (10/10 matrix jobs; 444 tests). The explicit memory-communication code commit `bab723325725a791167f8af72d4f33a6284f2b6e` passed CodeQL run #78 (Python and GitHub Actions). No source-code changes occurred in the documentation checkpoint.
+
+
+## Final exact-HEAD verification — v1.6
+
+Exact HEAD `d39b5842bf561ed528f477a96a3d8efad4629af8` passed CI run #271 (10/10 matrix jobs, 444 tests) and CodeQL run #80 (Python and GitHub Actions both successful). Snapshot freshness, repository-integrity checks, full test suite and deterministic district smoke test all passed. Ubuntu passed 444; Windows passed 443 with one intentional case-insensitive filesystem skip. CodeQL success records analysis completion, not alert triage.
