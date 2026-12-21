@@ -18,12 +18,12 @@ A ogni sessione:
 ## 2. Stato di partenza
 
 - Esiste una base di progettazione estesa e un prototipo Python indipendente dal motore.
-- Il prototipo di riferimento contiene 481 test: 417 kernel/bridge, 42 SaveStore e 22 scenari. È una prova di logica, non il gioco 3D.
+- Il prototipo di riferimento contiene 519 test sorgente: 455 kernel/bridge/domain, 42 SaveStore e 22 scenari. L'ultima matrice CI/CodeQL completata sullo SHA esatto ha verificato 502 test; i 17 test di acquisizione/provenienza aggiunti successivamente devono ancora superare la loro matrice. È una prova di logica, non il gioco 3D.
 - La CI di riferimento copre CPython 3.11–3.15 su Ubuntu e Windows; CodeQL analizza Python e GitHub Actions. Le prove registrate in `project-state.json` sono baseline: ogni sessione deve verificare lo SHA live.
 - Il motore resta **OPEN**. Unreal Engine 5.9 è **PROPOSED**, non scelto né approvato.
 - Le piattaforme prioritarie sono Windows e Android; single-player first; budget obiettivo €0.
 - Non esistono ancora progetto engine di produzione, mondo 3D giocabile, controller, build distribuibili o vertical slice integrata.
-- Il contratto d'identità dei claim NPC workplace-attendance del documento 76 è **APPROVED/IMPLEMENTED** come modello immutabile e validato; non persiste ancora asserzioni e non modifica schema v28 o comportamento NPC. Il contratto di observer/acquisition e il classificatore del documento 75 restano **PROPOSED**.
+- Il contratto d'identità dei claim NPC workplace-attendance del documento 76 è **APPROVED/IMPLEMENTED** come modello immutabile e validato; non persiste ancora asserzioni e non modifica schema v28 o comportamento NPC. La proiezione read-only dei metadati di acquisizione è implementata sotto DEC-042; il classificatore claim-relative del documento 75 resta **PROPOSED**.
 
 ## 3. Sequenza dei lavori
 
@@ -48,16 +48,15 @@ Questa fase ha due filoni distinti.
 
 #### 1A. Identità dei claim e dipendenza delle prove (decisione autonoma)
 
-Stato attuale: DEC-040 ha selezionato il dominio workplace-attendance; il modello runtime immutabile di claim/assertion e i collegamenti espliciti agli eventi sono IMPLEMENTED in `lifesim.claims` e coperti da regressioni. I DTO restano non persistenti per preservare schema v28. Il contratto observer/acquisition e il classificatore in documento 75 restano PROPOSED. Non esiste un owner gate: DEC-038 delega le decisioni interne all'agente.
+Stato attuale: DEC-040/041 hanno implementato in lifesim.claims claim/assertion immutabili, identità canoniche e collegamenti evento tipizzati; DEC-042 ha implementato in lifesim.provenance una proiezione read-only dei metadati di acquisizione per osservazioni, relay, inferenze e contestazioni. Entrambi i moduli sono non persistenti e preservano schema v28, eventi e memorie. Il classificatore claim-relative a tre esiti resta PROPOSED. Non esiste un owner gate: DEC-038 delega le decisioni interne all'agente.
 
 Ordine obbligatorio:
 1. DEC-040 ha approvato il dominio workplace-attendance: `present_at_workplace(subject_person_id, workplace_building_id)`, namespace v1 e intervallo UTC half-open. Implementato senza alias o risoluzione fuzzy.
 2. Identità canonica del claim, digest SHA-256 versionato e validazione degli ID registrati: IMPLEMENTED e coperti da regressioni.
 3. Identità dell'asserzione, polarità separata, source/account esplicito e collegamenti evento-claim tipizzati: IMPLEMENTED e coperti da regressioni. Nessuna identità incidente generica è inferita; nessuna persistenza o migrazione v28.
-4. Prossimo task: aggiungere metadati espliciti per osservatore, acquisizione, canale e percorso informativo; non inventare retroattivamente osservazioni mancanti.
-5. Implementare una proiezione read-only, deterministica, limitata e detached per i collegamenti.
-6. Implementare il classificatore claim-relative a tre esiti — **dependent / independent / unknown** — secondo documento 75. L'assenza di prove deve restare unknown.
-7. Aggiungere test avversari e longitudinali: stesso osservatore, incidente comune con osservatori distinti, voci convergenti, canali condivisi, metadati incompleti, grafi malformati e contraddizioni.
+4. Metadati espliciti di acquisizione e proiezione read-only, detached e deterministica: IMPLEMENTED in lifesim.provenance; missing, stale or dangling facts remain unknown/incomplete.
+5. Prossimo task: implementare il classificatore claim-relative a tre esiti — **dependent / independent / unknown** — secondo documento 75. L'assenza di prove deve restare unknown.
+6. Aggiungere test avversari e longitudinali: stesso osservatore, incidente comune con osservatori distinti, voci convergenti, canali condivisi, metadati incompleti, grafi malformati e contraddizioni.
 
 **Divieti:** niente NLP/fuzzy matching, maggioranza, conteggio delle radici come confidenza, adjudication automatica, effetti comportamentali o migrazione dei salvataggi senza una decisione separata e prove dedicate.
 

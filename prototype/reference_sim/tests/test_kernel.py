@@ -2,7 +2,7 @@ import json
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, ServiceOrder, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, FamilyLink, ConsentRequest, UtilityAccount, Interactable, StorageContainer, LegalIncident, Vehicle, TransitLine, TransitPass, SimulationBridge, WorkplaceAttendancePolarity, WorkplaceAttendanceEvidenceRelation, WorkplaceAttendanceEvidenceLink, WorkplaceAttendanceClaim, WorkplaceAttendanceAssertion, create_workplace_attendance_claim, create_workplace_attendance_assertion
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, ServiceOrder, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, FamilyLink, ConsentRequest, UtilityAccount, Interactable, StorageContainer, LegalIncident, Vehicle, TransitLine, TransitPass, SimulationBridge, WorkplaceAttendancePolarity, WorkplaceAttendanceEvidenceRelation, WorkplaceAttendanceEvidenceLink, WorkplaceAttendanceClaim, WorkplaceAttendanceAssertion, create_workplace_attendance_claim, create_workplace_attendance_assertion, EvidenceAcquisitionMode, ProvenanceStatus, InformationPathStatus, EvidenceAcquisitionMetadata, read_evidence_acquisition_metadata
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -4107,3 +4107,207 @@ class WorkplaceAttendanceClaimTests(unittest.TestCase):
         self.assertEqual(after["schema_version"],28)
         self.assertEqual(len(self.world.events),before_event_count)
         self.assertEqual(assertion.claim_id,claim.claim_id)
+
+class EvidenceAcquisitionMetadataTests(unittest.TestCase):
+    def setUp(self):
+        self.world=World(datetime(2026,1,1,8,0,tzinfo=timezone.utc))
+        for person_id in ("observer","sender","recipient","relay","participant","other"):
+            self.world.add_person(Person(person_id,person_id.title()))
+            self.world.people[person_id].location_id="shared-room"
+
+    def record_observation(self):
+        source=self.world.emit(
+            "fixture.source","fixture",("participant",),{"content":"recorded source"}
+        )
+        return self.world.observe_event("observer",source.event_id)
+
+    def record_share(self):
+        source=self.world.emit(
+            "fixture.source","fixture",("sender",),{"content":"shared source"}
+        )
+        return source,self.world.share_memory("sender","recipient",source.event_id)
+
+    def record_inference(self):
+        first=self.world.emit("fixture.first","fixture",("observer",),{"value":1})
+        second=self.world.emit("fixture.second","fixture",("observer",),{"value":2})
+        return self.world.infer_memory("observer",[first.event_id,second.event_id],"cross_reference")
+
+    def test_direct_observation_exposes_only_the_recorded_colocation_fact(self):
+        event=self.record_observation()
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(metadata.acquisition_mode,EvidenceAcquisitionMode.RECORDED_COLOCATED_OBSERVATION)
+        self.assertEqual(metadata.observer_person_id,"observer")
+        self.assertIsNone(metadata.account_author_person_id)
+        self.assertIsNone(metadata.recipient_person_id)
+        self.assertIsNone(metadata.channel_id)
+        self.assertEqual(metadata.source_event_ids,(event.payload["source_event_id"],))
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.COMPLETE)
+        self.assertEqual(metadata.information_path_status,InformationPathStatus.NOT_APPLICABLE)
+        self.assertNotIn("line_of_sight",metadata.to_dict())
+        self.assertNotIn("heard",metadata.to_dict())
+        self.assertNotIn("comprehended",metadata.to_dict())
+
+    def test_direct_observation_source_snapshot_mismatch_is_incomplete(self):
+        event=self.record_observation()
+        event.payload["source_payload"]["content"]="tampered copy"
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(metadata.acquisition_mode,EvidenceAcquisitionMode.RECORDED_COLOCATED_OBSERVATION)
+        self.assertEqual(metadata.observer_person_id,"observer")
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.INCOMPLETE)
+
+    def test_direct_observation_with_a_dangling_source_remains_incomplete(self):
+        event=self.world.emit(
+            "npc.memory_observed","direct_co_located_observation",("observer",),
+            {"observer_id":"observer","source_event_id":"evt-missing","observation_mode":"co_located_same_tick"},
+        )
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(metadata.source_event_ids,("evt-missing",))
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.INCOMPLETE)
+
+    def test_in_person_relay_separates_account_author_recipient_and_channel(self):
+        source,event=self.record_share()
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(metadata.acquisition_mode,EvidenceAcquisitionMode.IN_PERSON_RELAY)
+        self.assertIsNone(metadata.observer_person_id)
+        self.assertEqual(metadata.account_author_person_id,"sender")
+        self.assertEqual(metadata.recipient_person_id,"recipient")
+        self.assertEqual(metadata.channel_id,"in_person")
+        self.assertEqual(metadata.source_event_ids,(source.event_id,))
+        self.assertEqual(metadata.information_path_event_ids,(source.event_id,))
+        self.assertEqual(metadata.information_path_status,InformationPathStatus.COMPLETE)
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.COMPLETE)
+
+    def test_nested_relay_path_preserves_order_and_validates_each_hop(self):
+        source,first=self.record_share()
+        second=self.world.share_memory("recipient","relay",first.event_id)
+        metadata=read_evidence_acquisition_metadata(self.world,second.event_id)
+        self.assertEqual(metadata.information_path_event_ids,(source.event_id,first.event_id))
+        self.assertEqual(metadata.account_author_person_id,"recipient")
+        self.assertEqual(metadata.recipient_person_id,"relay")
+        self.assertEqual(metadata.information_path_status,InformationPathStatus.COMPLETE)
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.COMPLETE)
+        first.payload["source_payload"]["content"]="tampered intermediate source copy"
+        tampered=read_evidence_acquisition_metadata(self.world,second.event_id)
+        self.assertEqual(tampered.information_path_status,InformationPathStatus.INCOMPLETE)
+        self.assertEqual(tampered.provenance_status,ProvenanceStatus.INCOMPLETE)
+
+    def test_missing_legacy_relay_lineage_is_not_reconstructed(self):
+        _,event=self.record_share()
+        event.payload.pop("lineage_event_ids")
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(metadata.source_event_ids,(event.payload["source_event_id"],))
+        self.assertIsNone(metadata.information_path_event_ids)
+        self.assertEqual(metadata.information_path_status,InformationPathStatus.UNKNOWN)
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.INCOMPLETE)
+
+    def test_dangling_relay_path_is_preserved_but_marked_incomplete(self):
+        _,event=self.record_share()
+        source_id=event.payload["source_event_id"]
+        event.payload["lineage_event_ids"]=["evt-missing",source_id]
+        event.payload["root_source_event_id"]="evt-missing"
+        event.payload["transmission_depth"]=2
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(metadata.information_path_event_ids,("evt-missing",source_id))
+        self.assertEqual(metadata.information_path_status,InformationPathStatus.INCOMPLETE)
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.INCOMPLETE)
+
+    def test_cyclic_or_reversed_relay_edge_is_rejected_fail_closed(self):
+        source,first=self.record_share()
+        second=self.world.share_memory("recipient","relay",first.event_id)
+        first.payload["source_event_id"]=second.event_id
+        metadata=read_evidence_acquisition_metadata(self.world,second.event_id)
+        self.assertEqual(metadata.information_path_status,InformationPathStatus.INCOMPLETE)
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.INCOMPLETE)
+
+    def test_inference_keeps_account_author_distinct_from_observer_and_sources(self):
+        event=self.record_inference()
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(metadata.acquisition_mode,EvidenceAcquisitionMode.INFERENCE)
+        self.assertIsNone(metadata.observer_person_id)
+        self.assertEqual(metadata.account_author_person_id,"observer")
+        self.assertIsNone(metadata.recipient_person_id)
+        self.assertIsNone(metadata.channel_id)
+        self.assertEqual(metadata.source_event_ids,tuple(event.payload["source_event_ids"]))
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.COMPLETE)
+        self.assertEqual(metadata.information_path_status,InformationPathStatus.NOT_APPLICABLE)
+
+    def test_inference_with_stale_evidence_snapshot_is_incomplete(self):
+        event=self.record_inference()
+        event.payload["source_evidence"][0]["payload"]["value"]=999
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(metadata.acquisition_mode,EvidenceAcquisitionMode.INFERENCE)
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.INCOMPLETE)
+
+    def test_contestation_preserves_hypothesis_and_counter_evidence_sources(self):
+        hypothesis=self.record_inference()
+        counter=self.world.emit("fixture.counter","fixture",("observer",),{"value":"counter"})
+        event=self.world.contest_memory("observer",hypothesis.event_id,[counter.event_id])
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(metadata.acquisition_mode,EvidenceAcquisitionMode.CONTESTATION)
+        self.assertEqual(metadata.account_author_person_id,"observer")
+        self.assertIsNone(metadata.observer_person_id)
+        self.assertEqual(metadata.source_event_ids,(hypothesis.event_id,counter.event_id))
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.COMPLETE)
+        self.assertEqual(metadata.information_path_status,InformationPathStatus.NOT_APPLICABLE)
+
+    def test_untyped_historical_event_remains_unknown_despite_actor_like_payload(self):
+        event=self.world.emit(
+            "fixture.legacy","fixture",("observer",),
+            {"observer_id":"observer","sender_id":"sender","channel":"in_person"},
+        )
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(metadata.acquisition_mode,EvidenceAcquisitionMode.UNKNOWN)
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.UNKNOWN)
+        self.assertEqual(metadata.information_path_status,InformationPathStatus.UNKNOWN)
+        self.assertIsNone(metadata.observer_person_id)
+        self.assertIsNone(metadata.account_author_person_id)
+        self.assertIsNone(metadata.source_event_ids)
+
+    def test_recognized_event_with_missing_acquisition_fields_is_incomplete(self):
+        event=self.world.emit(
+            "npc.memory_observed","direct_co_located_observation",("observer",),{}
+        )
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(metadata.acquisition_mode,EvidenceAcquisitionMode.RECORDED_COLOCATED_OBSERVATION)
+        self.assertEqual(metadata.provenance_status,ProvenanceStatus.INCOMPLETE)
+        self.assertIsNone(metadata.observer_person_id)
+        self.assertIsNone(metadata.source_event_ids)
+
+    def test_duplicate_event_ids_fail_closed_and_unknown_requested_id_is_rejected(self):
+        event=self.world.emit("fixture.source","fixture",("observer",),{})
+        with self.assertRaisesRegex(ValueError,"duplicate event IDs"):
+            self.world.events.append(event)
+            read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.world.events.pop()
+        with self.assertRaisesRegex(ValueError,"unknown acquisition event ID"):
+            read_evidence_acquisition_metadata(self.world,"evt-not-present")
+
+    def test_metadata_projection_is_read_only_for_every_recognized_event_kind(self):
+        direct=self.record_observation()
+        _,relay=self.record_share()
+        inference=self.record_inference()
+        counter=self.world.emit("fixture.counter","fixture",("observer",),{})
+        contest=self.world.contest_memory("observer",inference.event_id,[counter.event_id])
+        before=self.world.snapshot()
+        for event in (direct,relay,inference,contest):
+            with self.subTest(kind=event.kind):
+                read_evidence_acquisition_metadata(self.world,event.event_id)
+        self.assertEqual(self.world.snapshot(),before)
+        self.assertEqual(self.world.snapshot()["schema_version"],28)
+
+    def test_metadata_dto_is_frozen_and_serialization_is_detached(self):
+        source,event=self.record_share()
+        metadata=read_evidence_acquisition_metadata(self.world,event.event_id)
+        record=metadata.to_dict()
+        record["source_event_ids"].append("tampered")
+        record["information_path_event_ids"].append("tampered")
+        self.assertEqual(metadata.source_event_ids,(source.event_id,))
+        self.assertEqual(metadata.information_path_event_ids,(source.event_id,))
+        with self.assertRaises(AttributeError):
+            metadata.account_author_person_id="tampered"
+
+    def test_metadata_reader_rejects_empty_or_padded_event_ids(self):
+        for event_id in (""," evt-000001","evt-000001 "):
+            with self.subTest(event_id=event_id):
+                with self.assertRaisesRegex(ValueError,"stable ID"):
+                    read_evidence_acquisition_metadata(self.world,event_id)

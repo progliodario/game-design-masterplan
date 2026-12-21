@@ -1,6 +1,6 @@
 # NPC Evidence Independence and Source Reliability / Indipendenza delle prove e attendibilità delle fonti
 
-**Status:** PROPOSED — normative design contract for future observer/acquisition metadata, dependency classification and contextual reliability. The DEC-040 workplace-attendance claim/assertion identity prerequisite is implemented as an additive typed contract under `prototype/reference_sim/src/lifesim/claims.py`; the observer/acquisition and classifier portions remain unimplemented.  
+**Status:** PROPOSED — normative design contract for dependency classification and contextual reliability. The DEC-040/041 workplace-attendance claim/assertion identity and the DEC-042 read-only, typed acquisition-provenance projection are implemented; the claim-relative dependency classifier and contextual reliability remain unimplemented.  
 **Scope:** conservative epistemic bookkeeping over existing event-backed NPC memory. This document does not implement a truth engine, statistical inference, confidence score or behavioural effect.
 
 
@@ -168,16 +168,26 @@ Illustrative fields: claim_id, evidence_event_id, root_event_ids, observer_ids, 
 
 ## 12. Work sequencing
 
-1. Implement and test the DEC-040 claim identity, assertion identity and explicit evidence-link semantics.
-2. Define explicit observer/acquisition metadata without retroactively inventing observations.
-3. Implement a read-only dependency classifier with three-valued results.
-4. Add pairwise and graph-level regression tests, including adversarial convergence and incomplete lineage.
+1. Implement and test the DEC-040/041 claim identity, assertion identity and explicit event-link contract — IMPLEMENTED.
+2. Define explicit observer/acquisition metadata without retroactively inventing observations — IMPLEMENTED as a detached read-only projection under DEC-042.
+3. Implement a bounded, read-only dependency classifier with three-valued results — NEXT TASK; preserve unknown for incomplete or ambiguous evidence.
+4. Add pairwise and graph-level adversarial/longitudinal regressions for shared observers, common incidents, convergent relays and incomplete/cyclic lineage.
 5. Only after the agent has validated the bounded domain contract and its longitudinal tests, design domain-scoped reliability calibration; DEC-038 removes the owner-review gate.
 6. Only after calibration tests, consider confidence/retention and explainable NPC planning integration.
 
-**Current decision:** DEC-040 has approved the bounded workplace-attendance claim domain; its runtime claim/assertion identity and event-link projection are the immediate implementation work. The observer/acquisition and dependency-classifier contract in this document remains PROPOSED and unimplemented. Independence classification must remain read-only, deterministic and fail-closed; source reliability, confidence calibration, automatic adjudication and behavioural integration are separate future decisions requiring explicit technical evidence and tests.
+**Current decision:** DEC-040/041 have approved and implemented immutable workplace-attendance claim/assertion identity. DEC-042 has implemented a read-only acquisition metadata projection over four explicit event kinds. The claim-relative dependency classifier remains PROPOSED. Independence classification must remain read-only, deterministic and fail-closed; source reliability, confidence calibration, automatic adjudication and behavioural integration are separate future decisions requiring explicit technical evidence and tests.
 
 
 ## 13. Claim and incident identity prerequisite
 
-The detailed prerequisite contract is [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md). DEC-040 now bounds the workplace-attendance claim and assertion identity. A dependency classifier must still wait until explicit observer/acquisition metadata and the claim/event link projection are implemented and tested. Event IDs and causal roots are not incident IDs; free-text similarity is not claim identity; event timestamps are not automatically claim validity intervals; and the existing legal incident identifier remains scoped to the legal-access domain. Missing links remain unknown. The DEC-040 claim/assertion identity prerequisite is now implemented as immutable, versioned values with explicit typed evidence-event links. Observer/acquisition metadata and dependency classification remain pending; no migration, claim extraction NLP, adjudication or behavioural integration is included.
+The detailed prerequisite contract is [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md). DEC-040 now bounds the workplace-attendance claim and assertion identity. Those acquisition metadata prerequisites are now implemented and tested; the claim-relative dependency classifier is the next bounded task. Event IDs and causal roots are not incident IDs; free-text similarity is not claim identity; event timestamps are not automatically claim validity intervals; and the existing legal incident identifier remains scoped to the legal-access domain. Missing links remain unknown. The DEC-040 claim/assertion identity prerequisite is now implemented as immutable, versioned values with explicit typed evidence-event links. The acquisition metadata projection is implemented; dependency classification remains pending. No migration, claim extraction NLP, adjudication or behavioural integration is included.
+
+## 14. Implemented read-only acquisition metadata projection
+
+The reference kernel now exposes EvidenceAcquisitionMetadata from lifesim.provenance through read_evidence_acquisition_metadata(world, acquisition_event_id). It returns frozen, detached values and does not append events, alter memories, change NPC behaviour, persist a new record or modify snapshot schema v28.
+
+The projection recognises only explicit npc.memory_observed, npc.memory_shared, npc.memory_inferred and npc.memory_contested records. It keeps observer_person_id, account_author_person_id, recipient_person_id, channel_id and source_event_ids separate. A co-located observation exposes the explicitly recorded observer and source reference, but no sensory channel, line-of-sight, hearing, attention or comprehension claim. A relay exposes its explicit sender, recipient and channel; its ordered lineage is accepted only when every stored hop, root, source reference, depth and copied source snapshot validates. Inference and contestation expose their explicit multi-source event sets and account author; they are not misrepresented as direct observation or a single linear relay path.
+
+Two statuses are explicit: overall provenance (complete, incomplete, unknown) and relay path (complete, incomplete, unknown, not_applicable). Missing legacy lineage remains unknown; dangling, stale, duplicated or cyclic/reversed paths are incomplete. Unknown event kinds remain unknown even if generic payloads happen to contain fields such as observer_id or sender_id. No observer, account, channel, incident or information path is invented from participant lists, names, timestamps or text.
+
+The 17 regression cases cover direct co-location without sensory overclaim, account-author/recipient separation, ordered multi-hop relay lineage, missing and dangling legacy paths, invalid/cyclic hop links, explicit inference and contestation sources, stale evidence snapshots, unknown historical records, duplicate IDs, detached DTOs and snapshot/event-history non-mutation. This is a provenance projection only; it does not yet classify evidence as dependent, independent or unknown, and it does not judge truth or reliability.

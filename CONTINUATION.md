@@ -20,7 +20,7 @@
 
 ## Delega decisionale permanente
 
-DEC-038 autorizza l'agente a scegliere autonomamente tutte le decisioni interne. DEC-040 ha scelto il dominio workplace-attendance; DEC-041 ha fissato il modello runtime immutabile. Il claim/assertion v1, la polarità separata, gli ID canonici SHA-256 e i collegamenti evento tipizzati sono IMPLEMENTED con 21 regressioni. I factory validano riferimenti alla World ma non persistono, non emettono eventi, non cambiano memorie o schema v28. Il prossimo task è implementare metadati espliciti observer/acquisition; poi proiezione read-only e classificatore a tre esiti. SaveStore qualification prosegue in parallelo. Restano vincolanti €0 di spesa, licenze verificabili, sicurezza, privacy e prove fisiche reali.
+DEC-038 autorizza l'agente a scegliere autonomamente tutte le decisioni interne. DEC-040/041 hanno implementato il dominio workplace-attendance, claim/assertion immutabili v1, identità canoniche SHA-256, polarità separata e collegamenti evento tipizzati. DEC-042 ha implementato una proiezione read-only e detached della provenienza d'acquisizione per osservazioni, relay, inferenze e contestazioni. Sono presenti 21 regressioni claim/assertion e 17 regressioni acquisition-provenance. I DTO restano non persistenti: non riscrivono eventi, memorie o schema v28. La CI #619 e CodeQL #428 verificano il milestone precedente di 502 test sullo SHA 8b66ed8; l'incremento a 519 test è in attesa della propria matrice CI/CodeQL. Il prossimo task è il classificatore claim-relative dependent/independent/unknown, read-only e fail-closed. SaveStore qualification prosegue in parallelo. Restano vincolanti €0 di spesa, licenze verificabili, sicurezza, privacy e prove fisiche reali.
 
 ## Cronologia
 

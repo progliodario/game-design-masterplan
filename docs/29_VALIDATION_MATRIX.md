@@ -469,3 +469,19 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 | Evidence metadata or source account is absent | Preserve `None` / explicit `unknown`; do not infer from event participants or payload | Source non-inference regression |
 | Claim/assertion factories are called | Do not mutate World events/memories or snapshot schema v28 | Snapshot and event-history equality regression |
 | Assertion is detached for a caller | Mutating the returned dictionary must not change its immutable source values | DTO detachment regression |
+
+## 29. NPC acquisition provenance projection
+
+| Condition | Required result | Regression/verification evidence |
+|---|---|---|
+| Explicit npc.memory_observed record with a registered observer and matching source snapshot | Expose the recorded observer and source ID; do not infer a sensory channel | Direct co-location projection regression |
+| Co-located observer record is read | Do not claim line-of-sight, hearing, attention or comprehension | Sensory-overclaim regression |
+| Explicit npc.memory_shared record | Keep sender/account author, recipient and channel as separate fields | Relay identity separation regression |
+| Multi-hop relay has consistent ordered lineage, root, source and depth | Preserve the exact event order and mark the path complete | Nested relay path regression |
+| Legacy relay lacks stored lineage | Keep path unknown; never reconstruct it from source IDs or participants | Missing legacy lineage regression |
+| Relay path contains a dangling, duplicated, cyclic or reversed hop, or stale source snapshot | Preserve any explicit IDs but mark path/provenance incomplete | Adversarial lineage and snapshot mismatch regressions |
+| Explicit inference or contestation | Preserve source event sets and account author; do not label inference author a direct observer | Inference/contestation projection regressions |
+| Unrecognised historical event has actor-like payload keys | Return unknown with no synthetic observer or account identity | Unknown historical event regression |
+| A recognised acquisition record omits required fields | Return incomplete, not independent | Malformed acquisition record regression |
+| Duplicate event IDs exist in the World | Fail closed instead of choosing one | Duplicate ID regression |
+| Metadata is read or serialized | Do not mutate event history, memories or schema v28; serialized collections are detached | Non-mutation and DTO immutability regressions |
