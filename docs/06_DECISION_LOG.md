@@ -1,6 +1,6 @@
 # Decision Log / Registro decisioni
 
-Only explicit creator statements are marked APPROVED. Technical recommendations remain PROPOSED until validated or explicitly accepted.
+Decisions may be marked APPROVED either by an explicit creator statement or by the agent exercising the creator's standing delegation in DEC-038. Technical recommendations remain PROPOSED until validated or explicitly adopted under that delegation.
 
 | ID | Decision | Status | Rationale / Notes |
 |---|---|---|---|
@@ -55,3 +55,5 @@ Only explicit creator statements are marked APPROVED. Technical recommendations 
 | DEC-037 | Add time-limited, mode-scoped public transport fare passes to the reference simulation. | PROPOSED / PROTOTYPE IMPLEMENTED | Technical reference feature only: owner-bound, issuer-bound passes, selected modes, immediate purchase and expiry checked at each scheduled boarding; passes do not cross operator boundaries; snapshot schema v28. This does not approve the final game's fare policy. |
 
 | DEC-038 | Standing delegation of autonomous decision authority to the project agent. The agent may independently choose and revise technical architecture, engine, bounded design semantics, implementation scope, priorities and release-readiness decisions within the approved project goals; no further owner approval is required for internal project decisions. | APPROVED | Explicit owner instruction in the project conversation (2026-12-21). The agent must record rationale, alternatives, risks, reversibility and validation in this log. Hard limits remain: €0 spending, no paid dependencies/services, no credentials or private data exposure, no fabricated physical-device evidence, and no external/legal commitment or store publication requiring account-holder action. |
+
+| DEC-039 | Zero-spend execution policy: no paid assets, tools, services, plugins, APIs or subscriptions are authorized. Do not pause to request approval; choose a free alternative or record the limitation. | APPROVED | Clarifies DEC-019 and supersedes only the approval-request mechanism in DEC-028; the €0 spending constraint remains absolute. |
