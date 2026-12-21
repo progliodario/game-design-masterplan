@@ -172,10 +172,10 @@ Illustrative fields: claim_id, evidence_event_id, root_event_ids, observer_ids, 
 2. Define explicit observer/acquisition metadata without retroactively inventing observations.
 3. Implement a read-only dependency classifier with three-valued results.
 4. Add pairwise and graph-level regression tests, including adversarial convergence and incomplete lineage.
-5. Only after owner review, design domain-scoped reliability calibration.
+5. Only after the agent has validated the bounded domain contract and its longitudinal tests, design domain-scoped reliability calibration; DEC-038 removes the owner-review gate.
 6. Only after calibration tests, consider confidence/retention and explainable NPC planning integration.
 
-**Current decision:** design contract only. Independence detection, source reliability, confidence calibration, automatic adjudication and behavioural integration are not implemented or approved.
+**Current decision:** design contract only. Under delegated authority DEC-038, the agent may choose and implement a bounded claim domain and the conservative read-only dependency projection. Independence detection, source reliability, confidence calibration, automatic adjudication and behavioural integration remain separate implementation decisions requiring explicit technical evidence and tests; no owner approval is required.
 
 
 ## 13. Claim and incident identity prerequisite
