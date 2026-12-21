@@ -266,46 +266,46 @@ The reference host boundary has advanced to contract v1.1. In addition to clock,
 SimulationBridge v1.2 adds bounded, deterministic reads for people and interactables at the same route-node location. The host receives detached IDs/types and only the interaction verbs permitted by the kernel's existing public/owner/permission rules. Stable typed cursors allow pagination; stale cursors are rejected. No geometric proximity or line-of-sight behavior is implied. The production engine adapter and kernel-owned persistence port remain open.
 
 
-## 15. Reference host persistence port — v1.3
+## 21. Reference host persistence port — v1.3
 
 The engine-neutral Python reference now includes `SimulationPersistence` over the existing `SaveStore`. A host passes a `SimulationBridge` to save/autosave and receives a new bridge on load; it does not parse save envelopes or own checksum, migration, backup or lock behaviour. Slot listing and deletion are delegated as well. The adapter captures a detached point-in-time snapshot under the bridge lock and reconstructs a validated World before handing it to SaveStore. This preserves the kernel as the owner of authoritative simulation state and the SaveStore as the sole owner of file-level persistence semantics. The production engine integration, storage-root composition and platform durability qualification remain open.
 
 
-## 16. NPC activity interruption — reference increment
+## 22. NPC activity interruption — reference increment
 
 The reference kernel can explicitly interrupt an active personal activity with a validated reason. The interruption is recorded as a causal event with elapsed/remaining duration and product context; incomplete activities do not consume their product or apply completion-only need relief. The current need planner can then select a replacement activity. The feature reuses the existing persisted activity/event model and does not change the snapshot schema. General goal queues, resumption policies, plan priorities and memory/knowledge provenance remain future work.
 
 
-## 17. Explainable NPC activity planning — reference increment
+## 23. Explainable NPC activity planning — reference increment
 
 `World.explain_autonomous_activity(person_id)` exposes a detached decision trace for the existing deterministic need planner. It reports occupation blockers, six ordered activity candidates, unavailable reasons (threshold, location, resource or social-target constraints), and the chosen action. `plan_autonomous_activity` now delegates to this read-only explanation before starting the selected activity. No snapshot schema change is required, and no new persistent NPC memory is implied. The query is suitable for a future developer inspector or engine read model, but is not yet a production bridge endpoint.
 
 
-## 18. Host-facing NPC activity explanation — reference v1.4
+## 24. Host-facing NPC activity explanation — reference v1.4
 
 The engine-neutral `SimulationBridge.read_activity_plan(person_id)` exposes the kernel's read-only deterministic activity explanation as a detached JSON-compatible DTO. It gives a host the exact priority candidates, availability reasons and selected activity without exposing live entities or triggering side effects. The bridge serializes the read under its lock. This supports a future developer inspector and targeted NPC debugging; it is not a player command, persistent memory store or production engine adapter.
 
 
-## 19. Event-backed NPC memory evidence — reference v1.5
+## 25. Event-backed NPC memory evidence — reference v1.5
 
 The engine-neutral host read model can now inspect a person's existing event-backed memory references through `SimulationBridge.read_memories`. This is intentionally an evidence projection, not a cognitive model: participant membership is not proof of perception, confidence or understanding. The adapter preserves causal metadata and detached payloads, reports provenance as `participant_event`, and leaves confidence unset. Retention currently follows the event log's lifetime. Explicit perception, communication, inference, knowledge propagation and decay remain unimplemented; the legacy snapshot schema is unchanged.
 
 
-## 20. Explicit NPC memory communication — reference v1.6
+## 26. Explicit NPC memory communication — reference v1.6
 
 The engine-neutral command port now supports an explicit, idempotent `share_memory` action. It delegates to the kernel, which requires co-location and sender possession of the source event, then records a causal communication event with a detached source-event payload. The recipient's memory read model distinguishes the transfer from generic event participation. This is a narrow, observable transfer mechanic; it does not assert belief, comprehension or certainty, and does not yet model remote channels, rumours or inference.
 
 
-## 21. Direct NPC observation provenance — reference v1.7
+## 27. Direct NPC observation provenance — reference v1.7
 
 The reference host command port now distinguishes direct observation from participation and communication. `observe_event` delegates to a kernel rule requiring a current-tick source event, a non-participant observer and co-location with every event participant. The resulting causal event stores detached source evidence and is projected as `observation`. This deliberately conservative rule does not pretend to model sensory range, occlusion, attention or comprehension; those require a richer spatial/sensory model. Snapshot compatibility is unchanged.
 
 
-## 22. Memory evidence payload validation
+## 28. Memory evidence payload validation
 
 Source evidence copied by the memory communication and direct observation commands passes through a shared strict JSON-detachment helper. Non-JSON-compatible payloads fail at the kernel boundary with a stable domain validation error, allowing the bridge to record a rejected command rather than propagate encoder exceptions or emit partial evidence events. Existing snapshots and event payload contracts remain unchanged.
 
 
-## 23. Bounded NPC memory history pagination
+## 29. Bounded NPC memory history pagination
 
 The host memory projection now exposes bounded backward pagination over event-log sequence numbers. The latest page remains the default; the returned exclusive cursor retrieves the next older page. This preserves event order, keeps read cost bounded at the returned-record level, and avoids changing the legacy memory reference list or save schema. The bridge validates every reference before returning a page so a dangling older reference cannot remain silently hidden behind a cursor.
