@@ -69,7 +69,11 @@ def validate_content_schema_contract(schema: object) -> None:
         fail("content manifest schema root properties must be schema_version and assets")
     if schema.get("additionalProperties") is not False:
         fail("content manifest schema must reject unknown root fields")
-    if not isinstance(required, list) or set(required) != {"schema_version", "assets"}:
+    if (
+        not isinstance(required, list)
+        or any(not isinstance(value, str) for value in required)
+        or set(required) != {"schema_version", "assets"}
+    ):
         fail("content manifest schema must require schema_version and assets")
 
     version_schema = properties.get("schema_version")
@@ -91,7 +95,11 @@ def validate_content_schema_contract(schema: object) -> None:
     item_required = item_schema.get("required")
     if not isinstance(item_properties, dict) or set(item_properties) != FIELDS:
         fail("content manifest schema fields do not match the Python validator")
-    if not isinstance(item_required, list) or set(item_required) != FIELDS:
+    if (
+        not isinstance(item_required, list)
+        or any(not isinstance(value, str) for value in item_required)
+        or set(item_required) != FIELDS
+    ):
         fail("content manifest schema required fields do not match the Python validator")
 
     id_schema = item_properties.get("id")
@@ -102,12 +110,14 @@ def validate_content_schema_contract(schema: object) -> None:
     if (
         not isinstance(source_type_schema, dict)
         or not isinstance(source_type_schema.get("enum"), list)
+        or any(not isinstance(value, str) for value in source_type_schema["enum"])
         or set(source_type_schema["enum"]) != SOURCE_TYPES
     ):
         fail("content manifest schema source_type values do not match the Python validator")
     if (
         not isinstance(status_schema, dict)
         or not isinstance(status_schema.get("enum"), list)
+        or any(not isinstance(value, str) for value in status_schema["enum"])
         or set(status_schema["enum"]) != STATUSES
     ):
         fail("content manifest schema status values do not match the Python validator")
@@ -121,6 +131,7 @@ def validate_content_schema_contract(schema: object) -> None:
         or platforms.get("uniqueItems") is not True
         or not isinstance(platform_items, dict)
         or not isinstance(platform_items.get("enum"), list)
+        or any(not isinstance(value, str) for value in platform_items["enum"])
         or set(platform_items["enum"]) != PLATFORMS
     ):
         fail("content manifest schema platform constraints do not match the Python validator")
