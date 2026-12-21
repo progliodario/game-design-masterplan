@@ -121,7 +121,7 @@ Entities are sorted by stable typed key (`interactable:<id>`, then `person:<id>`
 
 ## 11. Persistence port milestone
 
-The v1.3 kernel-owned persistence port described above is implemented in the Python reference. The production engine adapter, packaged host and platform storage qualification remain open and owner/benchmark-gated.
+The v1.3 kernel-owned persistence port detailed in §12 is implemented in the Python reference. The production engine adapter, packaged host and platform storage qualification remain open and owner/benchmark-gated.
 
 
 ## 12. Kernel-owned persistence service / Servizio di persistenza del kernel
