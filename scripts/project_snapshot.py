@@ -128,7 +128,7 @@ def make_snapshot() -> str:
         "",
         "1. Leggere questo file, `AGENTS.md` e `project-state.json`.",
         "2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.",
-        "3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo gate non completato e non bloccato.",
+        "3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo task non completato.",
         "4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.",
         "5. DEC-038 elimina gli owner gate interni; se mancano hardware, accesso o prove fisiche, registrare il limite e proseguire con il task indipendente.",
         "6. Completare un'unità di lavoro coerente con regressioni, integrity + suite completa, documentazione e revisione del diff.",
