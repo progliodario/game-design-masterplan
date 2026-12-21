@@ -1,6 +1,6 @@
 # Roadmap operativa fino alla release 1.0
 
-> **Scopo:** indicare a ogni nuova sessione il prossimo lavoro corretto, nell'ordine delle dipendenze, dalla situazione attuale a una prima release completa e verificabile. Questo è il documento di sequenziamento. Non sostituisce le decisioni del proprietario, i requisiti o le specifiche tecniche.
+> **Scopo:** indicare a ogni nuova sessione il prossimo lavoro corretto, nell'ordine delle dipendenze, dalla situazione attuale a una prima release completa e verificabile. Il proprietario ha delegato con DEC-038 le decisioni interne all'agente: questa roadmap guida l'esecuzione senza gate di approvazione aggiuntivi.
 
 ## 1. Regola unica di continuità
 
@@ -13,7 +13,7 @@ A ogni sessione:
 5. Completare un'unità di lavoro coerente: implementazione, test, documentazione, revisione, commit e verifica.
 6. Aggiornare stato e handoff, lasciando scritto il prossimo task esatto.
 
-**Non ricominciare da zero a ogni chat.** La repository è la memoria durevole; la cronologia della chat è soltanto contesto ausiliario. Non chiedere di nuovo informazioni già registrate. Se il primo task è bloccato da una decisione, da un dispositivo non disponibile o da una dipendenza esterna, non inventare la risposta e non fermare tutto: passare al task successivo che non dipende da quel blocco. Chiedere al proprietario una decisione soltanto quando il lavoro autorizzato residuo dipende davvero da essa, formulando una sola richiesta precisa.
+**Non ricominciare da zero a ogni chat.** La repository è la memoria durevole; la cronologia della chat è soltanto contesto ausiliario. Non chiedere di nuovo informazioni già registrate. In base a DEC-038 l'agente decide autonomamente le questioni interne al progetto: se una scelta è aperta, confronta le opzioni, sceglie, registra motivazione e conseguenze e procede. Se mancano dispositivi, prove, credenziali o risorse esterne, non inventare risultati: svolgi il lavoro preparatorio possibile e continua con il task indipendente successivo. Non chiedere approvazioni per decisioni interne.
 
 ## 2. Stato di partenza
 
@@ -33,7 +33,7 @@ Le fasi sono ordinate per dipendenze. Alcune attività preparatorie possono pros
 
 A ogni modifica:
 - rispettare `AGENTS.md`, la politica main-only e il registro delle decisioni;
-- non trasformare PROPOSED in APPROVED e non spendere denaro senza autorizzazione;
+- usare la delega DEC-038 per decidere autonomamente e registrare ogni scelta tecnica/progettuale; non spendere denaro né introdurre dipendenze a pagamento;
 - leggere codice e test prima di cambiare comportamento;
 - aggiungere regressioni, proteggere compatibilità dei salvataggi e mantenere documentazione italiana/inglese allineata;
 - eseguire snapshot check, integrità repository, suite completa e smoke test;
@@ -46,13 +46,13 @@ A ogni modifica:
 
 Questa fase ha due filoni distinti.
 
-#### 1A. Identità dei claim e dipendenza delle prove (gate con approvazione)
+#### 1A. Identità dei claim e dipendenza delle prove (decisione autonoma)
 
-Stato attuale: documenti 75 e 76 definiscono il contratto, ma il runtime non lo implementa.
+Stato attuale: documenti 75 e 76 definiscono il contratto, ma il runtime non lo implementa. Non è più un owner gate: DEC-038 delega all'agente la scelta del dominio e delle semantiche interne.
 
 Ordine obbligatorio:
-1. Ottenere l'approvazione del proprietario per **un solo dominio limitato**, il suo vocabolario di predicati, i tipi dei valori, l'identità delle entità/alias e la semantica temporale. Registrare la decisione in `docs/06_DECISION_LOG.md`.
-2. Solo dopo l'approvazione, implementare identità canonica del claim e versionamento della normalizzazione secondo documento 76.
+1. Confrontare i domini NPC candidati e scegliere quello più circoscritto, utile e verificabile; definire vocabolario dei predicati, tipi dei valori, identità canonica/alias e ambito temporale/spaziale. Registrare la decisione motivata in `docs/06_DECISION_LOG.md` sotto DEC-038.
+2. Implementare identità canonica del claim e versionamento della normalizzazione secondo documento 76, con test e compatibilità.
 3. Definire assertion identity e collegamenti espliciti, tipizzati e con provenienza tra claim, eventi e incidenti. Non dedurre incidenti da radici causali o somiglianze testuali.
 4. Aggiungere metadati espliciti per osservatore, acquisizione, canale e percorso informativo; non inventare retroattivamente osservazioni mancanti.
 5. Implementare una proiezione read-only, deterministica, limitata e detached per i collegamenti.
@@ -88,9 +88,9 @@ Ordine:
 4. Costruire workload identici e build comparabili per ciascun candidato, con configurazioni e strumenti registrati.
 5. Misurare frame time/pacing, FPS, CPU/GPU, RAM/VRAM, caricamenti, dimensione build, stabilità e consumi/temperature durante sessioni prolungate.
 6. Pubblicare report ripetibili, dati grezzi, anomalie e limiti; nessuna conclusione da test non comparabili.
-7. Proporre la scelta con trade-off tecnici e costi. Il motore diventa APPROVED soltanto dopo decisione esplicita del proprietario e aggiornamento del decision log.
+7. Scegliere autonomamente il motore con il miglior rapporto tra capacità, prestazioni, toolchain, licenze e costo totale; registrare trade-off e grado di confidenza. Se i benchmark fisici sono incompleti, distinguere scelta provvisoria da scelta verificata e mantenere aperte le qualificazioni mancanti.
 
-**Gate:** benchmark comparabile su entrambi i target, licenze/costi verificati e decisione esplicita registrata. Fino ad allora Unreal Engine 5.9 resta soltanto PROPOSED.
+**Gate:** la decisione tecnica è dell'agente e non richiede approvazione. La qualifica fisica su Windows/Android resta un requisito probatorio: non può essere simulata o dichiarata senza dispositivi e misure reali.
 
 ### Fase 3 — Fondazione del progetto di produzione
 
@@ -143,17 +143,17 @@ Solo dopo la vertical slice:
 6. Preparare note di rilascio, istruzioni utente, supporto ai salvataggi, rollback e piano per hotfix.
 7. Presentare la release candidate al proprietario e ottenere approvazione esplicita alla pubblicazione.
 
-**Definizione di completamento:** la release 1.0 è completa soltanto quando la build giocabile Windows e Android soddisfa la vertical slice e lo scope 1.0 approvato, la matrice di validazione è chiusa, la persistenza e le prestazioni sono qualificate su hardware reale e il proprietario approva la release. Non significa simulare letteralmente ogni dettaglio possibile del mondo reale.
+**Definizione di completamento:** la release 1.0 è pronta quando le build giocabili Windows e Android soddisfano la vertical slice e lo scope definito autonomamente sotto DEC-038, la matrice di validazione è chiusa, la persistenza e le prestazioni sono qualificate su hardware reale e tutte le evidenze sono pubblicate. Non serve un'ulteriore approvazione interna del proprietario. La pubblicazione su store o l'accettazione di termini legali resta un'azione dell'intestatario dell'account, non una decisione tecnica dell'agente.
 
 ## 4. Come scegliere il prossimo task
 
 Per ogni nuova sessione scegliere il primo task disponibile secondo questa regola:
 
 1. Gate/attività già pronta nella fase più iniziale non completata.
-2. Se richiede approvazione, hardware, credenziali o dati non disponibili, registrare il blocco e scegliere il successivo task indipendente.
+2. Se richiede hardware, credenziali, dati o prove non disponibili, registrare il limite e scegliere il successivo task indipendente; non chiedere approvazioni per decisioni interne.
 3. Preferire attività con risultato end-to-end, criteri di accettazione chiari e test eseguibili.
 4. Non produrre commit cosmetici, non rifare test/documentazione già validi e non aprire attività di fase successiva che dipendono da un gate non superato.
-5. Se rimane soltanto un blocco del proprietario, preparare una richiesta concreta con motivazione, opzioni e conseguenze; non scegliere al suo posto.
+5. Se rimane soltanto una dipendenza esterna o una prova fisica non disponibile, preparare harness, criteri e documentazione; non simulare la prova e non fermare il lavoro indipendente.
 
 ## 5. Definizione universale di task completato
 
