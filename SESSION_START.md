@@ -16,11 +16,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **541** (477 kernel, 42 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **519 test** sul commit `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278`.
-- Ubuntu: 519 superati; Windows: 518 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Ultima suite CI registrata: **541 test** sul commit `9894d10948e4990ec44f51e428701d880295d73a`.
+- Ubuntu: 541 superati; Windows: 540 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #623](https://github.com/progliodario/game-design-masterplan/actions/runs/50718580275) — success; SHA verificato `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278`.
-- CodeQL: [run #432](https://github.com/progliodario/game-design-masterplan/actions/runs/50718580301) — success; SHA `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278` (analisi completata non significa triage degli alert).
+- CI: [run #626](https://github.com/progliodario/game-design-masterplan/actions/runs/50793231304) — success; SHA verificato `9894d10948e4990ec44f51e428701d880295d73a`.
+- CodeQL: [run #435](https://github.com/progliodario/game-design-masterplan/actions/runs/50741107990) — success; SHA `9894d10948e4990ec44f51e428701d880295d73a` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -77,8 +77,7 @@
 
 ## Prossime priorità
 
-1. Complete exact-SHA CI and CodeQL verification of the 541-test DEC-043 source, fixing failures without weakening fail-closed classification.
-2. Continue SaveStore qualification with targeted recovery/locking tests and a repeatable filesystem harness; full cross-platform matrix remains for SaveStore durability/locking changes.
+1. Continue SaveStore qualification with targeted recovery/locking tests and a repeatable filesystem harness; full cross-platform matrix remains for SaveStore durability/locking changes.
 3. Design contextual source-reliability calibration as a separate domain-scoped task after dependency semantics are verified; preserve separate honesty, competence, recall, access and communication-fidelity dimensions.
 4. Evaluate Windows and Android engine options under docs/73; make a provisional evidence-based selection when practical, clearly separating source analysis from physical device benchmarks.
 5. Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order.
