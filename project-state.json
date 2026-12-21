@@ -70,15 +70,15 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 541,
-      "run_id": 50691029946,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50691029946",
-      "evidence_commit": "1ef71cb687b93d3ed554bd400b21bfc7af69ceb2",
+      "run_number": 547,
+      "run_id": 50709908237,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50709908237",
+      "evidence_commit": "81f23b540f810b845bc47518f515cabf7240a6d9",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 481
     },
-    "note": "The current source inventory is 481 tests (417 kernel/bridge, 42 SaveStore, 22 scenarios). The latest completed exact-SHA baseline is CI #541 and CodeQL #350 on 1ef71cb687b93d3ed554bd400b21bfc7af69ceb2. CI completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs: Ubuntu passed 481 tests; Windows passed 480 with one intentional case-insensitive-filesystem skip. The separate content-manifest suite passed 11 tests; repository integrity validated 76 numbered documents and 124 local Markdown links. CodeQL completed both Python and GitHub Actions analyses; this confirms scan completion, not zero alerts or alert triage. Version-2 autosave rotation journals verify each staged file's SHA-256 digest before live-path mutation, and version-1 recovery remains backward-compatible with a positive regression. Targeted process-interruption and ENOSPC tests do not qualify physical power loss, all low-storage conditions, network filesystems or Android storage durability."
+    "note": "The current source inventory is 481 tests (417 kernel/bridge, 42 SaveStore, 22 scenarios). The latest completed exact-SHA baseline is CI #547 and CodeQL #356 on 81f23b540f810b845bc47518f515cabf7240a6d9. CI completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs: Ubuntu passed 481 tests; Windows passed 480 with one intentional case-insensitive-filesystem skip. The separate content-manifest suite passed 13 tests; repository integrity validated 76 numbered documents and 139 local Markdown links. CodeQL completed both Python and GitHub Actions analyses; this confirms scan completion, not zero alerts or alert triage. Version-2 autosave rotation journals verify each staged file's SHA-256 digest before live-path mutation, and version-1 recovery remains backward-compatible with a positive regression. Targeted process-interruption and ENOSPC tests do not qualify physical power loss, all low-storage conditions, network filesystems or Android storage durability."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -191,20 +191,20 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 541,
-        "run_id": 50691029946,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50691029946",
-        "evidence_commit": "1ef71cb687b93d3ed554bd400b21bfc7af69ceb2",
+        "run_number": 547,
+        "run_id": 50709908237,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50709908237",
+        "evidence_commit": "81f23b540f810b845bc47518f515cabf7240a6d9",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
         "test_total": 481
       },
       "latest_attempt": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 541,
-        "run_id": 50691029946,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50691029946",
-        "evidence_commit": "1ef71cb687b93d3ed554bd400b21bfc7af69ceb2",
+        "run_number": 547,
+        "run_id": 50709908237,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50709908237",
+        "evidence_commit": "81f23b540f810b845bc47518f515cabf7240a6d9",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
         "test_total": 481,
@@ -234,20 +234,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 350,
-        "run_id": 50691029904,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50691029904",
-        "evidence_commit": "1ef71cb687b93d3ed554bd400b21bfc7af69ceb2",
+        "run_number": 356,
+        "run_id": 50709908315,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50709908315",
+        "evidence_commit": "81f23b540f810b845bc47518f515cabf7240a6d9",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 350,
-        "run_id": 50691029904,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50691029904",
-        "evidence_commit": "1ef71cb687b93d3ed554bd400b21bfc7af69ceb2",
+        "run_number": 356,
+        "run_id": 50709908315,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50709908315",
+        "evidence_commit": "81f23b540f810b845bc47518f515cabf7240a6d9",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
@@ -264,16 +264,16 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-20T22:51:55Z",
-    "main_head": "1ef71cb687b93d3ed554bd400b21bfc7af69ceb2",
+    "checked_at_utc": "2026-12-21T01:48:43Z",
+    "main_head": "81f23b540f810b845bc47518f515cabf7240a6d9",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50691029946,
+    "ci_run_id": 50709908237,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50691029904,
+    "codeql_latest_known_run_id": 50709908315,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50691029904
+    "codeql_last_completed_successful_run_id": 50709908315
   }
 }
