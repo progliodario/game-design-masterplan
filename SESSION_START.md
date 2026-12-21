@@ -77,9 +77,9 @@
 
 ## Prossime priorità
 
-1. Continue SaveStore qualification with targeted recovery/locking tests and a repeatable filesystem harness; full cross-platform matrix remains for persistence/durability changes.
+1. Build a repeatable, non-destructive SaveStore filesystem qualification harness for target OS/filesystem runs; clearly distinguish process-crash simulation from real power-loss durability. Keep Android/Windows/network-filesystem claims unqualified until real devices are measured.
 2. Design contextual source-reliability calibration as a separate domain-scoped task; preserve separate honesty, competence, recall, access and communication-fidelity dimensions, without inferring truth from dependency.
-3. Evaluate Windows and Android engine options under docs/73; make a provisional evidence-based selection when practical, clearly separating source analysis from physical device benchmarks.
+3. Evaluate and make a provisional Windows/Android engine selection under docs/73 using current official toolchain/licensing evidence; retain all unmeasured device performance gates as open.
 4. Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order.
 
 ## Ripresa rapida
