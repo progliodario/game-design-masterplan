@@ -168,14 +168,13 @@ Create a dated report under `benchmarks/<engine>/<YYYY-MM-DD>/` (or an equivalen
 
 Do not commit large packaged binaries or private device identifiers. Link to a permitted artifact store and keep enough metadata in Git for reproducibility.
 
-## 10. Approval gate
+## 10. Autonomous decision and evidence gate
 
-The engine decision remains PROPOSED until:
+The agent selects the engine under DEC-038; no additional owner approval is required. A final, evidence-backed selection should satisfy:
 - both leading candidates have comparable evidence, or a documented technical reason explains why one cannot be tested;
-- every mandatory hard gate is PASS for the selected candidate;
-- licensing, current platform support and any required paid services are rechecked;
+- every mandatory hard gate is PASS for the selected candidate; any UNMEASURED item is explicit and its consequence is recorded;
+- licensing, current platform support and any required paid services are rechecked; paid services remain disallowed under DEC-039;
 - the report includes raw evidence and reproducible commands;
-- the vertical-slice workload is shown on Windows and Android target profiles;
-- the owner explicitly approves the recommendation and the decision log records that approval.
+- the vertical-slice workload is measured on Windows and Android target profiles when the physical devices are available.
 
-A benchmark can recommend an engine; it cannot approve the final creative direction, platform promise or unsupported performance claim.
+If physical evidence is unavailable, the agent may make a provisional technical selection based on reproducible non-device evidence and documented trade-offs, but must keep target qualification OPEN and must not claim measured performance or platform readiness. A benchmark does not authorize unsupported performance claims or external store/legal actions.
