@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from content_manifest import validate_manifest
+from content_manifest import FIELDS, ID, PLATFORMS, SOURCE_TYPES, STATUSES, validate_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,6 +55,60 @@ def validate_local_markdown_links(relative_paths: list[str]) -> int:
                 fail(f"broken local Markdown link in {relative_path}: {raw_target}")
             checked += 1
     return checked
+
+
+
+def validate_content_schema_contract(schema: object) -> None:
+    """Keep the JSON Schema shape and core enums aligned with the Python validator."""
+    if not isinstance(schema, dict) or schema.get("type") != "object":
+        fail("content manifest schema must define an object at the root")
+
+    properties = schema.get("properties")
+    if not isinstance(properties, dict) or set(properties) != {"schema_version", "assets"}:
+        fail("content manifest schema root properties must be schema_version and assets")
+    if schema.get("additionalProperties") is not False:
+        fail("content manifest schema must reject unknown root fields")
+    if set(schema.get("required", [])) != {"schema_version", "assets"}:
+        fail("content manifest schema must require schema_version and assets")
+    if properties.get("schema_version", {}).get("const") != 1:
+        fail("content manifest schema contract is missing or unsupported")
+
+    assets_schema = properties.get("assets", {})
+    item_schema = assets_schema.get("items", {}) if isinstance(assets_schema, dict) else {}
+    if assets_schema.get("type") != "array" or not isinstance(item_schema, dict):
+        fail("content manifest schema assets must be an array of typed records")
+    if item_schema.get("type") != "object" or item_schema.get("additionalProperties") is not False:
+        fail("content manifest asset records must be closed objects")
+
+    item_properties = item_schema.get("properties")
+    if not isinstance(item_properties, dict) or set(item_properties) != FIELDS:
+        fail("content manifest schema fields do not match the Python validator")
+    if set(item_schema.get("required", [])) != FIELDS:
+        fail("content manifest schema required fields do not match the Python validator")
+
+    if item_properties.get("id", {}).get("pattern") != ID.pattern:
+        fail("content manifest schema ID pattern does not match the Python validator")
+    if set(item_properties.get("source_type", {}).get("enum", [])) != SOURCE_TYPES:
+        fail("content manifest schema source_type values do not match the Python validator")
+    if set(item_properties.get("status", {}).get("enum", [])) != STATUSES:
+        fail("content manifest schema status values do not match the Python validator")
+
+    platforms = item_properties.get("platforms", {})
+    if (
+        platforms.get("type") != "array"
+        or platforms.get("minItems") != 1
+        or platforms.get("uniqueItems") is not True
+        or set(platforms.get("items", {}).get("enum", [])) != PLATFORMS
+    ):
+        fail("content manifest schema platform constraints do not match the Python validator")
+
+    dependencies = item_properties.get("dependencies", {})
+    if (
+        dependencies.get("type") != "array"
+        or dependencies.get("uniqueItems") is not True
+        or dependencies.get("items", {}).get("type") != "string"
+    ):
+        fail("content manifest schema dependency constraints are incomplete")
 
 
 def count_test_functions(relative_path: str) -> int:
@@ -165,8 +219,7 @@ def main() -> None:
         content_schema = json.loads(read_text("content/manifest.schema.json"))
     except json.JSONDecodeError as exc:
         fail(f"content manifest/schema JSON is invalid: {exc}")
-    if content_schema.get("properties", {}).get("schema_version", {}).get("const") != 1:
-        fail("content manifest schema contract is missing or unsupported")
+    validate_content_schema_contract(content_schema)
     content_errors = validate_manifest(content_manifest)
     if content_errors:
         fail("content manifest validation failed: " + "; ".join(content_errors))
