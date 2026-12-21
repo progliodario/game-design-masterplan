@@ -2,6 +2,8 @@
 
 > Handoff esteso. Per una ripresa rapida leggere prima [SESSION_START.md](SESSION_START.md), [AGENTS.md](AGENTS.md), [project-state.json](project-state.json) e il [prompt evergreen per nuove chat](NEW_CHAT_PROMPT.md). La repository è la memoria durevole; le conversazioni precedenti sono secondarie. Il flusso autorizzato prevede di lavorare direttamente su main.
 
+> **Nota cronologica:** le sezioni che riportano "pending" o "awaiting verification" descrivono lo stato dei rispettivi checkpoint storici; i successivi closeout esatti-SHA ne registrano il completamento. Per lo stato operativo usare sempre l'ultimo checkpoint e verificare GitHub live.
+
 ## Avvio rapido
 
 1. Leggi `SESSION_START.md`: riepiloga stato, vincoli, test, ultime prove e priorità.
