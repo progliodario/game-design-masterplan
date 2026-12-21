@@ -51,7 +51,7 @@ Questa fase ha due filoni distinti.
 Stato attuale: documenti 75 e 76 definiscono il contratto, ma il runtime non lo implementa. Non è più un owner gate: DEC-038 delega all'agente la scelta del dominio e delle semantiche interne.
 
 Ordine obbligatorio:
-1. Confrontare i domini NPC candidati e scegliere quello più circoscritto, utile e verificabile; definire vocabolario dei predicati, tipi dei valori, identità canonica/alias e ambito temporale/spaziale. Registrare la decisione motivata in `docs/06_DECISION_LOG.md` sotto DEC-038.
+1. Applicare DEC-040: dominio NPC workplace-attendance, predicato tipizzato `present_at_workplace`, identità soggetto/luogo stabile, namespace v1 e intervallo UTC half-open. Nessuna risoluzione fuzzy o alias implicito.
 2. Implementare identità canonica del claim e versionamento della normalizzazione secondo documento 76, con test e compatibilità.
 3. Definire assertion identity e collegamenti espliciti, tipizzati e con provenienza tra claim, eventi e incidenti. Non dedurre incidenti da radici causali o somiglianze testuali.
 4. Aggiungere metadati espliciti per osservatore, acquisizione, canale e percorso informativo; non inventare retroattivamente osservazioni mancanti.
