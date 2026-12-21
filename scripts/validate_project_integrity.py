@@ -237,7 +237,7 @@ def main() -> None:
     # Enforce unique, sequential top-level section numbering in every design document.
     for relative_path in sorted(numbered_docs):
         section_numbers = re.findall(
-            r"(?m)^##\\s+(\\d+)\\.",
+            r"(?m)^##\s+(\d+)\.",
             read_text(relative_path),
         )
         expected_numbers = [str(number) for number in range(1, len(section_numbers) + 1)]
