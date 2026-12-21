@@ -280,6 +280,7 @@ store.save_slot("manual-1", world)
         self.assertEqual(raised.exception.errno, errno.EBADF)
 
     def test_cross_process_delete_waits_for_atomic_writer(self):
+        """A delete must not race the writer's temp-file/replace window."""
         self.store.save_slot("manual-1", make_world())
         root = Path(self.temp.name)
         writer_entered_atomic_write = root / "writer-entered-atomic-write"
