@@ -96,7 +96,6 @@
 
 ## Mappa delle fonti autorevoli
 
-
 - Regole permanenti: `AGENTS.md`.
 - Stato strutturato, vincoli, prove e priorità: `project-state.json`.
 - Decisioni e stato proposta/approvazione: `docs/06_DECISION_LOG.md`.
