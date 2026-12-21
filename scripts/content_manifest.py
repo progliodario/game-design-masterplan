@@ -40,7 +40,7 @@ def _is_absolute_http_url(value: str) -> bool:
         # Accessing hostname and port performs validation that urlsplit itself
         # deliberately leaves lazy (for example malformed IPv6 and ports).
         hostname = parsed.hostname
-        parsed.port
+        _ = parsed.port
     except ValueError:
         return False
 
@@ -173,6 +173,7 @@ def validate_manifest(data: object) -> list[str]:
                 )
 
     return errors
+
 
 def main() -> int:
     """Validate the checked-in manifest when this module is run as a script."""
