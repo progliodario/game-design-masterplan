@@ -40,7 +40,10 @@ def validate_local_markdown_links(relative_paths: list[str]) -> int:
         source = ROOT / relative_path
         body = read_text(relative_path)
         for raw_target in re.findall(r"\]\(([^)]+)\)", body):
-            target = urlsplit(raw_target.strip("<>"))
+            try:
+                target = urlsplit(raw_target.strip("<>"))
+            except ValueError as exc:
+                fail(f"malformed Markdown link in {relative_path}: {raw_target}: {exc}")
             if target.scheme or target.netloc or not target.path:
                 continue
             destination = (source.parent / unquote(target.path)).resolve()
@@ -133,19 +136,21 @@ def main() -> None:
     if engine_state.get("status") != "OPEN" or engine_state.get("candidate_status") != "PROPOSED only; not selected or approved":
         fail("project state must preserve the engine decision as open and the candidate as proposed")
 
-    local_links_checked = validate_local_markdown_links([
-        "README.md",
-        "CONTINUATION.md",
-        "NEW_CHAT_PROMPT.md",
-        "SESSION_START.md",
-        "docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md",
-        "benchmarks/README.md",
-        "benchmarks/REPORT_TEMPLATE.md",
-        "prototype/reference_sim/README.md",
-        "docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md",
-        "content/README.md",
-        "docs/20_CONTENT_PRODUCTION_PIPELINE.md",
-    ])
+    # Discover the numbered design set once; every document must be indexed
+    # and every local Markdown link inside that set must resolve.
+    local_links_checked = validate_local_markdown_links(
+        [
+            "README.md",
+            "CONTINUATION.md",
+            "NEW_CHAT_PROMPT.md",
+            "SESSION_START.md",
+            "benchmarks/README.md",
+            "benchmarks/REPORT_TEMPLATE.md",
+            "prototype/reference_sim/README.md",
+            "content/README.md",
+        ]
+        + sorted(numbered_docs)
+    )
 
     # Validate content provenance and license metadata before any content is considered for release.
     try:
