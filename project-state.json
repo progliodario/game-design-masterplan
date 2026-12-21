@@ -307,7 +307,7 @@
   },
   "last_live_reconciliation": {
     "checked_at_utc": "2026-12-21T03:12:00Z",
-    "main_head": "f1ea6f9181ebe9ca5066d6073923cb378245cbfb",
+    "main_head": "47c0fc1edcaca64f2be87d9d2e92c28330571d1f",
     "branches": [
       "main"
     ],
@@ -317,7 +317,7 @@
     "codeql_latest_known_run_id": 50718580301,
     "codeql_latest_known_status": "completed_success",
     "codeql_last_completed_successful_run_id": 50718580301,
-    "note": "The 542-source-test inventory includes a new SaveStore cross-process delete/write serialization regression. Fast targeted validation #11 passed the SaveStore group (43 Ubuntu; 42 Windows + one intentional skip), script tests, integrity validation and deterministic demo on exact SHA f1ea6f9181ebe9ca5066d6073923cb378245cbfb. CodeQL #443 completed Python and Actions analysis on the same SHA. The latest full matrix remains CI #626 on 541 tests; full 542-test matrix is reserved for the next high-risk persistence milestone."
+    "note": "Current main HEAD 47c0fc1edcaca64f2be87d9d2e92c28330571d1f is documentation/handoff reconciliation after DEC-043 and SaveStore targeted verification. Full 541-test matrix CI #626 and CodeQL #435 share exact SHA 9894d10948e4990ec44f51e428701d880295d73a. The 542nd SaveStore test passed the targeted 43-test module on Ubuntu and 42 tests plus one intentional skip on Windows in Fast targeted validation #11; CodeQL #443 completed on exact source SHA f1ea6f9181ebe9ca5066d6073923cb378245cbfb. Fast targeted validation #14 passed both Ubuntu and Windows on current documentation HEAD. Full 542-test matrix remains for the next high-risk persistence milestone."
   },
   "repository_integrity": {
     "numbered_documents": 76,
