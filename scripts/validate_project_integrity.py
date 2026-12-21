@@ -64,49 +64,75 @@ def validate_content_schema_contract(schema: object) -> None:
         fail("content manifest schema must define an object at the root")
 
     properties = schema.get("properties")
+    required = schema.get("required")
     if not isinstance(properties, dict) or set(properties) != {"schema_version", "assets"}:
         fail("content manifest schema root properties must be schema_version and assets")
     if schema.get("additionalProperties") is not False:
         fail("content manifest schema must reject unknown root fields")
-    if set(schema.get("required", [])) != {"schema_version", "assets"}:
+    if not isinstance(required, list) or set(required) != {"schema_version", "assets"}:
         fail("content manifest schema must require schema_version and assets")
-    if properties.get("schema_version", {}).get("const") != 1:
+
+    version_schema = properties.get("schema_version")
+    if not isinstance(version_schema, dict) or version_schema.get("const") != 1:
         fail("content manifest schema contract is missing or unsupported")
 
-    assets_schema = properties.get("assets", {})
-    item_schema = assets_schema.get("items", {}) if isinstance(assets_schema, dict) else {}
-    if assets_schema.get("type") != "array" or not isinstance(item_schema, dict):
-        fail("content manifest schema assets must be an array of typed records")
-    if item_schema.get("type") != "object" or item_schema.get("additionalProperties") is not False:
+    assets_schema = properties.get("assets")
+    if not isinstance(assets_schema, dict) or assets_schema.get("type") != "array":
+        fail("content manifest schema assets must be an array")
+    item_schema = assets_schema.get("items")
+    if (
+        not isinstance(item_schema, dict)
+        or item_schema.get("type") != "object"
+        or item_schema.get("additionalProperties") is not False
+    ):
         fail("content manifest asset records must be closed objects")
 
     item_properties = item_schema.get("properties")
+    item_required = item_schema.get("required")
     if not isinstance(item_properties, dict) or set(item_properties) != FIELDS:
         fail("content manifest schema fields do not match the Python validator")
-    if set(item_schema.get("required", [])) != FIELDS:
+    if not isinstance(item_required, list) or set(item_required) != FIELDS:
         fail("content manifest schema required fields do not match the Python validator")
 
-    if item_properties.get("id", {}).get("pattern") != ID.pattern:
+    id_schema = item_properties.get("id")
+    source_type_schema = item_properties.get("source_type")
+    status_schema = item_properties.get("status")
+    if not isinstance(id_schema, dict) or id_schema.get("pattern") != ID.pattern:
         fail("content manifest schema ID pattern does not match the Python validator")
-    if set(item_properties.get("source_type", {}).get("enum", [])) != SOURCE_TYPES:
+    if (
+        not isinstance(source_type_schema, dict)
+        or not isinstance(source_type_schema.get("enum"), list)
+        or set(source_type_schema["enum"]) != SOURCE_TYPES
+    ):
         fail("content manifest schema source_type values do not match the Python validator")
-    if set(item_properties.get("status", {}).get("enum", [])) != STATUSES:
+    if (
+        not isinstance(status_schema, dict)
+        or not isinstance(status_schema.get("enum"), list)
+        or set(status_schema["enum"]) != STATUSES
+    ):
         fail("content manifest schema status values do not match the Python validator")
 
-    platforms = item_properties.get("platforms", {})
+    platforms = item_properties.get("platforms")
+    platform_items = platforms.get("items") if isinstance(platforms, dict) else None
     if (
-        platforms.get("type") != "array"
+        not isinstance(platforms, dict)
+        or platforms.get("type") != "array"
         or platforms.get("minItems") != 1
         or platforms.get("uniqueItems") is not True
-        or set(platforms.get("items", {}).get("enum", [])) != PLATFORMS
+        or not isinstance(platform_items, dict)
+        or not isinstance(platform_items.get("enum"), list)
+        or set(platform_items["enum"]) != PLATFORMS
     ):
         fail("content manifest schema platform constraints do not match the Python validator")
 
-    dependencies = item_properties.get("dependencies", {})
+    dependencies = item_properties.get("dependencies")
+    dependency_items = dependencies.get("items") if isinstance(dependencies, dict) else None
     if (
-        dependencies.get("type") != "array"
+        not isinstance(dependencies, dict)
+        or dependencies.get("type") != "array"
         or dependencies.get("uniqueItems") is not True
-        or dependencies.get("items", {}).get("type") != "string"
+        or not isinstance(dependency_items, dict)
+        or dependency_items.get("type") != "string"
     ):
         fail("content manifest schema dependency constraints are incomplete")
 
