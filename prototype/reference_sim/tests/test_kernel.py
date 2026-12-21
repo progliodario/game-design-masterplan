@@ -4099,10 +4099,11 @@ class WorkplaceAttendanceClaimTests(unittest.TestCase):
 
     def test_claim_and_assertion_factories_do_not_mutate_world_or_snapshot_schema(self):
         before=self.world.snapshot()
+        before_event_count=len(self.world.events)
         claim=self.make_claim()
         assertion=self.make_assertion(claim)
         after=self.world.snapshot()
         self.assertEqual(before,after)
         self.assertEqual(after["schema_version"],28)
-        self.assertEqual(len(self.world.events),1)
+        self.assertEqual(len(self.world.events),before_event_count)
         self.assertEqual(assertion.claim_id,claim.claim_id)

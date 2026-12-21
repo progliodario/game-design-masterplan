@@ -187,6 +187,11 @@ class WorkplaceAttendanceAssertion:
         object.__setattr__(self, "evidence_links", links)
 
     @property
+    def claim_id(self) -> str:
+        """Expose the proposition identity without folding it into assertion identity."""
+        return self.claim.claim_id
+
+    @property
     def assertion_id(self) -> str:
         links = sorted(
             (link.to_dict() for link in self.evidence_links),
