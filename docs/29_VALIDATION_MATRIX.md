@@ -338,7 +338,7 @@ A fan-out is a delivery convenience, not corroboration. Every branch descended f
 distinct_source_root_count counts causal event roots only. It is not a count of independent witnesses, a corroboration score, confidence or truth. Different roots may still share an underlying incident or dependent observer. No behavioural integration or persistence-schema migration is implied.
 
 
-## 24. NPC claim identity and incident-link semantics — proposed acceptance gate
+## 23. NPC claim identity and incident-link semantics — proposed acceptance gate
 
 | Scenario | Expected result |
 |---|---|
@@ -357,7 +357,7 @@ distinct_source_root_count counts causal event roots only. It is not a count of 
 
 The normative prerequisite is [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md). These are future acceptance criteria, not claims that a claim/incident runtime model exists. No NLP extraction, fuzzy matching, incident clustering, adjudication, confidence or schema migration is authorized.
 
-## 23. NPC evidence dependence and source reliability — proposed acceptance gate
+## 24. NPC evidence dependence and source reliability — proposed acceptance gate
 
 | Scenario | Expected result | Required regression evidence |
 |---|---|---|
@@ -389,7 +389,7 @@ The normative design contract is [document 75](75_NPC_EVIDENCE_INDEPENDENCE_AND_
 The traversal is iterative and memoized only within one read request. This section validates implementation robustness, not independence, confidence or truth.
 
 
-## 25. Windows SaveStore lock contention
+## 26. Windows SaveStore lock contention
 
 | Condition | Required result |
 |---|---|
