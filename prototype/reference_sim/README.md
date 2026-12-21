@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
  
-**542 test cases in the current suite; CI expects 542 Ubuntu passes and 541 Windows passes plus one platform-appropriate skip**. The current source inventory is 477 kernel/bridge/domain, 43 SaveStore and 22 scenario tests. The latest exact-SHA verified baseline is CI #626 and CodeQL #435 on `9894d10948e4990ec44f51e428701d880295d73a` with 541 tests; one additional SaveStore cross-process delete/write regression is awaiting targeted verification.
+**542 test cases in the current suite; CI expects 542 Ubuntu passes and 541 Windows passes plus one intentional case-filesystem skip on Windows**. The current source inventory is 477 kernel/bridge/domain, 43 SaveStore and 22 scenario tests. The latest exact-SHA verified baseline is CI #626 and CodeQL #435 on `9894d10948e4990ec44f51e428701d880295d73a` with 541 tests; one additional SaveStore cross-process delete/write regression is awaiting targeted verification.
 
 ## Run tests
 ```bash
