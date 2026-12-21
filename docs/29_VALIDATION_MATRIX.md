@@ -443,5 +443,13 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 
 - Jobs validate active-worker lists and unique person IDs; registration rejects unknown workers and hiring/work-task operations revalidate mutable job records and employer references before employment or payment effects.
 
+## 27. Repository metadata and documentation integrity
 
-
+| Condition | Required result | Regression/verification evidence |
+|---|---|---|
+| A content source URL contains malformed IPv6, an invalid port or an empty host | Return a clear validation error; do not leak URL-parser exceptions | Malformed-URL content-manifest test |
+| A third-party license placeholder contains mixed case or surrounding whitespace | Reject it as unverified | License-placeholder normalization test |
+| JSON Schema root, asset fields, required fields or core enums drift from the Python validator | Fail repository integrity validation | Content schema/validator parity check |
+| A numbered design document repeats or skips a top-level section number | Fail repository integrity validation | Sequential section-number audit across all numbered documents |
+| A local Markdown link in a numbered design document or repository entry point is broken or escapes the repository | Fail repository integrity validation | Full local-link audit across 76 numbered documents and entry points |
+| SESSION_START.md does not match the structured project state | Fail snapshot check; regenerate from project-state.json | project_snapshot.py --check |
