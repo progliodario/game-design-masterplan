@@ -9,7 +9,7 @@
 - Implement the smallest end-to-end slice first.
 - Keep engine-specific presentation separate from authoritative simulation data.
 - Prefer local/offline workflows and free tools.
-- Do not add paid dependencies without explicit approval.
+- Paid dependencies, services, assets and subscriptions are not authorized; use free alternatives and do not request spending approval.
 - A task is complete only when implemented, tested and documented.
 
 ## 2. Epic A — Project foundation
@@ -102,14 +102,13 @@ The following original backlog goals now have working reference-kernel equivalen
 
 ### 10.2 Immediate next engineering priorities
 
-The ordered phase/gate sequence is centralized in [ROADMAP_TO_COMPLETION.md](../ROADMAP_TO_COMPLETION.md). Do not use this summary to bypass owner approvals or dependency gates.
+The ordered phase sequence is centralized in [ROADMAP_TO_COMPLETION.md](../ROADMAP_TO_COMPLETION.md). DEC-038 delegates internal design and implementation decisions to the agent; physical evidence and resource constraints remain real gates.
 
-1. **Owner gate — claim semantics:** obtain explicit approval for one bounded NPC claim domain, typed predicate vocabulary, value rules, entity/alias identity and temporal scope, as required by document 76 §9. Claim identity and incident-link runtime work must not start before this approval.
-2. **Ready work while that gate is blocked — SaveStore qualification:** consolidate deterministic crash/recovery/locking coverage and prepare a repeatable target-filesystem qualification harness. Physical power-loss, Windows/Android filesystem durability and network-filesystem support remain unverified until real target evidence exists.
-3. **After approval — claim and evidence links:** implement versioned claim identity, assertion identity and explicit claim/event/incident links in the order defined by document 76; preserve existing saves unless a separately approved migration is justified.
-4. **Then — evidence dependency:** add explicit observer/acquisition metadata and a read-only three-valued dependency projection (dependent, independent, unknown) under document 75, with adversarial and longitudinal regressions. Reliability calibration, confidence, decay, adjudication and behavioural effects remain separate future gates.
-5. **Engine feasibility:** prepare comparable benchmark workloads under documents 34 and 73. Generic Windows hardware profiles and the approved Android reference device require real target evidence; the Windows reference hardware remains OPEN and Unreal Engine 5.9 remains PROPOSED until benchmark evidence and owner approval exist.
-6. **Production path:** after engine approval, follow the ordered production-project, adapter, vertical-slice, scale, platform-build and release gates in ROADMAP_TO_COMPLETION.md.
+1. **Autonomous claim-domain decision (DEC-040):** use the bounded NPC workplace-attendance domain and typed identity contract recorded in the decision log and document 76; implement versioned claim identity, assertion identity and explicit claim/event links with regressions.
+2. **SaveStore qualification in parallel:** consolidate deterministic crash/recovery/locking coverage and prepare a repeatable target-filesystem qualification harness. Physical power-loss, Windows/Android filesystem durability and network-filesystem support remain unverified until real target evidence exists.
+3. **Evidence dependency:** add explicit observer/acquisition metadata and a read-only three-valued dependency projection (dependent, independent, unknown) under document 75, with adversarial and longitudinal regressions. Reliability calibration, confidence, decay, adjudication and behavioural effects remain separate future decisions requiring evidence.
+4. **Engine feasibility:** prepare comparable benchmark workloads under documents 34 and 73. Generic Windows hardware profiles and the Android reference device require real target evidence; the Windows reference hardware remains OPEN and Unreal Engine 5.9 remains PROPOSED until benchmark evidence supports an autonomous selection.
+5. **Production path:** after the engine decision and required target qualification, follow the ordered production-project, adapter, vertical-slice, scale, platform-build and release gates in ROADMAP_TO_COMPLETION.md.
 
 Do not begin mass world population, large-scale content generation or hundreds of deeply simulated jobs before the playable vertical slice and its performance budgets are stable.
 
