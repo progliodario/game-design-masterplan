@@ -224,8 +224,15 @@ def main() -> None:
     if "Do not rely on chat history" not in agent_instructions:
         fail("AGENTS.md must state that the repository is the durable project memory")
     engine_state = project_state["current_status"].get("engine", {})
-    if engine_state.get("status") != "OPEN" or engine_state.get("candidate_status") != "PROPOSED only; not selected or approved":
-        fail("project state must preserve the engine decision as open and the candidate as proposed")
+    if engine_state.get("status") not in {"OPEN", "APPROVED"}:
+        fail("engine status must be OPEN or APPROVED after the delegated benchmark decision")
+    if engine_state.get("status") == "OPEN" and engine_state.get("candidate_status") != "PROPOSED only; not selected or approved":
+        fail("an open engine decision must keep its candidate explicitly proposed")
+    if engine_state.get("status") == "APPROVED" and not str(engine_state.get("candidate_status", "")).startswith("APPROVED"):
+        fail("an autonomously selected engine must record its approved status")
+    delegation = project_state.get("delegated_authority", {})
+    if delegation.get("decision_id") != "DEC-038" or delegation.get("no_owner_approval_gates") is not True:
+        fail("project state must preserve the owner's standing autonomous-decision delegation")
 
     doc_dir = ROOT / "docs"
     numbered_docs = {
