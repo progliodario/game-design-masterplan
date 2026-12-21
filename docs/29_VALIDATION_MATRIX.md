@@ -453,3 +453,19 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 | A numbered design document repeats or skips a top-level section number | Fail repository integrity validation | Sequential section-number audit across all numbered documents |
 | A local Markdown link in a numbered design document or repository entry point is broken or escapes the repository | Fail repository integrity validation | Full local-link audit across 76 numbered documents and entry points |
 | SESSION_START.md does not match the structured project state | Fail snapshot check; regenerate from project-state.json | project_snapshot.py --check |
+
+## 28. NPC workplace-attendance claim identity and event links
+
+| Condition | Required result | Regression/verification evidence |
+|---|---|---|
+| Same person, workplace and half-open UTC interval are supplied twice | Produce the same v1 claim ID | Stable canonical identity regression |
+| Person ID, building ID, validity start or validity end changes | Produce a different claim identity | Canonical-field sensitivity regressions |
+| Subject or workplace is unknown to the current World | Reject; do not resolve display names or aliases | Registered person/building factory regressions |
+| Validity interval is naive, non-UTC, empty or reversed | Reject; only explicit UTC `[valid_from, valid_until)` is valid | UTC and interval boundary regressions |
+| Assertion polarity changes while the proposition is unchanged | Keep claim ID; produce a distinct assertion ID | Polarity-separation regression |
+| Assertion source, recorded-at timestamp or typed event relation changes | Produce a distinct assertion ID | Assertion-identity sensitivity regressions |
+| Evidence link references an absent event, repeats an event ID or uses an unsupported relation | Reject before returning the assertion | Dangling, duplicate and relation validation regressions |
+| One event is linked explicitly to multiple claims | Preserve one event ID and distinct claim IDs | Shared-event/multiple-claim regression |
+| Evidence metadata or source account is absent | Preserve `None` / explicit `unknown`; do not infer from event participants or payload | Source non-inference regression |
+| Claim/assertion factories are called | Do not mutate World events/memories or snapshot schema v28 | Snapshot and event-history equality regression |
+| Assertion is detached for a caller | Mutating the returned dictionary must not change its immutable source values | DTO detachment regression |

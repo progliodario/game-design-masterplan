@@ -1,8 +1,8 @@
 import json
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, ServiceOrder, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, FamilyLink, ConsentRequest, UtilityAccount, Interactable, StorageContainer, LegalIncident, Vehicle, TransitLine, TransitPass, SimulationBridge
+from datetime import datetime, timedelta, timezone
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, ServiceOrder, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, FamilyLink, ConsentRequest, UtilityAccount, Interactable, StorageContainer, LegalIncident, Vehicle, TransitLine, TransitPass, SimulationBridge, WorkplaceAttendancePolarity, WorkplaceAttendanceEvidenceRelation, WorkplaceAttendanceEvidenceLink, WorkplaceAttendanceClaim, WorkplaceAttendanceAssertion, create_workplace_attendance_claim, create_workplace_attendance_assertion
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -3875,3 +3875,234 @@ class SimulationBridgeActivityPlanTests(unittest.TestCase):
         second=self.bridge.read_activity_plan("host-npc")
         self.assertEqual(second["candidates"][0]["need_relief"],{})
         self.assertNotEqual(second["selected"],{"activity_id":"tampered"})
+
+class WorkplaceAttendanceClaimTests(unittest.TestCase):
+    def setUp(self):
+        self.world=World(datetime(2026,1,1,8,0,tzinfo=timezone.utc))
+        self.world.add_person(Person("claim-npc-1","Ada"))
+        self.world.add_person(Person("claim-npc-2","Luca"))
+        self.world.add_building(Building("claim-office-1","Office","workplace"))
+        self.world.add_building(Building("claim-office-2","Other Office","workplace"))
+        self.evidence=self.world.emit(
+            "test.evidence","workplace-claim-fixture",("claim-npc-1",),{"detail":"recorded evidence"}
+        )
+        self.valid_from=datetime(2026,1,1,9,0,tzinfo=timezone.utc)
+        self.valid_until=datetime(2026,1,1,17,0,tzinfo=timezone.utc)
+
+    def make_claim(self,person_id="claim-npc-1",building_id="claim-office-1",valid_from=None,valid_until=None):
+        return create_workplace_attendance_claim(
+            self.world,person_id,building_id,
+            self.valid_from if valid_from is None else valid_from,
+            self.valid_until if valid_until is None else valid_until,
+        )
+
+    def make_assertion(self,claim=None,polarity=WorkplaceAttendancePolarity.POSITIVE,
+                       links=None,source_account_id="npc-account:claim-npc-1",recorded_at=None):
+        return create_workplace_attendance_assertion(
+            self.world,self.make_claim() if claim is None else claim,polarity,
+            (WorkplaceAttendanceEvidenceLink(self.evidence.event_id,WorkplaceAttendanceEvidenceRelation.ASSERTS),)
+            if links is None else links,
+            source_account_id=source_account_id,recorded_at=recorded_at,
+        )
+
+    def test_workplace_attendance_claim_identity_is_versioned_and_stable(self):
+        first=self.make_claim()
+        second=self.make_claim()
+        self.assertEqual(first.claim_id,second.claim_id)
+        self.assertTrue(first.claim_id.startswith("npc.workplace_attendance/v1:"))
+        record=first.to_dict()
+        self.assertEqual(record["namespace"],"npc.workplace_attendance/v1")
+        self.assertEqual(record["predicate"],"present_at_workplace")
+        self.assertEqual(record["interval_semantics"],"half_open")
+
+    def test_claim_identity_preserves_each_canonical_field(self):
+        original=self.make_claim()
+        variants=(
+            self.make_claim(person_id="claim-npc-2"),
+            self.make_claim(building_id="claim-office-2"),
+            self.make_claim(valid_from=self.valid_from.replace(hour=10)),
+            self.make_claim(valid_until=self.valid_until.replace(hour=18)),
+        )
+        for variant in variants:
+            with self.subTest(claim_id=variant.claim_id):
+                self.assertNotEqual(original.claim_id,variant.claim_id)
+
+    def test_claim_identity_does_not_include_assertion_polarity(self):
+        claim=self.make_claim()
+        positive=self.make_assertion(claim,WorkplaceAttendancePolarity.POSITIVE)
+        negative=self.make_assertion(claim,WorkplaceAttendancePolarity.NEGATIVE)
+        self.assertEqual(positive.claim_id,negative.claim_id)
+        self.assertNotEqual(positive.assertion_id,negative.assertion_id)
+
+    def test_claim_builder_requires_registered_person_and_building(self):
+        with self.assertRaisesRegex(ValueError,"unknown subject person"):
+            create_workplace_attendance_claim(
+                self.world,"missing-person","claim-office-1",self.valid_from,self.valid_until
+            )
+        with self.assertRaisesRegex(ValueError,"unknown workplace building"):
+            create_workplace_attendance_claim(
+                self.world,"claim-npc-1","missing-building",self.valid_from,self.valid_until
+            )
+
+    def test_claim_rejects_empty_padded_and_control_character_ids(self):
+        for person_id in (""," claim-npc-1","claim-npc-1 ","claim\x00npc"):
+            with self.subTest(person_id=person_id):
+                with self.assertRaises(ValueError):
+                    WorkplaceAttendanceClaim(person_id,"claim-office-1",self.valid_from,self.valid_until)
+
+    def test_claim_requires_utc_aware_half_open_validity_interval(self):
+        with self.assertRaisesRegex(ValueError,"timezone-aware UTC"):
+            WorkplaceAttendanceClaim(
+                "claim-npc-1","claim-office-1",datetime(2026,1,1,9),self.valid_until
+            )
+        with self.assertRaisesRegex(ValueError,"expressed in UTC"):
+            WorkplaceAttendanceClaim(
+                "claim-npc-1","claim-office-1",
+                datetime(2026,1,1,9,tzinfo=timezone(timedelta(hours=1))),self.valid_until
+            )
+        for end in (self.valid_from,self.valid_from.replace(hour=8)):
+            with self.subTest(valid_until=end):
+                with self.assertRaisesRegex(ValueError,"valid_from < valid_until"):
+                    WorkplaceAttendanceClaim("claim-npc-1","claim-office-1",self.valid_from,end)
+
+    def test_claim_canonicalizes_zero_offset_timestamps_to_utc(self):
+        utc_alias=timezone(timedelta(0),"UTC-alias")
+        claim=self.make_claim(
+            valid_from=self.valid_from.replace(tzinfo=utc_alias),
+            valid_until=self.valid_until.replace(tzinfo=utc_alias),
+        )
+        self.assertTrue(claim.to_dict()["valid_from"].endswith("Z"))
+        self.assertEqual(claim.claim_id,self.make_claim().claim_id)
+
+    def test_assertion_supports_three_explicit_polarities(self):
+        for polarity in WorkplaceAttendancePolarity:
+            with self.subTest(polarity=polarity):
+                assertion=self.make_assertion(polarity=polarity)
+                self.assertEqual(assertion.to_dict()["polarity"],polarity.value)
+
+    def test_assertion_identity_is_stable_when_evidence_link_order_changes(self):
+        second_event=self.world.emit("test.second_evidence","fixture",("claim-npc-2",),{})
+        first_link=WorkplaceAttendanceEvidenceLink(
+            self.evidence.event_id,WorkplaceAttendanceEvidenceRelation.SUPPORTS
+        )
+        second_link=WorkplaceAttendanceEvidenceLink(
+            second_event.event_id,WorkplaceAttendanceEvidenceRelation.MENTIONS
+        )
+        first=self.make_assertion(links=(first_link,second_link))
+        second=self.make_assertion(links=(second_link,first_link))
+        self.assertEqual(first.assertion_id,second.assertion_id)
+
+    def test_assertion_identity_changes_with_polarity_source_time_or_link(self):
+        baseline=self.make_assertion()
+        alternatives=(
+            self.make_assertion(polarity=WorkplaceAttendancePolarity.NEGATIVE),
+            self.make_assertion(source_account_id="npc-account:claim-npc-2"),
+            self.make_assertion(recorded_at=datetime(2026,1,1,9,0,tzinfo=timezone.utc)),
+            self.make_assertion(links=(WorkplaceAttendanceEvidenceLink(
+                self.evidence.event_id,WorkplaceAttendanceEvidenceRelation.REFUTES
+            ),)),
+        )
+        for alternative in alternatives:
+            with self.subTest(assertion_id=alternative.assertion_id):
+                self.assertNotEqual(baseline.assertion_id,alternative.assertion_id)
+
+    def test_evidence_link_rejects_unsupported_relations(self):
+        with self.assertRaisesRegex(ValueError,"unsupported"):
+            WorkplaceAttendanceEvidenceLink(self.evidence.event_id,"derived_from")
+        for relation in WorkplaceAttendanceEvidenceRelation:
+            self.assertEqual(
+                WorkplaceAttendanceEvidenceLink(self.evidence.event_id,relation).relation,
+                relation,
+            )
+
+    def test_assertion_requires_nonempty_unique_typed_event_links(self):
+        claim=self.make_claim()
+        with self.assertRaisesRegex(ValueError,"at least one explicit"):
+            WorkplaceAttendanceAssertion(
+                claim,WorkplaceAttendancePolarity.POSITIVE,self.world.clock,()
+            )
+        link=WorkplaceAttendanceEvidenceLink(
+            self.evidence.event_id,WorkplaceAttendanceEvidenceRelation.ASSERTS
+        )
+        with self.assertRaisesRegex(ValueError,"repeat an event ID"):
+            WorkplaceAttendanceAssertion(
+                claim,WorkplaceAttendancePolarity.POSITIVE,self.world.clock,(link,link)
+            )
+        with self.assertRaisesRegex(ValueError,"only WorkplaceAttendanceEvidenceLink"):
+            WorkplaceAttendanceAssertion(
+                claim,WorkplaceAttendancePolarity.POSITIVE,self.world.clock,("event-id",)
+            )
+
+    def test_assertion_requires_utc_recorded_at(self):
+        with self.assertRaisesRegex(ValueError,"timezone-aware UTC"):
+            self.make_assertion(recorded_at=datetime(2026,1,1,8,0))
+        with self.assertRaisesRegex(ValueError,"expressed in UTC"):
+            self.make_assertion(
+                recorded_at=datetime(2026,1,1,8,0,tzinfo=timezone(timedelta(hours=1)))
+            )
+
+    def test_assertion_builder_rejects_unknown_evidence_event_ids(self):
+        missing=WorkplaceAttendanceEvidenceLink(
+            "evt-missing",WorkplaceAttendanceEvidenceRelation.SUPPORTS
+        )
+        with self.assertRaisesRegex(ValueError,"unknown evidence event"):
+            self.make_assertion(links=(missing,))
+
+    def test_assertion_builder_revalidates_claim_entity_references(self):
+        claim=self.make_claim()
+        self.world.people.pop("claim-npc-1")
+        with self.assertRaisesRegex(ValueError,"unknown subject person"):
+            self.make_assertion(claim=claim)
+
+    def test_assertion_builder_defaults_recorded_at_to_world_clock_utc(self):
+        self.world.clock=datetime(2026,1,1,10,0,tzinfo=timezone(timedelta(hours=2)))
+        assertion=self.make_assertion()
+        self.assertEqual(
+            assertion.to_dict()["recorded_at"],"2026-01-01T08:00:00.000000Z"
+        )
+
+    def test_assertion_recorded_at_is_separate_from_claim_validity(self):
+        recorded=datetime(2026,1,1,8,0,tzinfo=timezone.utc)
+        claim=self.make_claim()
+        assertion=self.make_assertion(claim,recorded_at=recorded)
+        self.assertLess(assertion.recorded_at,claim.valid_from)
+        self.assertNotEqual(assertion.recorded_at,claim.valid_from)
+
+    def test_source_account_is_explicit_and_never_inferred_from_event_participants(self):
+        unknown=self.make_assertion(source_account_id=None)
+        known=self.make_assertion(source_account_id="npc-account:claim-npc-1")
+        self.assertIsNone(unknown.source_account_id)
+        self.assertNotEqual(unknown.assertion_id,known.assertion_id)
+
+    def test_assertion_dictionary_is_detached_and_has_no_incident_identity(self):
+        assertion=self.make_assertion()
+        record=assertion.to_dict()
+        record["claim"]["subject_person_id"]="tampered"
+        record["evidence_links"][0]["relation"]="refutes"
+        self.assertEqual(assertion.claim.subject_person_id,"claim-npc-1")
+        self.assertEqual(
+            assertion.evidence_links[0].relation,WorkplaceAttendanceEvidenceRelation.ASSERTS
+        )
+        self.assertNotIn("incident_id",record)
+        self.assertNotIn("incident",record)
+
+    def test_multiple_claims_can_link_the_same_event_without_merging_identity(self):
+        first=self.make_claim()
+        second=self.make_claim(person_id="claim-npc-2")
+        first_assertion=self.make_assertion(first)
+        second_assertion=self.make_assertion(second)
+        self.assertEqual(
+            first_assertion.evidence_links[0].event_id,
+            second_assertion.evidence_links[0].event_id,
+        )
+        self.assertNotEqual(first_assertion.claim_id,second_assertion.claim_id)
+
+    def test_claim_and_assertion_factories_do_not_mutate_world_or_snapshot_schema(self):
+        before=self.world.snapshot()
+        claim=self.make_claim()
+        assertion=self.make_assertion(claim)
+        after=self.world.snapshot()
+        self.assertEqual(before,after)
+        self.assertEqual(after["schema_version"],28)
+        self.assertEqual(len(self.world.events),1)
+        self.assertEqual(assertion.claim_id,claim.claim_id)

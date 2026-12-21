@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13 causal source-root reconciliation across communication, observation, inference and contestation; not the final game and contains no 3D presentation.",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13 plus immutable, versioned NPC workplace-attendance claim/assertion identity and explicit typed event links; not the final game and contains no 3D presentation.",
     "platforms": [
       "Windows",
       "Android"
@@ -54,9 +54,9 @@
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
   },
   "verified_reference_tests": {
-    "total": 481,
+    "total": 502,
     "modules": {
-      "kernel": 417,
+      "kernel": 438,
       "save-store": 42,
       "scenario": 22
     },
@@ -72,15 +72,15 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 599,
-      "run_id": 50713905064,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50713905064",
-      "evidence_commit": "4bf3a38c004d3bce17eeca0b76654dff3aa11d6e",
+      "run_number": 613,
+      "run_id": 50714642406,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50714642406",
+      "evidence_commit": "638684ed1382a488650fb8ebc3fa5d908cc32e83",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 481
     },
-    "note": "The current source inventory is 481 tests (417 kernel/bridge, 42 SaveStore, 22 scenarios). The latest completed CI baseline recorded immediately before the current session-handoff documentation changes is run #599 on 4bf3a38c004d3bce17eeca0b76654dff3aa11d6e. All 10 CPython 3.11–3.15 × Ubuntu/Windows jobs succeeded: Ubuntu passed 481 tests; Windows passed 480 with one intentional case-insensitive-filesystem skip. The separate content-manifest suite passed 13 tests. Repository integrity passed for 76 numbered documents, sequential top-level section numbering, 139 local Markdown links and content-schema/Python-validator parity. CodeQL #408 completed both Python and GitHub Actions analyses on the same SHA; scan completion does not mean zero alerts or alert triage. These checks predate the current handoff-only commits; verify the new session's HEAD against its own live CI/CodeQL runs."
+    "note": "The current source inventory is 502 test functions (438 kernel/bridge/domain, 42 SaveStore, 22 scenarios), including 21 new workplace-attendance claim regressions. The latest completed exact-SHA reference-suite baseline recorded before this implementation is CI run #613 on 638684ed1382a488650fb8ebc3fa5d908cc32e83 with 481 tests. The 502-test source is not VERIFIED until CI and CodeQL complete on the implementation SHA. The separate content-manifest suite and repository-integrity checks remain separate evidence."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -118,7 +118,8 @@
     "Journaled autosave rotation recovery: preserve and fsync all existing autosave primary/backup files before mutation; recover the previous complete set under the shared lock after process termination; rollback is idempotent when recovery itself is interrupted.",
     "Narrowly matched orphan cleanup for interrupted autosave journal publication temp files; regression proves exact hidden-name matching and preserves malformed/similarly named unrelated files.",
     "Version-2 autosave rotation journals record per-staged-file SHA-256 digests; recovery preflights every digest before mutation and remains backward-compatible with version-1 journals. Corrupted staged-copy regression proves fail-closed behaviour.",
-    "Backward-compatible autosave journal format: new v2 journals include per-staged-file SHA-256 digests checked before any live-path mutation; v1 recovery remains supported and is covered by a positive regression."
+    "Backward-compatible autosave journal format: new v2 journals include per-staged-file SHA-256 digests checked before any live-path mutation; v1 recovery remains supported and is covered by a positive regression.",
+    "Versioned NPC workplace-attendance claim identity (npc.workplace_attendance/v1): strict registered person/building IDs, present_at_workplace predicate, half-open UTC validity interval, canonical SHA-256 claim IDs, separate positive/negative/unknown assertion polarity and stable assertion IDs, optional explicit source-account identity and typed event links; immutable World-validated factories do not mutate event history, NPC memories or schema-v28 snapshots."
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -130,9 +131,9 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "Implement DEC-040 workplace-attendance claim identity: strict typed subject/person and workplace/building IDs, namespace npc.workplace_attendance/v1, predicate present_at_workplace, explicit half-open UTC validity interval, separate assertion polarity and stable assertion identity, and explicit typed event links. Keep schema v28, existing saves and NPC behavior unchanged.",
+    "Implement explicit observer/acquisition metadata for NPC evidence (observer identity, acquisition mode, channel and information path) without retroactively inventing observations; reconcile the contract with docs/75.",
     "Continue SaveStore qualification in parallel: strengthen deterministic recovery/locking coverage and build the repeatable target-filesystem qualification harness; do not claim physical power-loss or Android/Windows filesystem durability without real-device evidence.",
-    "Implement explicit observer/acquisition metadata and a bounded read-only three-valued evidence-dependency projection (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; keep reliability calibration, confidence and behavioural effects separate until technically justified.",
+    "After observer/acquisition metadata, implement the bounded read-only claim/event-link projection and three-valued dependency classifier (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; preserve unknown for missing metadata and keep reliability calibration, confidence and behavioural effects separate.",
     "Evaluate Windows and Android engine options under docs/73; select the best engine autonomously when evidence supports it, recording provisional status and limitations where physical benchmark evidence is unavailable.",
     "After the engine decision, execute the production project, engine adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order."
   ],
@@ -194,20 +195,20 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 579,
-        "run_id": 50711163708,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50711163708",
-        "evidence_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
+        "run_number": 613,
+        "run_id": 50714642406,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50714642406",
+        "evidence_commit": "638684ed1382a488650fb8ebc3fa5d908cc32e83",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
         "test_total": 481
       },
       "latest_attempt": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 579,
-        "run_id": 50711163708,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50711163708",
-        "evidence_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
+        "run_number": 613,
+        "run_id": 50714642406,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50714642406",
+        "evidence_commit": "638684ed1382a488650fb8ebc3fa5d908cc32e83",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
         "test_total": 481,
@@ -237,20 +238,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 408,
-        "run_id": 50713904977,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50713904977",
-        "evidence_commit": "4bf3a38c004d3bce17eeca0b76654dff3aa11d6e",
+        "run_number": 422,
+        "run_id": 50714642449,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50714642449",
+        "evidence_commit": "638684ed1382a488650fb8ebc3fa5d908cc32e83",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 408,
-        "run_id": 50713904977,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50713904977",
-        "evidence_commit": "4bf3a38c004d3bce17eeca0b76654dff3aa11d6e",
+        "run_number": 422,
+        "run_id": 50714642449,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50714642449",
+        "evidence_commit": "638684ed1382a488650fb8ebc3fa5d908cc32e83",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
@@ -267,18 +268,18 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-21T02:24:19Z",
-    "main_head": "4bf3a38c004d3bce17eeca0b76654dff3aa11d6e",
+    "checked_at_utc": "2026-12-21T02:29:43Z",
+    "main_head": "638684ed1382a488650fb8ebc3fa5d908cc32e83",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50713905064,
+    "ci_run_id": 50714642406,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50713904977,
+    "codeql_latest_known_run_id": 50714642449,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50713904977,
-    "note": "This reconciliation records the verified baseline immediately before the current handoff commits; always refresh live GitHub state at the next session."
+    "codeql_last_completed_successful_run_id": 50714642449,
+    "note": "Live reconciliation immediately before the DEC-040 implementation commit: main HEAD 638684ed1382a488650fb8ebc3fa5d908cc32e83; one branch, no open PRs; CI #613 and CodeQL #422 succeeded on that exact SHA. This is the pre-change baseline, not verification of the new implementation."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -293,10 +294,10 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "Phase 1A — DEC-040 has selected the bounded NPC workplace-attendance claim domain; runtime claim/assertion identity and explicit evidence links are the immediate implementation task. SaveStore qualification continues in parallel.",
+    "current_stage": "Phase 1A — DEC-040/041 workplace-attendance claim and assertion identity plus explicit typed event links are IMPLEMENTED as immutable, world-validated, non-persistent values; 21 deterministic regressions extend the source suite to 502. Schema v28, event history and NPC behaviour are unchanged. Next gate: explicit observer/acquisition metadata. SaveStore qualification continues in parallel.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Implement the DEC-040 workplace-attendance claim and assertion identity contract with strict validation, explicit event links, deterministic regressions and no save-schema migration."
+    "immediate_agent_task": "Implement explicit NPC observer/acquisition metadata (observer, acquisition mode, channel and information path) without retroactively inferring observations; preserve unknown where provenance is absent."
   },
   "delegated_authority": {
     "status": "APPROVED",

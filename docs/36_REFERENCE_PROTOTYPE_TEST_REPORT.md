@@ -312,3 +312,8 @@ Service orders now validate creation timestamps and enforce lifecycle-dependent 
 
 Job records now validate active-worker collection type, unique non-empty person IDs and existing job fields. Registration rejects unknown workers; hiring and work-task creation revalidate mutable jobs and employer references, and work-task lookup validates its referenced job before progress/payment. Existing tests include malformed worker collections and mutation-after-registration regressions; no new test function or save-schema change.
 
+## DEC-040 workplace-attendance claim identity — source implementation
+
+The current source inventory now contains **502 test functions** (438 kernel/bridge/domain, 42 save-store and 22 district-scenario tests). Twenty-one new tests exercise the versioned workplace-attendance claim contract: canonical v1 claim IDs; strict stable person/building references; explicit half-open UTC intervals; separate positive/negative/unknown assertion polarity; deterministic assertion IDs; typed `asserts`/`supports`/`refutes`/`qualifies`/`mentions`/`unknown` event links; missing/duplicate event rejection; optional non-inferred source-account identity; detached DTOs; multiple claims referencing one event; and no World mutation or snapshot-schema change.
+
+The factories are additive and non-persistent. No historical event is rewritten, no assertion event is emitted, NPC memories and behaviour are unchanged, and schema v28 remains intact. The preceding completed exact-SHA CI/CodeQL baseline remains the 481-test run listed in the report header; the new 502-test source inventory must be considered VERIFIED only after the current implementation SHA completes the full CI matrix and CodeQL.

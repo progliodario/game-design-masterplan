@@ -1,6 +1,6 @@
 # NPC Evidence Independence and Source Reliability / Indipendenza delle prove e attendibilità delle fonti
 
-**Status:** PROPOSED — normative design contract for a future reference-kernel increment.  
+**Status:** PROPOSED — normative design contract for future observer/acquisition metadata, dependency classification and contextual reliability. The DEC-040 workplace-attendance claim/assertion identity prerequisite is implemented as an additive typed contract under `prototype/reference_sim/src/lifesim/claims.py`; the observer/acquisition and classifier portions remain unimplemented.  
 **Scope:** conservative epistemic bookkeeping over existing event-backed NPC memory. This document does not implement a truth engine, statistical inference, confidence score or behavioural effect.
 
 
@@ -180,4 +180,4 @@ Illustrative fields: claim_id, evidence_event_id, root_event_ids, observer_ids, 
 
 ## 13. Claim and incident identity prerequisite
 
-The detailed prerequisite contract is [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md). DEC-040 now bounds the workplace-attendance claim and assertion identity. A dependency classifier must still wait until explicit observer/acquisition metadata and the claim/event link projection are implemented and tested. Event IDs and causal roots are not incident IDs; free-text similarity is not claim identity; event timestamps are not automatically claim validity intervals; and the existing legal incident identifier remains scoped to the legal-access domain. Missing links remain unknown. Runtime implementation remains pending; no migration, claim extraction NLP, adjudication or behavioural integration is included.
+The detailed prerequisite contract is [document 76](76_NPC_CLAIM_IDENTITY_AND_INCIDENT_LINK_SEMANTICS.md). DEC-040 now bounds the workplace-attendance claim and assertion identity. A dependency classifier must still wait until explicit observer/acquisition metadata and the claim/event link projection are implemented and tested. Event IDs and causal roots are not incident IDs; free-text similarity is not claim identity; event timestamps are not automatically claim validity intervals; and the existing legal incident identifier remains scoped to the legal-access domain. Missing links remain unknown. The DEC-040 claim/assertion identity prerequisite is now implemented as immutable, versioned values with explicit typed evidence-event links. Observer/acquisition metadata and dependency classification remain pending; no migration, claim extraction NLP, adjudication or behavioural integration is included.

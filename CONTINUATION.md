@@ -20,7 +20,7 @@
 
 ## Delega decisionale permanente
 
-DEC-038 autorizza l'agente a scegliere autonomamente tutte le decisioni interne. DEC-040 ha già scelto il dominio iniziale: claim NPC di presenza al luogo di lavoro, con identità soggetto/edificio stabile e intervallo UTC esplicito. La prossima sessione deve implementare e testare questo contratto, poi proseguire con observer/acquisition metadata e classificazione read-only. Restano vincolanti €0 di spesa, licenze verificabili, sicurezza, privacy e prove fisiche reali.
+DEC-038 autorizza l'agente a scegliere autonomamente tutte le decisioni interne. DEC-040 ha scelto il dominio workplace-attendance; DEC-041 ha fissato il modello runtime immutabile. Il claim/assertion v1, la polarità separata, gli ID canonici SHA-256 e i collegamenti evento tipizzati sono IMPLEMENTED con 21 regressioni. I factory validano riferimenti alla World ma non persistono, non emettono eventi, non cambiano memorie o schema v28. Il prossimo task è implementare metadati espliciti observer/acquisition; poi proiezione read-only e classificatore a tre esiti. SaveStore qualification prosegue in parallelo. Restano vincolanti €0 di spesa, licenze verificabili, sicurezza, privacy e prove fisiche reali.
 
 ## Cronologia
 

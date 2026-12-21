@@ -23,7 +23,7 @@ A ogni sessione:
 - Il motore resta **OPEN**. Unreal Engine 5.9 è **PROPOSED**, non scelto né approvato.
 - Le piattaforme prioritarie sono Windows e Android; single-player first; budget obiettivo €0.
 - Non esistono ancora progetto engine di produzione, mondo 3D giocabile, controller, build distribuibili o vertical slice integrata.
-- I contratti NPC per indipendenza delle prove e identità dei claim sono specifiche **PROPOSED** (documenti 75 e 76), non sistemi runtime.
+- Il contratto d'identità dei claim NPC workplace-attendance del documento 76 è **APPROVED/IMPLEMENTED** come modello immutabile e validato; non persiste ancora asserzioni e non modifica schema v28 o comportamento NPC. Il contratto di observer/acquisition e il classificatore del documento 75 restano **PROPOSED**.
 
 ## 3. Sequenza dei lavori
 
@@ -48,13 +48,13 @@ Questa fase ha due filoni distinti.
 
 #### 1A. Identità dei claim e dipendenza delle prove (decisione autonoma)
 
-Stato attuale: documenti 75 e 76 definiscono il contratto, ma il runtime non lo implementa. Non è più un owner gate: DEC-038 delega all'agente la scelta del dominio e delle semantiche interne.
+Stato attuale: DEC-040 ha selezionato il dominio workplace-attendance; il modello runtime immutabile di claim/assertion e i collegamenti espliciti agli eventi sono IMPLEMENTED in `lifesim.claims` e coperti da regressioni. I DTO restano non persistenti per preservare schema v28. Il contratto observer/acquisition e il classificatore in documento 75 restano PROPOSED. Non esiste un owner gate: DEC-038 delega le decisioni interne all'agente.
 
 Ordine obbligatorio:
-1. Applicare DEC-040: dominio NPC workplace-attendance, predicato tipizzato `present_at_workplace`, identità soggetto/luogo stabile, namespace v1 e intervallo UTC half-open. Nessuna risoluzione fuzzy o alias implicito.
-2. Implementare identità canonica del claim e versionamento della normalizzazione secondo documento 76, con test e compatibilità.
-3. Definire assertion identity e collegamenti espliciti, tipizzati e con provenienza tra claim, eventi e incidenti. Non dedurre incidenti da radici causali o somiglianze testuali.
-4. Aggiungere metadati espliciti per osservatore, acquisizione, canale e percorso informativo; non inventare retroattivamente osservazioni mancanti.
+1. DEC-040 ha approvato il dominio workplace-attendance: `present_at_workplace(subject_person_id, workplace_building_id)`, namespace v1 e intervallo UTC half-open. Implementato senza alias o risoluzione fuzzy.
+2. Identità canonica del claim, digest SHA-256 versionato e validazione degli ID registrati: IMPLEMENTED e coperti da regressioni.
+3. Identità dell'asserzione, polarità separata, source/account esplicito e collegamenti evento-claim tipizzati: IMPLEMENTED e coperti da regressioni. Nessuna identità incidente generica è inferita; nessuna persistenza o migrazione v28.
+4. Prossimo task: aggiungere metadati espliciti per osservatore, acquisizione, canale e percorso informativo; non inventare retroattivamente osservazioni mancanti.
 5. Implementare una proiezione read-only, deterministica, limitata e detached per i collegamenti.
 6. Implementare il classificatore claim-relative a tre esiti — **dependent / independent / unknown** — secondo documento 75. L'assenza di prove deve restare unknown.
 7. Aggiungere test avversari e longitudinali: stesso osservatore, incidente comune con osservatori distinti, voci convergenti, canali condivisi, metadati incompleti, grafi malformati e contraddizioni.

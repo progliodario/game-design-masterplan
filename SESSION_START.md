@@ -15,12 +15,12 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **481** (417 kernel, 42 SaveStore, 22 scenari).
+- Inventario suite attuale: **502** (438 kernel, 42 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **481 test** sul commit `4bf3a38c004d3bce17eeca0b76654dff3aa11d6e`.
 - Ubuntu: 481 superati; Windows: 480 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #599](https://github.com/progliodario/game-design-masterplan/actions/runs/50713905064) — success; SHA verificato `4bf3a38c004d3bce17eeca0b76654dff3aa11d6e`.
-- CodeQL: [run #408](https://github.com/progliodario/game-design-masterplan/actions/runs/50713904977) — success; SHA `4bf3a38c004d3bce17eeca0b76654dff3aa11d6e` (analisi completata non significa triage degli alert).
+- CI: [run #613](https://github.com/progliodario/game-design-masterplan/actions/runs/50714642406) — success; SHA verificato `638684ed1382a488650fb8ebc3fa5d908cc32e83`.
+- CodeQL: [run #422](https://github.com/progliodario/game-design-masterplan/actions/runs/50714642449) — success; SHA `638684ed1382a488650fb8ebc3fa5d908cc32e83` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -61,6 +61,7 @@
 - Narrowly matched orphan cleanup for interrupted autosave journal publication temp files; regression proves exact hidden-name matching and preserves malformed/similarly named unrelated files.
 - Version-2 autosave rotation journals record per-staged-file SHA-256 digests; recovery preflights every digest before mutation and remains backward-compatible with version-1 journals. Corrupted staged-copy regression proves fail-closed behaviour.
 - Backward-compatible autosave journal format: new v2 journals include per-staged-file SHA-256 digests checked before any live-path mutation; v1 recovery remains supported and is covered by a positive regression.
+- Versioned NPC workplace-attendance claim identity (npc.workplace_attendance/v1): strict registered person/building IDs, present_at_workplace predicate, half-open UTC validity interval, canonical SHA-256 claim IDs, separate positive/negative/unknown assertion polarity and stable assertion IDs, optional explicit source-account identity and typed event links; immutable World-validated factories do not mutate event history, NPC memories or schema-v28 snapshots.
 
 ## Ancora incompleto
 
@@ -74,9 +75,9 @@
 
 ## Prossime priorità
 
-1. Implement DEC-040 workplace-attendance claim identity: strict typed subject/person and workplace/building IDs, namespace npc.workplace_attendance/v1, predicate present_at_workplace, explicit half-open UTC validity interval, separate assertion polarity and stable assertion identity, and explicit typed event links. Keep schema v28, existing saves and NPC behavior unchanged.
+1. Implement explicit observer/acquisition metadata for NPC evidence (observer identity, acquisition mode, channel and information path) without retroactively inventing observations; reconcile the contract with docs/75.
 2. Continue SaveStore qualification in parallel: strengthen deterministic recovery/locking coverage and build the repeatable target-filesystem qualification harness; do not claim physical power-loss or Android/Windows filesystem durability without real-device evidence.
-3. Implement explicit observer/acquisition metadata and a bounded read-only three-valued evidence-dependency projection (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; keep reliability calibration, confidence and behavioural effects separate until technically justified.
+3. After observer/acquisition metadata, implement the bounded read-only claim/event-link projection and three-valued dependency classifier (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; preserve unknown for missing metadata and keep reliability calibration, confidence and behavioural effects separate.
 4. Evaluate Windows and Android engine options under docs/73; select the best engine autonomously when evidence supports it, recording provisional status and limitations where physical benchmark evidence is unavailable.
 5. After the engine decision, execute the production project, engine adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order.
 

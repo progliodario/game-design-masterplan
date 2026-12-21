@@ -1,6 +1,6 @@
 # NPC claim identity and incident-link semantics / Identità delle affermazioni e collegamento agli incidenti
 
-**Status:** APPROVED bounded design decision under DEC-040; runtime implementation remains pending and must follow the compatibility constraints below.
+**Status:** APPROVED bounded design decision under DEC-040; the immutable runtime claim/assertion contract is IMPLEMENTED in `prototype/reference_sim/src/lifesim/claims.py`. It remains non-persistent and does not change event history, NPC behaviour or snapshot schema v28.
 **Scope:** define conservative identity and explicit linking semantics needed before claim-relative evidence-dependency analysis.
 **Compatibility:** existing event IDs, legal incident IDs and snapshot schema v28 remain unchanged.
 
@@ -177,4 +177,19 @@ Implementation sequence:
 
 No NLP, fuzzy matching, truth adjudication, confidence/reliability score, automatic incident clustering, NPC behaviour change or save-schema migration is included in this bounded increment.
 
-**Current decision:** the bounded workplace-attendance vocabulary is APPROVED under DEC-040. Runtime implementation has not yet been completed; schema v28 and existing saves remain unchanged until a separately justified, tested migration is recorded.
+**Current decision:** the bounded workplace-attendance vocabulary and immutable runtime identity contract are APPROVED/IMPLEMENTED under DEC-040 and DEC-041. The runtime contract is deliberately non-persistent: factories validate against the live World and return immutable values without adding events or changing snapshots. Schema v28 and existing saves remain unchanged. A future persistence layer requires a separate compatibility decision and tests.
+
+## 14. Implemented runtime contract
+
+The reference kernel now exposes the following dependency-free values and factories from `lifesim.claims`:
+
+- `WorkplaceAttendanceClaim`: immutable subject person ID, workplace building ID, predicate `present_at_workplace`, namespace `npc.workplace_attendance/v1`, and explicit UTC validity interval `[valid_from, valid_until)`.
+- `WorkplaceAttendanceAssertion`: immutable positive/negative/unknown polarity, optional explicit source-account ID, recorded-at UTC timestamp, and one or more typed evidence-event links. Polarity is excluded from claim identity and included in assertion identity.
+- `WorkplaceAttendanceEvidenceLink`: stable existing event ID plus one of `asserts`, `supports`, `refutes`, `qualifies`, `mentions` or `unknown`.
+- `create_workplace_attendance_claim` and `create_workplace_attendance_assertion`: validate registered person/building references and existing event IDs. They do not derive identity from names, payload text, participants, causal roots or incident IDs.
+
+Claim and assertion IDs are SHA-256 digests over canonical, sorted JSON payloads with distinct versioned namespaces. UTC timestamps are canonicalized to fixed microsecond precision. Evidence-link ordering does not alter assertion identity; repeated event IDs within one assertion are rejected. The same event may be explicitly linked to multiple different claims without merging them.
+
+The factories are pure with respect to the supplied World: they do not append events, mutate memories, store assertions or add snapshot fields. Existing schema-v28 saves therefore round-trip unchanged. This means the current contract validates and identifies assertions but does not yet provide durable assertion storage or a read-model over persisted assertions; that remains a separate future increment. Generic incident identity is intentionally absent.
+
+The full regression set covers canonical identity, all identity fields, UTC and interval boundaries, polarity separation, assertion identity, explicit relation types, unknown/dangling references, source identity, multiple claims per event, DTO detachment and no-mutation/schema compatibility. The dependency classifier and observer/acquisition metadata in document 75 remain PROPOSED.

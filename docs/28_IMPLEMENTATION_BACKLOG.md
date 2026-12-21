@@ -325,3 +325,7 @@ Service orders validate creation timestamps and lifecycle-dependent fields: in-p
 ### 10.46 Strict job and worker-registration validation
 
 Jobs validate active-worker collection types, unique person IDs and required fields. Job registration rejects unknown workers; hiring and work-task creation revalidate mutable job records and business references before employment effects. Work-task lookup also validates the referenced job before progress or payment. Existing hiring/work-task tests cover malformed worker lists and mutation-after-registration.
+
+### 10.47 Versioned NPC workplace-attendance claim and assertion identity
+
+Implemented the DEC-040 workplace-attendance vocabulary in `lifesim.claims`: immutable claim and assertion DTOs, fixed namespace/predicate, canonical SHA-256 claim/assertion IDs, half-open UTC validity, separate assertion polarity, optional explicit source-account identity, and typed event-to-claim relations. World-aware factories reject unknown person/building/event references, duplicate event links and malformed timestamps. The factories do not append events, alter NPC memories, persist runtime records or change snapshot schema v28. Twenty-one deterministic regressions cover identity, validation, explicit links, detached DTOs and compatibility. Observer/acquisition metadata and dependency classification remain subsequent tasks under document 75; durable assertion storage is explicitly not claimed.
