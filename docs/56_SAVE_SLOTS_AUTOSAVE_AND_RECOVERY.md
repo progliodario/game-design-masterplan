@@ -112,7 +112,7 @@ Not yet implemented or proven:
 **Important:** this reference implementation demonstrates tested local save mechanics. It is not evidence that the final game's save system is already integrated or production-qualified.
 
 
-## Directory-entry durability in the reference implementation
+## 10. Directory-entry durability in the reference implementation
 
 The reference SaveStore now calls directory fsync after successful POSIX atomic replacement. Its regression coverage verifies the file fsync plus the directory fsync call on POSIX. Windows currently retains file fsync and `os.replace`; directory-entry durability is platform-dependent and remains an explicit qualification gap. Power loss, low-storage behaviour, process interruption at every write boundary, and target-platform durability still require dedicated fault-injection tests before production claims. Existing two-process serialization coverage is a regression baseline, not a filesystem qualification.
 
@@ -120,19 +120,19 @@ The reference SaveStore now calls directory fsync after successful POSIX atomic 
 An additional subprocess regression now terminates the writer after atomic replacement but before directory fsync. The new primary is verified loadable, and deleting it in the test confirms the previous generation remains recoverable from the backup. This checks process termination at both sides of the replacement boundary; it is not a physical power-loss test.
 
 
-## Cross-process writer coordination
+## 11. Cross-process writer coordination
 
 SaveStore operations now serialize across processes through a persistent `.save-store.lock` file and native advisory locking (`fcntl.flock` on POSIX, `msvcrt.locking` on Windows). Save, autosave, load, list and delete use the same exclusive lock. The operating system releases the lock when a writer exits, including abnormal process termination; the lock file remains and is ignored by slot discovery. The regression test launches two writers that deliberately overlap while reading the same generation and verifies that the final generation advances twice and the backup is valid. Network filesystems and storage providers that do not honor these advisory-lock semantics are not qualified.
 
 
-## Windows advisory-lock wait semantics
+## 12. Windows advisory-lock wait semantics
 
 The Windows writer lock now uses `msvcrt.LK_NBLCK` in a bounded-interval retry loop. Python documents that `LK_LOCK` retries only ten times at one-second intervals before raising; Microsoft documents `EACCES` as the lock-violation errno for a non-blocking attempt. The helper retries only `EACCES` at 50 ms intervals and immediately propagates unrelated errors such as an invalid descriptor. This aligns the Windows wait behavior with the blocking POSIX `flock(LOCK_EX)` path without imposing a fixed ten-second acquisition ceiling. The lock is still released in the existing `finally` block.
 
 A deterministic regression simulates twelve consecutive contention responses followed by acquisition, then confirms a non-contention descriptor error is not swallowed. This tests the retry policy without adding a slow ten-second sleep to every Windows CI run. It does not qualify network filesystems or establish Android storage guarantees. References: [Python `msvcrt.locking`](https://docs.python.org/3/library/msvcrt.html#msvcrt.locking), [Microsoft `_locking`](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/locking?view=msvc-170).
 
 
-## Interrupted autosave rotation recovery
+## 13. Interrupted autosave rotation recovery
 
 Autosave rotation is a multi-file operation and cannot be made atomic by a sequence of individual `os.replace` calls. Before changing any autosave path, SaveStore now copies all existing `autosave-1` through `autosave-10` primary and backup files into a dedicated staging directory, fsyncs the copies, and atomically publishes a versioned recovery journal. The journal is the transaction marker. The new autosave is committed only after rotation and primary save succeed and the journal is removed.
 
