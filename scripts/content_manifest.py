@@ -187,7 +187,9 @@ def main() -> int:
         print(f"Content manifest error: {exc}")
         return 1
 
-    if schema.get("properties", {}).get("schema_version", {}).get("const") != 1:
+    properties = schema.get("properties") if isinstance(schema, dict) else None
+    version_schema = properties.get("schema_version") if isinstance(properties, dict) else None
+    if not isinstance(version_schema, dict) or version_schema.get("const") != 1:
         print("Content manifest error: unsupported schema contract")
         return 1
 
