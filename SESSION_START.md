@@ -8,7 +8,7 @@
 - Politica branch: `main-only`; PR: `direct-commits-to-main`.
 - Motore: **OPEN**; Unreal Engine 5.9 è **PROPOSED only; not selected or approved**.
 - Piattaforme: Windows, Android; multiplayer: Deferred; single-player first.
-- Budget obiettivo: **€0**; dipendenze a pagamento solo con approvazione del proprietario.
+- Budget obiettivo: **€0**; dipendenze a pagamento non autorizzate.
 - Il proprietario ha delegato con DEC-038 le decisioni interne all'agente: scegliere, motivare, registrare, implementare e verificare senza chiedere ulteriori approvazioni.
 - Non spendere denaro, introdurre dipendenze a pagamento o inventare prove fisiche; store publication e azioni legali/account restano esterne.
 - Il prototipo Python è evidenza della simulazione indipendente dal motore, non il gioco 3D né un benchmark di piattaforma.
