@@ -234,6 +234,19 @@ def main() -> None:
         if path.is_file() and re.fullmatch(r"\d+_.+\.md", path.name)
     }
 
+    # Enforce unique, sequential top-level section numbering in every design document.
+    for relative_path in sorted(numbered_docs):
+        section_numbers = re.findall(
+            r"(?m)^##\\s+(\\d+)\\.",
+            read_text(relative_path),
+        )
+        expected_numbers = [str(number) for number in range(1, len(section_numbers) + 1)]
+        if section_numbers != expected_numbers:
+            fail(
+                f"numbered sections in {relative_path} must be unique and sequential; "
+                f"found {section_numbers}"
+            )
+
     # Discover the numbered design set once; every document must be indexed
     # and every local Markdown link inside that set must resolve.
     local_links_checked = validate_local_markdown_links(
