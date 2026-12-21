@@ -2,6 +2,7 @@
 
 **Latest completed exact-SHA verification:** CI run [#541](https://github.com/progliodario/game-design-masterplan/actions/runs/50691029946) passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on `1ef71cb687b93d3ed554bd400b21bfc7af69ceb2` with 481 tests (Ubuntu 481 passed; Windows 480 passed plus one intentional case-insensitive filesystem skip). CodeQL run [#350](https://github.com/progliodario/game-design-masterplan/actions/runs/50691029904) completed both Python and GitHub Actions analysis on the same SHA. CodeQL completion does not mean zero alerts or completed triage.  
 **Scope:** engine-independent reference prototype only; not a packaged game.  
+**Chronology note:** headings marked pending/awaiting verification preserve the state at their historical checkpoints. Later exact-SHA closeout entries supersede those pending states; use the verification header above for the latest recorded baseline.  
 
 ## 1. Current suite inventory and pre-change verification baseline
 
