@@ -72,15 +72,15 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 579,
-      "run_id": 50711163708,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50711163708",
-      "evidence_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
+      "run_number": 599,
+      "run_id": 50713905064,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50713905064",
+      "evidence_commit": "4bf3a38c004d3bce17eeca0b76654dff3aa11d6e",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 481
     },
-    "note": "The current source inventory is 481 tests (417 kernel/bridge, 42 SaveStore, 22 scenarios). The latest completed exact-SHA baseline recorded before the current documentation-only handoff update is CI #579 and CodeQL #388 on 13bbb3f298334de31d9fd90315d6a1f18f36c6fc. CI completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs: Ubuntu passed 481 tests; Windows passed 480 with one intentional case-insensitive-filesystem skip. The separate content-manifest suite passed 13 tests. Repository integrity validated all 76 numbered documents, sequential top-level section numbering, 139 local Markdown links and content-schema/Python-validator parity. CodeQL completed both Python and GitHub Actions analyses; this confirms scan completion, not zero alerts or alert triage. Version-2 autosave rotation journals verify each staged file's SHA-256 digest before live-path mutation, and version-1 recovery remains backward-compatible with a positive regression. Targeted process-interruption and ENOSPC tests do not qualify physical power loss, all low-storage conditions, network filesystems or Android storage durability."
+    "note": "The current source inventory is 481 tests (417 kernel/bridge, 42 SaveStore, 22 scenarios). The latest completed CI baseline recorded immediately before the current session-handoff documentation changes is run #599 on 4bf3a38c004d3bce17eeca0b76654dff3aa11d6e. All 10 CPython 3.11–3.15 × Ubuntu/Windows jobs succeeded: Ubuntu passed 481 tests; Windows passed 480 with one intentional case-insensitive-filesystem skip. The separate content-manifest suite passed 13 tests. Repository integrity passed for 76 numbered documents, sequential top-level section numbering, 139 local Markdown links and content-schema/Python-validator parity. CodeQL #408 completed both Python and GitHub Actions analyses on the same SHA; scan completion does not mean zero alerts or alert triage. These checks predate the current handoff-only commits; verify the new session's HEAD against its own live CI/CodeQL runs."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -130,7 +130,7 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "AGENT DECISION — choose and document one bounded NPC claim domain, predicate vocabulary, typed values, stable entity/alias identity and temporal scope under delegated authority DEC-038; then implement claim/assertion identity and explicit evidence links per docs/76.",
+    "Implement DEC-040 workplace-attendance claim identity: strict typed subject/person and workplace/building IDs, namespace npc.workplace_attendance/v1, predicate present_at_workplace, explicit half-open UTC validity interval, separate assertion polarity and stable assertion identity, and explicit typed event links. Keep schema v28, existing saves and NPC behavior unchanged.",
     "Continue SaveStore qualification in parallel: strengthen deterministic recovery/locking coverage and build the repeatable target-filesystem qualification harness; do not claim physical power-loss or Android/Windows filesystem durability without real-device evidence.",
     "Implement explicit observer/acquisition metadata and a bounded read-only three-valued evidence-dependency projection (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; keep reliability calibration, confidence and behavioural effects separate until technically justified.",
     "Evaluate Windows and Android engine options under docs/73; select the best engine autonomously when evidence supports it, recording provisional status and limitations where physical benchmark evidence is unavailable.",
@@ -237,20 +237,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 388,
-        "run_id": 50711163803,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50711163803",
-        "evidence_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
+        "run_number": 408,
+        "run_id": 50713904977,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50713904977",
+        "evidence_commit": "4bf3a38c004d3bce17eeca0b76654dff3aa11d6e",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 388,
-        "run_id": 50711163803,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50711163803",
-        "evidence_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
+        "run_number": 408,
+        "run_id": 50713904977,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50713904977",
+        "evidence_commit": "4bf3a38c004d3bce17eeca0b76654dff3aa11d6e",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
@@ -267,17 +267,18 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-21T02:09:35.387Z",
-    "main_head": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
+    "checked_at_utc": "2026-12-21T02:24:19Z",
+    "main_head": "4bf3a38c004d3bce17eeca0b76654dff3aa11d6e",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50711163708,
+    "ci_run_id": 50713905064,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50711163803,
+    "codeql_latest_known_run_id": 50713904977,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50711163803
+    "codeql_last_completed_successful_run_id": 50713904977,
+    "note": "This reconciliation records the verified baseline immediately before the current handoff commits; always refresh live GitHub state at the next session."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -285,16 +286,17 @@
     "local_markdown_links_verified": 139,
     "content_manifest_tests": 13,
     "content_schema_validator_parity": true,
-    "verified_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
-    "ci_run_id": 50711163708
+    "verified_commit": "4bf3a38c004d3bce17eeca0b76654dff3aa11d6e",
+    "ci_run_id": 50713905064,
+    "note": "Verified on the baseline commit before the current handoff-only documentation changes; next-session CI validates the new HEAD."
   },
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "Phase 1 — reference simulation closure; claim/incident semantics are an autonomous agent decision under DEC-038, while SaveStore qualification continues in parallel.",
+    "current_stage": "Phase 1A — DEC-040 has selected the bounded NPC workplace-attendance claim domain; runtime claim/assertion identity and explicit evidence links are the immediate implementation task. SaveStore qualification continues in parallel.",
     "immediate_owner_gate": null,
-    "unblocked_work_rule": "No further owner approval is required for internal project decisions. When hardware, external access or physical evidence is unavailable, record the limitation and continue the highest-priority independent task; never fabricate evidence.",
-    "immediate_agent_task": "Select and record a bounded NPC claim domain and its typed predicate/identity/temporal semantics under DEC-038, then implement it with regression tests."
+    "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
+    "immediate_agent_task": "Implement the DEC-040 workplace-attendance claim and assertion identity contract with strict validation, explicit event links, deterministic regressions and no save-schema migration."
   },
   "delegated_authority": {
     "status": "APPROVED",
