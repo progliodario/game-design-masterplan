@@ -18,9 +18,9 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 
 ## Continue from the repository / Riprendere il progetto
 
-**New chat or contributor?** Start with [SESSION_START.md](SESSION_START.md), the compact generated brief, then read [AGENTS.md](AGENTS.md) and [project-state.json](project-state.json). Copy [NEW_CHAT_PROMPT.md](NEW_CHAT_PROMPT.md) into a new conversation. [CONTINUATION.md](CONTINUATION.md) is the extended handoff and should be opened only when needed. The snapshot is regenerated and checked by CI.
+**New chat or contributor?** Start with [SESSION_START.md](SESSION_START.md), the compact generated brief, then read [AGENTS.md](AGENTS.md) and [project-state.json](project-state.json). Copy [NEW_CHAT_PROMPT.md](NEW_CHAT_PROMPT.md) into a new conversation. [ROADMAP_TO_COMPLETION.md](ROADMAP_TO_COMPLETION.md) is the canonical ordered path to release 1.0. [CONTINUATION.md](CONTINUATION.md) is a short handoff and should be opened only when needed. The snapshot is regenerated and checked by CI.
 
-**Nuova chat o nuovo collaboratore?** Partire da [SESSION_START.md](SESSION_START.md), poi leggere [AGENTS.md](AGENTS.md) e [project-state.json](project-state.json). Incollare [NEW_CHAT_PROMPT.md](NEW_CHAT_PROMPT.md) in una nuova chat. [CONTINUATION.md](CONTINUATION.md) contiene il passaggio esteso ed è da aprire solo quando serve. Lo snapshot è rigenerato e verificato dalla CI.
+**Nuova chat o nuovo collaboratore?** Partire da [SESSION_START.md](SESSION_START.md), poi leggere [AGENTS.md](AGENTS.md) e [project-state.json](project-state.json). Incollare [NEW_CHAT_PROMPT.md](NEW_CHAT_PROMPT.md) in una nuova chat. [ROADMAP_TO_COMPLETION.md](ROADMAP_TO_COMPLETION.md) stabilisce l'ordine dei lavori fino alla release 1.0. [CONTINUATION.md](CONTINUATION.md) è un handoff breve da aprire solo quando serve. Lo snapshot è rigenerato e verificato dalla CI.
 
 ## Read first / Da leggere prima
 
@@ -132,7 +132,7 @@ The reference kernel now includes a deterministic sample district scenario with 
 
 ## Current executable status
 
-**481 test cases in the current suite; CI expects 481 Ubuntu passes and 480 Windows passes plus one platform-appropriate skip**. Latest completed exact-SHA verification: CI #571 and CodeQL #380 completed on `8e32e066a2db79fccac7c52b89a537637883d7cb` with 481 tests (Ubuntu 481 passed; Windows 480 passed plus one intentional case-insensitive filesystem skip). The separate content-manifest suite has 13 tests; repository integrity validated 76 numbered documents, sequential section numbering, 139 local Markdown links and content-schema parity. 417 kernel/bridge, 42 SaveStore and 22 scenario cases. The version-2 checksummed autosave-journal corruption regression and successful legacy version-1 recovery regression are included in this verified suite.
+**481 test cases in the current suite; CI expects 481 Ubuntu passes and 480 Windows passes plus one platform-appropriate skip**. Latest completed exact-SHA baseline before the current handoff update: CI #579 and CodeQL #388 completed on `13bbb3f298334de31d9fd90315d6a1f18f36c6fc` with 481 tests (Ubuntu 481 passed; Windows 480 passed plus one intentional case-insensitive filesystem skip). The separate content-manifest suite has 13 tests; repository integrity validated 76 numbered documents, sequential section numbering, 139 local Markdown links and content-schema parity. 417 kernel/bridge, 42 SaveStore and 22 scenario cases. The version-2 checksummed autosave-journal corruption regression and successful legacy version-1 recovery regression are included in this verified suite.
 
 ## First implementation milestone
 

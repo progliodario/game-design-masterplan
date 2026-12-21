@@ -70,15 +70,15 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 571,
-      "run_id": 50710894876,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50710894876",
-      "evidence_commit": "8e32e066a2db79fccac7c52b89a537637883d7cb",
+      "run_number": 579,
+      "run_id": 50711163708,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50711163708",
+      "evidence_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 481
     },
-    "note": "The current source inventory is 481 tests (417 kernel/bridge, 42 SaveStore, 22 scenarios). The latest completed exact-SHA baseline is CI #571 and CodeQL #380 on 8e32e066a2db79fccac7c52b89a537637883d7cb. CI completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs: Ubuntu passed 481 tests; Windows passed 480 with one intentional case-insensitive-filesystem skip. The separate content-manifest suite passed 13 tests. Repository integrity validated all 76 numbered documents, sequential top-level section numbering, 139 local Markdown links and content-schema/Python-validator parity. CodeQL completed both Python and GitHub Actions analyses; this confirms scan completion, not zero alerts or alert triage. Version-2 autosave rotation journals verify each staged file's SHA-256 digest before live-path mutation, and version-1 recovery remains backward-compatible with a positive regression. Targeted process-interruption and ENOSPC tests do not qualify physical power loss, all low-storage conditions, network filesystems or Android storage durability."
+    "note": "The current source inventory is 481 tests (417 kernel/bridge, 42 SaveStore, 22 scenarios). The latest completed exact-SHA baseline recorded before the current documentation-only handoff update is CI #579 and CodeQL #388 on 13bbb3f298334de31d9fd90315d6a1f18f36c6fc. CI completed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs: Ubuntu passed 481 tests; Windows passed 480 with one intentional case-insensitive-filesystem skip. The separate content-manifest suite passed 13 tests. Repository integrity validated all 76 numbered documents, sequential top-level section numbering, 139 local Markdown links and content-schema/Python-validator parity. CodeQL completed both Python and GitHub Actions analyses; this confirms scan completion, not zero alerts or alert triage. Version-2 autosave rotation journals verify each staged file's SHA-256 digest before live-path mutation, and version-1 recovery remains backward-compatible with a positive regression. Targeted process-interruption and ENOSPC tests do not qualify physical power loss, all low-storage conditions, network filesystems or Android storage durability."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -128,28 +128,30 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "Define conservative semantics for genuinely independent evidence and source reliability, including shared observers, common incidents and dependent accounts; preserve unresolved outcomes when independence cannot be established.",
-    "Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.",
-    "Qualify advisory locking on target local filesystems and assess network-filesystem semantics; test physical power-loss and low-storage behaviour for journaled autosave recovery; qualify Windows/Android storage durability and design player-facing slot UI.",
-    "Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.",
-    "Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change."
+    "OWNER GATE — obtain explicit approval for one bounded NPC claim domain, its predicate vocabulary, typed value rules, stable entity/alias identity and temporal scope, as required by docs/76 §9; do not implement claim/link persistence before this approval.",
+    "WHILE THE OWNER GATE IS BLOCKED — continue the ready SaveStore qualification work: strengthen deterministic recovery/locking test coverage and build the repeatable target-filesystem qualification harness; do not claim physical power-loss or Android/Windows filesystem qualification without real-device evidence.",
+    "AFTER CLAIM-DOMAIN APPROVAL — implement versioned claim identity, assertion identity and explicit claim/event/incident evidence links in the order specified by docs/76, preserving schema compatibility unless a migration is separately approved.",
+    "THEN implement explicit observer/acquisition metadata and a bounded read-only three-valued evidence-dependency projection (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; keep reliability calibration, confidence and behavioural effects separate.",
+    "Prepare the engine benchmark gate in docs/73 using generic Windows profiles and the approved Android reference device; keep Windows reference hardware OPEN and Unreal Engine 5.9 PROPOSED until comparable physical benchmarks and explicit owner approval exist.",
+    "After engine approval, execute the production project, engine adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in the ordered phases of ROADMAP_TO_COMPLETION.md."
   ],
   "resume_protocol": [
-    "Read SESSION_START.md, AGENTS.md and project-state.json only for the initial orientation.",
-    "Batch live GitHub checks for repository/default branch/HEAD, branch list, open PRs and latest CI/CodeQL runs; compare exact SHAs.",
-    "Open CONTINUATION.md only when a handoff detail is missing; read decision log, requirements, architecture, backlog, implementation and tests only for the selected task.",
-    "Choose one ready high-value task and inspect its exact dependencies and acceptance criteria.",
-    "Make a coherent change with regression tests; run snapshot check, repository integrity validation and the complete reference suite.",
-    "Update only relevant documentation and structured state; regenerate SESSION_START.md with scripts/project_snapshot.py --write.",
-    "Commit under the current branch policy using expected-SHA protection; verify CI and CodeQL on the exact code-bearing SHA.",
-    "Leave concise evidence, limitations and the next ready priority in the repository."
+    "Read SESSION_START.md, AGENTS.md and project-state.json only for initial orientation.",
+    "Check live GitHub repository/default branch/main HEAD, branch list, open PRs and latest CI/CodeQL runs; compare complete SHAs and inspect all required jobs.",
+    "Read ROADMAP_TO_COMPLETION.md and start at the earliest unfinished, unblocked phase/gate; do not read the full handoff by default.",
+    "Open only the exact backlog item, decision, requirement, specification, implementation and tests needed for the chosen task.",
+    "If an owner/device/external gate blocks a task, record the blocker and continue the highest-priority independent ready task; never fabricate approval, hardware evidence or missing data.",
+    "Complete a coherent work package with regression/acceptance tests, full verification, documentation updates and diff review.",
+    "Update project-state.json and CONTINUATION.md only when the operational state/next task changes; regenerate SESSION_START.md with scripts/project_snapshot.py --write.",
+    "Commit directly to main under expected-SHA protection; verify CI and CodeQL on the exact final commit SHA and leave the next ready task."
   ],
   "source_of_truth_order": [
-    "Explicit owner-approved decisions recorded in docs/06_DECISION_LOG.md",
-    "Requirements and accepted baseline in docs/05_REQUIREMENTS.md and docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md",
-    "Current implementation and tests under prototype/reference_sim/",
-    "docs/28_IMPLEMENTATION_BACKLOG.md and docs/29_VALIDATION_MATRIX.md",
-    "This file and CONTINUATION.md are navigation and operational handoff; they do not override detailed specifications"
+    "Explicit owner-approved decisions in docs/06_DECISION_LOG.md and accepted owner baseline in docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md",
+    "Product requirements in docs/05_REQUIREMENTS.md",
+    "ROADMAP_TO_COMPLETION.md for execution order, phase dependencies, gates and release definition; it cannot override owner decisions or technical requirements",
+    "Normative technical specifications and contracts in relevant numbered docs, including docs/28_IMPLEMENTATION_BACKLOG.md and docs/29_VALIDATION_MATRIX.md",
+    "Current source code, tests and reproducible build/test evidence",
+    "project-state.json, SESSION_START.md and CONTINUATION.md for current status and handoff; historical archive is not operational authority"
   ],
   "automation": {
     "continuous_integration": {
@@ -191,20 +193,20 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 571,
-        "run_id": 50710894876,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50710894876",
-        "evidence_commit": "8e32e066a2db79fccac7c52b89a537637883d7cb",
+        "run_number": 579,
+        "run_id": 50711163708,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50711163708",
+        "evidence_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
         "test_total": 481
       },
       "latest_attempt": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 571,
-        "run_id": 50710894876,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50710894876",
-        "evidence_commit": "8e32e066a2db79fccac7c52b89a537637883d7cb",
+        "run_number": 579,
+        "run_id": 50711163708,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50711163708",
+        "evidence_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
         "test_total": 481,
@@ -234,20 +236,20 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 380,
-        "run_id": 50710894926,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50710894926",
-        "evidence_commit": "8e32e066a2db79fccac7c52b89a537637883d7cb",
+        "run_number": 388,
+        "run_id": 50711163803,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50711163803",
+        "evidence_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 380,
-        "run_id": 50710894926,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50710894926",
-        "evidence_commit": "8e32e066a2db79fccac7c52b89a537637883d7cb",
+        "run_number": 388,
+        "run_id": 50711163803,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50711163803",
+        "evidence_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
@@ -264,17 +266,17 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-21T01:57:41Z",
-    "main_head": "8e32e066a2db79fccac7c52b89a537637883d7cb",
+    "checked_at_utc": "2026-12-21T02:09:35.387Z",
+    "main_head": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50710894876,
+    "ci_run_id": 50711163708,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50710894926,
+    "codeql_latest_known_run_id": 50711163803,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50710894926
+    "codeql_last_completed_successful_run_id": 50711163803
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -282,7 +284,14 @@
     "local_markdown_links_verified": 139,
     "content_manifest_tests": 13,
     "content_schema_validator_parity": true,
-    "verified_commit": "8e32e066a2db79fccac7c52b89a537637883d7cb",
-    "ci_run_id": 50710894876
+    "verified_commit": "13bbb3f298334de31d9fd90315d6a1f18f36c6fc",
+    "ci_run_id": 50711163708
+  },
+  "completion_roadmap": {
+    "document": "ROADMAP_TO_COMPLETION.md",
+    "release_target": "Approved, playable Windows and Android release 1.0 with the approved scope, verified requirements, qualified target-device performance and persistence, and explicit owner release approval.",
+    "current_stage": "Phase 1 — reference simulation closure; claim/incident identity is owner-gated, while SaveStore qualification can continue independently.",
+    "immediate_owner_gate": "Approve one bounded NPC claim domain and its typed predicate/identity/temporal semantics before runtime claim or incident-link implementation.",
+    "unblocked_work_rule": "When an approval or physical-device gate is blocked, continue the highest-priority independent, testable task; never fabricate the missing decision or evidence."
   }
 }

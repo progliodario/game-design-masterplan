@@ -15,11 +15,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **481** (417 kernel, 42 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **481 test** sul commit `8e32e066a2db79fccac7c52b89a537637883d7cb`.
+- Ultima suite CI registrata: **481 test** sul commit `13bbb3f298334de31d9fd90315d6a1f18f36c6fc`.
 - Ubuntu: 481 superati; Windows: 480 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #571](https://github.com/progliodario/game-design-masterplan/actions/runs/50710894876) — success; SHA verificato `8e32e066a2db79fccac7c52b89a537637883d7cb`.
-- CodeQL: [run #380](https://github.com/progliodario/game-design-masterplan/actions/runs/50710894926) — success; SHA `8e32e066a2db79fccac7c52b89a537637883d7cb` (analisi completata non significa triage degli alert).
+- CI: [run #579](https://github.com/progliodario/game-design-masterplan/actions/runs/50710894876) — success; SHA verificato `13bbb3f298334de31d9fd90315d6a1f18f36c6fc`.
+- CodeQL: [run #388](https://github.com/progliodario/game-design-masterplan/actions/runs/50710894926) — success; SHA `13bbb3f298334de31d9fd90315d6a1f18f36c6fc` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -73,22 +73,24 @@
 
 ## Prossime priorità
 
-1. Define conservative semantics for genuinely independent evidence and source reliability, including shared observers, common incidents and dependent accounts; preserve unresolved outcomes when independence cannot be established.
-2. Add calibrated confidence and retention/decay only after explicit data semantics and longitudinal tests; then connect validated knowledge to explainable NPC planning without omniscience.
-3. Qualify advisory locking on target local filesystems and assess network-filesystem semantics; test physical power-loss and low-storage behaviour for journaled autosave recovery; qualify Windows/Android storage durability and design player-facing slot UI.
-4. Prepare repeatable packaging, profiling captures and a clean-checkout build gate after the engine-selection gate.
-5. Keep backlog, requirements, decision log, validation matrix and test report synchronized with every implementation change.
+1. OWNER GATE — obtain explicit approval for one bounded NPC claim domain, its predicate vocabulary, typed value rules, stable entity/alias identity and temporal scope, as required by docs/76 §9; do not implement claim/link persistence before this approval.
+2. WHILE THE OWNER GATE IS BLOCKED — continue the ready SaveStore qualification work: strengthen deterministic recovery/locking test coverage and build the repeatable target-filesystem qualification harness; do not claim physical power-loss or Android/Windows filesystem qualification without real-device evidence.
+3. AFTER CLAIM-DOMAIN APPROVAL — implement versioned claim identity, assertion identity and explicit claim/event/incident evidence links in the order specified by docs/76, preserving schema compatibility unless a migration is separately approved.
+4. THEN implement explicit observer/acquisition metadata and a bounded read-only three-valued evidence-dependency projection (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; keep reliability calibration, confidence and behavioural effects separate.
+5. Prepare the engine benchmark gate in docs/73 using generic Windows profiles and the approved Android reference device; keep Windows reference hardware OPEN and Unreal Engine 5.9 PROPOSED until comparable physical benchmarks and explicit owner approval exist.
+6. After engine approval, execute the production project, engine adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in the ordered phases of ROADMAP_TO_COMPLETION.md.
 
 ## Ripresa rapida
 
 1. Leggere questo file, `AGENTS.md` e `project-state.json`.
 2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
-3. Leggere `CONTINUATION.md` solo se serve dettaglio di consegna; aprire decision log, requisiti, architettura, backlog, specifiche, codice e test soltanto per l'attività scelta.
-4. Scegliere un'attività pronta e ad alto valore; ispezionare dipendenze e criteri di accettazione prima di modificare.
-5. Fare una modifica coerente e contenuta, aggiungere test, eseguire integrity + suite completa e aggiornare i documenti pertinenti.
-6. Committare soltanto con il flusso autorizzato; proteggere gli aggiornamenti con expected SHA.
-7. Verificare CI e CodeQL sullo SHA esatto del codice; dichiarare onestamente i run ancora in corso.
-8. Aggiornare `project-state.json` e `CONTINUATION.md` solo quando cambia lo stato operativo. Rigenerare questo file con `python scripts/project_snapshot.py --write`.
+3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo gate non completato e non bloccato.
+4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.
+5. Se un gate richiede approvazione o prove non disponibili, registrare il blocco e proseguire con il task indipendente successivo.
+6. Completare un'unità di lavoro coerente con regressioni, integrity + suite completa, documentazione e revisione del diff.
+7. Committare direttamente su main con expected SHA e verificare CI e CodeQL sullo SHA esatto.
+8. Aggiornare `project-state.json` e `CONTINUATION.md` quando cambia il prossimo task; rigenerare questo file con `python scripts/project_snapshot.py --write`.
+9. Lasciare sempre il prossimo task non bloccato, senza ricostruire lo stato dalla cronologia della chat.
 
 ## Mappa delle fonti autorevoli
 
@@ -99,7 +101,8 @@
 - Architettura e prove motore: `docs/07_TECHNICAL_ARCHITECTURE.md`, `docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md`, `docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md`, `docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md`.
 - Task e validazione: `docs/28_IMPLEMENTATION_BACKLOG.md`, `docs/29_VALIDATION_MATRIX.md`.
 - Codice/test prototipo: `prototype/reference_sim/`; report: `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
-- Handoff completo: `CONTINUATION.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.
+- Ordine vincolante delle fasi e gate fino alla release 1.0: `ROADMAP_TO_COMPLETION.md`.
+- Handoff breve: `CONTINUATION.md`; archivio storico non operativo: `CONTINUATION_HISTORY.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.
 
 ## Verifica locale rapida
 

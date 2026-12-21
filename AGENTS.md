@@ -9,11 +9,11 @@ Before planning or editing, read only:
 2. This AGENTS.md — permanent rules
 3. project-state.json — structured status and evidence
 
-Do not read the entire handoff or README by default. Open CONTINUATION.md only when the compact snapshot leaves a handoff gap; open decision, requirement, architecture, backlog, specification, implementation and test files only after choosing the task. This staged read path reduces repeated context loading without weakening verification.
+Do not read the entire handoff or README by default. After the live GitHub checks, read ROADMAP_TO_COMPLETION.md and start at its earliest unfinished, unblocked gate. Open CONTINUATION.md only when the compact snapshot and roadmap leave a concrete handoff gap; open decision, requirement, architecture, backlog, specification, implementation and test files only after choosing the task. This staged read path reduces repeated context loading without weakening verification.
 
 The repository is the durable project memory. Do not rely on chat history being available.
 
-## Repository workflow
+## Execution order through release\n\n- `ROADMAP_TO_COMPLETION.md` is the canonical ordered path from the current prototype to release 1.0. Follow its phases, dependencies, owner gates and exit criteria. It never overrides approved requirements or the decision log.\n- At each session, choose the earliest unfinished task that is actually unblocked. If owner approval, a physical device or external evidence is missing, record the blocker and continue the highest-priority independent task instead of stopping or inventing an answer.\n- Treat every new chat as a continuation of the same project. Do not ask the owner to repeat information already in the repository. Do not leave a session with only suggestions when an authorized, testable implementation task is available.\n- Keep one coherent work package per commit; do not jump to later production phases before their prerequisite gates pass.\n\n## Repository workflow
 
 - The only working branch is main.
 - Commit directly to main.
@@ -76,7 +76,7 @@ CI must pass on both ubuntu-latest and windows-latest for CPython 3.11–3.15. T
 ## Handoff quality
 
 At the end of each substantial work session:
-- update project-state.json and regenerate SESSION_START.md when status, evidence, constraints or priorities change; update CONTINUATION.md only when a substantive handoff detail changes;
+- update the active phase, blocked gates and next unblocked task in project-state.json; update CONTINUATION.md only when the current handoff materially changes; regenerate SESSION_START.md from project-state.json;
 - ensure all links and status counters remain valid;
 - verify there is still only main and no unintended open PR;
 - leave exact test/CI evidence and unresolved limitations in repository files;

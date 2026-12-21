@@ -102,15 +102,16 @@ The following original backlog goals now have working reference-kernel equivalen
 
 ### 10.2 Immediate next engineering priorities
 
-1. **Engine feasibility gate:** benchmark at least the leading engine candidate on generic Windows minimum/recommended profiles and the named Android reference device; keep the engine decision PROPOSED until evidence is recorded.
-2. **Executable 3D slice:** establish a clean engine project, player movement/camera, one streamed-or-bounded district, interactable interiors and one Windows build before scaling content.
-3. **Simulation integration:** extend the implemented engine-neutral reference façade with nearby-entity/interaction-option read models and a kernel-owned persistence port; implement an engine-specific adapter only after the benchmark and approval gates.
-4. **NPC planning depth:** replace first-priority activity selection with interruptible plans, memory/knowledge provenance and robust replanning; add long-run scenario tests.
-5. **Persistence hardening:** backup-only and corrupt-primary recovery states are exposed and regression-tested; POSIX atomic replacement now fsyncs the containing directory and the existing round-trip regression checks the platform-aware fsync calls. Fault injection now covers ENOSPC before replacement, abrupt process termination both before and after replacement, and directory-fsync failure after replacement. Cross-process writer policy and locking are now implemented with a two-process regression. Remaining work is network-filesystem qualification, Windows/Android durability qualification, player-facing slot UI and physical power-loss testing of the journaled autosave rotation. Exact-pattern orphan-temp reclamation now runs under the shared lock and has focused positive/negative tests, including the hidden temp filename used while publishing the autosave recovery journal. New version-2 journals additionally record SHA-256 for each staged original; recovery checks the complete staged set before changing live files, while version-1 journals remain recoverable for compatibility. Dedicated regressions cover a modified staged copy failing closed and successful recovery of a legacy v1 journal.
-6. **Transit depth:** retain authored schedules for now; later evaluate fare zones, caps, integrated operator settlement, real-time disruptions, capacity and mid-journey replanning as separate proposed tasks.
-7. **Production pipeline:** content schema validation, asset/license manifest, repeatable packaging, profiling captures and a clean-checkout build gate.
+The ordered phase/gate sequence is centralized in [ROADMAP_TO_COMPLETION.md](../ROADMAP_TO_COMPLETION.md). Do not use this summary to bypass owner approvals or dependency gates.
 
-Do not begin mass world population or hundreds of deeply simulated jobs before the executable vertical slice and its performance budgets are stable.
+1. **Owner gate — claim semantics:** obtain explicit approval for one bounded NPC claim domain, typed predicate vocabulary, value rules, entity/alias identity and temporal scope, as required by document 76 §9. Claim identity and incident-link runtime work must not start before this approval.
+2. **Ready work while that gate is blocked — SaveStore qualification:** consolidate deterministic crash/recovery/locking coverage and prepare a repeatable target-filesystem qualification harness. Physical power-loss, Windows/Android filesystem durability and network-filesystem support remain unverified until real target evidence exists.
+3. **After approval — claim and evidence links:** implement versioned claim identity, assertion identity and explicit claim/event/incident links in the order defined by document 76; preserve existing saves unless a separately approved migration is justified.
+4. **Then — evidence dependency:** add explicit observer/acquisition metadata and a read-only three-valued dependency projection (dependent, independent, unknown) under document 75, with adversarial and longitudinal regressions. Reliability calibration, confidence, decay, adjudication and behavioural effects remain separate future gates.
+5. **Engine feasibility:** prepare comparable benchmark workloads under documents 34 and 73. Generic Windows hardware profiles and the approved Android reference device require real target evidence; the Windows reference hardware remains OPEN and Unreal Engine 5.9 remains PROPOSED until benchmark evidence and owner approval exist.
+6. **Production path:** after engine approval, follow the ordered production-project, adapter, vertical-slice, scale, platform-build and release gates in ROADMAP_TO_COMPLETION.md.
+
+Do not begin mass world population, large-scale content generation or hundreds of deeply simulated jobs before the playable vertical slice and its performance budgets are stable.
 
 
 ### 10.3 Engine-neutral host boundary — reference v1.2
