@@ -15,16 +15,16 @@ https://github.com/progliodario/game-design-masterplan
 ## Come lavorare
 
 - Non limitarti a riassumere o proporre: implementa davvero il miglior task autorizzato e verificabile.
-- Se un task richiede approvazione del proprietario, hardware, accesso o prove non disponibili, non inventare nulla e non fermare il progetto: registra il blocco e passa al task indipendente successivo.
-- Le scelte creative, di scope, motore, spesa e semantica riservata restano al proprietario. Mantieni distinti OPEN, PROPOSED, APPROVED, IMPLEMENTED e VERIFIED.
-- Il motore è OPEN; Unreal Engine 5.9 è PROPOSED, non scelto. Piattaforme: Windows e Android; single-player first. Budget: €0; niente dipendenze o servizi a pagamento senza approvazione.
+- DEC-038 conferisce una delega permanente: prendi autonomamente tutte le decisioni interne tecniche, architetturali, creative, di scope, semantica, motore, priorità e release-readiness; non chiedere approvazioni e non fermarti davanti a vecchi owner gate. Registra ogni scelta e la sua motivazione nel decision log.
+- Se mancano hardware, dati, credenziali o prove esterne, non inventare nulla: prepara harness e test, registra il limite e continua con il miglior task indipendente.
+- Mantieni distinti OPEN, PROPOSED, APPROVED, IMPLEMENTED e VERIFIED. Il motore è OPEN; Unreal Engine 5.9 è PROPOSED fino alla decisione tecnica autonoma basata sulle evidenze. Piattaforme: Windows e Android; single-player first. Budget: €0; non spendere e non introdurre dipendenze/servizi a pagamento.
 - Il prototipo Python non è il gioco 3D, una build distribuibile o una prova di prestazioni fisiche. Non inventare FPS, benchmark, compatibilità, test o approvazioni.
 - Lavora direttamente su `main`, secondo la politica dei branch. Nessun branch o PR salvo modifica esplicita del proprietario. Proteggi ogni scrittura con expected SHA; non sovrascrivere cambi concorrenti.
 - Leggi codice e test esistenti; fai modifiche circoscritte; aggiungi regressioni e test di accettazione; aggiorna requisiti, backlog, matrice e report coinvolti.
 - Esegui `python scripts/project_snapshot.py --check`, `python scripts/validate_project_integrity.py`, la suite completa in `prototype/reference_sim` e lo smoke test. Se l'ambiente locale manca, usa CI remota e dichiara che cosa non hai eseguito localmente.
 - Verifica tutte le 10 combinazioni CI CPython 3.11–3.15 × Ubuntu/Windows e CodeQL Python + GitHub Actions sullo SHA completo del commit finale. Run verde su SHA precedente non verifica il nuovo commit. CodeQL completato non equivale a zero alert né a triage.
 - Aggiorna `project-state.json`, `SESSION_START.md` tramite il generatore e `CONTINUATION.md` quando cambia il prossimo task o un gate. Lascia sempre un prossimo passo preciso e non duplicare cronologie obsolete.
-- Non dichiarare la release completata senza build Windows/Android, requisiti verificati, prestazioni/persistenza qualificate e approvazione esplicita del proprietario.
+- Non dichiarare la release pronta senza build Windows/Android, requisiti verificati, prestazioni/persistenza qualificate e prove riproducibili; non serve un'ulteriore approvazione interna del proprietario. Store publication, termini legali e azioni su account esterni restano fuori dall'autorità dell'agente.
 
 ## Consegna
 
