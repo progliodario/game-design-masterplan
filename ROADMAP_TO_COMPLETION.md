@@ -18,7 +18,7 @@ A ogni sessione:
 ## 2. Stato di partenza
 
 - Esiste una base di progettazione estesa e un prototipo Python indipendente dal motore.
-- Il prototipo di riferimento contiene 540 test sorgente: 476 kernel/bridge/domain, 42 SaveStore e 22 scenari. La baseline esatta precedente è CI #623 e CodeQL #432 sullo SHA `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278` con 519 test; i 21 test DEC-043 sono in attesa della nuova matrice. È una prova di logica, non il gioco 3D.
+- Il prototipo di riferimento contiene 541 test sorgente: 477 kernel/bridge/domain, 42 SaveStore e 22 scenari. La baseline esatta precedente è CI #623 e CodeQL #432 sullo SHA `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278` con 519 test; i 21 test DEC-043 sono in attesa della nuova matrice. È una prova di logica, non il gioco 3D.
 - La CI di riferimento copre CPython 3.11–3.15 su Ubuntu e Windows; CodeQL analizza Python e GitHub Actions. Le prove registrate in `project-state.json` sono baseline: ogni sessione deve verificare lo SHA live.
 - Il motore resta **OPEN**. Unreal Engine 5.9 è **PROPOSED**, non scelto né approvato.
 - Le piattaforme prioritarie sono Windows e Android; single-player first; budget obiettivo €0.
@@ -56,7 +56,7 @@ Ordine obbligatorio:
 3. Identità dell'asserzione, polarità separata, source/account esplicito e collegamenti evento-claim tipizzati: IMPLEMENTED e coperti da regressioni. Nessuna identità incidente generica è inferita; nessuna persistenza o migrazione v28.
 4. Metadati espliciti di acquisizione e proiezione read-only, detached e deterministica: IMPLEMENTED in lifesim.provenance; missing, stale or dangling facts remain unknown/incomplete.
 5. Implementare il classificatore claim-relative a tre esiti — **dependent / independent / unknown** —: IMPLEMENTED in `lifesim.dependencies`, dimensioni separate e limiti fail-closed.
-6. Ventuno regressioni mirate aggiunte; verificare la suite aggiornata da 519 a 540 test con CI/CodeQL esatti. Dopo il gate, proseguire con la qualificazione SaveStore.
+6. Ventidue regressioni mirate aggiunte; verificare la suite aggiornata da 519 a 541 test con CI/CodeQL esatti. Dopo il gate, proseguire con la qualificazione SaveStore.
 
 **Divieti:** niente NLP/fuzzy matching, maggioranza, conteggio delle radici come confidenza, adjudication automatica, effetti comportamentali o migrazione dei salvataggi senza una decisione separata e prove dedicate.
 

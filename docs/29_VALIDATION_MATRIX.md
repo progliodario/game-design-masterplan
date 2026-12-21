@@ -495,6 +495,7 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 | Distinct complete observations have different roots and observers | Independent for causal-root, observer and information-path dimensions | Distinct roots and observers |
 | Same direct observer reports different complete roots | Observer dependent; causal-root and information path may be independent | Shared observer test |
 | Two assertions reference the same acquisition event | Dependent in the explicit shared dimensions | Reused acquisition-event test |
+| An NPC directly observes a relay/communication event rather than the underlying occurrence | Do not count that observer as a direct witness of the underlying claim | Relay-observation scope regression |
 | Relay paths share an upstream raw source or sender | Information-path dependent | Shared relay source/author tests |
 | Inference/contestation graphs share a source event or hypothesis | Information-path dependent; inference authors are not direct observers | Convergent inference/contestation tests |
 | Unknown legacy events contain observer-like payload/participants | Observer and information path remain unknown | Unknown legacy actor-like fields |

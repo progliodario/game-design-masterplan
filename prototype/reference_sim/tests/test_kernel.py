@@ -4406,6 +4406,20 @@ class ClaimEvidenceDependencyTests(unittest.TestCase):
         self.assertEqual(result.observer,EvidenceDependencyRelation.DEPENDENT)
         self.assertEqual(result.information_path,EvidenceDependencyRelation.DEPENDENT)
 
+    def test_observing_a_relay_is_not_a_direct_observation_of_the_underlying_claim(self):
+        source=self.emit_source()
+        relay_one=self.share("relay-a","recipient-a",source)
+        relay_two=self.share("relay-b","recipient-b",source)
+        relay_observation_one=self.observe("observer-a",relay_one)
+        relay_observation_two=self.observe("observer-b",relay_two)
+        result=self.classify(
+            self.assertion((relay_observation_one.event_id,)),
+            self.assertion((relay_observation_two.event_id,))
+        )
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.DEPENDENT)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.DEPENDENT)
+
     def test_two_relay_recipients_of_the_same_upstream_source_are_information_dependent(self):
         source=self.emit_source()
         left=self.assertion((self.share("relay-a","recipient-a",source).event_id,))

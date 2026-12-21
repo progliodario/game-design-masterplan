@@ -170,7 +170,22 @@ def _summarise_assertion(
             saw_incomplete = True
 
         if metadata.observer_person_id is not None:
-            observers.add(metadata.observer_person_id)
+            # Observing a message/relay is direct observation of the communication
+            # event, not of the underlying occurrence described by that message.
+            # Only a recorded observation whose source is a non-acquisition event
+            # contributes an observer identity for this claim comparison.
+            observed_source_ids = metadata.source_event_ids
+            observed_source = (
+                events_by_id.get(observed_source_ids[0])
+                if observed_source_ids is not None and len(observed_source_ids) == 1
+                else None
+            )
+            if (
+                observed_source is not None
+                and getattr(observed_source, "kind", None)
+                not in _RECOGNISED_ACQUISITION_KINDS
+            ):
+                observers.add(metadata.observer_person_id)
 
         if (
             metadata.acquisition_mode == EvidenceAcquisitionMode.IN_PERSON_RELAY
