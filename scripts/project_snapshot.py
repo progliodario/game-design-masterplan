@@ -94,7 +94,7 @@ def make_snapshot() -> str:
         f"- Politica branch: `{project['branch_policy']}`; PR: `{project['pull_request_policy']}`.",
         f"- Motore: **{engine['status']}**; {engine['leading_candidate']} è **{engine['candidate_status']}**.",
         f"- Piattaforme: {', '.join(current['platforms'])}; multiplayer: {current['multiplayer']}.",
-        f"- Budget obiettivo: **€{current['spending_target_eur']}**; dipendenze a pagamento solo con approvazione del proprietario.",
+        f"- Budget obiettivo: **€{current['spending_target_eur']}**; dipendenze a pagamento non autorizzate.",
         "- Il proprietario ha delegato con DEC-038 le decisioni interne all'agente: scegliere, motivare, registrare, implementare e verificare senza chiedere ulteriori approvazioni.",
         "- Non spendere denaro, introdurre dipendenze a pagamento o inventare prove fisiche; store publication e azioni legali/account restano esterne.",
         "- Il prototipo Python è evidenza della simulazione indipendente dal motore, non il gioco 3D né un benchmark di piattaforma.",
