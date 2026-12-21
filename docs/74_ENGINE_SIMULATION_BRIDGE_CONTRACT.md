@@ -1,6 +1,6 @@
 # Engine simulation bridge contract / Contratto del bridge di simulazione
 
-**Status:** reference façade v1.2 IMPLEMENTED; production engine adapter PROPOSED. The engine decision remains OPEN.  
+**Status:** reference façade API revision 12 (v1.13 NPC memory source-root projection) IMPLEMENTED in the Python reference; production engine adapter PROPOSED. The engine decision remains OPEN.  
 **Scope:** a small, engine-neutral host boundary over the Python reference kernel. This is not a production bridge, engine plugin, packaged game or approval of Unreal Engine or Godot.
 
 ## 1. Purpose and decision boundary / Scopo e perimetro decisionale
@@ -60,15 +60,15 @@ Rendering and UI threads should consume detached DTOs/snapshots and enqueue futu
 
 ## 6. Persistence boundary / Confine della persistenza
 
-SaveStore remains the only reference-prototype slot/envelope implementation. Its checksums, generation selection, backup recovery, locking and migrations must not be bypassed by an engine adapter. Snapshot schema v28 belongs to kernel persistence; bridge contract version 1 and API revision 2 are separate interface identifiers.
+SaveStore remains the only reference-prototype slot/envelope implementation. Its checksums, generation selection, backup recovery, locking and migrations must not be bypassed by an engine adapter. Snapshot schema v28 belongs to kernel persistence; bridge contract version 1 and API revision 12 are separate interface identifiers.
 
-The v1.2 reference façade exposes five allowlisted gameplay commands and detached person/nearby read models, but intentionally does not expose save, load, slot enumeration or direct mutation of domain entities. The future engine should call a kernel-owned persistence service rather than serialize actor state into an independent competing save format. A persisted host cursor is not needed to preserve simulation correctness; after load, consumers can re-read the event log or rebuild presentation from a snapshot.
+At the v1.2 milestone, the façade exposed five allowlisted gameplay commands and detached person/nearby read models, but no save, load or slot-enumeration operations. Reference v1.3 subsequently added the kernel-owned SimulationPersistence port described below. The host must continue to use that port rather than serialize actor state into a competing save format. A persisted host cursor is not needed to preserve simulation correctness; after load, consumers can re-read the event log or rebuild presentation from a snapshot.
 
 ## 7. Explicit non-goals / Cosa non fa
 
 - No Unreal/Godot selection, engine project, plugin, C++ binding or packaged build.
 - No player controller, camera, physics, animation, audio, UI or renderer integration.
-- No arbitrary domain mutation API: only the seven allowlisted reference commands are exposed, and the kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
+- No arbitrary domain mutation API: the current API revision 12 exposes ten validated commands (`interact`, `travel`, `social_interaction`, `share_memory`, `observe_event`, `infer_memory`, `contest_memory`, `purchase_product`, `consume_product` and `share_memory_many`). The kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
 - No new time-scale, pause, autosave or creative gameplay decision.
 - No Windows/Android performance, memory, thermal or compatibility claim.
 - No claim that the playable vertical slice or production engine-to-simulation integration is complete.
@@ -87,7 +87,7 @@ A production adapter is a separate task and must additionally prove:
 
 
 
-## 10. Host command port and compact person reads / Porta comandi e letture compatte
+## 9. Host command port and compact person reads / Porta comandi e letture compatte
 
 Contract v1.1 adds a deliberately small command allowlist that reuses existing kernel actions without duplicating domain rules:
 
@@ -111,7 +111,7 @@ This is still a reference Python contract. The cache is durable only because com
 
 
 
-## 12. Nearby entity and interaction-option read model / Entità vicine e opzioni
+## 10. Nearby entity and interaction-option read model / Entità vicine e opzioni
 
 `read_nearby(actor_id, location_id, after_cursor=None, limit=64)` returns a deterministic, bounded page of people and interactables sharing the same route-node location. "Nearby" in this reference contract means co-located at the same route node; it does not claim geometric radius, line-of-sight or collision queries.
 
@@ -119,12 +119,12 @@ Each entity is a detached JSON-compatible dictionary with stable ID and type. Pe
 
 Entities are sorted by stable typed key (`interactable:<id>`, then `person:<id>`). Pass `next_cursor` unchanged to continue. A cursor absent from the current location is rejected as unknown/stale rather than silently skipping entities. Limits are 1–256. The host should refresh from the first page if location membership changes during pagination.
 
-## 13. Persistence port milestone
+## 11. Persistence port milestone
 
 The v1.3 kernel-owned persistence port described above is implemented in the Python reference. The production engine adapter, packaged host and platform storage qualification remain open and owner/benchmark-gated.
 
 
-## 11. Kernel-owned persistence service / Servizio di persistenza del kernel
+## 12. Kernel-owned persistence service / Servizio di persistenza del kernel
 
 Reference v1.3 adds `lifesim.persistence.SimulationPersistence`, re-exported from `lifesim`. It accepts an existing `SaveStore` and exposes only engine-neutral slot operations:
 
@@ -138,7 +138,7 @@ The service never accepts engine actor state, filesystem paths or raw save-envel
 
 The port guarantees a consistent point-in-time bridge snapshot under the bridge's own lock. SaveStore then serializes file operations under its directory lock. Concurrent domain mutation must still be routed through the bridge's single-writer contract; this service does not make direct World mutation safe.
 
-## 12. v1.3 persistence acceptance / Accettazione persistenza v1.3
+## 13. v1.3 persistence acceptance / Accettazione persistenza v1.3
 
 Regression coverage includes slot round-trip, restored command idempotency, missing-slot errors, detached slot metadata, delete semantics, autosave rotation, backup recovery, input type validation and save-after-load continuation. Existing SaveStore fault-injection, locking, checksum and migration tests remain the authority for file-level guarantees.
 
@@ -150,48 +150,48 @@ Regression coverage includes slot round-trip, restored command idempotency, miss
 This read model is intended for future host diagnostics and developer inspection. It does not expose a mutable planner object, create persistent memories, or replace gameplay commands. The underlying explanation is transient and recomputed from current world state on each read.
 
 
-## 19. Event-backed NPC memory read model — reference v1.5
+## 15. Event-backed NPC memory read model — reference v1.5
 
 `read_memories(person_id, limit=64)` returns up to 256 most recent event references already associated with that person by the kernel's existing event emission path. Records contain event sequence, identity, timestamp, kind, cause, participants and a detached payload. The adapter labels provenance as `participant_event` only. It does not claim that participation means perception or understanding, and it does not invent confidence, emotional salience or decay. `confidence` is therefore null and `retention` is `event_log_lifetime` until a separately designed knowledge model is implemented. Unknown persons, malformed limits and dangling event references are rejected. Reads are locked, read-only and detached; no schema migration is required.
 
 
-## 20. Explicit in-person memory communication — reference v1.6
+## 16. Explicit in-person memory communication — reference v1.6
 
 The allowlisted host command `share_memory` accepts a source event ID and a recipient person ID. The kernel requires two distinct people at the same non-null location, an event that exists in the authoritative log and is already present in the sender's memory references. The initial implementation deliberately supports only `in_person`; phone/online transfer and inferred rumours are not silently simulated. A successful transfer emits `npc.memory_shared` with sender/recipient, channel and a detached copy of the source event's causal metadata and payload. The new event is attached to both participants' event-backed memory references. The memory read model labels this event's provenance `communication`, while ordinary participant events remain `participant_event`. Confidence is still null: successful transfer does not prove that the recipient agrees with, believes or correctly interprets the information. Stable command IDs make retries idempotent, including after snapshot restore. No snapshot schema change is required.
 
 
-## 21. Direct same-tick observation — reference v1.7
+## 17. Direct same-tick observation — reference v1.7
 
 The allowlisted `observe_event` command records a narrow form of direct observation. The source event must exist, have at least one participant, have the exact current world timestamp, and not list the observer as a participant. The observer and every source participant must have the same non-null location at that tick. A successful call emits `npc.memory_observed` for the observer, with detached source-event metadata/payload and the explicit `co_located_same_tick` observation mode. The memory read model labels this record `observation`; ordinary participant-linked events remain `participant_event`, and communicated events remain `communication`. This is a conservative witness rule, not a general perception simulation: visual range, occlusion, hearing, attention, line of sight, sensory modality and comprehension are not inferred. A stale event cannot be retrospectively witnessed through this command. Stable command IDs make retries idempotent. No snapshot schema change is required.
 
 
-## 22. Source evidence payload validation — reference hardening
+## 18. Source evidence payload validation — reference hardening
 
 Both `share_memory` and `observe_event` now pass source payloads through one JSON-detachment boundary. Non-serializable values, non-finite numbers and cyclic structures become a stable domain `ValueError` instead of leaking a raw JSON encoder exception through the bridge. The command port records the request as rejected and emits no partial memory-transfer or observation event. This is defensive validation of source evidence; the canonical event log remains unchanged, and the snapshot schema remains v28.
 
 
-## 23. Bounded NPC memory pagination — reference v1.9
+## 19. Bounded NPC memory pagination — reference v1.9
 
 `read_memories(person_id, limit=64, before_sequence=None)` returns a bounded page of the person's event-backed memory evidence, newest page first. `before_sequence` is an exclusive event-log sequence cursor; the response includes `next_before_sequence` when older records remain. Pass that cursor to retrieve the next older page. The default call preserves the existing latest-record view. The bridge validates cursor types/range, validates all stored memory references (including references outside the returned page), and returns detached data under its lock. Pages are stable by event-log sequence, chronological within each page, and can be concatenated without gaps or duplicates when the log is append-only. A later append does not shift an existing exclusive cursor. The implementation retains at most `limit` detached page records while scanning the personal history, rather than materializing every historical DTO; the event-ID index still scales with the world event log and every reference is still checked. No event, memory reference or save schema is modified.
 
 
-## 24. Sender-authored retelling variants — reference v1.11
+## 20. Sender-authored retelling variants — reference v1.11
 
 The share_memory command accepts the existing required source_event_id and optional channel plus optional retelling object. A retelling object has exactly two keys: mode (paraphrase, summary or uncertain) and content (a JSON object up to 16 KiB UTF-8). The kernel stores the sender-authored account in retelling_history with reporter_id and the exact source_event_id it was based on. Existing history is inherited on a relay; a new account appends without replacing earlier entries. The original source payload remains independently detached and unchanged. Retelling history is capped at eight entries, aligned with the transmission-depth bound. Malformed input, invalid modes, non-JSON values, oversized content and malformed stored history are rejected before append. This is a provenance container for authored claims, not semantic transformation, belief, truth validation, source credibility or independent evidence. No snapshot schema change is required.
 
 
-## 25. Bounded multi-recipient memory propagation — reference v1.12
+## 21. Bounded multi-recipient memory propagation — reference v1.12
 
 The tenth idempotent command, `share_memory_many`, accepts `recipient_ids` (a list of two to eight distinct person IDs), required `source_event_id`, and optional `channel` and `retelling`; `target_id` must be null. The sender must own the source event, every recipient must be a different person at the sender's current location, and no recipient may already hold the source event. The kernel prevalidates the entire recipient set before appending any delivery event. A successful command emits one ordinary `npc.memory_shared` event per recipient, so each recipient gets its own event-backed memory reference and each branch can be relayed independently. The events share the same root source and authored retelling history, while later relays append their own immediate source-event IDs to separate lineages. The fan-out is capped at eight recipients and uses the existing command fingerprint/receipt mechanism for idempotent retries. Invalid recipient sets produce a rejected command receipt without partial delivery. This does not establish independent corroboration, count witnesses, infer belief or adjudicate truth; branches sharing a root remain one source lineage. No snapshot schema change is required.
 
 
-## 26. Causal source-root projection — reference v1.13
+## 22. Causal source-root projection — reference v1.13
 
 The read_memories projection now resolves source-root event IDs through communication, observation, inference and contestation records. Every returned record exposes source_root_event_ids and distinct_source_root_count; convergent relay branches and repeated copies of one root collapse to one distinct root. Inference records union the roots of their cited events. Contested records additionally expose hypothesis_source_root_event_ids and counter_source_root_event_ids separately, so a caller can inspect which side each root supports without changing the unresolved status.
 
 This is structural provenance reconciliation only. Distinct event roots are not proof of statistically or socially independent witnesses, and distinct_source_root_count is not a corroboration score, confidence value or truth verdict. Retelling text is not a source root. Unknown references, malformed source lists and cyclic evidence graphs are rejected by the read model. No event-log or save-schema migration is required; the DTO addition is backward-compatible for consumers that ignore unknown fields.
 
 
-## 27. Iterative and memoized source-root resolution
+## 23. Iterative and memoized source-root resolution
 
 The v1.13 memory read model resolves source roots with an explicit iterative depth-first traversal rather than Python call-stack recursion. A valid chain of inference/contestation references can be much deeper than the bounded eight-hop communication lineage, so recursion depth is not a safe proxy for evidence-graph depth. The traversal preserves the existing ordered, deduplicated root output and fail-closed handling of unknown, malformed, dangling and cyclic references. A per-read memo table reuses resolved roots when multiple memory records converge on the same evidence subgraph. The cache is request-local and is neither persisted nor exposed in the DTO; no event or save-schema format changes.
