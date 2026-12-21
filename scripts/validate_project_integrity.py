@@ -493,10 +493,10 @@ def main() -> None:
 
     print(
         "Project integrity OK: "
-        f"{len(numbered_docs)} numbered documents indexed; "
+        f"{len(numbered_docs)} numbered documents indexed; section numbering sequential; "
         f"{total} tests ({counts['kernel']} kernel, {counts['save-store']} save-store, "
         f"{counts['scenario']} scenario); {local_links_checked} local Markdown links verified; "
-        f"content manifest valid ({len(content_manifest['assets'])} assets); "
+        f"content manifest/schema contract valid ({len(content_manifest['assets'])} assets); "
         "benchmark manifest/schema and CSV headers consistent; Linux/Windows summaries in sync; "
         "CI matrix and CodeQL workflow contracts verified."
     )
