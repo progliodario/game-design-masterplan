@@ -8,7 +8,7 @@
 - Lo stato strutturato, i gate attivi e il prossimo task sono in [project-state.json](project-state.json); la fotografia iniziale è [SESSION_START.md](SESSION_START.md).
 - Le regole permanenti sono in [AGENTS.md](AGENTS.md), il prompt riutilizzabile è [NEW_CHAT_PROMPT.md](NEW_CHAT_PROMPT.md).
 - Il prototipo Python è un reference kernel engine-independent, non il gioco 3D e non una build di piattaforma.
-- Motore OPEN; Unreal Engine 5.9 PROPOSED; piattaforme Windows/Android; single-player first; budget €0; branch main-only.
+- Motore OPEN fino alla valutazione tecnica; piattaforme Windows/Android; single-player first; budget €0; branch main-only. DEC-038 delega all'agente tutte le decisioni interne senza ulteriori approvazioni.
 
 ## Ripresa senza ricostruire il passato
 
@@ -18,9 +18,9 @@
 4. Completare implementazione, regressioni, documentazione, revisione, commit e verifica CI/CodeQL sullo SHA esatto.
 5. Aggiornare lo stato e lasciare il successivo task non bloccato.
 
-## Gate noto da non saltare
+## Delega decisionale permanente
 
-I documenti 75 e 76 definiscono soltanto un contratto PROPOSED per dipendenza delle prove, identità dei claim e collegamento agli incidenti. Prima di introdurre claim/link runtime serve l'approvazione del proprietario per un dominio limitato e il suo vocabolario tipizzato. In attesa, il lavoro indipendente sulla qualificazione SaveStore e la preparazione del benchmark engine può continuare. Non trasformare il blocco in una scelta autonoma.
+DEC-038 autorizza l'agente a scegliere autonomamente il dominio NPC, i predicati, i tipi, l'identità e la semantica temporale; può anche scegliere il motore, modificare scope e definire la release-readiness. I vecchi owner gate interni sono superati: decidere, motivare, registrare nel decision log, implementare e testare. Restano vincolanti €0 di spesa, licenze verificabili, sicurezza, privacy e prove fisiche reali.
 
 ## Cronologia
 
