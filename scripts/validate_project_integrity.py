@@ -168,6 +168,7 @@ def main() -> None:
     session_start = read_text("SESSION_START.md")
     report = read_text("docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md")
     workflow = read_text(".github/workflows/reference-simulation-tests.yml")
+    fast_workflow = read_text(".github/workflows/fast-targeted-validation.yml")
     gitignore = read_text(".gitignore")
     gitattributes = read_text(".gitattributes")
     codeql_workflow = read_text(".github/workflows/codeql.yml")
@@ -422,6 +423,7 @@ def main() -> None:
     required_workflow_fragments = {
         "push validation on main": "  push:\n    branches: [main]",
         "pull-request validation": "  pull_request:",
+        "high-risk simulation push filter": 'paths:\n      - "prototype/reference_sim/src/lifesim/**"',
         "manual validation": "  workflow_dispatch:",
         "weekly validation": '  schedule:\n    - cron: "17 4 * * 1"',
         "read-only repository permissions": "permissions:\n  contents: read",
@@ -456,6 +458,20 @@ def main() -> None:
         fail("project-state CodeQL language coverage or action major is inconsistent")
     if security_state.get("schedule_utc") != "43 5 * * 1":
         fail("project-state CodeQL schedule is inconsistent")
+
+    required_quick_fragments = (
+        "  push:\n    branches: [main]",
+        "permissions:\n  contents: read",
+        "timeout-minutes: 12",
+        "os: [ubuntu-latest, windows-latest]",
+        'python-version: "3.13"',
+        "python scripts/project_snapshot.py --check",
+        "python scripts/validate_project_integrity.py",
+        "python scripts/run_targeted_tests.py --base",
+        "python run_demo.py",
+    )
+    if any(fragment not in fast_workflow for fragment in required_quick_fragments):
+        fail("fast targeted validation workflow is missing its bounded cross-platform checks")
 
     missing_workflow_features = [
         label for label, fragment in required_workflow_fragments.items()
@@ -505,7 +521,7 @@ def main() -> None:
         f"{counts['scenario']} scenario); {local_links_checked} local Markdown links verified; "
         f"content manifest/schema contract valid ({len(content_manifest['assets'])} assets); "
         "benchmark manifest/schema and CSV headers consistent; Linux/Windows summaries in sync; "
-        "CI matrix and CodeQL workflow contracts verified."
+        "risk-based fast/full CI tiers and CodeQL workflow contracts verified."
     )
 
 

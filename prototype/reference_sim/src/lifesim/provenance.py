@@ -198,17 +198,8 @@ class EvidenceAcquisitionMetadata:
         }
 
 
-def read_evidence_acquisition_metadata(
-    world: Any, acquisition_event_id: str
-) -> EvidenceAcquisitionMetadata:
-    """Read explicit provenance from one existing event without changing the World.
-
-    Unknown event kinds and legacy records without acquisition metadata remain
-    UNKNOWN. Malformed or dangling references remain INCOMPLETE; no observer,
-    account, channel or relay path is inferred from display text or participants.
-    """
-    if not _stable_id(acquisition_event_id):
-        raise ValueError("acquisition_event_id must be a non-empty stable ID")
+def _build_event_index(world: Any) -> dict[str, Any]:
+    """Build one unambiguous event-ID index for a bounded read projection."""
     events = getattr(world, "events", None)
     if not isinstance(events, list):
         raise ValueError("world must expose its event history")
@@ -220,6 +211,28 @@ def read_evidence_acquisition_metadata(
         if event_id in events_by_id:
             raise ValueError("world event history contains duplicate event IDs")
         events_by_id[event_id] = item
+    return events_by_id
+
+
+def read_evidence_acquisition_metadata(
+    world: Any, acquisition_event_id: str
+) -> EvidenceAcquisitionMetadata:
+    """Read explicit provenance from one existing event without changing the World.
+
+    Unknown event kinds and legacy records without acquisition metadata remain
+    UNKNOWN. Malformed or dangling references remain INCOMPLETE; no observer,
+    account, channel or relay path is inferred from display text or participants.
+    """
+    return _read_evidence_acquisition_metadata(
+        world, acquisition_event_id, _build_event_index(world)
+    )
+
+
+def _read_evidence_acquisition_metadata(
+    world: Any, acquisition_event_id: str, events_by_id: dict[str, Any]
+) -> EvidenceAcquisitionMetadata:
+    if not _stable_id(acquisition_event_id):
+        raise ValueError("acquisition_event_id must be a non-empty stable ID")
     event = events_by_id.get(acquisition_event_id)
     if event is None:
         raise ValueError(f"unknown acquisition event ID: {acquisition_event_id}")

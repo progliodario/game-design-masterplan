@@ -3,6 +3,12 @@ name: Repository integrity and reference simulation
 on:
   push:
     branches: [main]
+    paths:
+      - "prototype/reference_sim/src/lifesim/**"
+      - "prototype/reference_sim/run_demo.py"
+      - "scripts/project_snapshot.py"
+      - "scripts/validate_project_integrity.py"
+      - ".github/workflows/reference-simulation-tests.yml"
   pull_request:
   workflow_dispatch:
   schedule:

@@ -18,7 +18,7 @@ A ogni sessione:
 ## 2. Stato di partenza
 
 - Esiste una base di progettazione estesa e un prototipo Python indipendente dal motore.
-- Il prototipo di riferimento contiene 519 test sorgente: 455 kernel/bridge/domain, 42 SaveStore e 22 scenari. CI #622 e CodeQL #431 hanno verificato tutti i 519 test sullo SHA esatto `611f1dcacb8f3e0b0b7d5339ed14e4b80395bfa7`, su tutti i 10 job CPython 3.11–3.15 × Ubuntu/Windows. È una prova di logica, non il gioco 3D.
+- Il prototipo di riferimento contiene 540 test sorgente: 476 kernel/bridge/domain, 42 SaveStore e 22 scenari. La baseline esatta precedente è CI #623 e CodeQL #432 sullo SHA `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278` con 519 test; i 21 test DEC-043 sono in attesa della nuova matrice. È una prova di logica, non il gioco 3D.
 - La CI di riferimento copre CPython 3.11–3.15 su Ubuntu e Windows; CodeQL analizza Python e GitHub Actions. Le prove registrate in `project-state.json` sono baseline: ogni sessione deve verificare lo SHA live.
 - Il motore resta **OPEN**. Unreal Engine 5.9 è **PROPOSED**, non scelto né approvato.
 - Le piattaforme prioritarie sono Windows e Android; single-player first; budget obiettivo €0.
@@ -48,15 +48,15 @@ Questa fase ha due filoni distinti.
 
 #### 1A. Identità dei claim e dipendenza delle prove (decisione autonoma)
 
-Stato attuale: DEC-040/041 hanno implementato in lifesim.claims claim/assertion immutabili, identità canoniche e collegamenti evento tipizzati; DEC-042 ha implementato in lifesim.provenance una proiezione read-only dei metadati di acquisizione per osservazioni, relay, inferenze e contestazioni. Entrambi i moduli sono non persistenti e preservano schema v28, eventi e memorie. Il classificatore claim-relative a tre esiti resta PROPOSED. Non esiste un owner gate: DEC-038 delega le decisioni interne all'agente.
+Stato attuale: DEC-040/041 hanno implementato in lifesim.claims claim/assertion immutabili, identità canoniche e collegamenti evento tipizzati; DEC-042 ha implementato in lifesim.provenance una proiezione read-only dei metadati di acquisizione per osservazioni, relay, inferenze e contestazioni. Entrambi i moduli sono non persistenti e preservano schema v28, eventi e memorie. Il classificatore claim-relative a tre esiti è IMPLEMENTED in `lifesim.dependencies` con 21 regressioni; la suite aggiornata a 540 test è in attesa di verifica esatta CI/CodeQL. Non esiste un owner gate: DEC-038 delega le decisioni interne all'agente.
 
 Ordine obbligatorio:
 1. DEC-040 ha approvato il dominio workplace-attendance: `present_at_workplace(subject_person_id, workplace_building_id)`, namespace v1 e intervallo UTC half-open. Implementato senza alias o risoluzione fuzzy.
 2. Identità canonica del claim, digest SHA-256 versionato e validazione degli ID registrati: IMPLEMENTED e coperti da regressioni.
 3. Identità dell'asserzione, polarità separata, source/account esplicito e collegamenti evento-claim tipizzati: IMPLEMENTED e coperti da regressioni. Nessuna identità incidente generica è inferita; nessuna persistenza o migrazione v28.
 4. Metadati espliciti di acquisizione e proiezione read-only, detached e deterministica: IMPLEMENTED in lifesim.provenance; missing, stale or dangling facts remain unknown/incomplete.
-5. Prossimo task: implementare il classificatore claim-relative a tre esiti — **dependent / independent / unknown** — secondo documento 75. L'assenza di prove deve restare unknown.
-6. Aggiungere test avversari e longitudinali: stesso osservatore, incidente comune con osservatori distinti, voci convergenti, canali condivisi, metadati incompleti, grafi malformati e contraddizioni.
+5. Implementare il classificatore claim-relative a tre esiti — **dependent / independent / unknown** —: IMPLEMENTED in `lifesim.dependencies`, dimensioni separate e limiti fail-closed.
+6. Ventuno regressioni mirate aggiunte; verificare la suite aggiornata da 519 a 540 test con CI/CodeQL esatti. Dopo il gate, proseguire con la qualificazione SaveStore.
 
 **Divieti:** niente NLP/fuzzy matching, maggioranza, conteggio delle radici come confidenza, adjudication automatica, effetti comportamentali o migrazione dei salvataggi senza una decisione separata e prove dedicate.
 

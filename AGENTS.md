@@ -57,19 +57,37 @@ The repository is the durable project memory. Do not rely on chat history being 
 - Update relevant requirements, design docs, backlog, validation matrix and test report whenever implementation status changes.
 - Avoid claiming a feature is complete merely because its design document exists.
 
+## Risk-based verification policy — DEC-044
+
+The owner explicitly prefers more implementation progress without repeating the full test matrix after every small change. Apply this policy in every session:
+
+- **Tier 0 — documentation/content/configuration-only:** run `python scripts/project_snapshot.py --check` when state or the generated snapshot changes, and `python scripts/validate_project_integrity.py` for documents, links, manifests, workflow or state changes. Do not rerun runtime unit suites for prose-only edits.
+- **Tier 1 — localized implementation/test change:** compile the changed Python sources and run the affected test class or module. Use `python scripts/run_targeted_tests.py --base BASE_SHA --head HEAD_SHA` to select the affected reference test groups deterministically. Test-only changes run their corresponding group.
+- **Tier 2 — high-risk/cross-cutting change:** run the complete reference suite and full Windows/Ubuntu × CPython 3.11–3.15 matrix for changes to simulation kernel, engine bridge, SaveStore/persistence, claims/provenance/dependency, event semantics, schema/migrations, security boundaries, test selection, project validators or CI workflows. Run this once per coherent work package, not after every edit within the package.
+- **Tier 3 — release/migration boundary:** run the full matrix, all repository validators, migration/recovery tests, deterministic smoke tests, security analysis and the relevant device qualification. Never replace physical-device evidence with simulated results.
+
+Batch compatible low-risk edits before invoking broad verification. Do not accumulate several unrelated high-risk changes without targeted feedback. A predicted pass is not a test result: always run the verification appropriate to the tier and record precisely what ran.
+
+The push-time **Fast targeted validation** workflow runs on every main push on Ubuntu and Windows, compiling sources, checking the snapshot and repository integrity, and running only affected test groups. The full 10-job reference matrix runs automatically when high-risk simulation/validator paths change, weekly, and by manual dispatch. CodeQL remains push-triggered and scheduled. Documentation-only commits therefore do not need the full runtime matrix; core changes still do.
+
 ## Required verification
 
 From repository root:
 
     python scripts/project_snapshot.py --check
     python scripts/validate_project_integrity.py
+    python -m unittest discover -s scripts/tests -v
 
-Reference suite:
+For a changed source/test set, run:
+
+    python scripts/run_targeted_tests.py --base BASE_SHA --head HEAD_SHA
+
+For a high-risk milestone or release boundary, run the complete reference suite:
 
     cd prototype/reference_sim
     PYTHONPATH=src python -m unittest discover -s tests -v
 
-CI must pass on both ubuntu-latest and windows-latest for CPython 3.11–3.15. The workflow must compile all Python sources, run the repository-integrity validator, execute the complete unit suite and smoke-test the deterministic district. CodeQL must complete for Python and GitHub Actions. A platform-specific skip must be explained and intentional. Verify the runs for the exact final commit SHA.
+The full reference matrix covers ubuntu-latest and windows-latest on CPython 3.11–3.15. Its workflow compiles all Python sources, runs repository-integrity checks, executes the complete suite and smoke-tests the deterministic district. CodeQL covers Python and GitHub Actions. Any platform-specific skip must be explained and intentional. Verify the exact final commit SHA for every required gate; a previous full-suite baseline does not certify a later high-risk source change.
 
 ## Automation policy
 

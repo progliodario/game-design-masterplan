@@ -2,7 +2,7 @@ import json
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, ServiceOrder, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, FamilyLink, ConsentRequest, UtilityAccount, Interactable, StorageContainer, LegalIncident, Vehicle, TransitLine, TransitPass, SimulationBridge, WorkplaceAttendancePolarity, WorkplaceAttendanceEvidenceRelation, WorkplaceAttendanceEvidenceLink, WorkplaceAttendanceClaim, WorkplaceAttendanceAssertion, create_workplace_attendance_claim, create_workplace_attendance_assertion, EvidenceAcquisitionMode, ProvenanceStatus, InformationPathStatus, EvidenceAcquisitionMetadata, read_evidence_acquisition_metadata
+from lifesim import World, Person, Building, Job, Interactable, RouteNode, RouteEdge, WeatherState, WeatherForecast, Product, Business, Service, ServiceOrder, RestockOrder, StorageContainer, Lease, UtilityAccount, Appliance, Household, FamilyLink, ConsentRequest, UtilityAccount, Interactable, StorageContainer, LegalIncident, Vehicle, TransitLine, TransitPass, SimulationBridge, WorkplaceAttendancePolarity, WorkplaceAttendanceEvidenceRelation, WorkplaceAttendanceEvidenceLink, WorkplaceAttendanceClaim, WorkplaceAttendanceAssertion, create_workplace_attendance_claim, create_workplace_attendance_assertion, EvidenceAcquisitionMode, ProvenanceStatus, InformationPathStatus, EvidenceAcquisitionMetadata, read_evidence_acquisition_metadata, EvidenceDependencyRelation, EvidenceDependencyAssessment, classify_claim_evidence_dependency
 
 class KernelTests(unittest.TestCase):
     def setUp(self):
@@ -4311,3 +4311,291 @@ class EvidenceAcquisitionMetadataTests(unittest.TestCase):
             with self.subTest(event_id=event_id):
                 with self.assertRaisesRegex(ValueError,"stable ID"):
                     read_evidence_acquisition_metadata(self.world,event_id)
+
+class ClaimEvidenceDependencyTests(unittest.TestCase):
+    def setUp(self):
+        self.world=World(datetime(2026,1,1,8,0,tzinfo=timezone.utc))
+        person_ids=(
+            "subject","participant-a","participant-b","observer-a","observer-b",
+            "relay-a","relay-b","recipient-a","recipient-b","inference-author",
+        )
+        for person_id in person_ids:
+            self.world.add_person(Person(person_id,person_id.title()))
+            self.world.people[person_id].location_id="shared-room"
+        self.world.add_building(Building("dependency-office","Office","workplace"))
+        self.valid_from=datetime(2026,1,1,9,0,tzinfo=timezone.utc)
+        self.valid_until=datetime(2026,1,1,17,0,tzinfo=timezone.utc)
+        self.claim=create_workplace_attendance_claim(
+            self.world,"subject","dependency-office",self.valid_from,self.valid_until
+        )
+
+    def emit_source(self,participant="participant-a",value="source"):
+        return self.world.emit(
+            "fixture.source","same-fixture-cause",(participant,),{"value":value}
+        )
+
+    def observe(self,observer,source):
+        return self.world.observe_event(observer,source.event_id)
+
+    def share(self,sender,recipient,source):
+        sender_person=self.world.people[sender]
+        if source.event_id not in sender_person.memories:
+            sender_person.memories.append(source.event_id)
+        return self.world.share_memory(sender,recipient,source.event_id)
+
+    def infer(self,author,sources,label):
+        for source in sources:
+            if source.event_id not in self.world.people[author].memories:
+                self.world.people[author].memories.append(source.event_id)
+        return self.world.infer_memory(author,[x.event_id for x in sources],label)
+
+    def assertion(self,event_ids,source_account_id=None,claim=None):
+        links=tuple(
+            WorkplaceAttendanceEvidenceLink(event_id,WorkplaceAttendanceEvidenceRelation.ASSERTS)
+            for event_id in event_ids
+        )
+        return create_workplace_attendance_assertion(
+            self.world,self.claim if claim is None else claim,
+            WorkplaceAttendancePolarity.POSITIVE,links,
+            source_account_id=source_account_id,
+        )
+
+    def classify(self,left,right):
+        return classify_claim_evidence_dependency(self.world,left,right)
+
+    def test_distinct_observers_of_one_occurrence_are_independent_only_as_observers(self):
+        source=self.emit_source()
+        left=self.assertion((self.observe("observer-a",source).event_id,))
+        right=self.assertion((self.observe("observer-b",source).event_id,))
+        result=self.classify(left,right)
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.DEPENDENT)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.INDEPENDENT)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.INDEPENDENT)
+        self.assertEqual(result.incident,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.instrument_or_channel,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.left_provenance_status,ProvenanceStatus.COMPLETE)
+        self.assertEqual(result.right_provenance_status,ProvenanceStatus.COMPLETE)
+
+    def test_distinct_observers_and_distinct_roots_are_independent(self):
+        source_a=self.emit_source(value="a")
+        source_b=self.emit_source("participant-b","b")
+        left=self.assertion((self.observe("observer-a",source_a).event_id,))
+        right=self.assertion((self.observe("observer-b",source_b).event_id,))
+        result=self.classify(left,right)
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.INDEPENDENT)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.INDEPENDENT)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.INDEPENDENT)
+
+    def test_same_observer_on_distinct_roots_is_dependent_only_as_observer(self):
+        source_a=self.emit_source(value="a")
+        source_b=self.emit_source("participant-b","b")
+        left=self.assertion((self.observe("observer-a",source_a).event_id,))
+        right=self.assertion((self.observe("observer-a",source_b).event_id,))
+        result=self.classify(left,right)
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.INDEPENDENT)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.DEPENDENT)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.INDEPENDENT)
+
+    def test_reusing_the_same_acquisition_event_is_dependent(self):
+        source=self.emit_source()
+        observation=self.observe("observer-a",source)
+        left=self.assertion((observation.event_id,))
+        right=self.assertion((observation.event_id,))
+        result=self.classify(left,right)
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.DEPENDENT)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.DEPENDENT)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.DEPENDENT)
+
+    def test_two_relay_recipients_of_the_same_upstream_source_are_information_dependent(self):
+        source=self.emit_source()
+        left=self.assertion((self.share("relay-a","recipient-a",source).event_id,))
+        right=self.assertion((self.share("relay-a","recipient-b",source).event_id,))
+        result=self.classify(left,right)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.DEPENDENT)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.UNKNOWN)
+
+    def test_distinct_relay_paths_with_distinct_origins_are_independent(self):
+        source_a=self.emit_source(value="a")
+        source_b=self.emit_source("participant-b","b")
+        left=self.assertion((self.share("relay-a","recipient-a",source_a).event_id,))
+        right=self.assertion((self.share("relay-b","recipient-b",source_b).event_id,))
+        result=self.classify(left,right)
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.INDEPENDENT)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.INDEPENDENT)
+
+    def test_same_relay_author_on_distinct_sources_is_information_dependent(self):
+        source_a=self.emit_source(value="a")
+        source_b=self.emit_source("participant-b","b")
+        left=self.assertion((self.share("relay-a","recipient-a",source_a).event_id,))
+        right=self.assertion((self.share("relay-a","recipient-b",source_b).event_id,))
+        result=self.classify(left,right)
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.INDEPENDENT)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.DEPENDENT)
+
+    def test_same_explicit_source_account_affects_only_information_path(self):
+        source=self.emit_source()
+        left=self.assertion((self.observe("observer-a",source).event_id,),"account:shared")
+        right=self.assertion((self.observe("observer-b",source).event_id,),"account:shared")
+        result=self.classify(left,right)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.INDEPENDENT)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.DEPENDENT)
+
+    def test_different_source_account_ids_do_not_establish_independence_without_provenance(self):
+        source_a=self.emit_source(value="a")
+        source_b=self.emit_source("participant-b","b")
+        left=self.assertion((source_a.event_id,),"account:a")
+        right=self.assertion((source_b.event_id,),"account:b")
+        result=self.classify(left,right)
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.INDEPENDENT)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.left_provenance_status,ProvenanceStatus.UNKNOWN)
+
+    def test_inference_authors_are_not_direct_observers(self):
+        sources_a=[self.emit_source(value="a1"),self.emit_source("participant-b","a2")]
+        sources_b=[self.emit_source(value="b1"),self.emit_source("participant-b","b2")]
+        left_event=self.infer("inference-author",sources_a,"hypothesis_a")
+        right_event=self.infer("inference-author",sources_b,"hypothesis_b")
+        result=self.classify(
+            self.assertion((left_event.event_id,)),
+            self.assertion((right_event.event_id,))
+        )
+        self.assertEqual(result.observer,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.INDEPENDENT)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.INDEPENDENT)
+
+    def test_inferences_with_a_common_raw_source_are_information_dependent(self):
+        common=self.emit_source(value="common")
+        extra_a=self.emit_source("participant-b","a")
+        extra_b=self.emit_source(value="b")
+        left_event=self.infer("inference-author",[common,extra_a],"hypothesis_a")
+        right_event=self.infer("observer-a",[common,extra_b],"hypothesis_b")
+        result=self.classify(
+            self.assertion((left_event.event_id,)),
+            self.assertion((right_event.event_id,))
+        )
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.DEPENDENT)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.DEPENDENT)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.UNKNOWN)
+
+    def test_contestations_with_a_common_hypothesis_share_information_path(self):
+        source_a=self.emit_source(value="a")
+        source_b=self.emit_source("participant-b","b")
+        hypothesis=self.infer("inference-author",[source_a,source_b],"hypothesis")
+        counter_a=self.emit_source(value="counter-a")
+        counter_b=self.emit_source("participant-b","counter-b")
+        self.world.people["observer-a"].memories.append(hypothesis.event_id)
+        self.world.people["observer-a"].memories.append(counter_a.event_id)
+        self.world.people["observer-b"].memories.append(hypothesis.event_id)
+        self.world.people["observer-b"].memories.append(counter_b.event_id)
+        left_event=self.world.contest_memory("observer-a",hypothesis.event_id,[counter_a.event_id])
+        right_event=self.world.contest_memory("observer-b",hypothesis.event_id,[counter_b.event_id])
+        result=self.classify(
+            self.assertion((left_event.event_id,)),
+            self.assertion((right_event.event_id,))
+        )
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.DEPENDENT)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.UNKNOWN)
+
+    def test_unknown_legacy_actor_fields_never_create_observer_identity(self):
+        raw_a=self.world.emit("legacy.event","fixture",("observer-a",),{"observer_id":"observer-a"})
+        raw_b=self.world.emit("legacy.event","fixture",("observer-b",),{"observer_id":"observer-b"})
+        result=self.classify(
+            self.assertion((raw_a.event_id,)),
+            self.assertion((raw_b.event_id,))
+        )
+        self.assertEqual(result.observer,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.INDEPENDENT)
+
+    def test_incomplete_acquisition_never_proves_independence(self):
+        source_a=self.emit_source(value="a")
+        source_b=self.emit_source("participant-b","b")
+        observation_a=self.observe("observer-a",source_a)
+        observation_b=self.observe("observer-b",source_b)
+        observation_a.payload["source_payload"]["value"]="tampered"
+        result=self.classify(
+            self.assertion((observation_a.event_id,)),
+            self.assertion((observation_b.event_id,))
+        )
+        self.assertEqual(result.left_provenance_status,ProvenanceStatus.INCOMPLETE)
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.UNKNOWN)
+
+    def test_shared_incomplete_acquisition_still_proves_shared_event_identity(self):
+        source=self.emit_source()
+        observation=self.observe("observer-a",source)
+        observation.payload["source_payload"]["value"]="tampered"
+        result=self.classify(
+            self.assertion((observation.event_id,)),
+            self.assertion((observation.event_id,))
+        )
+        self.assertEqual(result.left_provenance_status,ProvenanceStatus.INCOMPLETE)
+        self.assertEqual(result.observer,EvidenceDependencyRelation.DEPENDENT)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.DEPENDENT)
+
+    def test_same_claim_is_required_for_comparison(self):
+        other_claim=create_workplace_attendance_claim(
+            self.world,"participant-a","dependency-office",self.valid_from,self.valid_until
+        )
+        raw_a=self.emit_source()
+        raw_b=self.emit_source("participant-b","b")
+        with self.assertRaisesRegex(ValueError,"same claim"):
+            self.classify(
+                self.assertion((raw_a.event_id,)),
+                self.assertion((raw_b.event_id,),claim=other_claim)
+            )
+
+    def test_duplicate_event_ids_fail_closed(self):
+        source=self.emit_source()
+        observation=self.observe("observer-a",source)
+        assertion=self.assertion((observation.event_id,))
+        self.world.events.append(source)
+        with self.assertRaisesRegex(ValueError,"duplicate event IDs"):
+            self.classify(assertion,assertion)
+
+    def test_incident_and_instrument_channel_stay_unknown_without_stable_ids(self):
+        source=self.emit_source()
+        left=self.assertion((self.share("relay-a","recipient-a",source).event_id,))
+        right=self.assertion((self.share("relay-b","recipient-b",source).event_id,))
+        result=self.classify(left,right)
+        self.assertEqual(result.incident,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.instrument_or_channel,EvidenceDependencyRelation.UNKNOWN)
+
+    def test_assessment_is_symmetric_and_has_no_overall_score(self):
+        source=self.emit_source()
+        left=self.assertion((self.observe("observer-a",source).event_id,))
+        right=self.assertion((self.observe("observer-b",source).event_id,))
+        forward=self.classify(left,right)
+        reverse=self.classify(right,left)
+        self.assertEqual(forward.causal_root,reverse.causal_root)
+        self.assertEqual(forward.observer,reverse.observer)
+        self.assertEqual(forward.information_path,reverse.information_path)
+        self.assertEqual(
+            set(forward.to_dict()["dimensions"]),
+            {"causal_root","observer","information_path","incident","instrument_or_channel"}
+        )
+        self.assertNotIn("overall",forward.to_dict())
+
+    def test_classifier_is_read_only_for_events_memories_and_snapshot_schema(self):
+        source=self.emit_source()
+        left=self.assertion((self.observe("observer-a",source).event_id,))
+        right=self.assertion((self.observe("observer-b",source).event_id,))
+        before=self.world.snapshot()
+        events_before=tuple(self.world.events)
+        for _ in range(3):
+            self.classify(left,right)
+        self.assertEqual(self.world.snapshot(),before)
+        self.assertEqual(tuple(self.world.events),events_before)
+        self.assertEqual(self.world.snapshot()["schema_version"],28)
+
+    def test_evidence_graph_limits_fail_closed(self):
+        sources=[self.emit_source(value=str(i)) for i in range(65)]
+        oversized=self.assertion(tuple(item.event_id for item in sources))
+        regular_source=self.emit_source("participant-b","regular")
+        regular=self.assertion((self.observe("observer-b",regular_source).event_id,))
+        result=self.classify(oversized,regular)
+        self.assertEqual(result.left_provenance_status,ProvenanceStatus.INCOMPLETE)
+        self.assertEqual(result.causal_root,EvidenceDependencyRelation.UNKNOWN)
+        self.assertEqual(result.information_path,EvidenceDependencyRelation.UNKNOWN)

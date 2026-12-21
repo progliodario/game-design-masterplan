@@ -15,12 +15,12 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **519** (455 kernel, 42 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **519 test** sul commit `611f1dcacb8f3e0b0b7d5339ed14e4b80395bfa7`.
+- Inventario suite attuale: **540** (476 kernel, 42 SaveStore, 22 scenari).
+- Ultima suite CI registrata: **519 test** sul commit `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278`.
 - Ubuntu: 519 superati; Windows: 518 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #622](https://github.com/progliodario/game-design-masterplan/actions/runs/50717981694) — success; SHA verificato `611f1dcacb8f3e0b0b7d5339ed14e4b80395bfa7`.
-- CodeQL: [run #431](https://github.com/progliodario/game-design-masterplan/actions/runs/50717981738) — success; SHA `611f1dcacb8f3e0b0b7d5339ed14e4b80395bfa7` (analisi completata non significa triage degli alert).
+- CI: [run #623](https://github.com/progliodario/game-design-masterplan/actions/runs/50718580275) — success; SHA verificato `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278`.
+- CodeQL: [run #432](https://github.com/progliodario/game-design-masterplan/actions/runs/50718580301) — success; SHA `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -63,6 +63,7 @@
 - Backward-compatible autosave journal format: new v2 journals include per-staged-file SHA-256 digests checked before any live-path mutation; v1 recovery remains supported and is covered by a positive regression.
 - Versioned NPC workplace-attendance claim identity (npc.workplace_attendance/v1): strict registered person/building IDs, present_at_workplace predicate, half-open UTC validity interval, canonical SHA-256 claim IDs, separate positive/negative/unknown assertion polarity and stable assertion IDs, optional explicit source-account identity and typed event links; immutable World-validated factories do not mutate event history, NPC memories or schema-v28 snapshots.
 - Read-only typed NPC acquisition-provenance projection (DEC-042) over explicit npc.memory_observed, npc.memory_shared, npc.memory_inferred and npc.memory_contested records; separates observer, account author, recipient, channel and source-event IDs, validates stored relay lineage and copied evidence snapshots, preserves unknown/incomplete states, and does not mutate event history, NPC memories or schema-v28 snapshots.
+- Bounded claim-relative dependency classifier (DEC-043) source implementation present with 21 regression tests; results are separate for causal root, direct observer and information path; incident/instrument-channel remain unknown. Exact-SHA verification pending.
 
 ## Ancora incompleto
 
@@ -76,11 +77,11 @@
 
 ## Prossime priorità
 
-1. Implement the bounded claim-relative dependency classifier (dependent/independent/unknown) over explicit claim identity, typed event links and acquisition provenance. Preserve unknown for missing, incomplete, convergent or ambiguous inputs; do not infer incident identity, truth, reliability, confidence or behavioural effects.
-2. Continue SaveStore qualification in parallel: strengthen deterministic recovery/locking coverage and build the repeatable target-filesystem qualification harness; do not claim physical power-loss or Android/Windows filesystem durability without real-device evidence.
-3. After adversarial and longitudinal classifier validation, design any domain-scoped reliability calibration as a separate task with explicit evidence; keep calibration, confidence and behavioural effects separate.
-4. Evaluate Windows and Android engine options under docs/73; select the best engine autonomously when evidence supports it, recording provisional status and limitations where physical benchmark evidence is unavailable.
-5. After the engine decision, execute the production project, engine adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order.
+1. Complete exact-SHA CI and CodeQL verification of the 540-test DEC-043 source, fixing failures without weakening fail-closed classification.
+2. Continue SaveStore qualification with targeted recovery/locking tests and a repeatable filesystem harness; full cross-platform matrix remains for SaveStore durability/locking changes.
+3. Design contextual source-reliability calibration as a separate domain-scoped task after dependency semantics are verified; preserve separate honesty, competence, recall, access and communication-fidelity dimensions.
+4. Evaluate Windows and Android engine options under docs/73; make a provisional evidence-based selection when practical, clearly separating source analysis from physical device benchmarks.
+5. Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order.
 
 ## Ripresa rapida
 

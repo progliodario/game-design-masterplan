@@ -485,3 +485,20 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 | A recognised acquisition record omits required fields | Return incomplete, not independent | Malformed acquisition record regression |
 | Duplicate event IDs exist in the World | Fail closed instead of choosing one | Duplicate ID regression |
 | Metadata is read or serialized | Do not mutate event history, memories or schema v28; serialized collections are detached | Non-mutation and DTO immutability regressions |
+
+## 30. Claim-relative evidence dependency classifier
+
+| Condition | Required result | Regression/verification evidence |
+|---|---|---|
+| Two different claims are compared | Reject; the classifier is claim-relative | Same-claim guard |
+| Distinct complete direct-observation records share one raw source event | Causal-root dependent, observer independent, information-path independent | Two observers of one occurrence |
+| Distinct complete observations have different roots and observers | Independent for causal-root, observer and information-path dimensions | Distinct roots and observers |
+| Same direct observer reports different complete roots | Observer dependent; causal-root and information path may be independent | Shared observer test |
+| Two assertions reference the same acquisition event | Dependent in the explicit shared dimensions | Reused acquisition-event test |
+| Relay paths share an upstream raw source or sender | Information-path dependent | Shared relay source/author tests |
+| Inference/contestation graphs share a source event or hypothesis | Information-path dependent; inference authors are not direct observers | Convergent inference/contestation tests |
+| Unknown legacy events contain observer-like payload/participants | Observer and information path remain unknown | Unknown legacy actor-like fields |
+| Either relevant provenance graph is incomplete | Disjoint identities never prove independence | Stale acquisition test |
+| Incident/instrument/channel identity is not explicitly modelled | Keep those dimensions unknown | Dimension-unknown test |
+| Duplicate event IDs or oversized evidence graphs exist | Fail closed; do not report independence | Duplicate-ID and graph-limit tests |
+| Classifier is called repeatedly | No mutation to events, memories or schema v28 | Snapshot immutability test |

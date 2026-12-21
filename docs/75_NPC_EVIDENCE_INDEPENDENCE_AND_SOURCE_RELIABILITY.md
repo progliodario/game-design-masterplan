@@ -1,6 +1,6 @@
 # NPC Evidence Independence and Source Reliability / Indipendenza delle prove e attendibilità delle fonti
 
-**Status:** PROPOSED — normative design contract for dependency classification and contextual reliability. The DEC-040/041 workplace-attendance claim/assertion identity and the DEC-042 read-only, typed acquisition-provenance projection are implemented; the claim-relative dependency classifier and contextual reliability remain unimplemented.  
+**Status:** APPROVED under DEC-043 for the bounded claim-relative dependency classifier; runtime implementation is present in `prototype/reference_sim/src/lifesim/dependencies.py` with 21 regression cases and is pending exact-SHA CI/CodeQL verification. Contextual source reliability, confidence calibration and behavioural integration remain PROPOSED/unimplemented.  
 **Scope:** conservative epistemic bookkeeping over existing event-backed NPC memory. This document does not implement a truth engine, statistical inference, confidence score or behavioural effect.
 
 
@@ -16,7 +16,7 @@ Questo documento definisce una base progettuale prudente per distinguere prove d
 - **Attendibilità contestuale:** onestà, competenza, qualità del ricordo, possibilità di accesso all'informazione e fedeltà della comunicazione sono dimensioni differenti. Nessun punteggio universale è autorizzato.
 - **Nessuna verità automatica:** niente maggioranza, somma dei racconti, conteggio delle radici o aggiornamento automatico della fiducia. Le contraddizioni restano aperte finché una regola separata e approvata non consente una valutazione.
 - **Compatibilità:** il primo passo implementativo deve essere una proiezione deterministica, limitata, scollegata e non mutante sui dati esistenti. Non è richiesta una migrazione dei salvataggi v28.
-- **Limite attuale:** il contratto è PROPOSED. Classificatore, affidabilità numerica, confidenza, adjudication e conseguenze comportamentali non sono implementati né approvati.
+- **Stato runtime:** claim/assertion DEC-040/041, provenance DEC-042 e classificatore dimensionale DEC-043 sono implementati come proiezioni read-only; il nuovo classificatore è in attesa della verifica sullo SHA corrente. Affidabilità numerica, confidenza, adjudication e conseguenze comportamentali non sono implementate né approvate.
 
 
 ## 1. Purpose
@@ -170,12 +170,12 @@ Illustrative fields: claim_id, evidence_event_id, root_event_ids, observer_ids, 
 
 1. Implement and test the DEC-040/041 claim identity, assertion identity and explicit event-link contract — IMPLEMENTED.
 2. Define explicit observer/acquisition metadata without retroactively inventing observations — IMPLEMENTED as a detached read-only projection under DEC-042.
-3. Implement a bounded, read-only dependency classifier with three-valued results — NEXT TASK; preserve unknown for incomplete or ambiguous evidence.
-4. Add pairwise and graph-level adversarial/longitudinal regressions for shared observers, common incidents, convergent relays and incomplete/cyclic lineage.
-5. Only after the agent has validated the bounded domain contract and its longitudinal tests, design domain-scoped reliability calibration; DEC-038 removes the owner-review gate.
+3. Implement a bounded, read-only dependency classifier with three-valued results — IMPLEMENTED in `lifesim.dependencies`; 21 regression cases added. Verify the 540-test source on the exact commit before promotion to VERIFIED.
+4. Pairwise and graph-level regressions cover shared observers, common roots, relay authors, convergent inference/contestation and incomplete graphs; extend longitudinal coverage only where new semantics require it.
+5. After exact-SHA verification, design domain-scoped contextual source reliability as a separate task; DEC-038 removes the owner-review gate.
 6. Only after calibration tests, consider confidence/retention and explainable NPC planning integration.
 
-**Current decision:** DEC-040/041 have approved and implemented immutable workplace-attendance claim/assertion identity. DEC-042 has implemented a read-only acquisition metadata projection over four explicit event kinds. The claim-relative dependency classifier remains PROPOSED. Independence classification must remain read-only, deterministic and fail-closed; source reliability, confidence calibration, automatic adjudication and behavioural integration are separate future decisions requiring explicit technical evidence and tests.
+**Current decision:** DEC-040/041 claim identity, DEC-042 acquisition provenance and DEC-043 claim-relative dependency classification are implemented as bounded read-only projections. DEC-043 remains PENDING VERIFICATION until CI/CodeQL complete on the exact source SHA. Independence remains dimension-specific and fail-closed; source reliability, confidence calibration, automatic adjudication and behavioural integration are separate future decisions.
 
 
 ## 13. Claim and incident identity prerequisite
@@ -191,3 +191,13 @@ The projection recognises only explicit npc.memory_observed, npc.memory_shared, 
 Two statuses are explicit: overall provenance (complete, incomplete, unknown) and relay path (complete, incomplete, unknown, not_applicable). Missing legacy lineage remains unknown; dangling, stale, duplicated or cyclic/reversed paths are incomplete. Unknown event kinds remain unknown even if generic payloads happen to contain fields such as observer_id or sender_id. No observer, account, channel, incident or information path is invented from participant lists, names, timestamps or text.
 
 The 17 regression cases cover direct co-location without sensory overclaim, account-author/recipient separation, ordered multi-hop relay lineage, missing and dangling legacy paths, invalid/cyclic hop links, explicit inference and contestation sources, stale evidence snapshots, unknown historical records, duplicate IDs, detached DTOs and snapshot/event-history non-mutation. This is a provenance projection only; it does not yet classify evidence as dependent, independent or unknown, and it does not judge truth or reliability.
+
+## 15. Implemented claim-relative dependency classifier (DEC-043)
+
+The reference kernel exports `EvidenceDependencyAssessment` and `classify_claim_evidence_dependency(world, left_assertion, right_assertion)`. It compares only two assertions of the same canonical workplace-attendance claim and returns separate three-valued dimensions: `causal_root`, `observer`, `information_path`, `incident` and `instrument_or_channel`. No overall independence score is provided.
+
+A shared explicit root, observer, acquisition event, relay author or source-account ID establishes dependency only in the relevant dimension. Distinct causal roots or observers establish independence only when the corresponding projections are complete. Information paths are dependent when they share an acquisition event, an upstream relay author, an explicit source-account ID or an explicit source event on a relay/inference/contestation path. Direct observation of the same source occurrence keeps the occurrence in the causal-root dimension, not the information-path dimension: two distinct observers can be independent observers and independent acquisition paths while reporting the same occurrence.
+
+Inference authors and relay authors are not silently classified as direct observers. Unknown legacy records do not gain observer identity from participants or actor-like payload keys. Incident and instrument/channel remain unknown because the current event model has no authoritative identifiers for those dimensions. Missing, stale, dangling, cyclic, duplicated or over-limit graphs fail closed; a concrete shared identity may still prove dependency, but disjoint identities never prove independence when the relevant graph is incomplete.
+
+The implementation builds one event-ID index per comparison, bounds traversal to 32 levels, 256 unique event nodes and 64 assertion links, and is read-only. It does not mutate events, memories or schema v28, and it does not adjudicate truth, calibrate reliability/confidence or change behaviour. Twenty-one deterministic tests cover dimensional differences, shared/distinct roots, observers, relays, source accounts, inference/contestation convergence, unknown history, incomplete provenance, same-claim enforcement, duplicate IDs, graph bounds and non-mutation. The 540-test source inventory is pending exact-SHA CI/CodeQL verification.
