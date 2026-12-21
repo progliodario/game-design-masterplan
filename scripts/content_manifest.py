@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 from urllib.parse import urlsplit
 
 FIELDS = frozenset(
@@ -171,3 +173,35 @@ def validate_manifest(data: object) -> list[str]:
                 )
 
     return errors
+
+def main() -> int:
+    """Validate the checked-in manifest when this module is run as a script."""
+    root = Path(__file__).resolve().parents[1]
+    try:
+        data = json.loads((root / "content/manifest.json").read_text(encoding="utf-8"))
+        schema = json.loads(
+            (root / "content/manifest.schema.json").read_text(encoding="utf-8")
+        )
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"Content manifest error: {exc}")
+        return 1
+
+    if schema.get("properties", {}).get("schema_version", {}).get("const") != 1:
+        print("Content manifest error: unsupported schema contract")
+        return 1
+
+    errors = validate_manifest(data)
+    if errors:
+        for error in errors:
+            print(f"ERROR: {error}")
+        return 1
+
+    print(
+        f"Content manifest OK: {len(data['assets'])} assets; "
+        "provenance, license, platform and dependency fields valid."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
