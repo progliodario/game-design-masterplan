@@ -23,20 +23,20 @@ The repository is the durable project memory. Do not rely on chat history being 
 - Do not leave temporary cleanup workflows, credentials, generated binaries, caches or unreviewed artifacts in the repository.
 - Make small, coherent commits with descriptive messages.
 
-## Decision authority
+## Decision authority and standing delegation
 
-- docs/06_DECISION_LOG.md is the canonical record of project decisions.
-- Preserve the distinctions OPEN, PROPOSED, APPROVED, IMPLEMENTED and VERIFIED.
-- A proposal, technical recommendation, prototype implementation or benchmark plan is not owner approval.
-- Unreal Engine 5.9 is a proposed candidate only. Do not call it selected or approved without an explicit decision.
-- Creative direction, scope-changing choices, spending and paid dependencies require owner approval.
-- Initial product priorities are Windows and Android; single-player first.
+- docs/06_DECISION_LOG.md is the canonical record of project decisions; DEC-038 records the owner's standing delegation.
+- The owner has explicitly delegated autonomous decision authority. Do not ask for further approval for internal technical, architectural, engine, creative, bounded semantic, scope, prioritization, implementation or release-readiness decisions that serve the approved project goals.
+- The agent must make the best defensible choice, implement it, and record rationale, alternatives, trade-offs, risks, reversibility and evidence in the decision log. It may adopt, reject or supersede PROPOSED decisions and close design gates under DEC-038; never leave work idle merely because an earlier document requested owner approval.
+- Preserve OPEN, PROPOSED, APPROVED, IMPLEMENTED and VERIFIED as distinct evidence/status labels. Record delegated decisions as APPROVED under DEC-038, with attribution to the delegation rather than pretending the owner personally selected the technical option.
+- Unreal Engine 5.9 remains a candidate until benchmark evidence supports a decision; the agent may select the best engine autonomously when the available evidence is sufficient, and may make a provisional choice with explicit limitations when physical benchmarks are unavailable.
+- Initial product priorities are Windows and Android; single-player first. Maintain the approved high-level product goals and safety constraints.
 - Keep requirements and design documentation aligned in Italian and English.
 
 ## Hardware, cost and privacy constraints
 
 - Do not use the owner's personal computer specifications to define game requirements or performance tiers. Define generic Windows minimum/recommended profiles independently.
-- The project target is zero spending. No paid assets, tools, services, plugins, APIs or subscriptions without explicit approval.
+- The project target is zero spending. Paid assets, tools, services, plugins, APIs and subscriptions are not authorized: do not spend money and do not pause to request approval; choose a zero-cost alternative or document the genuine limitation.
 - Do not commit credentials, tokens, private keys, personal data or device-identifying data.
 - Do not invent physical-device benchmark results, FPS, thermal measurements, build artifacts or test outcomes.
 
