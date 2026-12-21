@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance, and a bounded claim-relative dependency classifier. The 541-test source suite is verified by CI #626 and CodeQL #435 on exact SHA 9894d10948e4990ec44f51e428701d880295d73a. SaveStore physical durability on Windows/Android/network filesystems remains unqualified.",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance, and a bounded claim-relative dependency classifier. The 541-test DEC-043 baseline is verified by CI #626 and CodeQL #435 on exact SHA 9894d10948e4990ec44f51e428701d880295d73a. One additional SaveStore cross-process delete/write serialization regression is present in the 542-test source inventory and awaits targeted Ubuntu/Windows verification. Physical durability on Windows/Android/network filesystems remains unqualified.",
     "platforms": [
       "Windows",
       "Android"

@@ -20,8 +20,8 @@ Engine-independent Python reference prototype for validating core simulation rul
 - Deterministic sample district scenario.
 
 ## Test status
-
-**541 test cases in the current suite; CI expects 541 Ubuntu passes and 540 Windows passes plus one intentional case-filesystem skip on Windows**. The current source inventory is 477 kernel/bridge/domain, 42 SaveStore and 22 scenarios, including 60 NPC claim/acquisition/dependency regressions (21 claim/assertion, 17 acquisition-provenance and 22 dependency-classifier tests). Latest exact-SHA verified baseline before DEC-043: [CI #623](https://github.com/progliodario/game-design-masterplan/actions/runs/50718580275) and [CodeQL #432](https://github.com/progliodario/game-design-masterplan/actions/runs/50718580301) on `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278` with 519 tests; the 21-test increment awaits the new full matrix. The separate content-manifest suite passed 21 tests; repository integrity checked 76 numbered documents, sequential section numbering, 139 local Markdown links and content-schema parity. The version-2 staged-file checksum regression and successful legacy version-1 journal recovery regression are included in this verified suite. This baseline verifies the claim/assertion milestone immediately before the current acquisition-provenance increment; check the current HEAD's own live CI/CodeQL runs before claiming verification.
+ 
+**542 test cases in the current source suite; CI expects 542 Ubuntu passes and 541 Windows passes plus one intentional case-filesystem skip**. The current source inventory is 477 kernel/bridge/domain, 43 SaveStore and 22 scenario tests. The latest exact-SHA verified baseline is CI #626 and CodeQL #435 on `9894d10948e4990ec44f51e428701d880295d73a` with 541 tests; one additional SaveStore cross-process delete/write regression is awaiting targeted verification.
 
 ## Run tests
 ```bash
