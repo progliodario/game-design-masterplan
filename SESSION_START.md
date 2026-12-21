@@ -9,7 +9,8 @@
 - Motore: **OPEN**; Unreal Engine 5.9 è **PROPOSED only; not selected or approved**.
 - Piattaforme: Windows, Android; multiplayer: Deferred; single-player first.
 - Budget obiettivo: **€0**; dipendenze a pagamento solo con approvazione del proprietario.
-- Non trasformare proposte in approvazioni e non assumere decisioni creative, di scope o spesa riservate al proprietario.
+- Il proprietario ha delegato con DEC-038 le decisioni interne all'agente: scegliere, motivare, registrare, implementare e verificare senza chiedere ulteriori approvazioni.
+- Non spendere denaro, introdurre dipendenze a pagamento o inventare prove fisiche; store publication e azioni legali/account restano esterne.
 - Il prototipo Python è evidenza della simulazione indipendente dal motore, non il gioco 3D né un benchmark di piattaforma.
 
 ## Ultima baseline tecnica verificata
@@ -73,20 +74,19 @@
 
 ## Prossime priorità
 
-1. OWNER GATE — obtain explicit approval for one bounded NPC claim domain, its predicate vocabulary, typed value rules, stable entity/alias identity and temporal scope, as required by docs/76 §9; do not implement claim/link persistence before this approval.
-2. WHILE THE OWNER GATE IS BLOCKED — continue the ready SaveStore qualification work: strengthen deterministic recovery/locking test coverage and build the repeatable target-filesystem qualification harness; do not claim physical power-loss or Android/Windows filesystem qualification without real-device evidence.
-3. AFTER CLAIM-DOMAIN APPROVAL — implement versioned claim identity, assertion identity and explicit claim/event/incident evidence links in the order specified by docs/76, preserving schema compatibility unless a migration is separately approved.
-4. THEN implement explicit observer/acquisition metadata and a bounded read-only three-valued evidence-dependency projection (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; keep reliability calibration, confidence and behavioural effects separate.
-5. Prepare the engine benchmark gate in docs/73 using generic Windows profiles and the approved Android reference device; keep Windows reference hardware OPEN and Unreal Engine 5.9 PROPOSED until comparable physical benchmarks and explicit owner approval exist.
-6. After engine approval, execute the production project, engine adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in the ordered phases of ROADMAP_TO_COMPLETION.md.
+1. AGENT DECISION — choose and document one bounded NPC claim domain, predicate vocabulary, typed values, stable entity/alias identity and temporal scope under delegated authority DEC-038; then implement claim/assertion identity and explicit evidence links per docs/76.
+2. Continue SaveStore qualification in parallel: strengthen deterministic recovery/locking coverage and build the repeatable target-filesystem qualification harness; do not claim physical power-loss or Android/Windows filesystem durability without real-device evidence.
+3. Implement explicit observer/acquisition metadata and a bounded read-only three-valued evidence-dependency projection (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; keep reliability calibration, confidence and behavioural effects separate until technically justified.
+4. Evaluate Windows and Android engine options under docs/73; select the best engine autonomously when evidence supports it, recording provisional status and limitations where physical benchmark evidence is unavailable.
+5. After the engine decision, execute the production project, engine adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order.
 
 ## Ripresa rapida
 
 1. Leggere questo file, `AGENTS.md` e `project-state.json`.
 2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
-3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo gate non completato e non bloccato.
+3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo task non completato.
 4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.
-5. Se un gate richiede approvazione o prove non disponibili, registrare il blocco e proseguire con il task indipendente successivo.
+5. DEC-038 elimina gli owner gate interni; se mancano hardware, accesso o prove fisiche, registrare il limite e proseguire con il task indipendente.
 6. Completare un'unità di lavoro coerente con regressioni, integrity + suite completa, documentazione e revisione del diff.
 7. Committare direttamente su main con expected SHA e verificare CI e CodeQL sullo SHA esatto.
 8. Aggiornare `project-state.json` e `CONTINUATION.md` quando cambia il prossimo task; rigenerare questo file con `python scripts/project_snapshot.py --write`.
