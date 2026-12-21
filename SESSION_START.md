@@ -16,11 +16,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **481** (417 kernel, 42 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **481 test** sul commit `13bbb3f298334de31d9fd90315d6a1f18f36c6fc`.
+- Ultima suite CI registrata: **481 test** sul commit `4bf3a38c004d3bce17eeca0b76654dff3aa11d6e`.
 - Ubuntu: 481 superati; Windows: 480 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #579](https://github.com/progliodario/game-design-masterplan/actions/runs/50711163708) — success; SHA verificato `13bbb3f298334de31d9fd90315d6a1f18f36c6fc`.
-- CodeQL: [run #388](https://github.com/progliodario/game-design-masterplan/actions/runs/50711163803) — success; SHA `13bbb3f298334de31d9fd90315d6a1f18f36c6fc` (analisi completata non significa triage degli alert).
+- CI: [run #599](https://github.com/progliodario/game-design-masterplan/actions/runs/50713905064) — success; SHA verificato `4bf3a38c004d3bce17eeca0b76654dff3aa11d6e`.
+- CodeQL: [run #408](https://github.com/progliodario/game-design-masterplan/actions/runs/50713904977) — success; SHA `4bf3a38c004d3bce17eeca0b76654dff3aa11d6e` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -74,7 +74,7 @@
 
 ## Prossime priorità
 
-1. AGENT DECISION — choose and document one bounded NPC claim domain, predicate vocabulary, typed values, stable entity/alias identity and temporal scope under delegated authority DEC-038; then implement claim/assertion identity and explicit evidence links per docs/76.
+1. Implement DEC-040 workplace-attendance claim identity: strict typed subject/person and workplace/building IDs, namespace npc.workplace_attendance/v1, predicate present_at_workplace, explicit half-open UTC validity interval, separate assertion polarity and stable assertion identity, and explicit typed event links. Keep schema v28, existing saves and NPC behavior unchanged.
 2. Continue SaveStore qualification in parallel: strengthen deterministic recovery/locking coverage and build the repeatable target-filesystem qualification harness; do not claim physical power-loss or Android/Windows filesystem durability without real-device evidence.
 3. Implement explicit observer/acquisition metadata and a bounded read-only three-valued evidence-dependency projection (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; keep reliability calibration, confidence and behavioural effects separate until technically justified.
 4. Evaluate Windows and Android engine options under docs/73; select the best engine autonomously when evidence supports it, recording provisional status and limitations where physical benchmark evidence is unavailable.
