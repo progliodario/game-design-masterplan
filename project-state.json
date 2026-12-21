@@ -261,10 +261,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 443,
-        "run_id": 50807119832,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50807119832",
-        "evidence_commit": "f1ea6f9181ebe9ca5066d6073923cb378245cbfb",
+        "run_number": 435,
+        "run_id": 50741107990,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50741107990",
+        "evidence_commit": "9894d10948e4990ec44f51e428701d880295d73a",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -281,6 +281,18 @@
         "conclusion": "success",
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
+      },
+      "latest_completed_run": {
+        "workflow": "CodeQL security analysis",
+        "run_number": 443,
+        "run_id": 50807119832,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50807119832",
+        "evidence_commit": "f1ea6f9181ebe9ca5066d6073923cb378245cbfb",
+        "conclusion": "success",
+        "analyses": [
+          "python",
+          "actions"
+        ]
       }
     },
     "verification_policy": "A successful run on the exact current main commit is required before claiming that commit is verified. CodeQL workflow success means analysis/upload completed; it does not by itself establish that the alerts view is empty or findings have been triaged.",
