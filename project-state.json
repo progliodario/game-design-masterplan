@@ -54,10 +54,10 @@
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
   },
   "verified_reference_tests": {
-    "total": 541,
+    "total": 542,
     "modules": {
       "kernel": 477,
-      "save-store": 42,
+      "save-store": 43,
       "scenario": 22
     },
     "ubuntu": {
@@ -80,7 +80,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 541
     },
-    "note": "Current source inventory and exact-SHA verified suite: 541 test functions (477 kernel/bridge/domain, 42 SaveStore, 22 scenarios). CI #626 ran the full 541-test suite successfully on all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on 9894d10948e4990ec44f51e428701d880295d73a (Ubuntu 541 passed; Windows 540 passed and one intentional case-insensitive filesystem skip). CodeQL #435 completed Python and GitHub Actions analysis on the same SHA. DEC-044 uses targeted validation for localized changes and the full matrix for high-risk changes, weekly and on demand. CodeQL completion does not mean zero alerts or completed triage."
+    "note": "Current source inventory and exact-SHA verified suite: 541 test functions (477 kernel/bridge/domain, 42 SaveStore, 22 scenarios). CI #626 ran the full 541-test suite successfully on all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on 9894d10948e4990ec44f51e428701d880295d73a (Ubuntu 541 passed; Windows 540 passed and one intentional case-insensitive filesystem skip). CodeQL #435 completed Python and GitHub Actions analysis on the same SHA. DEC-044 uses targeted validation for localized changes and the full matrix for high-risk changes, weekly and on demand. CodeQL completion does not mean zero alerts or completed triage. One additional SaveStore regression was added after the verified baseline; current source inventory is 542 (477 kernel, 43 SaveStore, 22 scenarios). The latest verified baseline remains 541 tests on 9894d10948e4990ec44f51e428701d880295d73a until targeted verification of the new SaveStore test completes."
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
