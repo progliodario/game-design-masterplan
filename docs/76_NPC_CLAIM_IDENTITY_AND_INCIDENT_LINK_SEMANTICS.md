@@ -179,7 +179,7 @@ No NLP, fuzzy matching, truth adjudication, confidence/reliability score, automa
 
 **Current decision:** the bounded workplace-attendance vocabulary and immutable runtime identity contract are APPROVED/IMPLEMENTED under DEC-040 and DEC-041. The runtime contract is deliberately non-persistent: factories validate against the live World and return immutable values without adding events or changing snapshots. Schema v28 and existing saves remain unchanged. A future persistence layer requires a separate compatibility decision and tests.
 
-## 14. Implemented runtime contract
+## 10. Implemented runtime contract
 
 The reference kernel now exposes the following dependency-free values and factories from `lifesim.claims`:
 
