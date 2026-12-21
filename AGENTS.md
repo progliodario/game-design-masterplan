@@ -13,7 +13,13 @@ Do not read the entire handoff or README by default. After the live GitHub check
 
 The repository is the durable project memory. Do not rely on chat history being available.
 
-## Execution order through release\n\n- `ROADMAP_TO_COMPLETION.md` is the canonical ordered path from the current prototype to release 1.0. Follow its phases, dependencies, owner gates and exit criteria. It never overrides approved requirements or the decision log.\n- At each session, choose the earliest unfinished task that is actually unblocked. If owner approval, a physical device or external evidence is missing, record the blocker and continue the highest-priority independent task instead of stopping or inventing an answer.\n- Treat every new chat as a continuation of the same project. Do not ask the owner to repeat information already in the repository. Do not leave a session with only suggestions when an authorized, testable implementation task is available.\n- Keep one coherent work package per commit; do not jump to later production phases before their prerequisite gates pass.\n\n## Repository workflow
+## Execution order through release
+
+- `ROADMAP_TO_COMPLETION.md` is the canonical ordered path from the current prototype to release 1.0. Follow its phases, dependencies and exit criteria; apply DEC-038 to every internal decision.
+- At each session, choose the earliest unfinished task. When a design, semantic or technical choice is open, decide autonomously, document the rationale and proceed; do not wait for owner approval.
+- If a physical device, external evidence, credentials or other real-world resource is missing, record the limitation and continue the highest-priority independent task instead of stopping or inventing an answer.
+- Treat every new chat as a continuation of the same project. Do not ask the owner to repeat information already in the repository. Do not leave a session with only suggestions when an authorized, testable implementation task is available.
+- Keep one coherent work package per commit; do not jump to later production phases before their prerequisite technical evidence is available.\n\n## Repository workflow
 
 - The only working branch is main.
 - Commit directly to main.
