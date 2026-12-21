@@ -18,7 +18,7 @@ A ogni sessione:
 ## 2. Stato di partenza
 
 - Esiste una base di progettazione estesa e un prototipo Python indipendente dal motore.
-- Il prototipo di riferimento contiene 519 test sorgente: 455 kernel/bridge/domain, 42 SaveStore e 22 scenari. L'ultima matrice CI/CodeQL completata sullo SHA esatto ha verificato 502 test; i 17 test di acquisizione/provenienza aggiunti successivamente devono ancora superare la loro matrice. È una prova di logica, non il gioco 3D.
+- Il prototipo di riferimento contiene 519 test sorgente: 455 kernel/bridge/domain, 42 SaveStore e 22 scenari. CI #622 e CodeQL #431 hanno verificato tutti i 519 test sullo SHA esatto `611f1dcacb8f3e0b0b7d5339ed14e4b80395bfa7`, su tutti i 10 job CPython 3.11–3.15 × Ubuntu/Windows. È una prova di logica, non il gioco 3D.
 - La CI di riferimento copre CPython 3.11–3.15 su Ubuntu e Windows; CodeQL analizza Python e GitHub Actions. Le prove registrate in `project-state.json` sono baseline: ogni sessione deve verificare lo SHA live.
 - Il motore resta **OPEN**. Unreal Engine 5.9 è **PROPOSED**, non scelto né approvato.
 - Le piattaforme prioritarie sono Windows e Android; single-player first; budget obiettivo €0.
