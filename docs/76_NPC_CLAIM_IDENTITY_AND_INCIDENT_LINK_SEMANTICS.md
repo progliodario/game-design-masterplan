@@ -1,6 +1,6 @@
 # NPC claim identity and incident-link semantics / Identità delle affermazioni e collegamento agli incidenti
 
-**Status:** PROPOSED — design contract only; no runtime schema or classifier is introduced.
+**Status:** APPROVED bounded design decision under DEC-040; runtime implementation remains pending and must follow the compatibility constraints below.
 **Scope:** define conservative identity and explicit linking semantics needed before claim-relative evidence-dependency analysis.
 **Compatibility:** existing event IDs, legal incident IDs and snapshot schema v28 remain unchanged.
 
@@ -49,7 +49,7 @@ A future claim record should be a typed proposition, not a free-text string. The
 - **qualifiers:** only predicate-declared typed qualifiers that affect meaning.
 - **namespace version:** identifies predicate vocabulary and canonicalization rules.
 
-This tuple is a design shape, not yet a runtime DTO. Exact required fields are predicate-specific; the agent must select and record a bounded claim vocabulary under delegated authority DEC-038 before implementation.
+This tuple is a design shape, not yet a runtime DTO. Exact required fields are predicate-specific; the bounded v1 vocabulary and identity fields are fixed by DEC-040 before implementation.
 
 ### 2.1 Canonicalization rules
 
@@ -164,14 +164,17 @@ No majority vote, string matching or source count may settle contradiction.
 
 ## 9. Implementation boundary and sequencing
 
-This contract authorizes no implementation. Before a runtime increment:
-1. Approve a bounded predicate vocabulary and typed value rules for one narrow domain.
-2. Define stable entity/alias identity and temporal-scope semantics for that domain.
-3. Define assertion and explicit link ownership/lifecycle without modifying old events.
-4. Define legal-incident interoperability without reusing its ID as a generic key.
-5. Only then consider a read-only claim/incident link projection and deterministic tests.
-6. Reconcile this contract with document 75's dependency dimensions before building any independence classifier.
+DEC-040 selects the first bounded domain: **NPC workplace attendance**. Its v1 proposition is `present_at_workplace(subject_person_id, workplace_building_id)` over an explicit half-open UTC validity interval `[valid_from, valid_until)`. The identity namespace is `npc.workplace_attendance/v1`; subject and workplace are stable existing entity IDs, never display names. The v1 predicate has no free-text qualifiers or alias inference. Missing/unresolved IDs or intervals are unknown/unidentifiable, never wildcards.
 
-No claim extraction NLP, incident clustering, fuzzy matching, truth adjudication, confidence score, reliability score, NPC behaviour change or schema migration is authorized.
+Assertion polarity (`positive`, `negative`, `unknown`) belongs to the assertion, not claim identity. Each assertion has its own stable assertion ID, source/account identity where known, recorded-at timestamp, and explicit evidence-event links with typed relation (`asserts`, `supports`, `refutes`, `qualifies`, `mentions`, `unknown`). Event IDs remain event IDs. The domain does not create generic incident IDs; incident linkage remains unknown unless an explicit domain-owned incident entity and link are later introduced.
 
-**Current decision:** design boundary; no runtime schema is implied. Under the owner's standing delegation DEC-038, the agent has authority to choose the domain vocabulary and semantic policy and to implement justified persistence changes with migration/recovery analysis and regression evidence. No additional owner approval is required for internal project decisions.
+Implementation sequence:
+1. Implement versioned canonical claim identity and strict typed validation for this single predicate.
+2. Implement assertion identity and explicit event-to-claim links without mutating historical events.
+3. Define observer/acquisition metadata and reconcile it with document 75 before implementing any dependency classifier.
+4. Add deterministic read-only projections and adversarial/longitudinal regressions.
+5. Preserve schema v28 and existing saves; any migration or behavioral effect is a separate, evidence-backed decision under DEC-038.
+
+No NLP, fuzzy matching, truth adjudication, confidence/reliability score, automatic incident clustering, NPC behaviour change or save-schema migration is included in this bounded increment.
+
+**Current decision:** the bounded workplace-attendance vocabulary is APPROVED under DEC-040. Runtime implementation has not yet been completed; schema v28 and existing saves remain unchanged until a separately justified, tested migration is recorded.
