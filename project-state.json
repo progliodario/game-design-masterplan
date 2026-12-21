@@ -23,7 +23,7 @@
     ],
     "multiplayer": "Deferred; single-player first",
     "spending_target_eur": 0,
-    "paid_dependencies_require_owner_approval": true,
+    "paid_dependencies_require_owner_approval": false,
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 12,
@@ -49,7 +49,9 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": false
-    }
+    },
+    "paid_dependencies_authorized": false,
+    "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
   },
   "verified_reference_tests": {
     "total": 481,
@@ -128,25 +130,24 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "OWNER GATE — obtain explicit approval for one bounded NPC claim domain, its predicate vocabulary, typed value rules, stable entity/alias identity and temporal scope, as required by docs/76 §9; do not implement claim/link persistence before this approval.",
-    "WHILE THE OWNER GATE IS BLOCKED — continue the ready SaveStore qualification work: strengthen deterministic recovery/locking test coverage and build the repeatable target-filesystem qualification harness; do not claim physical power-loss or Android/Windows filesystem qualification without real-device evidence.",
-    "AFTER CLAIM-DOMAIN APPROVAL — implement versioned claim identity, assertion identity and explicit claim/event/incident evidence links in the order specified by docs/76, preserving schema compatibility unless a migration is separately approved.",
-    "THEN implement explicit observer/acquisition metadata and a bounded read-only three-valued evidence-dependency projection (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; keep reliability calibration, confidence and behavioural effects separate.",
-    "Prepare the engine benchmark gate in docs/73 using generic Windows profiles and the approved Android reference device; keep Windows reference hardware OPEN and Unreal Engine 5.9 PROPOSED until comparable physical benchmarks and explicit owner approval exist.",
-    "After engine approval, execute the production project, engine adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in the ordered phases of ROADMAP_TO_COMPLETION.md."
+    "AGENT DECISION — choose and document one bounded NPC claim domain, predicate vocabulary, typed values, stable entity/alias identity and temporal scope under delegated authority DEC-038; then implement claim/assertion identity and explicit evidence links per docs/76.",
+    "Continue SaveStore qualification in parallel: strengthen deterministic recovery/locking coverage and build the repeatable target-filesystem qualification harness; do not claim physical power-loss or Android/Windows filesystem durability without real-device evidence.",
+    "Implement explicit observer/acquisition metadata and a bounded read-only three-valued evidence-dependency projection (dependent/independent/unknown) under docs/75, with adversarial and longitudinal tests; keep reliability calibration, confidence and behavioural effects separate until technically justified.",
+    "Evaluate Windows and Android engine options under docs/73; select the best engine autonomously when evidence supports it, recording provisional status and limitations where physical benchmark evidence is unavailable.",
+    "After the engine decision, execute the production project, engine adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order."
   ],
   "resume_protocol": [
     "Read SESSION_START.md, AGENTS.md and project-state.json only for initial orientation.",
     "Check live GitHub repository/default branch/main HEAD, branch list, open PRs and latest CI/CodeQL runs; compare complete SHAs and inspect all required jobs.",
     "Read ROADMAP_TO_COMPLETION.md and start at the earliest unfinished, unblocked phase/gate; do not read the full handoff by default.",
     "Open only the exact backlog item, decision, requirement, specification, implementation and tests needed for the chosen task.",
-    "If an owner/device/external gate blocks a task, record the blocker and continue the highest-priority independent ready task; never fabricate approval, hardware evidence or missing data.",
+    "DEC-038 delegates internal decisions: decide and proceed without owner approval. If hardware, external access or physical evidence is unavailable, record the limitation and continue the highest-priority independent task; never fabricate evidence.",
     "Complete a coherent work package with regression/acceptance tests, full verification, documentation updates and diff review.",
     "Update project-state.json and CONTINUATION.md only when the operational state/next task changes; regenerate SESSION_START.md with scripts/project_snapshot.py --write.",
     "Commit directly to main under expected-SHA protection; verify CI and CodeQL on the exact final commit SHA and leave the next ready task."
   ],
   "source_of_truth_order": [
-    "Explicit owner-approved decisions in docs/06_DECISION_LOG.md and accepted owner baseline in docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md",
+    "DEC-038 in docs/06_DECISION_LOG.md delegates internal project decision authority to the agent; other approved decisions and accepted owner baseline remain constraints.",
     "Product requirements in docs/05_REQUIREMENTS.md",
     "ROADMAP_TO_COMPLETION.md for execution order, phase dependencies, gates and release definition; it cannot override owner decisions or technical requirements",
     "Normative technical specifications and contracts in relevant numbered docs, including docs/28_IMPLEMENTATION_BACKLOG.md and docs/29_VALIDATION_MATRIX.md",
@@ -289,9 +290,30 @@
   },
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
-    "release_target": "Approved, playable Windows and Android release 1.0 with the approved scope, verified requirements, qualified target-device performance and persistence, and explicit owner release approval.",
-    "current_stage": "Phase 1 — reference simulation closure; claim/incident identity is owner-gated, while SaveStore qualification can continue independently.",
-    "immediate_owner_gate": "Approve one bounded NPC claim domain and its typed predicate/identity/temporal semantics before runtime claim or incident-link implementation.",
-    "unblocked_work_rule": "When an approval or physical-device gate is blocked, continue the highest-priority independent, testable task; never fabricate the missing decision or evidence."
+    "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
+    "current_stage": "Phase 1 — reference simulation closure; claim/incident semantics are an autonomous agent decision under DEC-038, while SaveStore qualification continues in parallel.",
+    "immediate_owner_gate": null,
+    "unblocked_work_rule": "No further owner approval is required for internal project decisions. When hardware, external access or physical evidence is unavailable, record the limitation and continue the highest-priority independent task; never fabricate evidence.",
+    "immediate_agent_task": "Select and record a bounded NPC claim domain and its typed predicate/identity/temporal semantics under DEC-038, then implement it with regression tests."
+  },
+  "delegated_authority": {
+    "status": "APPROVED",
+    "decision_id": "DEC-038",
+    "source": "Explicit owner instruction in the project conversation, recorded 2026-12-21.",
+    "scope": [
+      "technical and architectural decisions",
+      "engine selection",
+      "bounded design semantics and creative direction within approved product goals",
+      "implementation scope and prioritization",
+      "internal milestones and release-readiness decisions"
+    ],
+    "operating_rule": "Choose the best defensible option without asking for further approval; record rationale, alternatives, risks, reversibility and evidence in docs/06_DECISION_LOG.md, then implement and validate.",
+    "hard_limits": [
+      "€0 spending; paid assets, tools, services, APIs, plugins and subscriptions are not authorized",
+      "do not expose credentials, private data or personal data",
+      "do not invent physical-device, performance, thermal, storage-durability or platform-qualification evidence",
+      "external legal commitments, store publication and account-holder actions remain outside agent authority"
+    ],
+    "no_owner_approval_gates": true
   }
 }
