@@ -49,7 +49,7 @@ A future claim record should be a typed proposition, not a free-text string. The
 - **qualifiers:** only predicate-declared typed qualifiers that affect meaning.
 - **namespace version:** identifies predicate vocabulary and canonicalization rules.
 
-This tuple is a design shape, not an approved runtime DTO. Exact required fields are predicate-specific and remain open until a bounded claim vocabulary is approved.
+This tuple is a design shape, not yet a runtime DTO. Exact required fields are predicate-specific; the agent must select and record a bounded claim vocabulary under delegated authority DEC-038 before implementation.
 
 ### 2.1 Canonicalization rules
 
@@ -95,7 +95,7 @@ Do not infer that two events share an incident merely because they have:
 - nearby event sequence numbers;
 - matching display names.
 
-Do not infer that two events describe different incidents merely because event IDs, timestamps or payloads differ. Without an explicit link or an approved domain-specific deterministic rule, incident relation is unknown.
+Do not infer that two events describe different incidents merely because event IDs, timestamps or payloads differ. Without an explicit link or a domain-specific deterministic rule adopted and documented under DEC-038, incident relation is unknown.
 
 ### 4.1 Existing legal incidents
 
@@ -149,7 +149,7 @@ No majority vote, string matching or source count may settle contradiction.
 |---|---|
 | Same structured proposition, different wording | Same claim only when all canonical fields match |
 | Same wording, different subject | Different claims |
-| Same subject/predicate, different time interval | Different claims unless the predicate's approved scope semantics explicitly define otherwise |
+| Same subject/predicate, different time interval | Different claims unless the predicate's documented scope semantics explicitly define otherwise |
 | Same proposition, opposite assertion polarity | Same claim identity with incompatible assertions; candidate contradiction only if scopes are compatible |
 | Same event supports two distinct propositions | Two claim links; event identity remains singular |
 | Two events explicitly linked to one incident | Preserve two event IDs and one incident ID |
@@ -174,4 +174,4 @@ This contract authorizes no implementation. Before a runtime increment:
 
 No claim extraction NLP, incident clustering, fuzzy matching, truth adjudication, confidence score, reliability score, NPC behaviour change or schema migration is authorized.
 
-**Current decision:** PROPOSED design boundary only. The game owner retains authority over domain vocabulary, semantic policy and any future persistence changes.
+**Current decision:** design boundary; no runtime schema is implied. Under the owner's standing delegation DEC-038, the agent has authority to choose the domain vocabulary and semantic policy and to implement justified persistence changes with migration/recovery analysis and regression evidence. No additional owner approval is required for internal project decisions.
