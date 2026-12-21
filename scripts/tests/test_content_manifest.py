@@ -39,6 +39,27 @@ class ContentManifestTests(unittest.TestCase):
         self.assertTrue(validate_manifest({"schema_version":True,"assets":[]}))
     def test_non_object_record_is_rejected(self):
         self.assertTrue(validate_manifest({"schema_version":1,"assets":[None]}))
+
+    def test_malformed_urls_are_rejected_without_raising(self):
+        for source_uri in ("https://[::1", "https://example.org:invalid", "https://:443/path"):
+            with self.subTest(source_uri=source_uri):
+                item = asset(
+                    source_type="third_party",
+                    source_uri=source_uri,
+                    license_id="CC-BY-4.0",
+                )
+                errors = validate_manifest({"schema_version": 1, "assets": [item]})
+                self.assertTrue(any("absolute HTTP(S)" in error for error in errors))
+
+    def test_unverified_license_placeholder_ignores_surrounding_whitespace(self):
+        item = asset(
+            source_type="third_party",
+            source_uri="https://example.org/a",
+            license_id="  UNKNOWN  ",
+        )
+        errors = validate_manifest({"schema_version": 1, "assets": [item]})
+        self.assertTrue(any("verified third-party license" in error for error in errors))
+
     def test_unhashable_enum_values_are_rejected_without_crashing(self):
         item=asset(source_type=[],status={})
         self.assertTrue(validate_manifest({"schema_version":1,"assets":[item]}))
