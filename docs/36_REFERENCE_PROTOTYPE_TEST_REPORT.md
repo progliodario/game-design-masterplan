@@ -1,6 +1,9 @@
 # Reference Prototype Test Report / Rapporto test del prototipo
 
 **Latest exact-SHA verified baseline:** CI run [#626](https://github.com/progliodario/game-design-masterplan/actions/runs/50793231304) passed the complete 541-test suite on all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on `9894d10948e4990ec44f51e428701d880295d73a` (Ubuntu 541 passed; Windows 540 passed plus one intentional case-insensitive filesystem skip). CodeQL run [#435](https://github.com/progliodario/game-design-masterplan/actions/runs/50741107990) completed both Python and GitHub Actions analysis on the same SHA. The separate content-manifest suite passed 21 tests; repository integrity checked 76 numbered documents, sequential section numbering, 139 local Markdown links and content-schema parity. CodeQL completion does not mean zero alerts or completed triage.  
+
+**Latest targeted test-only verification:** Fast targeted validation [#11](https://github.com/progliodario/game-design-masterplan/actions/runs/50807119862) passed the SaveStore test module on exact SHA `f1ea6f9181ebe9ca5066d6073923cb378245cbfb` (Ubuntu: 43 passed; Windows: 42 passed and one intentional case-insensitive-filesystem skip). The 21 script tests, repository-integrity validator and deterministic district smoke test also passed on both runners. CodeQL [#443](https://github.com/progliodario/game-design-masterplan/actions/runs/50807119832) completed Python and GitHub Actions analysis on the same SHA. This does not claim that the full 542-test suite has passed; the last full matrix is the 541-test CI #626 baseline above.
+
 **Scope:** engine-independent reference prototype only; not a packaged game.  
 **Chronology note:** headings marked pending/awaiting verification preserve the state at their historical checkpoints. Later exact-SHA closeout entries supersede those pending states; use the verification header above for the latest recorded baseline.  
 

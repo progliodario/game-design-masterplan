@@ -341,3 +341,7 @@ Implemented DEC-043 in `lifesim.dependencies` as a bounded, read-only comparison
 ### 10.50 Risk-based verification policy (DEC-044)
 
 Adopted a two-speed verification workflow. Localized code/test changes use compile plus the affected deterministic test group; documentation/configuration changes use snapshot/integrity checks; changes to persistence, kernel, bridge, provenance, dependency semantics, validators and CI retain the full cross-platform gate. The full matrix also runs weekly and on demand. This is a scheduling optimization, not a reduction in acceptance criteria: a predicted pass is never recorded as evidence, and high-risk milestones still require the complete exact-SHA matrix and CodeQL.
+
+### 10.51 Cross-process SaveStore delete/write serialization
+
+Added a deterministic subprocess regression that pauses a writer inside the atomic temp-file/replace window, starts a concurrent deleter, and verifies that the shared advisory lock serializes deletion after the completed write so no slot can be resurrected. The test is isolated to the SaveStore group and does not change the save envelope or world schema. Fast targeted validation #11 passed all 43 SaveStore tests on Ubuntu and 42 plus one intentional filesystem skip on Windows; CodeQL #443 completed on the same exact SHA. This is process-level locking evidence only, not physical power-loss or filesystem durability qualification.

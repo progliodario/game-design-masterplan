@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance, and a bounded claim-relative dependency classifier. The 541-test DEC-043 baseline is verified by CI #626 and CodeQL #435 on exact SHA 9894d10948e4990ec44f51e428701d880295d73a. One additional SaveStore cross-process delete/write serialization regression is present in the 542-test source inventory and awaits targeted Ubuntu/Windows verification. Physical durability on Windows/Android/network filesystems remains unqualified.",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance, and a bounded claim-relative dependency classifier. The 541-test full matrix baseline is verified by CI #626. The 542nd test adds cross-process SaveStore delete/write serialization and is verified in the targeted 43-test SaveStore module on Ubuntu and Windows by Fast targeted validation #11; CodeQL #443 passed on exact SHA f1ea6f9181ebe9ca5066d6073923cb378245cbfb. Full 542-test matrix and physical filesystem durability qualification remain open.",
     "platforms": [
       "Windows",
       "Android"
@@ -80,7 +80,29 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 541
     },
-    "note": "Current source inventory and exact-SHA verified suite: 541 test functions (477 kernel/bridge/domain, 42 SaveStore, 22 scenarios). CI #626 ran the full 541-test suite successfully on all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on 9894d10948e4990ec44f51e428701d880295d73a (Ubuntu 541 passed; Windows 540 passed and one intentional case-insensitive filesystem skip). CodeQL #435 completed Python and GitHub Actions analysis on the same SHA. DEC-044 uses targeted validation for localized changes and the full matrix for high-risk changes, weekly and on demand. CodeQL completion does not mean zero alerts or completed triage. One additional SaveStore regression was added after the verified baseline; current source inventory is 542 (477 kernel, 43 SaveStore, 22 scenarios). The latest verified baseline remains 541 tests on 9894d10948e4990ec44f51e428701d880295d73a until targeted verification of the new SaveStore test completes."
+    "note": "Current source inventory: 542 test functions (477 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest full cross-platform suite baseline is CI #626 on 9894d10948e4990ec44f51e428701d880295d73a with 541 tests (Ubuntu 541 passed; Windows 540 passed and one intentional case-insensitive filesystem skip). The additional SaveStore cross-process delete/write serialization regression was verified by Fast targeted validation #11 on exact SHA f1ea6f9181ebe9ca5066d6073923cb378245cbfb: 43 SaveStore tests passed on Ubuntu and 42 passed plus one intentional skip on Windows; the 21 script tests, integrity validator and deterministic demo also passed on both runners. CodeQL #443 completed Python and Actions analysis on that same SHA. The full 542-test matrix remains for the next high-risk persistence milestone; do not claim the 542-test full suite has passed yet.",
+    "latest_targeted_run": {
+      "workflow": "Fast targeted validation",
+      "run_number": 11,
+      "run_id": 50807119862,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50807119862",
+      "evidence_commit": "f1ea6f9181ebe9ca5066d6073923cb378245cbfb",
+      "conclusion": "success",
+      "matrix": "CPython 3.13 × ubuntu-latest/windows-latest",
+      "selected_groups": [
+        "save-store"
+      ],
+      "save_store_tests": 43,
+      "ubuntu": {
+        "passed": 43,
+        "skipped": 0
+      },
+      "windows": {
+        "passed": 42,
+        "skipped": 1,
+        "skip_reason": "One case-only filename collision test is intentionally skipped on the case-insensitive Windows filesystem."
+      }
+    }
   },
   "implemented_reference_systems": [
     "World clock, entity identity, causal event records and versioned snapshots/migrations",
@@ -133,9 +155,9 @@
     "Integrated playable vertical slice"
   ],
   "next_priorities": [
-    "Continue SaveStore qualification with targeted recovery/locking tests and a repeatable filesystem harness; full cross-platform matrix remains for persistence/durability changes.",
+    "Build a repeatable, non-destructive SaveStore filesystem qualification harness for target OS/filesystem runs; clearly distinguish process-crash simulation from real power-loss durability. Keep Android/Windows/network-filesystem claims unqualified until real devices are measured.",
     "Design contextual source-reliability calibration as a separate domain-scoped task; preserve separate honesty, competence, recall, access and communication-fidelity dimensions, without inferring truth from dependency.",
-    "Evaluate Windows and Android engine options under docs/73; make a provisional evidence-based selection when practical, clearly separating source analysis from physical device benchmarks.",
+    "Evaluate and make a provisional Windows/Android engine selection under docs/73 using current official toolchain/licensing evidence; retain all unmeasured device performance gates as open.",
     "Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order."
   ],
   "resume_protocol": [
@@ -239,10 +261,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 435,
-        "run_id": 50741107990,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50741107990",
-        "evidence_commit": "9894d10948e4990ec44f51e428701d880295d73a",
+        "run_number": 443,
+        "run_id": 50807119832,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50807119832",
+        "evidence_commit": "f1ea6f9181ebe9ca5066d6073923cb378245cbfb",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -273,7 +295,7 @@
   },
   "last_live_reconciliation": {
     "checked_at_utc": "2026-12-21T03:12:00Z",
-    "main_head": "9894d10948e4990ec44f51e428701d880295d73a",
+    "main_head": "f1ea6f9181ebe9ca5066d6073923cb378245cbfb",
     "branches": [
       "main"
     ],
@@ -283,7 +305,7 @@
     "codeql_latest_known_run_id": 50718580301,
     "codeql_latest_known_status": "completed_success",
     "codeql_last_completed_successful_run_id": 50718580301,
-    "note": "DEC-043 source inventory of 541 tests is verified on exact SHA 9894d10948e4990ec44f51e428701d880295d73a: CI #626 passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs (Ubuntu 541 passed; Windows 540 passed, one intentional filesystem skip); CodeQL #435 completed Python and Actions analysis on the same SHA. Continue with SaveStore targeted qualification under DEC-044; do not repeat the full matrix for every low-risk edit."
+    "note": "The 542-source-test inventory includes a new SaveStore cross-process delete/write serialization regression. Fast targeted validation #11 passed the SaveStore group (43 Ubuntu; 42 Windows + one intentional skip), script tests, integrity validation and deterministic demo on exact SHA f1ea6f9181ebe9ca5066d6073923cb378245cbfb. CodeQL #443 completed Python and Actions analysis on the same SHA. The latest full matrix remains CI #626 on 541 tests; full 542-test matrix is reserved for the next high-risk persistence milestone."
   },
   "repository_integrity": {
     "numbered_documents": 76,
