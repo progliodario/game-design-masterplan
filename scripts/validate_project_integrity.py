@@ -136,6 +136,13 @@ def main() -> None:
     if engine_state.get("status") != "OPEN" or engine_state.get("candidate_status") != "PROPOSED only; not selected or approved":
         fail("project state must preserve the engine decision as open and the candidate as proposed")
 
+    doc_dir = ROOT / "docs"
+    numbered_docs = {
+        f"docs/{path.name}"
+        for path in doc_dir.iterdir()
+        if path.is_file() and re.fullmatch(r"\d+_.+\.md", path.name)
+    }
+
     # Discover the numbered design set once; every document must be indexed
     # and every local Markdown link inside that set must resolve.
     local_links_checked = validate_local_markdown_links(
@@ -196,12 +203,6 @@ def main() -> None:
             fail(f"benchmark CSV template has empty or duplicate columns: {csv_path}")
 
     # Every numbered design document must appear exactly once in the README index.
-    doc_dir = ROOT / "docs"
-    numbered_docs = {
-        f"docs/{path.name}"
-        for path in doc_dir.iterdir()
-        if path.is_file() and re.fullmatch(r"\d+_.+\.md", path.name)
-    }
     readme_links = re.findall(r"\]\((docs/[^)#]+\.md)(?:#[^)]+)?\)", readme)
     linked_docs = set(readme_links)
     duplicate_links = sorted({link for link in readme_links if readme_links.count(link) > 1})
