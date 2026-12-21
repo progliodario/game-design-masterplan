@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -277,6 +278,84 @@ store.save_slot("manual-1", world)
                     lock_file, SimpleNamespace(LK_NBLCK=1, locking=invalid_descriptor)
                 )
         self.assertEqual(raised.exception.errno, errno.EBADF)
+
+    def test_cross_process_delete_waits_for_atomic_writer(self):
+        self.store.save_slot("manual-1", make_world())
+        root = Path(self.temp.name)
+        writer_entered_atomic_write = root / "writer-entered-atomic-write"
+        deleter_started = root / "deleter-started"
+
+        writer_script = """
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from lifesim import SaveStore, World
+
+original_atomic_write = SaveStore._atomic_write
+def delayed_atomic_write(self, target, content):
+    Path(sys.argv[2]).write_text("entered", encoding="utf-8")
+    time.sleep(1.0)
+    return original_atomic_write(self, target, content)
+
+SaveStore._atomic_write = delayed_atomic_write
+store = SaveStore(sys.argv[1])
+world = World(datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+world.advance(5)
+store.save_slot("manual-1", world)
+"""
+        deleter_script = """
+import sys
+from pathlib import Path
+from lifesim import SaveStore
+
+Path(sys.argv[2]).write_text("started", encoding="utf-8")
+SaveStore(sys.argv[1]).delete_slot("manual-1")
+"""
+        env = os.environ.copy()
+        source_dir = str(Path(__file__).resolve().parents[1] / "src")
+        env["PYTHONPATH"] = source_dir + os.pathsep + env.get("PYTHONPATH", "")
+        cwd = Path(__file__).resolve().parents[1]
+
+        writer = subprocess.Popen(
+            [sys.executable, "-c", writer_script, self.temp.name, str(writer_entered_atomic_write)],
+            cwd=cwd,
+            env=env,
+        )
+        deadline = time.monotonic() + 10
+        while not writer_entered_atomic_write.exists() and time.monotonic() < deadline:
+            if writer.poll() is not None:
+                self.fail(f"writer exited before entering atomic write: {writer.returncode}")
+            time.sleep(0.01)
+        self.assertTrue(writer_entered_atomic_write.exists(), "writer did not acquire the store lock")
+
+        deleter = subprocess.Popen(
+            [sys.executable, "-c", deleter_script, self.temp.name, str(deleter_started)],
+            cwd=cwd,
+            env=env,
+        )
+        try:
+            deadline = time.monotonic() + 10
+            while not deleter_started.exists() and time.monotonic() < deadline:
+                if deleter.poll() is not None:
+                    self.fail(f"deleter exited before signalling start: {deleter.returncode}")
+                time.sleep(0.01)
+            self.assertTrue(deleter_started.exists(), "deleter did not start")
+            self.assertEqual(writer.wait(timeout=30), 0)
+            self.assertEqual(deleter.wait(timeout=30), 0)
+        finally:
+            if writer.poll() is None:
+                writer.kill()
+                writer.wait(timeout=10)
+            if deleter.poll() is None:
+                deleter.kill()
+                deleter.wait(timeout=10)
+
+        # The delete operation must serialize after the writer's atomic replace;
+        # it may not race the temp-file/replace window and leave a resurrected slot.
+        self.assertEqual(self.store.list_slots(), [])
+        self.assertFalse((root / "manual-1.json").exists())
+        self.assertFalse((root / "manual-1.json.bak").exists())
 
     def test_abrupt_process_exit_after_replace_keeps_new_save_and_previous_backup(self):
         original_world = make_world()
