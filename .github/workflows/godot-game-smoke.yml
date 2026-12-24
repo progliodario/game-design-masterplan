@@ -100,7 +100,7 @@ jobs:
           $outputDirectory = Join-Path $project "build/windows"
           New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
           $executable = Join-Path $outputDirectory "LIFE_SIMULATION_WORLD.exe"
-          $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", $project, "--export-debug", "Windows Desktop", $executable) -NoNewWindow -Wait -PassThru
+          $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", $project, "--export-debug", '"Windows Desktop"', $executable) -NoNewWindow -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Windows export failed with exit code $($process.ExitCode)" }
           if (-not (Test-Path -LiteralPath $executable)) { throw "Windows export command returned without producing the executable." }
           $file = Get-Item -LiteralPath $executable
