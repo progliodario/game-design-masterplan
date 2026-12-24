@@ -73,12 +73,11 @@
 
 ## Ancora incompleto
 
-- Verify persistent kernel-backed NPC HUD status, Android offline notice and all prior gameplay/build checks on exact-SHA CI.
+- Verify packaged sidecar stop/restart/health-check/stop and bounded auto-recovery on exact-SHA Windows CI.
 - Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 - Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
 - Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
-- Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
 - Manual Windows GUI playtest and controller/camera/collision/input polish on a real desktop.
 - Integrated playable vertical slice with persistent NPC life, needs, social/work/economy loop, multi-slot SaveStore and polished UX.
 - Character animation, audio, accessible settings, localization and production asset pipeline.
@@ -87,15 +86,14 @@
 
 ## Prossime priorità
 
-1. Verify persistent kernel-backed NPC HUD status, Android offline notice and all prior gameplay/build checks on exact-SHA CI.
+1. Verify packaged sidecar stop/restart/health-check/stop and bounded auto-recovery on exact-SHA Windows CI.
 2. Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 3. Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 4. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
 5. Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
-6. Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
-7. Run manual Windows GUI playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
-8. Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
-9. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification.
+6. Run manual Windows GUI playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
+7. Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
+8. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification.
 
 ## Ripresa rapida
 

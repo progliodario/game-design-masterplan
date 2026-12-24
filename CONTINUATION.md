@@ -61,3 +61,5 @@ Prossimo lavoro: architettura e implementazione host kernel Android; poi install
 Nuovo batch: HUD con etichetta persistente per attività/piano/vicini di Luca e orologio kernel; Android mostra esplicitamente che la build corrente è offline fino al trasporto kernel Android. Smoke CI pendente.
 
 HUD smoke fix: removed the last stale boolean argument from `_load_kernel_slot`'s NPC refresh call. Rerun pending.
+
+Nuovo batch: il clock loop tenta ora tre riavvii bounded del sidecar con backoff esponenziale; il Windows packaged smoke verifica stop → restart → read_clock health → stop. CI pendente.

@@ -54,12 +54,30 @@ func _start_simulation_sidecar() -> void:
 	_show_message("Simulazione collegata.")
 	if npc != null:
 		await npc.call("refresh_kernel_status")
-	call_deferred("_simulation_clock_loop")
+	if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") != "1":
+		call_deferred("_simulation_clock_loop")
 	print("PACKAGED SIMULATION SIDECAR CONNECTED: pid=%d" % int(connection.get("result", {}).get("pid", -1)))
 	if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
 		var shutdown: Dictionary = await simulation_client.call("stop_packaged_sidecar")
 		if not bool(shutdown.get("ok", false)):
 			push_error("PACKAGED SIMULATION SIDECAR SHUTDOWN FAILED: " + str(shutdown.get("error", {})))
+			get_tree().quit(1)
+			return
+		print("PACKAGED SIMULATION SIDECAR STOPPED")
+		var restarted: Dictionary = await simulation_client.call("start_packaged_sidecar")
+		if not bool(restarted.get("ok", false)):
+			push_error("PACKAGED SIMULATION SIDECAR RESTART FAILED: " + str(restarted.get("error", {})))
+			get_tree().quit(1)
+			return
+		print("PACKAGED SIMULATION SIDECAR RESTARTED")
+		var health: Dictionary = await simulation_client.call("request", "read_clock")
+		if not bool(health.get("ok", false)):
+			push_error("PACKAGED SIMULATION SIDECAR RESTART HEALTH CHECK FAILED.")
+			get_tree().quit(1)
+			return
+		var final_shutdown: Dictionary = await simulation_client.call("stop_packaged_sidecar")
+		if not bool(final_shutdown.get("ok", false)):
+			push_error("PACKAGED SIMULATION SIDECAR FINAL SHUTDOWN FAILED.")
 			get_tree().quit(1)
 			return
 		print("PACKAGED SIMULATION SIDECAR STOPPED")
@@ -75,12 +93,40 @@ func _simulation_clock_loop() -> void:
 			continue
 		var tick: Dictionary = await simulation_client.call("request", "advance_world", {"minutes": 1})
 		if not bool(tick.get("ok", false)):
-			_show_message("Simulazione in pausa: connessione al kernel interrotta.")
+			_show_message("Connessione al kernel interrotta: tentativo di ripristino.")
 			if hud != null:
-				hud.call("set_npc_status", "Kernel disconnesso · simulazione sospesa")
-			break
+				hud.call("set_npc_status", "Kernel disconnesso · ripristino automatico…")
+			if not await _restart_simulation_sidecar():
+				if hud != null:
+					hud.call("set_npc_status", "Kernel offline · riavvio non riuscito")
+				break
+			continue
 		if npc != null and is_instance_valid(npc):
 			await npc.call("refresh_kernel_status")
+
+
+
+func _restart_simulation_sidecar() -> bool:
+	if simulation_client == null or _closing:
+		return false
+	for attempt in range(3):
+		await simulation_client.call("stop_packaged_sidecar")
+		var delay_seconds: float = float(1 << attempt)
+		await get_tree().create_timer(delay_seconds).timeout
+		if _closing:
+			return false
+		var restarted: Dictionary = await simulation_client.call("start_packaged_sidecar")
+		if bool(restarted.get("ok", false)):
+			if npc != null:
+				npc.call("set_simulation_client", simulation_client)
+				await npc.call("refresh_kernel_status")
+			_show_message("Simulazione ripristinata.")
+			if hud != null:
+				hud.call("set_npc_status", "Kernel riconnesso · simulazione ripresa")
+			print("PACKAGED SIMULATION SIDECAR RESTARTED")
+			return true
+	_show_message("Kernel non raggiungibile: riprovare più tardi.")
+	return false
 
 
 func _notification(what: int) -> void:

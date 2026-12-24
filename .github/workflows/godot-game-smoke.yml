@@ -294,6 +294,7 @@ jobs:
           $runtimeLog = (Get-Content -LiteralPath $stdout -Raw) + (Get-Content -LiteralPath $stderr -Raw)
           if ($runtimeLog -notmatch "PACKAGED SIMULATION SIDECAR CONNECTED") { throw "Exported game did not connect to its bundled SimulationBridge sidecar. Logs: $runtimeLog" }
           if ($runtimeLog -notmatch "PACKAGED SIMULATION SIDECAR STOPPED") { throw "Exported game did not gracefully stop its bundled SimulationBridge sidecar. Logs: $runtimeLog" }
+          if ($runtimeLog -notmatch "PACKAGED SIMULATION SIDECAR RESTARTED") { throw "Exported game did not restart its bundled SimulationBridge sidecar. Logs: $runtimeLog" }
 
       - name: Package development build and record checksum
         shell: pwsh
