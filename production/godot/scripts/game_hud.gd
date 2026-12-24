@@ -1,7 +1,8 @@
 extends CanvasLayer
 signal resume_requested
-signal save_requested
-signal load_requested
+signal save_requested(slot_id: String)
+signal load_requested(slot_id: String)
+var _slot_selector: OptionButton
 signal pause_requested
 var _prompt_label: Label
 var _message_label: Label
@@ -93,11 +94,20 @@ func _build_pause_menu(root: Control) -> void:
 	var resume := _menu_button("Riprendi")
 	resume.pressed.connect(func() -> void: resume_requested.emit())
 	stack.add_child(resume)
+	var slot_label := Label.new()
+	slot_label.text = "Slot di salvataggio"
+	stack.add_child(slot_label)
+	_slot_selector = OptionButton.new()
+	_slot_selector.custom_minimum_size = Vector2(300.0, 38.0)
+	for slot_index in range(1, 4):
+		_slot_selector.add_item("Slot %d" % slot_index)
+		_slot_selector.set_item_metadata(slot_index - 1, "slot-%d" % slot_index)
+	stack.add_child(_slot_selector)
 	var save := _menu_button("Salva partita")
-	save.pressed.connect(func() -> void: save_requested.emit())
+	save.pressed.connect(func() -> void: save_requested.emit(_selected_slot_id()))
 	stack.add_child(save)
 	var load := _menu_button("Carica partita")
-	load.pressed.connect(func() -> void: load_requested.emit())
+	load.pressed.connect(func() -> void: load_requested.emit(_selected_slot_id()))
 	stack.add_child(load)
 	var quit := _menu_button("Torna al desktop")
 	quit.pressed.connect(func() -> void: quit_requested())
@@ -180,3 +190,9 @@ func set_paused(value: bool) -> void:
 func set_world_clock(value: String) -> void:
 	if _clock_label != null:
 		_clock_label.text = "Ora del mondo: " + value
+
+
+func _selected_slot_id() -> String:
+	if _slot_selector == null or _slot_selector.item_count == 0:
+		return "slot-1"
+	return str(_slot_selector.get_item_metadata(_slot_selector.selected))

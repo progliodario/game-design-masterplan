@@ -5,7 +5,7 @@ const DOOR_SCRIPT = preload("res://scripts/door.gd")
 const HUD_SCRIPT = preload("res://scripts/game_hud.gd")
 const INTERACTABLE_SCRIPT = preload("res://scripts/world_interactable.gd")
 const SIMULATION_BRIDGE_CLIENT_SCRIPT = preload("res://scripts/simulation_bridge_client.gd")
-const SAVE_PATH: String = "user://life_sim_save_v1.json"
+const SAVE_PATH_PREFIX: String = "user://life_sim_save_"
 const SAVE_SCHEMA_VERSION: int = 1
 const KERNEL_SAVE_SLOT: String = "main"
 var player: CharacterBody3D
@@ -230,8 +230,8 @@ func _create_hud() -> void:
 	add_child(hud)
 	player.set("hud", hud)
 	hud.connect("resume_requested", Callable(self, "_resume_game"))
-	hud.connect("save_requested", Callable(self, "save_game"))
-	hud.connect("load_requested", Callable(self, "load_game"))
+	hud.connect("save_requested", Callable(self, "_save_selected_slot"))
+	hud.connect("load_requested", Callable(self, "_load_selected_slot"))
 	hud.connect("pause_requested", Callable(self, "_pause_game"))
 
 func _pause_game() -> void:
@@ -248,7 +248,7 @@ func _resume_game() -> void:
 	if not OS.has_feature("android") and not OS.has_feature("ios"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-func save_game() -> bool:
+func save_game(slot_id: String = "slot-1") -> bool:
 	if player == null or door == null or npc == null:
 		return false
 	var position := player.global_position
@@ -259,7 +259,7 @@ func save_game() -> bool:
 		"door_open": bool(door.get("is_open")),
 		"npc_waypoint_index": int(npc.call("get_waypoint_index"))
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(_host_save_path(slot_id), FileAccess.WRITE)
 	if file == null:
 		_show_message("Salvataggio non riuscito: " + error_string(FileAccess.get_open_error()))
 		return false
@@ -268,14 +268,15 @@ func save_game() -> bool:
 	file.close()
 	_show_message("Partita salvata.")
 	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
-		call_deferred("_save_kernel_slot")
+		call_deferred("_save_kernel_slot", slot_id)
 	return true
 
-func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+func load_game(slot_id: String = "slot-1") -> bool:
+	var save_path: String = _host_save_path(slot_id)
+	if save_path.is_empty() or not FileAccess.file_exists(save_path):
 		_show_message("Nessun salvataggio trovato.")
 		return false
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(save_path, FileAccess.READ)
 	if file == null:
 		_show_message("Impossibile leggere il salvataggio.")
 		return false
@@ -313,15 +314,29 @@ func load_game() -> bool:
 	npc.call("set_waypoint_index", int(npc_waypoint_index))
 	_show_message("Partita caricata.")
 	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
-		call_deferred("_load_kernel_slot")
+		call_deferred("_load_kernel_slot", slot_id)
 	return true
 
 
-func _save_kernel_slot() -> bool:
+func _host_save_path(slot_id: String) -> String:
+	if slot_id not in ["slot-1", "slot-2", "slot-3"]:
+		return ""
+	return SAVE_PATH_PREFIX + slot_id + ".json"
+
+
+func _save_selected_slot(slot_id: String) -> void:
+	save_game(slot_id)
+
+
+func _load_selected_slot(slot_id: String) -> void:
+	load_game(slot_id)
+
+
+func _save_kernel_slot(slot_id: String = "slot-1") -> bool:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
 		return false
 	var response: Dictionary = await simulation_client.call(
-		"request", "save_slot", {"slot_id": KERNEL_SAVE_SLOT}
+		"request", "save_slot", {"slot_id": slot_id}
 	)
 	if not bool(response.get("ok", false)):
 		_show_message("Salvataggio simulazione non riuscito: " + str(response.get("error", {}).get("message", "errore sconosciuto")))
@@ -330,11 +345,11 @@ func _save_kernel_slot() -> bool:
 	return true
 
 
-func _load_kernel_slot() -> bool:
+func _load_kernel_slot(slot_id: String = "slot-1") -> bool:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
 		return false
 	var response: Dictionary = await simulation_client.call(
-		"request", "load_slot", {"slot_id": KERNEL_SAVE_SLOT}
+		"request", "load_slot", {"slot_id": slot_id}
 	)
 	if not bool(response.get("ok", false)):
 		_show_message("Caricamento mondo non riuscito: " + str(response.get("error", {}).get("message", "errore sconosciuto")))

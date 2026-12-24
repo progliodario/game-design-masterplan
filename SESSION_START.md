@@ -73,7 +73,7 @@
 
 ## Ancora incompleto
 
-- Verify the game-owned SaveStore F5/F9 integration and clock/social features on exact-SHA Linux/Windows CI; then add slot listing and explicit multi-slot UX.
+- Verify three-slot pause-menu SaveStore integration on exact-SHA Linux/Windows CI; add autosave rotation and startup slot listing/recovery feedback.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
 - Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
 - Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport.
@@ -85,7 +85,7 @@
 
 ## Prossime priorità
 
-1. Verify game-owned SaveStore F5/F9 integration with kernel clock/social features on exact-SHA CI; then add slot listing and explicit multi-slot UX.
+1. Verify three-slot pause-menu SaveStore integration on exact-SHA Linux/Windows CI; add autosave rotation and startup slot listing/recovery feedback.
 2. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
 3. Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
 4. Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport and emulator/device smoke.

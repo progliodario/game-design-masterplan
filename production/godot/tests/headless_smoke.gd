@@ -157,20 +157,49 @@ func _run_sidecar_smoke() -> bool:
 		return false
 
 	var saved_clock: Dictionary = await client.request("read_clock")
-	var saved: bool = await game_scene.call("_save_kernel_slot")
-	if not saved:
-		_fail("Salvataggio SaveStore tramite funzione di gioco non riuscito.")
+	var saved_slot_one: bool = await game_scene.call("_save_kernel_slot", "slot-1")
+	if not saved_slot_one:
+		_fail("Salvataggio SaveStore slot 1 tramite funzione di gioco non riuscito.")
 		client.queue_free()
 		return false
 	await client.request("advance_world", {"minutes": 15})
-	var restored: bool = await game_scene.call("_load_kernel_slot")
-	if not restored:
-		_fail("Caricamento SaveStore tramite funzione di gioco non riuscito.")
+	var slot_two_clock: Dictionary = await client.request("read_clock")
+	var saved_slot_two: bool = await game_scene.call("_save_kernel_slot", "slot-2")
+	if not saved_slot_two:
+		_fail("Salvataggio SaveStore slot 2 tramite funzione di gioco non riuscito.")
 		client.queue_free()
 		return false
-	var restored_clock: Dictionary = await client.request("read_clock")
-	if not bool(restored_clock.get("ok", false)) or restored_clock.get("result") != saved_clock.get("result"):
-		_fail("Il ripristino SaveStore non ha riportato il clock al valore salvato.")
+	await client.request("advance_world", {"minutes": 15})
+	var restored_slot_one: bool = await game_scene.call("_load_kernel_slot", "slot-1")
+	if not restored_slot_one:
+		_fail("Caricamento SaveStore slot 1 tramite funzione di gioco non riuscito.")
+		client.queue_free()
+		return false
+	var restored_clock_one: Dictionary = await client.request("read_clock")
+	if not bool(restored_clock_one.get("ok", false)) or restored_clock_one.get("result") != saved_clock.get("result"):
+		_fail("Lo slot 1 non ha ripristinato il proprio clock indipendente.")
+		client.queue_free()
+		return false
+	var restored_slot_two: bool = await game_scene.call("_load_kernel_slot", "slot-2")
+	if not restored_slot_two:
+		_fail("Caricamento SaveStore slot 2 tramite funzione di gioco non riuscito.")
+		client.queue_free()
+		return false
+	var restored_clock_two: Dictionary = await client.request("read_clock")
+	if not bool(restored_clock_two.get("ok", false)) or restored_clock_two.get("result") != slot_two_clock.get("result"):
+		_fail("Lo slot 2 non ha ripristinato il proprio clock indipendente.")
+		client.queue_free()
+		return false
+	var listed_slots: Dictionary = await client.request("list_slots")
+	if not bool(listed_slots.get("ok", false)):
+		_fail("Elenco slot SaveStore non disponibile.")
+		client.queue_free()
+		return false
+	var slot_ids: Array[String] = []
+	for slot_info in listed_slots.get("result", []):
+		slot_ids.append(str(slot_info.get("slot_id", "")))
+	if not slot_ids.has("slot-1") or not slot_ids.has("slot-2"):
+		_fail("SaveStore non ha mantenuto entrambi gli slot indipendenti.")
 		client.queue_free()
 		return false
 
@@ -191,7 +220,8 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Idempotenza del command receipt SimulationBridge non rispettata.")
 		client.queue_free()
 		return false
-	await client.request("delete_slot", {"slot_id": "main"})
+	await client.request("delete_slot", {"slot_id": "slot-1"})
+	await client.request("delete_slot", {"slot_id": "slot-2"})
 	var stopped: Dictionary = await client.request("shutdown")
 	if not bool(stopped.get("ok", false)) or not bool(stopped.get("result", {}).get("stopping", false)):
 		_fail("Arresto graceful del sidecar non riuscito.")
@@ -200,7 +230,7 @@ func _run_sidecar_smoke() -> bool:
 	client.disconnect_from_sidecar()
 	client.queue_free()
 	await process_frame
-	print("SIMULATION SIDECAR SMOKE PASS: handshake, kernel-backed NPC person/activity/nearby read models, idempotent social command and social-need update, clock, SaveStore round-trip, idempotent command receipt and graceful shutdown.")
+	print("SIMULATION SIDECAR SMOKE PASS: handshake, kernel-backed NPC person/activity/nearby read models, idempotent social command and social-need update, clock, SaveStore multi-slot round-trip, idempotent command receipt and graceful shutdown.")
 	return true
 
 func _fail(reason: String) -> void:
