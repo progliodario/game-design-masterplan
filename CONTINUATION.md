@@ -82,3 +82,5 @@ Verified gameplay batch: Godot workflow #41 SUCCESS on exact SHA `c0146f62128b23
 Next Android task: CI cross-build and stage official CPython 3.13.18 arm64 runtime (NDK 27.3.13750724, API 21), verify libpython/headers/stdlib and required modules, publish a checksummed short-lived artifact. This proves native build/package layout only; GDExtension, Gradle AAR, in-process interpreter and device acceptance remain open.
 
 Android CPython build attempt #1: official source/NDK/dependency setup succeeded, but the driver was called for the Android host before building its native host Python. Corrected the sequence to `configure-build → make-build → pythoninfo-build → configure-host aarch64-linux-android → make-host aarch64-linux-android`; retry pending. No runtime artifact was produced.
+
+Android CPython build attempt #2: source checksum and extraction passed; build stopped before compilation because the workflow changed into the CPython source tree and then resolved the repository script relative to that directory. Corrected to invoke `$GITHUB_WORKSPACE/android/runtime/build-cpython.sh`; retry pending. No runtime artifact.
