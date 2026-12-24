@@ -184,6 +184,8 @@ Un task passa a VERIFIED soltanto quando:
 
 ### Checkpoint produzione — 2026-12-24
 
+Godot workflow #37, fast targeted #89 e CodeQL #522 **SUCCESS** sullo SHA `c74c2afe73ab77cd94d33c230e95a1572c5b429f`. Windows x86_64 artifact `17787650207` (47,999,531 byte), CPython 3.14.11, lifecycle sidecar stop/restart/clock health/stop verificato; Android arm64 APK `17787296306` (54,791,504 byte) esportato, firmato e verificato. HUD NPC kernel-backed verificato. Android resta offline fino all'host kernel; nessun device smoke dichiarato.
+
 Godot workflow #33, fast targeted #84 e CodeQL #517 **SUCCESS** sullo SHA `e3c4f27ba4d43c9d05837b371b4aa22f6a89562f`. Windows x86_64 artifact `17786547953` (47,997,690 byte) con CPython 3.14.11 e sidecar lifecycle verificato; Android arm64 debug APK `17785653154` (54,786,561 byte) esportato, allineato, firmato e verificato per package/version/architettura. Android resta offline fino all'host kernel; nessun device smoke dichiarato.
 
 Nuovo batch: le interazioni con Luca inviano comandi sociali `greet`, `small_talk`, `compliment` al kernel tramite SimulationBridge; la smoke verifica ricevuta e bisogno sociale. La verifica CI sul nuovo SHA è pendente.

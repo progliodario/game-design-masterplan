@@ -63,3 +63,8 @@ Nuovo batch: HUD con etichetta persistente per attività/piano/vicini di Luca e 
 HUD smoke fix: removed the last stale boolean argument from `_load_kernel_slot`'s NPC refresh call. Rerun pending.
 
 Nuovo batch: il clock loop tenta ora tre riavvii bounded del sidecar con backoff esponenziale; il Windows packaged smoke verifica stop → restart → read_clock health → stop. CI pendente.
+
+
+## Stato verificato — 2026-12-24
+
+Godot workflow #37 **SUCCESS** sullo SHA `c74c2afe73ab77cd94d33c230e95a1572c5b429f`: Linux/Windows gameplay + SimulationBridge smoke; Windows export con CPython 3.14.11 e sidecar stop/restart/clock-health/stop; Android arm64 APK esportato, allineato, firmato v2/v3 e verificato per package/version/architettura. Fast targeted #89 e CodeQL #522 success sullo stesso SHA. Artifact Windows ID `17787650207` (47,999,531 byte); Android ID `17787296306` (54,791,504 byte). HUD persistente mostra stato kernel-backed di Luca. Android rimane offline fino al trasporto kernel; device smoke e GUI playtest non sono ancora eseguiti.
