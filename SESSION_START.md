@@ -73,8 +73,8 @@
 
 ## Ancora incompleto
 
-- Verify the new end-to-end NPC social command integration on exact-SHA Linux/Windows Godot CI, then bind the NPC's movement/activity to authoritative kernel schedules and locations.
-- Replace local JSON save/load with kernel-owned SaveStore slots, autosave, backup recovery and migration UX.
+- Verify the game-owned SaveStore F5/F9 integration and clock/social features on exact-SHA Linux/Windows CI; then add slot listing and explicit multi-slot UX.
+- Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
 - Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
 - Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport.
 - Manual Windows GUI playtest and controller/camera/collision/input polish on a real desktop.
@@ -85,8 +85,8 @@
 
 ## Prossime priorità
 
-1. Verify kernel-backed NPC social interaction command path on exact-SHA CI; then replace waypoint-only NPC movement with kernel-backed location/activity and schedule projections.
-2. Replace local JSON save/load with kernel-owned SaveStore slots, autosave, backup recovery and migration UX.
+1. Verify game-owned SaveStore F5/F9 integration with kernel clock/social features on exact-SHA CI; then add slot listing and explicit multi-slot UX.
+2. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
 3. Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
 4. Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport and emulator/device smoke.
 5. Run manual Windows playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
