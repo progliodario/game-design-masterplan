@@ -85,11 +85,7 @@ jobs:
           java -version
           sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort | tail -n 1)"
           test -n "$sdkmanager"
-          set +e
-          yes | "$sdkmanager" --licenses >/dev/null
-          license_status=("${PIPESTATUS[@]}")
-          set -e
-          if [[ "${license_status[1]}" -ne 0 ]]; then exit "${license_status[1]}"; fi
+          printf 'y\n%.0s' {1..100} | "$sdkmanager" --licenses >/dev/null
           "$sdkmanager" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
