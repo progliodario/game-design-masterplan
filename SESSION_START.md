@@ -73,6 +73,7 @@
 
 ## Ancora incompleto
 
+- Verify responsive mobile HUD and touch focus-loss release assertions on exact-SHA Godot CI; physical Android touch feel remains device-dependent.
 - Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 - Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
@@ -86,14 +87,15 @@
 
 ## Prossime priorità
 
-1. Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
-2. Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
-3. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
-4. Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
-5. Add fault-injection acceptance for the Windows sidecar's automatic retry/backoff path; current CI verifies manual stop/restart/clock health/stop.
-6. Run manual Windows GUI playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
-7. Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
-8. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification.
+1. Verify responsive mobile HUD and touch focus-loss release assertions on exact-SHA Godot CI; physical Android touch feel remains device-dependent.
+2. Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
+3. Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
+4. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
+5. Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
+6. Add fault-injection acceptance for the Windows sidecar's automatic retry/backoff path; current CI verifies manual stop/restart/clock health/stop.
+7. Run manual Windows GUI playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
+8. Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
+9. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification.
 
 ## Ripresa rapida
 

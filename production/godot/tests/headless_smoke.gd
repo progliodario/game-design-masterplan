@@ -32,9 +32,12 @@ func _run() -> void:
 	if not Input.is_action_pressed("sprint"):
 		_fail("Layout mobile: il pulsante CORRI non attiva l'azione sprint.")
 		return
-	hud.call("_release_action", &"sprint")
+	hud.call("_release_all_touch_actions")
 	if Input.is_action_pressed("sprint"):
-		_fail("Layout mobile: il pulsante CORRI non rilascia l'azione sprint.")
+		_fail("Layout mobile: focus-loss did not release sprint.")
+		return
+	if sprint_button.custom_minimum_size.x < 70.0 or sprint_button.custom_minimum_size.y < 38.0:
+		_fail("Layout mobile: sprint touch target is too small.")
 		return
 	door.call("interact", player)
 	if not bool(door.get("is_open")):

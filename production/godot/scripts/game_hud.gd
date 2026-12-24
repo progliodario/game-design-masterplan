@@ -9,6 +9,7 @@ var _message_label: Label
 var _clock_label: Label
 var _npc_status_label: Label
 var _pause_overlay: ColorRect
+var _held_touch_actions: Array[StringName] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -31,9 +32,15 @@ func _build_interface() -> void:
 	if OS.has_feature("android") or OS.has_feature("ios"):
 		help.text = "Trascina sul lato destro per guardarti intorno · usa i comandi touch"
 	else:
+		var mobile_ui: bool = OS.has_feature("android") or OS.has_feature("ios")
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	if mobile_ui:
+		help.text = "Trascina sul lato destro per guardarti intorno · usa i comandi touch"
+	else:
 		help.text = "WASD: muovi   SHIFT: corri   SPAZIO: salta   E: interagisci   ESC: pausa   F5/F9: salva/carica"
 	help.position = Vector2(22.0, 48.0)
-	help.size = Vector2(900.0, 28.0)
+	help.size = Vector2(maxf(280.0, viewport_size.x - 44.0), 48.0 if mobile_ui else 28.0)
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_color_override("font_color", Color(0.9, 0.94, 0.97, 0.88))
 	help.add_theme_font_size_override("font_size", 13)
 	root.add_child(help)
@@ -55,14 +62,15 @@ func _build_interface() -> void:
 	root.add_child(_clock_label)
 	_npc_status_label = Label.new()
 	_npc_status_label.position = Vector2(22.0, 100.0)
-	_npc_status_label.size = Vector2(720.0, 24.0)
+	_npc_status_label.size = Vector2(maxf(280.0, viewport_size.x - 44.0), 42.0 if mobile_ui else 24.0)
+	_npc_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_npc_status_label.add_theme_color_override("font_color", Color(0.82, 0.9, 0.96))
 	_npc_status_label.add_theme_font_size_override("font_size", 13)
 	_npc_status_label.text = "Luca · kernel non collegato"
 	root.add_child(_npc_status_label)
 	_prompt_label = Label.new()
 	_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_prompt_label.position = Vector2(-230.0, -90.0)
+	_prompt_label.position = Vector2(-230.0, -270.0 if mobile_ui else -90.0)
 	_prompt_label.size = Vector2(460.0, 42.0)
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -71,7 +79,7 @@ func _build_interface() -> void:
 	root.add_child(_prompt_label)
 	_message_label = Label.new()
 	_message_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_message_label.position = Vector2(-340.0, -142.0)
+	_message_label.position = Vector2(-340.0, -310.0 if mobile_ui else -142.0)
 	_message_label.size = Vector2(680.0, 36.0)
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message_label.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
@@ -140,65 +148,88 @@ func _menu_button(caption: String) -> Button:
 	return button
 
 func _build_touch_controls(root: Control) -> void:
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var touch_scale: float = clampf(minf(viewport_size.x / 390.0, viewport_size.y / 720.0), 0.85, 1.15)
+	var direction_size: Vector2 = Vector2(62.0, 62.0) * touch_scale
+	var action_size: Vector2 = Vector2(88.0, 48.0) * touch_scale
+	var controls_bottom_offset: float = 234.0 * touch_scale
 	var pad := GridContainer.new()
 	pad.name = "TouchMovementPad"
 	pad.columns = 3
 	pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	pad.position = Vector2(20.0, -218.0)
-	pad.add_theme_constant_override("h_separation", 6)
-	pad.add_theme_constant_override("v_separation", 6)
+	pad.position = Vector2(20.0 * touch_scale, -controls_bottom_offset)
+	pad.add_theme_constant_override("h_separation", int(6.0 * touch_scale))
+	pad.add_theme_constant_override("v_separation", int(6.0 * touch_scale))
 	root.add_child(pad)
-	pad.add_child(_touch_spacer())
-	var forward := _touch_button("↑", "move_forward")
+	pad.add_child(_touch_spacer(direction_size))
+	var forward := _touch_button("↑", "move_forward", direction_size)
 	forward.name = "TouchMoveForward"
 	pad.add_child(forward)
-	pad.add_child(_touch_spacer())
-	var left := _touch_button("←", "move_left")
+	pad.add_child(_touch_spacer(direction_size))
+	var left := _touch_button("←", "move_left", direction_size)
 	left.name = "TouchMoveLeft"
 	pad.add_child(left)
-	var back := _touch_button("↓", "move_back")
+	var back := _touch_button("↓", "move_back", direction_size)
 	back.name = "TouchMoveBack"
 	pad.add_child(back)
-	var right := _touch_button("→", "move_right")
+	var right := _touch_button("→", "move_right", direction_size)
 	right.name = "TouchMoveRight"
 	pad.add_child(right)
 	var actions := VBoxContainer.new()
 	actions.name = "TouchActions"
 	actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	actions.position = Vector2(-122.0, -194.0)
-	actions.add_theme_constant_override("separation", 8)
+	actions.position = Vector2(-action_size.x - 20.0 * touch_scale, -controls_bottom_offset)
+	actions.add_theme_constant_override("separation", int(8.0 * touch_scale))
 	root.add_child(actions)
-	actions.add_child(_touch_button("SALTA", "jump"))
-	var sprint := _touch_button("CORRI", "sprint")
+	actions.add_child(_touch_button("SALTA", "jump", action_size))
+	var sprint := _touch_button("CORRI", "sprint", action_size)
 	sprint.name = "TouchSprint"
-	sprint.custom_minimum_size = Vector2(88.0, 48.0)
 	actions.add_child(sprint)
-	actions.add_child(_touch_button("USA", "interact"))
+	actions.add_child(_touch_button("USA", "interact", action_size))
 	var pause := _menu_button("Ⅱ")
 	pause.name = "TouchPause"
-	pause.custom_minimum_size = Vector2(88.0, 48.0)
+	pause.custom_minimum_size = action_size
 	pause.pressed.connect(func() -> void: pause_requested.emit())
 	actions.add_child(pause)
 
-func _touch_spacer() -> Control:
+
+func _touch_spacer(size: Vector2 = Vector2(62.0, 62.0)) -> Control:
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(62.0, 62.0)
+	spacer.custom_minimum_size = size
 	return spacer
 
-func _touch_button(caption: String, action: StringName) -> Button:
+
+func _touch_button(caption: String, action: StringName, size: Vector2 = Vector2(62.0, 62.0)) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(62.0, 62.0)
+	button.custom_minimum_size = size
 	button.focus_mode = Control.FOCUS_NONE
 	button.button_down.connect(_press_action.bind(action))
 	button.button_up.connect(_release_action.bind(action))
 	return button
 
+
 func _press_action(action: StringName) -> void:
+	if not _held_touch_actions.has(action):
+		_held_touch_actions.append(action)
 	Input.action_press(action)
 
+
 func _release_action(action: StringName) -> void:
+	_held_touch_actions.erase(action)
 	Input.action_release(action)
+
+
+func _release_all_touch_actions() -> void:
+	for action in _held_touch_actions:
+		Input.action_release(action)
+	_held_touch_actions.clear()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_release_all_touch_actions()
+
 
 func set_prompt(value: String) -> void:
 	if _prompt_label != null:
