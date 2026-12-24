@@ -84,12 +84,12 @@
 
 ## Prossime priorità
 
-1. Rerun the Godot 4.8 headless gameplay/save/load smoke after the JSON numeric-validation fix; use the HUD diagnostic if the round-trip still fails.
-2. Launch and tune the compact district on Windows, make the first reproducible development build, and refine camera, collision, doorway traversal and touch/desktop input.
+1. Add a Godot Windows Desktop export preset and a reproducible Windows development-build workflow; verify the executable artifact and preserve the headless gameplay smoke.
+2. Run the Windows build manually and tune player movement, third-person camera, collision, doorway traversal, HUD and pause UX; refine touch controls for Android.
 3. Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.
 4. Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.
 5. Expand the compact district into the integrated vertical slice: persistent NPC life, contextual objects, daily loop, UI, animation/audio and indoor/outdoor traversal.
-6. Export and test Windows and Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices.
+6. Export and test Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices, then complete a comparable engine qualification.
 
 ## Ripresa rapida
 

@@ -197,7 +197,7 @@ This is structural provenance reconciliation only. Distinct event roots are not 
 The v1.13 memory read model resolves source roots with an explicit iterative depth-first traversal rather than Python call-stack recursion. A valid chain of inference/contestation references can be much deeper than the bounded eight-hop communication lineage, so recursion depth is not a safe proxy for evidence-graph depth. The traversal preserves the existing ordered, deduplicated root output and fail-closed handling of unknown, malformed, dangling and cyclic references. A per-read memo table reuses resolved roots when multiple memory records converge on the same evidence subgraph. The cache is request-local and is neither persisted nor exposed in the DTO; no event or save-schema format changes.
 
 
-## 30. Godot production host bootstrap (DEC-047)
+## 24. Godot production host bootstrap (DEC-047)
 
 The first production-engine host project now lives under production/godot/. Its player, camera, environment, presentation actors and HUD are Godot-side systems. The Python reference kernel remains authoritative for simulation-domain state, event semantics, time, commands and SaveStore persistence. The current NPC waypoint routine and JSON save file are explicitly temporary prototype behaviours; they must not be presented as the integrated SimulationBridge or kernel persistence adapter.
 

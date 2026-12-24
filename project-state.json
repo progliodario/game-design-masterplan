@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Extensive design baseline and mature engine-independent reference simulation; Godot 4.8 production project and first district gameplay code exist. Godot headless import now compiles the scene scripts; gameplay smoke #2 reached save/load but load_game returned false. The prototype JSON loader now validates integral numeric fields and the smoke captures the precise HUD error; rerun is pending.",
+    "design": "Extensive design baseline and mature engine-independent reference simulation; Godot 4.8 production project and first district gameplay code exist. Godot 4.8 headless gameplay smoke #3 passed on source commit 0b49f53, covering scene bootstrap, required actors, door interaction and save/load round-trip. Windows/Android packaging, manual play and integrated SimulationBridge remain open.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 project bootstrap exists under production/godot. On SHA 34531b3, Godot downloaded and imported the project; the gameplay smoke passed actor bootstrap and door interaction, then failed when load_game() returned false. The JSON reader now accepts finite integral numeric encodings for schema/waypoint values and the smoke reports the exact HUD validation message if it still fails. No verified end-to-end game run/build or vertical slice is claimed.",
+    "executable_prototype": "Godot 4.8 standard/GDScript production project exists under production/godot. Headless editor import and gameplay acceptance smoke #3 passed on source commit 0b49f5365cc780d6efe5f82fbc0822161cf406e0, including actor/HUD bootstrap, door state change and versioned local JSON save/load round-trip for player position/yaw, door and NPC waypoint. This proves the headless prototype path only; no packaged Windows/Android build, manual device test, or kernel-backed SimulationBridge adapter is claimed.",
     "platforms": [
       "Windows",
       "Android"
@@ -162,12 +162,12 @@
     "Physical-device performance, thermal, storage and packaging qualification"
   ],
   "next_priorities": [
-    "Rerun the Godot 4.8 headless gameplay/save/load smoke after the JSON numeric-validation fix; use the HUD diagnostic if the round-trip still fails.",
-    "Launch and tune the compact district on Windows, make the first reproducible development build, and refine camera, collision, doorway traversal and touch/desktop input.",
+    "Add a Godot Windows Desktop export preset and a reproducible Windows development-build workflow; verify the executable artifact and preserve the headless gameplay smoke.",
+    "Run the Windows build manually and tune player movement, third-person camera, collision, doorway traversal, HUD and pause UX; refine touch controls for Android.",
     "Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.",
     "Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.",
     "Expand the compact district into the integrated vertical slice: persistent NPC life, contextual objects, daily loop, UI, animation/audio and indoor/outdoor traversal.",
-    "Export and test Windows and Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices."
+    "Export and test Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices, then complete a comparable engine qualification."
   ],
   "resume_protocol": [
     "Read SESSION_START.md, AGENTS.md and project-state.json only for initial orientation.",
@@ -238,13 +238,13 @@
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 42,
-        "run_id": 51503642419,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51503642419",
-        "evidence_commit": "34531b358eff04428346e2791cae074c255dbdac",
+        "run_number": 45,
+        "run_id": 51504007891,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51504007891",
+        "evidence_commit": "7e76f182010166964961768126a39712020cdc21",
         "conclusion": "failure",
         "matrix": "CPython 3.13 × Ubuntu/Windows targeted checks",
-        "status": "failed_evergreen_prompt_missing_github_actions_term"
+        "status": "failed_document_section_sequence_docs_74"
       }
     },
     "security_analysis": {
@@ -332,33 +332,33 @@
         "local save/load round-trip"
       ],
       "latest_attempt": {
-        "run_id": 51503642237,
-        "run_number": 2,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51503642237",
-        "evidence_commit": "34531b358eff04428346e2791cae074c255dbdac",
-        "conclusion": "failure",
-        "failure": "Scene script compilation and actor/door checks passed; load_game() returned false during save/load round-trip.",
-        "job_id": 159167981601,
-        "diagnostic": "The previous smoke output did not include the HUD validation message. The smoke now prints it on failure."
+        "run_id": 51503898575,
+        "run_number": 3,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51503898575",
+        "evidence_commit": "0b49f5365cc780d6efe5f82fbc0822161cf406e0",
+        "conclusion": "success",
+        "job_id": 159168825960,
+        "result": "GAMEPLAY SMOKE PASS: scene bootstrap, door interaction, HUD, save/load round-trip."
       },
       "required_exact_sha": "pending_commit",
-      "next_attempt": "Pending on the next source-fix commit; no new run result claimed."
+      "next_attempt": "Next run on an updated export/build workflow or gameplay source change."
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-24T03:50:00Z",
-    "main_head": "0b49f5365cc780d6efe5f82fbc0822161cf406e0",
+    "checked_at_utc": "2026-12-24T03:52:00Z",
+    "main_head": "7e76f182010166964961768126a39712020cdc21",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "godot_run_id": 51503642237,
-    "godot_conclusion": "failure",
-    "fast_validation_run_id": 51503642419,
+    "godot_run_id": 51503898575,
+    "godot_conclusion": "success",
+    "godot_evidence_sha": "0b49f5365cc780d6efe5f82fbc0822161cf406e0",
+    "fast_validation_run_id": 51504007891,
     "fast_validation_conclusion": "failure",
-    "codeql_run_id": 51503642298,
+    "codeql_run_id": 51504007904,
     "codeql_status": "in_progress",
-    "note": "Godot smoke #2 on SHA 34531b3 passed editor script compilation and actor/door setup but save/load returned false; diagnostic output was not included in that run. Fixes for integral JSON schema/waypoint number validation and a HUD diagnostic are prepared. Fast run #42 on the same SHA passed 27 targeted tests but integrity validation failed because NEW_CHAT_PROMPT.md lacked the literal term 'GitHub Actions'; that prompt was fixed in 7168670. Fast run #43 is queued on 7168670. The next gameplay source commit will trigger a new smoke and fast validation. Current main is 0b49f53. Godot smoke #3 and fast validation #44 are queued on this exact SHA; no result is yet claimed."
+    "note": "Godot gameplay smoke #3 passed on source SHA 0b49f5365cc780d6efe5f82fbc0822161cf406e0 (job 159168825960). Fast targeted #45 on HEAD 7e76f18 passed 27 tests and all earlier consistency gates but stopped because docs/74 numbered sections jumped from 23 to 30. Correct that heading to 24, then rerun the documentation/integrity gate. Changes since 0b49f53 are documentation/state only; production gameplay source remains unchanged."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -373,17 +373,17 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "DEC-047 approves Godot 4.8 Standard/GDScript provisionally for the production bootstrap. First smoke exposed and led to fixes for the viewport API and typed NPC array. Second smoke on SHA 34531b3 compiled/instantiated the gameplay and passed door interaction but failed at save/load; the loader now validates integral JSON numeric fields and the smoke emits the HUD failure reason. Rerun the exact new SHA and resolve any remaining persistence error before Windows build/SimulationBridge integration.",
+    "current_stage": "DEC-047 approves Godot 4.8 Standard/GDScript provisionally for the production bootstrap. Godot 4.8 headless import and gameplay/save-load smoke #3 passed on source SHA 0b49f53. The next production gate is a reproducible Windows development export and manual play, followed by kernel-backed SimulationBridge/persistence integration; Android/device qualification and final comparative engine qualification remain open.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Rerun Godot 4.8 headless gameplay/save-load smoke on the source-fix commit; resolve any newly exposed persistence validation errors, then build a reproducible Windows development target.",
+    "immediate_agent_task": "Create an export preset and reproducible Windows development build for the Godot project; automate the export in GitHub Actions and verify the resulting executable artifact before beginning the next integrated gameplay increment.",
     "next_task_sequence": [
-      "Rerun the Godot 4.8 headless gameplay/save/load smoke after the JSON numeric-validation fix; use the HUD diagnostic if the round-trip still fails.",
-      "Launch and tune the compact district on Windows, make the first reproducible development build, and refine camera, collision, doorway traversal and touch/desktop input.",
+      "Add a Godot Windows Desktop export preset and a reproducible Windows development-build workflow; verify the executable artifact and preserve the headless gameplay smoke.",
+      "Run the Windows build manually and tune player movement, third-person camera, collision, doorway traversal, HUD and pause UX; refine touch controls for Android.",
       "Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.",
       "Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.",
       "Expand the compact district into the integrated vertical slice: persistent NPC life, contextual objects, daily loop, UI, animation/audio and indoor/outdoor traversal.",
-      "Export and test Windows and Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices."
+      "Export and test Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices, then complete a comparable engine qualification."
     ]
   },
   "delegated_authority": {
@@ -454,20 +454,21 @@
       "Headless smoke for scene construction, door state change and save/load round-trip"
     ],
     "validation": {
-      "godot_headless_import": "Godot 4.8 editor filesystem scan and script compilation completed on SHA 34531b3 without parser errors.",
-      "gameplay_save_load_smoke": "FAILED — smoke run #2 on SHA 34531b3 passed actor bootstrap and door interaction but load_game() returned false. More tolerant JSON integer validation and an exact HUD diagnostic are included in the next commit; rerun pending.",
+      "godot_headless_import": "SUCCESS — Godot 4.8 headless editor import and script compilation completed on source SHA 0b49f5365cc780d6efe5f82fbc0822161cf406e0.",
+      "gameplay_save_load_smoke": "SUCCESS — workflow run #3 on source SHA 0b49f5365cc780d6efe5f82fbc0822161cf406e0; scene/actor/HUD bootstrap, door state change and save/load round-trip passed.",
       "windows_packaged_build": "UNMEASURED",
       "android_package_and_device": "UNMEASURED",
       "performance_and_thermals": "UNMEASURED",
       "simulation_bridge_adapter": "OPEN",
-      "kernel_owned_persistence": "OPEN"
+      "kernel_owned_persistence": "OPEN",
+      "smoke_run_id": 51503898575,
+      "smoke_run_url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51503898575",
+      "source_commit": "0b49f5365cc780d6efe5f82fbc0822161cf406e0"
     },
     "explicit_limitations": [
-      "The NPC is a local waypoint placeholder, not a kernel-backed autonomous inhabitant.",
-      "The local JSON save is not SaveStore/SimulationPersistence and has no final migration/recovery guarantees.",
-      "No engine build, vertical slice, FPS, memory, thermal or physical-device result is claimed.",
-      "First Godot smoke failed on a missing viewport API call and a typed-array mismatch; source corrections are included in the following commit, and only a passing rerun can establish acceptance.",
-      "Godot smoke #2 reached save/load but the load returned false. The source now handles finite integral JSON numeric values for schema/waypoint fields and surfaces the HUD validation message for the next diagnosis; acceptance remains pending."
+      "The NPC remains a local waypoint placeholder, not a kernel-backed autonomous inhabitant.",
+      "The local JSON save remains a prototype and is not SaveStore/SimulationPersistence; migration/recovery guarantees are not final.",
+      "Godot headless gameplay smoke has passed, but no packaged Windows/Android build, physical-device performance, thermal, storage or manual play result is claimed."
     ],
     "workflow_path": ".github/workflows/godot-game-smoke.yml"
   }
