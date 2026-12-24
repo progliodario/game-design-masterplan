@@ -41,6 +41,10 @@ The NPC routine is deliberately a small presentation-side placeholder, not the f
 
 Approach the door or NPC and use E/USA when the interaction prompt appears. Move the player through the doorway to explore the simple interior.
 
+## Local SimulationBridge sidecar prototype
+
+`tools/simulation_sidecar.py` exposes the existing Python `SimulationBridge` and `SimulationPersistence` through a token-authenticated, loopback-only JSON-lines protocol. It binds only to `127.0.0.1`, caps request/response sizes and exposes a fixed allowlist of detached reads, whole-minute clock advancement, idempotent commands and SaveStore slot operations. Six protocol regressions have been added; exact-SHA CI verification is pending. The Godot TCP client and sidecar process lifecycle are not integrated yet.
+
 ## Windows development build
 
 The project includes a committed `export_presets.cfg` with an unsigned Windows Desktop x86_64 debug preset. The GitHub Actions workflow downloads the official Godot 4.8 editor and export templates, installs only the Windows x86_64 templates, runs the gameplay acceptance smoke on Windows, exports `LIFE_SIMULATION_WORLD.exe`, starts it in headless mode, records its SHA-256 and uploads a 14-day ZIP artifact. This validates export and process startup; it does not replace manual Windows UI testing or a signed public release.

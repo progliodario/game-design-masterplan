@@ -93,7 +93,7 @@ Questa fase deve essere breve e non può trasformarsi in un altro progetto di be
 6. Integrare SimulationBridge/SimulationPersistence; sostituire la routine NPC e il salvataggio locale provvisori senza duplicare regole kernel.
 7. Confrontare Godot e Unreal con workload equivalente su build pacchettizzate; lasciare esplicitamente UNMEASURED i gate device non eseguiti.
 
-**Gate parziale:** scelta provvisoria, progetto engine reale, import/gameplay smoke Linux+Windows e Windows debug export/avvio headless sono VERIFIED. Manual GUI, Android/device, SimulationBridge e benchmark fisici restano OPEN.
+**Gate parziale:** scelta provvisoria, progetto engine reale, import/gameplay smoke Linux+Windows e Windows debug export/avvio headless sono VERIFIED. Un primo sidecar loopback token-authenticated con protocollo JSON-lines e sei regressioni è implementato; client Godot, process lifecycle, packaging runtime Python e Android/device restano OPEN.
 
 ### Fase 3 — Primo gameplay giocabile (priorità massima)
 

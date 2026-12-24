@@ -18,7 +18,7 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 - Progetto reale in production/godot/: distretto procedurale, player/camera/collisioni, porta, NPC waypoint, HUD/pausa, save/load prototipo e oggetti domestici interattivi (divano, cucina, letto).
 - Workflow .github/workflows/godot-game-smoke.yml: import e gameplay smoke Linux/Windows, export Windows Desktop x86_64, avvio headless dell'eseguibile, checksum nel BUILD-INFO e artifact ZIP.
 - Build Windows debug verificata: artifact `LIFE-SIMULATION-WORLD-Windows-x86_64-debug`, 34,842,500 byte, ID `17763344437`, scadenza 2027-01-07. Run #7: https://github.com/progliodario/game-design-masterplan/actions/runs/51578173690.
-- Il salvataggio JSON e la routine NPC sono scaffolding; SimulationBridge adapter e SaveStore kernel-owned restano OPEN.
+- Il salvataggio JSON e la routine NPC sono scaffolding; il sidecar Python loopback esiste come trasporto prototipo ma il client Godot/process lifecycle e il SaveStore kernel-owned restano OPEN.
 - Fast targeted #50 e CodeQL #483 sono entrambi verdi sullo stesso SHA 6fd953e.
 - Budget €0; Windows e Android; single-player first; nessuna dipendenza a pagamento.
 
