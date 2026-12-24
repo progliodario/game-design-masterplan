@@ -2,6 +2,8 @@
 
 > Handoff breve. La repository è la memoria durevole; verificare sempre GitHub live, seguire AGENTS.md e ROADMAP_TO_COMPLETION.md.
 
+La repository è l'unica memoria durevole: non affidarti alla cronologia della chat o alle conversazioni precedenti per ricostruire lo stato del progetto.
+
 > Nuova chat: partire da `SESSION_START.md`, `AGENTS.md` e `project-state.json`; usare `NEW_CHAT_PROMPT.md` come prompt evergreen per il contesto completo.
 
 ## Stato al 2026-12-24
@@ -30,6 +32,7 @@
 
 ## Regole
 
+Ogni modifica va committata direttamente su main con expected SHA; nessun branch o PR.
 - Commit diretto su main con expected SHA; nessun branch/PR.
 - Raggruppare funzionalità compatibili per commit; progressi misurati in gameplay lanciabile, non in conteggi di test.
 - Test focalizzati: Godot headless import + smoke per batch produzione; full reference matrix soltanto per cambi reference ad alto rischio/gate/release.

@@ -6,7 +6,7 @@
 
 - Repository: [`progliodario/game-design-masterplan`](https://github.com/progliodario/game-design-masterplan); branch predefinito: `main`.
 - Politica branch: `main-only`; PR: `direct-commits-to-main`.
-- Motore: **PROVISIONAL**; Godot 4.8-stable (standard/GDScript) è **PROVISIONALLY SELECTED under DEC-038 on 2026-12-24; reversible pending comparative packaged-build and device evidence**.
+- Motore: **APPROVED**; Godot 4.8-stable (standard/GDScript) è **APPROVED (PROVISIONAL ENGINE SELECTION) under DEC-038/DEC-047 on 2026-12-24; final comparison and target-device qualification remain open**.
 - Piattaforme: Windows, Android; multiplayer: Deferred; single-player first.
 - Budget obiettivo: **€0**; dipendenze a pagamento non autorizzate.
 - Il proprietario ha delegato con DEC-038 le decisioni interne all'agente: scegliere, motivare, registrare, implementare e verificare senza chiedere ulteriori approvazioni.

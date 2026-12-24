@@ -12,9 +12,9 @@
   "current_status": {
     "design": "Extensive design baseline and mature engine-independent reference simulation; Godot 4.8 production project and first district gameplay code exist. Godot headless import now compiles the scene scripts; gameplay smoke #2 reached save/load but load_game returned false. The prototype JSON loader now validates integral numeric fields and the smoke captures the precise HUD error; rerun is pending.",
     "engine": {
-      "status": "PROVISIONAL",
+      "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
-      "candidate_status": "PROVISIONALLY SELECTED under DEC-038 on 2026-12-24; reversible pending comparative packaged-build and device evidence",
+      "candidate_status": "APPROVED (PROVISIONAL ENGINE SELECTION) under DEC-038/DEC-047 on 2026-12-24; final comparison and target-device qualification remain open",
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
@@ -347,7 +347,7 @@
   },
   "last_live_reconciliation": {
     "checked_at_utc": "2026-12-24T03:50:00Z",
-    "main_head": "7168670f296bcc7bbe8a51f59d4eafc2990d1429",
+    "main_head": "0b49f5365cc780d6efe5f82fbc0822161cf406e0",
     "branches": [
       "main"
     ],
@@ -358,7 +358,7 @@
     "fast_validation_conclusion": "failure",
     "codeql_run_id": 51503642298,
     "codeql_status": "in_progress",
-    "note": "Godot smoke #2 on SHA 34531b3 passed editor script compilation and actor/door setup but save/load returned false; diagnostic output was not included in that run. Fixes for integral JSON schema/waypoint number validation and a HUD diagnostic are prepared. Fast run #42 on the same SHA passed 27 targeted tests but integrity validation failed because NEW_CHAT_PROMPT.md lacked the literal term 'GitHub Actions'; that prompt was fixed in 7168670. Fast run #43 is queued on 7168670. The next gameplay source commit will trigger a new smoke and fast validation."
+    "note": "Godot smoke #2 on SHA 34531b3 passed editor script compilation and actor/door setup but save/load returned false; diagnostic output was not included in that run. Fixes for integral JSON schema/waypoint number validation and a HUD diagnostic are prepared. Fast run #42 on the same SHA passed 27 targeted tests but integrity validation failed because NEW_CHAT_PROMPT.md lacked the literal term 'GitHub Actions'; that prompt was fixed in 7168670. Fast run #43 is queued on 7168670. The next gameplay source commit will trigger a new smoke and fast validation. Current main is 0b49f53. Godot smoke #3 and fast validation #44 are queued on this exact SHA; no result is yet claimed."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -373,7 +373,7 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "DEC-047 provisionally selects Godot 4.8 Standard/GDScript. First smoke exposed and led to fixes for the viewport API and typed NPC array. Second smoke on SHA 34531b3 compiled/instantiated the gameplay and passed door interaction but failed at save/load; the loader now validates integral JSON numeric fields and the smoke emits the HUD failure reason. Rerun the exact new SHA and resolve any remaining persistence error before Windows build/SimulationBridge integration.",
+    "current_stage": "DEC-047 approves Godot 4.8 Standard/GDScript provisionally for the production bootstrap. First smoke exposed and led to fixes for the viewport API and typed NPC array. Second smoke on SHA 34531b3 compiled/instantiated the gameplay and passed door interaction but failed at save/load; the loader now validates integral JSON numeric fields and the smoke emits the HUD failure reason. Rerun the exact new SHA and resolve any remaining persistence error before Windows build/SimulationBridge integration.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
     "immediate_agent_task": "Rerun Godot 4.8 headless gameplay/save-load smoke on the source-fix commit; resolve any newly exposed persistence validation errors, then build a reproducible Windows development target.",
@@ -434,7 +434,7 @@
     "target_applies_until": "first integrated playable vertical slice",
     "reference_simulation_policy": "maintenance_and_support_only; add features only when a concrete production gameplay requirement is blocked",
     "batching": "implement several compatible player-facing features per coherent work package and keep a runnable build",
-    "engine_selection": "Godot 4.8 stable Standard/GDScript is provisionally selected under DEC-047 for the initial production project; compare packaged Windows/Android builds and physical-device evidence before treating the engine as finally qualified.",
+    "engine_selection": "Godot 4.8 stable Standard/GDScript is APPROVED provisionally under DEC-047 for the initial production project; compare packaged Windows/Android builds and physical-device evidence before treating the engine as finally qualified.",
     "verification": "focused tests and production build/gameplay smoke for localized and engine changes; full Python reference matrix only for high-risk reference changes, meaningful milestones and release",
     "progress_measure": "playable, visible, end-to-end features and reproducible builds; never test/document/commit counts",
     "no_fabrication": "keep hardware, performance, compatibility and physical qualification gates OPEN until measured",
