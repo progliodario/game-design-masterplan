@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance and bounded claim-relative dependency classification. DEC-045 contextual source-reliability calibration is implemented in a separate read-only module with 22 focused regressions; full 563-test matrix and CodeQL verification on the implementation SHA are pending. The last fully verified runtime baseline is CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 (542 tests). SaveStore qualification harness has been exercised on ephemeral Ubuntu/Windows CI temporary volumes; physical target-device and power-loss qualification remain open. CodeQL #459 completed successfully on the exact DEC-045 implementation SHA; the 564-test full matrix remains pending because CI #631 stopped at the stale session-snapshot check before test execution.",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance and bounded claim-relative dependency classification. DEC-045 contextual source-reliability calibration is implemented in a separate read-only module with 23 focused regressions; full 563-test matrix and CodeQL verification on the implementation SHA are pending. The last fully verified runtime baseline is CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 (542 tests). SaveStore qualification harness has been exercised on ephemeral Ubuntu/Windows CI temporary volumes; physical target-device and power-loss qualification remain open. CodeQL #459 completed successfully on the exact DEC-045 implementation SHA; the 565-test full matrix remains pending because CI #631 stopped at the stale session-snapshot check before test execution. CodeQL #461 completed successfully on exact SHA 1995ba075fa006ed52ff5179034dd900ec59d6ba; CI #632 and Fast #28 stopped at the stale snapshot gate before runtime tests.",
     "platforms": [
       "Windows",
       "Android"
@@ -54,9 +54,9 @@
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
   },
   "verified_reference_tests": {
-    "total": 564,
+    "total": 565,
     "modules": {
-      "kernel": 499,
+      "kernel": 500,
       "save-store": 43,
       "scenario": 22
     },
@@ -80,7 +80,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 542
     },
-    "note": "Current source inventory: 564 test functions (499 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest fully verified cross-platform baseline remains CI #630 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 with 542 tests (Ubuntu 542 passed; Windows 541 passed plus one intentional case-insensitive-filesystem skip). The current DEC-045 implementation adds 22 reliability-calibration regressions; the 564-test full matrix and CodeQL on the implementation SHA are pending. Fast targeted validation #24 passed 27 script tests on Ubuntu and Windows, with snapshot and repository-integrity checks. SaveStore qualification harness ran on ephemeral CI temporary volumes in CI #630 (Ubuntu 43 passed; Windows 42 passed plus one intentional skip). No physical power-loss, target-device Android or network-filesystem qualification is claimed.",
+    "note": "Current source inventory: 565 test functions (500 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest fully verified cross-platform baseline remains CI #630 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 with 542 tests (Ubuntu 542 passed; Windows 541 passed plus one intentional case-insensitive-filesystem skip). The current DEC-045 implementation adds 23 reliability-calibration regressions; the 565-test full matrix and CodeQL on the implementation SHA are pending. Fast targeted validation #24 passed 27 script tests on Ubuntu and Windows, with snapshot and repository-integrity checks. SaveStore qualification harness ran on ephemeral CI temporary volumes in CI #630 (Ubuntu 43 passed; Windows 42 passed plus one intentional skip). No physical power-loss, target-device Android or network-filesystem qualification is claimed.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 24,
@@ -144,7 +144,7 @@
     "Read-only typed NPC acquisition-provenance projection (DEC-042) over explicit npc.memory_observed, npc.memory_shared, npc.memory_inferred and npc.memory_contested records; separates observer, account author, recipient, channel and source-event IDs, validates stored relay lineage and copied evidence snapshots, preserves unknown/incomplete states, and does not mutate event history, NPC memories or schema-v28 snapshots.",
     "Bounded claim-relative dependency classifier (DEC-043) verified by full 542-test matrix CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 22 regression tests, dimension-specific unknown/fail-closed behavior, no adjudication or behavioural effects.",
     "Repeatable, non-destructive SaveStore filesystem qualification harness with caller-selected disposable workspace, privacy-minimized JSON report, fail-closed crash-regression coverage checks and end-to-end CI exercise on Ubuntu/Windows temporary volumes; no physical power-loss claim.",
-    "DEC-045 contextual source-reliability calibration: typed, domain/channel/time-scoped evidence records, separate honesty/competence/recall/access/communication-fidelity dimensions, Wilson 95% intervals, independent-cluster accounting and fail-closed sample gates; 22 focused regressions added, exact-SHA full matrix/CodeQL pending."
+    "DEC-045 contextual source-reliability calibration: typed, domain/channel/time-scoped evidence records, separate honesty/competence/recall/access/communication-fidelity dimensions, Wilson 95% intervals, independent-cluster accounting and fail-closed sample gates; 23 focused regressions added, exact-SHA full matrix/CodeQL pending."
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -155,10 +155,10 @@
     "Physical-device performance and thermal benchmark evidence",
     "Integrated playable vertical slice",
     "Physical SaveStore filesystem and power-loss qualification on real Windows/Android target storage; network-filesystem support decision.",
-    "DEC-045 exact-SHA verification: full 564-test cross-platform matrix and CodeQL on the implementation commit are pending."
+    "DEC-045 exact-SHA verification: full 565-test cross-platform matrix and CodeQL on the implementation commit are pending."
   ],
   "next_priorities": [
-    "Complete the 563-test full matrix and CodeQL on the exact DEC-045 implementation SHA; fix any failures before moving the runtime milestone to VERIFIED.",
+    "Complete the 565-test full matrix and CodeQL on the exact DEC-045 implementation SHA; fix any failures before moving the runtime milestone to VERIFIED.",
     "Qualify SaveStore on real Windows and Android target filesystems when physical environments are available; keep power-loss, storage-controller, Android provider and network-filesystem claims OPEN until measured.",
     "Evaluate and make a provisional Windows/Android engine selection under docs/73 using current official toolchain/licensing evidence; retain all unmeasured device performance gates as open.",
     "Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order."
@@ -232,14 +232,14 @@
       },
       "latest_attempt": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 630,
-        "run_id": 51492907020,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51492907020",
-        "evidence_commit": "16bd11c3fb7aec704a5505971ddeb8bb41341cc8",
-        "conclusion": "success",
-        "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 542,
-        "status": "completed_success"
+        "run_number": 632,
+        "run_id": 51496154942,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51496154942",
+        "evidence_commit": "1995ba075fa006ed52ff5179034dd900ec59d6ba",
+        "conclusion": "failure",
+        "matrix": "CPython 3.11–3.15 × Ubuntu/Windows (10 jobs)",
+        "test_total": 565,
+        "status": "completed"
       }
     },
     "security_analysis": {
@@ -278,20 +278,24 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 460,
-        "run_id": 51495933738,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51495933738",
-        "evidence_commit": "457d5de3bb85cb90be3a964a7bedf5d4b01457a8",
-        "conclusion": null,
-        "coverage": "Python and GitHub Actions",
-        "status": "in_progress"
+        "run_number": 461,
+        "run_id": 51496154910,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51496154910",
+        "evidence_commit": "1995ba075fa006ed52ff5179034dd900ec59d6ba",
+        "conclusion": "success",
+        "analyses": [
+          "python",
+          "actions"
+        ],
+        "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
+        "status": "completed_success"
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 459,
-        "run_id": 51495635439,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51495635439",
-        "evidence_commit": "ffe9029fc23a1ea6d49bc15b469d6b2bacd703ed",
+        "run_number": 461,
+        "run_id": 51496154910,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51496154910",
+        "evidence_commit": "1995ba075fa006ed52ff5179034dd900ec59d6ba",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -310,18 +314,18 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-24T02:57:05Z",
-    "main_head": "457d5de3bb85cb90be3a964a7bedf5d4b01457a8",
+    "checked_at_utc": "2026-12-24T02:58:45Z",
+    "main_head": "1995ba075fa006ed52ff5179034dd900ec59d6ba",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 51495635433,
+    "ci_run_id": 51496154942,
     "ci_conclusion": "failure",
-    "codeql_latest_known_run_id": 51495933738,
-    "codeql_latest_known_status": "in_progress",
-    "codeql_last_completed_successful_run_id": 51495635439,
-    "note": "Live reconciliation: main HEAD 457d5de3bb85cb90be3a964a7bedf5d4b01457a8; only main branch and no open PRs. Fast targeted validation #27 and CodeQL #460 are queued on the snapshot-refresh SHA. The preceding full matrix CI #631 stopped at the stale SESSION_START check before executing test suites. CodeQL #459 succeeded on the exact DEC-045 implementation SHA ffe9029fc23a1ea6d49bc15b469d6b2bacd703ed. A further source-level guard and regression raise the current inventory to 564 tests; a source-path commit will trigger the full matrix automatically."
+    "codeql_latest_known_run_id": 51496154910,
+    "codeql_latest_known_status": "completed_success",
+    "codeql_last_completed_successful_run_id": 51496154910,
+    "note": "Live reconciliation: main HEAD 1995ba075fa006ed52ff5179034dd900ec59d6ba; only main branch and no open PRs. CodeQL #461 succeeded on this exact implementation SHA. Fast targeted validation #28 and full matrix CI #632 failed at the stale SESSION_START check before executing test suites. Current source inventory is 565 tests after adding the source-registration guard and immutable result DTO regression; a corrected snapshot and exact-SHA full matrix rerun are next."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -336,10 +340,10 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "DEC-040/041 claim identity, DEC-042 acquisition provenance, DEC-043 claim-relative dependency classification and DEC-044 risk-based verification are VERIFIED. DEC-045 contextual source-reliability calibration is implemented as a read-only module with 22 focused regressions; the source inventory is 564 tests (498 kernel, 43 SaveStore, 22 scenarios). Full matrix CI and CodeQL on the implementation SHA are pending. SaveStore physical target-device and power-loss qualification remain OPEN.",
+    "current_stage": "DEC-040/041 claim identity, DEC-042 acquisition provenance, DEC-043 claim-relative dependency classification and DEC-044 risk-based verification are VERIFIED. DEC-045 contextual source-reliability calibration is implemented as a read-only module with 23 focused regressions; the source inventory is 565 tests (498 kernel, 43 SaveStore, 22 scenarios). Full matrix CI and CodeQL on the implementation SHA are pending. SaveStore physical target-device and power-loss qualification remain OPEN.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Run the full 564-test matrix on CPython 3.11–3.15 × Ubuntu/Windows and CodeQL on the exact DEC-045 implementation commit. Fix any failures while preserving unknown/fail-closed semantics; update the verified baseline only after both workflows succeed on the same SHA."
+    "immediate_agent_task": "Run the full 565-test matrix on CPython 3.11–3.15 × Ubuntu/Windows and CodeQL on the exact DEC-045 implementation commit. Fix any failures while preserving unknown/fail-closed semantics; update the verified baseline only after both workflows succeed on the same SHA."
   },
   "delegated_authority": {
     "status": "APPROVED",

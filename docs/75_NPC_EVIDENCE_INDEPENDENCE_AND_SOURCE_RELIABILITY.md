@@ -1,6 +1,6 @@
 # NPC Evidence Independence and Source Reliability / Indipendenza delle prove e attendibilità delle fonti
 
-**Status:** DEC-043 dependency classification is VERIFIED by the 542-test full matrix CI #630 and CodeQL #452 on exact SHA `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`. Contextual source-reliability calibration design is APPROVED under DEC-045; the read-only runtime module and 22 regressions are implemented and await full matrix/CodeQL verification. Persistence and behavioural integration remain unimplemented.  
+**Status:** DEC-043 dependency classification is VERIFIED by the 542-test full matrix CI #630 and CodeQL #452 on exact SHA `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`. Contextual source-reliability calibration design is APPROVED under DEC-045; the read-only runtime module and 23 regressions are implemented and await full matrix/CodeQL verification. Persistence and behavioural integration remain unimplemented.  
 **Scope:** conservative epistemic bookkeeping over existing event-backed NPC memory. This document does not implement a truth engine, statistical inference, confidence score or behavioural effect.
 
 
@@ -170,7 +170,7 @@ Illustrative fields: claim_id, evidence_event_id, root_event_ids, observer_ids, 
 
 1. Implement and test the DEC-040/041 claim identity, assertion identity and explicit event-link contract — IMPLEMENTED.
 2. Define explicit observer/acquisition metadata without retroactively inventing observations — IMPLEMENTED as a detached read-only projection under DEC-042.
-3. Implement a bounded, read-only dependency classifier with three-valued results — IMPLEMENTED in `lifesim.dependencies`; 22 regression cases added. Verify the 540-test source on the exact commit before promotion to VERIFIED.
+3. Implement a bounded, read-only dependency classifier with three-valued results — IMPLEMENTED in `lifesim.dependencies`; 23 regression cases added. Verify the 540-test source on the exact commit before promotion to VERIFIED.
 4. Pairwise and graph-level regressions cover shared observers, common roots, relay authors, convergent inference/contestation and incomplete graphs; extend longitudinal coverage only where new semantics require it.
 5. DEC-045 has approved the domain-scoped contextual source-reliability design in sections 16–17; implement its read-only, evidence-backed calibration projection and adversarial tests as a separate increment.
 6. Only after calibration tests, consider any separate confidence/retention policy; explainable NPC planning integration remains separately gated.
@@ -274,4 +274,4 @@ A future behaviour/confidence policy, persistence schema, sampling-data lifecycl
 8. Keep honesty unavailable without contemporaneous belief and explicit intent evidence; keep access categorical and non-scored.
 9. Add longitudinal and adversarial regressions for shared roots, dependent relay branches, unknown dependencies, repeated reads and selection bias.
 
-The runtime implementation is present in prototype/reference_sim/src/lifesim/reliability.py with 22 focused regressions. Exact-SHA full matrix and CodeQL verification are pending. The implementation is read-only, adds no persistence and leaves schema v28 and NPC behaviour unchanged.
+The runtime implementation is present in prototype/reference_sim/src/lifesim/reliability.py with 23 focused regressions. Exact-SHA full matrix and CodeQL verification are pending. The implementation is read-only, adds no persistence and leaves schema v28 and NPC behaviour unchanged.

@@ -4885,6 +4885,15 @@ class ReliabilityCalibrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing evidence event IDs"):
             calibrate_source_reliability(self.world, context, frame, [sample])
 
+    def test_calibration_result_outcome_counts_are_immutable(self):
+        context = self.context()
+        samples = [self.sample(context, i) for i in range(30)]
+        frame = self.frame(context, len(samples))
+        self.add_events(samples)
+        result = calibrate_source_reliability(self.world, context, frame, samples)
+        with self.assertRaises(TypeError):
+            result.outcome_counts[CalibrationOutcome.CORRECT.value] = 0
+
     def test_calibration_is_read_only_and_result_serialization_is_detached(self):
         context = self.context()
         samples = [self.sample(context, i) for i in range(30)]

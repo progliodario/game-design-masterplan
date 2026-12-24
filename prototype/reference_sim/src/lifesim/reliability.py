@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from math import isfinite, sqrt
-from typing import Any
+from types import MappingProxyType
+from typing import Any, Mapping
 
 METHOD_VERSION = "contextual-source-reliability/v1"
 MINIMUM_INDEPENDENT_SAMPLES = 30
@@ -328,13 +329,16 @@ class ReliabilityCalibrationResult:
     failure_count: int
     unknown_outcome_count: int
     unknown_dependency_cluster_count: int
-    outcome_counts: dict[str, int]
+    outcome_counts: Mapping[str, int]
     estimate: float | None
     lower_bound: float | None
     upper_bound: float | None
     interval_width: float | None
     sampling_representative: bool
     method_version: str = METHOD_VERSION
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "outcome_counts", MappingProxyType(dict(self.outcome_counts)))
 
     def to_dict(self) -> dict[str, Any]:
         return {
