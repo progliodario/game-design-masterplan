@@ -35,6 +35,9 @@ jobs:
       - name: Compile all project Python sources
         run: python -m compileall -q scripts prototype/reference_sim/src prototype/reference_sim/tests prototype/reference_sim/run_demo.py
 
+      - name: Print generated snapshot for reconciliation
+        run: python scripts/project_snapshot.py
+
       - name: Verify compact session snapshot is current
         run: python scripts/project_snapshot.py --check
 
