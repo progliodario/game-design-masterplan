@@ -276,3 +276,10 @@ Workflow #3 [Android embedded CPython runtime build](https://github.com/progliod
 - Bundled native libraries and the SHA-256 inventory verify.
 
 This proves only native CPython build/package layout. The GDExtension, Gradle AAR, in-process interpreter initialization, bridge acceptance and physical-device runtime remain OPEN.
+
+
+### Godot Android plugin v2 Kotlin/JNI implementation — 2026-12-24
+
+DEC-049 selects a Godot Android plugin v2 Kotlin singleton plus JNI host for the in-process CPython runtime (no GDExtension and no local TCP listener). GDScript calls only `initializeRuntime()`, `request(method, paramsJson)` and `shutdownRuntime()`. Kotlin creates a per-process random session token, extracts the versioned CPython stdlib and exact `simulation_host.py`/`lifesim` sources into app-private storage, and invokes native initialization. JNI configures isolated CPython 3.13, imports the shared `BridgeApplication(..., transport="in-process")`, and serializes allowlisted detached JSON requests under the GIL/native mutex. The first implementation uses bounded synchronous calls; frame-time qualification on device must determine whether a background request worker is required.
+
+The first debug AAR build passed in Android workflow #6 on source SHA `cd480f8957314c052427eaf13104e28415a1f91d`, artifact `17801079771` (23,981,185 bytes), SHA-256 `2165a58e471dc50f541b9ccbb53e1ef20c625b1cb2c7f934cfa369804741f513`. Independent ZIP/ELF inspection verified `libpython3.13.so` and `liblifesim_android.so` as ELF64/AArch64, JNI dependency on libpython, Android plugin v2 manifest metadata, CPython standard library, fcntl/_hashlib/_ssl/zlib extension modules, and the shared dispatcher/kernel source. This is native build and AAR package evidence only; it is not proof of interpreter initialization inside the exported APK. The next gate builds debug and release AARs on the same commit, includes them in the Android APK, and verifies the APK package contents; emulator/physical-device handshake, clock, social-command and SaveStore acceptance remain mandatory.
