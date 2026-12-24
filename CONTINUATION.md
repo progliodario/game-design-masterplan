@@ -50,3 +50,10 @@ Android export update: Godot's Android preset validation required ETC2/ASTC text
 Android export update: Godot required an absolute APK output path (relative paths were resolved under the project root and the folder was missing). Workflow now resolves project_root/apk_directory and exports to an absolute path. CI rerun pending.
 
 Android export update: Godot APK export, zipalign and v2/v3 signing passed. Replaced aapt metadata parsing (it emits a non-fatal manifest attribute error) with apkanalyzer package/version checks and an arm64 library check. CI rerun pending.
+
+
+## Stato verificato — 2026-12-24
+
+Godot workflow #33 **SUCCESS** sullo SHA `e3c4f27ba4d43c9d05837b371b4aa22f6a89562f`: Linux/Windows gameplay + SimulationBridge smoke; Windows x86_64 export con CPython 3.14.11 e lifecycle sidecar posseduto dal gioco; Android arm64 debug APK export, zipalign, firma v2/v3, package/version e libreria arm64 verificati. Artifact Windows ID `17786547953` (47,997,690 byte); Android ID `17785653154` (54,786,561 byte). Fast targeted #84 e CodeQL #517 success sullo stesso SHA. Android APK è offline: kernel host Android e device smoke non ancora disponibili.
+
+Prossimo lavoro: architettura e implementazione host kernel Android; poi installazione reale e smoke touch/device. Nel gameplay desktop: NPC location/schedule authoritative, autosave e health/restart sidecar.
