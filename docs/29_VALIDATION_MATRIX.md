@@ -526,3 +526,20 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 | Cohort context differs by domain, channel, mode or UTC period | Do not pool | Context-key isolation tests |
 | Read or serialization is repeated | No mutation to events, memories, relationships, behaviour or schema v28 | Snapshot/event-history equality regression |
 | Access is evaluated | Never emit a numeric access-reliability score | Categorical-only access contract |
+
+
+## 32. Godot production-game bootstrap and gameplay smoke (DEC-047)
+
+| Condition | Required result | Verification/evidence |
+|---|---|---|
+| Clean checkout opens production/godot/project.godot with pinned Godot 4.8 Standard | Headless editor import exits successfully without parser/resource errors | .github/workflows/godot-game-smoke.yml; exact-SHA workflow required |
+| Main scene instantiates | Player, third-person camera, NPC, door and HUD exist | tests/headless_smoke.gd |
+| Door is interacted with | Door state toggles and remains represented in the save payload | Gameplay smoke |
+| Local save/load round-trip | Player position/yaw, door state and NPC waypoint index restore exactly within tolerance | Gameplay smoke |
+| Windows development build | Clean, repeatable editor/export build launches and accepts desktop input | NOT RUN until produced on a verified host |
+| Android export/install/resume | Package builds, installs, accepts touch controls and resumes without state loss | NOT RUN; SDK/templates/device needed |
+| SimulationBridge adapter | Kernel remains authoritative; commands/read models round-trip without duplicated domain rules | OPEN; not implemented in the first bootstrap |
+| Kernel-owned persistence | Godot host delegates save/load to SimulationPersistence/SaveStore | OPEN; local JSON save is prototype-only |
+| Sustained performance and thermals | Repeated packaged workload captures frame-time, memory and Android thermal state | UNMEASURED until physical devices are tested |
+
+A source file, scene definition or green headless smoke alone does not satisfy the integrated vertical-slice or release gate.

@@ -1,0 +1,300 @@
+extends Node3D
+const PLAYER_SCRIPT = preload("res://scripts/player_controller.gd")
+const NPC_SCRIPT = preload("res://scripts/npc_routine.gd")
+const DOOR_SCRIPT = preload("res://scripts/door.gd")
+const HUD_SCRIPT = preload("res://scripts/game_hud.gd")
+const SAVE_PATH: String = "user://life_sim_save_v1.json"
+const SAVE_SCHEMA_VERSION: int = 1
+var player: CharacterBody3D
+var npc: CharacterBody3D
+var door: StaticBody3D
+var hud: Node
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_register_input_actions()
+	_build_lighting()
+	_build_district()
+	_build_house()
+	_create_door()
+	_create_npc()
+	_create_player()
+	_create_hud()
+	if not OS.has_feature("android") and not OS.has_feature("ios"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _register_input_actions() -> void:
+	_bind_key("move_forward", KEY_W)
+	_bind_key("move_forward", KEY_UP)
+	_bind_key("move_back", KEY_S)
+	_bind_key("move_back", KEY_DOWN)
+	_bind_key("move_left", KEY_A)
+	_bind_key("move_left", KEY_LEFT)
+	_bind_key("move_right", KEY_D)
+	_bind_key("move_right", KEY_RIGHT)
+	_bind_key("sprint", KEY_SHIFT)
+	_bind_key("jump", KEY_SPACE)
+	_bind_key("interact", KEY_E)
+
+func _bind_key(action: StringName, keycode: int) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action, 0.2)
+	var key_event := InputEventKey.new()
+	key_event.physical_keycode = keycode
+	InputMap.action_add_event(action, key_event)
+
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	match event.physical_keycode:
+		KEY_ESCAPE:
+			if get_tree().paused:
+				_resume_game()
+			else:
+				_pause_game()
+		KEY_F5:
+			save_game()
+		KEY_F9:
+			load_game()
+
+func _build_lighting() -> void:
+	var world := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.54, 0.72, 0.84)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.78, 0.84, 0.92)
+	environment.ambient_light_energy = 0.72
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	world.environment = environment
+	add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	sun.light_energy = 1.25
+	sun.shadow_enabled = true
+	add_child(sun)
+
+func _build_district() -> void:
+	_add_static_box(self, "DistrictGround", Vector3(0.0, -0.3, 0.0), Vector3(90.0, 0.6, 90.0), Color(0.31, 0.42, 0.34))
+	_add_static_box(self, "MainRoad", Vector3(0.0, 0.025, 18.0), Vector3(24.0, 0.05, 12.0), Color(0.16, 0.18, 0.2))
+	_add_static_box(self, "RoadNorthSidewalk", Vector3(0.0, 0.11, 10.9), Vector3(24.0, 0.18, 2.2), Color(0.58, 0.58, 0.54))
+	_add_static_box(self, "RoadSouthSidewalk", Vector3(0.0, 0.11, 25.1), Vector3(24.0, 0.18, 2.2), Color(0.58, 0.58, 0.54))
+	for marker_x in range(-10, 11, 4):
+		_add_static_box(self, "RoadMarking", Vector3(float(marker_x), 0.065, 18.0), Vector3(1.8, 0.025, 0.12), Color(0.88, 0.83, 0.62))
+	_add_static_box(self, "SquarePath", Vector3(12.0, 0.015, 4.0), Vector3(13.0, 0.04, 18.0), Color(0.56, 0.57, 0.49))
+	_add_static_box(self, "ParkGrass", Vector3(13.0, 0.01, 4.0), Vector3(10.0, 0.03, 14.0), Color(0.27, 0.46, 0.32))
+	_add_static_box(self, "DistantBuildingA", Vector3(-18.0, 3.0, -8.0), Vector3(9.0, 6.0, 13.0), Color(0.63, 0.59, 0.51))
+	_add_static_box(self, "DistantBuildingB", Vector3(23.0, 4.0, -13.0), Vector3(11.0, 8.0, 15.0), Color(0.59, 0.62, 0.66))
+	_add_static_box(self, "DistantBuildingC", Vector3(-21.0, 3.5, 23.0), Vector3(12.0, 7.0, 11.0), Color(0.68, 0.57, 0.48))
+	_add_static_box(self, "DistantBuildingD", Vector3(23.0, 3.0, 27.0), Vector3(10.0, 6.0, 12.0), Color(0.67, 0.66, 0.58))
+	_add_tree(Vector3(9.0, 0.0, -1.0))
+	_add_tree(Vector3(16.0, 0.0, -1.0))
+	_add_tree(Vector3(9.0, 0.0, 8.0))
+	_add_tree(Vector3(17.0, 0.0, 8.0))
+	_add_tree(Vector3(-11.0, 0.0, 6.0))
+	_add_tree(Vector3(-13.0, 0.0, 13.0))
+	_add_bench(Vector3(12.5, 0.25, 4.0))
+	_add_lamp(Vector3(6.5, 0.0, 13.0))
+	_add_lamp(Vector3(-7.0, 0.0, 13.0))
+
+func _build_house() -> void:
+	var wall := Color(0.76, 0.72, 0.64)
+	var trim := Color(0.32, 0.36, 0.39)
+	_add_static_box(self, "HomeFloor", Vector3(0.0, 0.12, -11.0), Vector3(12.0, 0.25, 12.0), Color(0.56, 0.49, 0.39))
+	_add_static_box(self, "HomeLeftWall", Vector3(-5.9, 1.75, -11.0), Vector3(0.3, 3.0, 12.0), wall)
+	_add_static_box(self, "HomeRightWall", Vector3(5.9, 1.75, -11.0), Vector3(0.3, 3.0, 12.0), wall)
+	_add_static_box(self, "HomeBackWall", Vector3(0.0, 1.75, -16.9), Vector3(12.0, 3.0, 0.3), wall)
+	_add_static_box(self, "HomeFrontLeftWall", Vector3(-3.55, 1.75, -5.0), Vector3(4.9, 3.0, 0.3), wall)
+	_add_static_box(self, "HomeFrontRightWall", Vector3(3.55, 1.75, -5.0), Vector3(4.9, 3.0, 0.3), wall)
+	_add_static_box(self, "HomeDoorLintel", Vector3(0.0, 3.08, -5.0), Vector3(2.2, 0.34, 0.34), trim)
+	_add_static_box(self, "HomeFrontStep", Vector3(0.0, 0.18, -4.25), Vector3(2.5, 0.36, 1.0), Color(0.48, 0.48, 0.45))
+	_add_static_box(self, "LivingRoomSofa", Vector3(-3.4, 0.7, -8.0), Vector3(2.6, 0.85, 1.0), Color(0.32, 0.38, 0.43))
+	_add_static_box(self, "LivingRoomTable", Vector3(-1.3, 0.55, -9.0), Vector3(1.5, 0.16, 0.9), Color(0.34, 0.22, 0.14))
+	_add_static_box(self, "KitchenCounter", Vector3(3.8, 0.65, -14.6), Vector3(3.0, 0.8, 0.8), Color(0.49, 0.48, 0.43))
+	_add_static_box(self, "BedroomBed", Vector3(3.4, 0.4, -8.4), Vector3(2.2, 0.45, 3.0), Color(0.68, 0.68, 0.65))
+	_add_static_box(self, "BedroomHeadboard", Vector3(3.4, 0.95, -9.9), Vector3(2.2, 1.1, 0.18), trim)
+
+func _create_door() -> void:
+	door = StaticBody3D.new()
+	door.name = "FrontDoor"
+	door.set_script(DOOR_SCRIPT)
+	door.position = Vector3(-0.9, 0.25, -5.17)
+	door.collision_layer = 1
+	door.collision_mask = 1
+	door.process_mode = Node.PROCESS_MODE_PAUSABLE
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.8, 2.4, 0.16)
+	collision.shape = shape
+	collision.position = Vector3(0.9, 1.2, 0.0)
+	door.add_child(collision)
+	var panel := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = shape.size
+	panel.mesh = mesh
+	panel.position = collision.position
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.35, 0.22, 0.14)
+	material.roughness = 0.72
+	panel.material_override = material
+	door.add_child(panel)
+	add_child(door)
+
+func _create_npc() -> void:
+	npc = NPC_SCRIPT.new() as CharacterBody3D
+	npc.name = "Luca_NPC"
+	npc.position = Vector3(9.0, 0.0, 3.0)
+	npc.collision_layer = 1
+	npc.collision_mask = 1
+	add_child(npc)
+	npc.call("configure_waypoints", [
+		Vector3(9.0, 0.0, 3.0),
+		Vector3(15.0, 0.0, 3.0),
+		Vector3(15.0, 0.0, 8.0),
+		Vector3(9.0, 0.0, 8.0)
+	])
+
+func _create_player() -> void:
+	player = PLAYER_SCRIPT.new() as CharacterBody3D
+	player.name = "Player"
+	player.position = Vector3(0.0, 0.25, 0.5)
+	player.collision_layer = 1
+	player.collision_mask = 1
+	add_child(player)
+
+func _create_hud() -> void:
+	hud = HUD_SCRIPT.new() as Node
+	hud.name = "GameHUD"
+	add_child(hud)
+	player.set("hud", hud)
+	hud.connect("resume_requested", Callable(self, "_resume_game"))
+	hud.connect("save_requested", Callable(self, "save_game"))
+	hud.connect("load_requested", Callable(self, "load_game"))
+	hud.connect("pause_requested", Callable(self, "_pause_game"))
+
+func _pause_game() -> void:
+	get_tree().paused = true
+	if hud != null:
+		hud.call("set_paused", true)
+	if not OS.has_feature("android") and not OS.has_feature("ios"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _resume_game() -> void:
+	get_tree().paused = false
+	if hud != null:
+		hud.call("set_paused", false)
+	if not OS.has_feature("android") and not OS.has_feature("ios"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func save_game() -> bool:
+	if player == null or door == null or npc == null:
+		return false
+	var position := player.global_position
+	var data := {
+		"schema_version": SAVE_SCHEMA_VERSION,
+		"player_position": [position.x, position.y, position.z],
+		"player_yaw": player.rotation.y,
+		"door_open": bool(door.get("is_open")),
+		"npc_waypoint_index": int(npc.call("get_waypoint_index"))
+	}
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		_show_message("Salvataggio non riuscito: " + error_string(FileAccess.get_open_error()))
+		return false
+	file.store_string(JSON.stringify(data))
+	file.flush()
+	file.close()
+	_show_message("Partita salvata.")
+	return true
+
+func load_game() -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		_show_message("Nessun salvataggio trovato.")
+		return false
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file == null:
+		_show_message("Impossibile leggere il salvataggio.")
+		return false
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		_show_message("Salvataggio non valido.")
+		return false
+	var data: Dictionary = parsed
+	if data.get("schema_version") != SAVE_SCHEMA_VERSION:
+		_show_message("Versione del salvataggio non supportata.")
+		return false
+	var saved_position: Variant = data.get("player_position")
+	if typeof(saved_position) != TYPE_ARRAY or saved_position.size() != 3:
+		_show_message("Posizione nel salvataggio non valida.")
+		return false
+	for component in saved_position:
+		if typeof(component) != TYPE_FLOAT and typeof(component) != TYPE_INT:
+			_show_message("Coordinate nel salvataggio non valide.")
+			return false
+	if typeof(data.get("player_yaw")) != TYPE_FLOAT and typeof(data.get("player_yaw")) != TYPE_INT:
+		_show_message("Rotazione nel salvataggio non valida.")
+		return false
+	if typeof(data.get("door_open")) != TYPE_BOOL:
+		_show_message("Stato della porta nel salvataggio non valido.")
+		return false
+	if typeof(data.get("npc_waypoint_index")) != TYPE_INT:
+		_show_message("Stato dell'NPC nel salvataggio non valido.")
+		return false
+	player.global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
+	player.rotation.y = float(data["player_yaw"])
+	door.call("set_open", bool(data["door_open"]), false)
+	npc.call("set_waypoint_index", int(data["npc_waypoint_index"]))
+	_show_message("Partita caricata.")
+	return true
+
+func _show_message(value: String) -> void:
+	if hud != null and is_instance_valid(hud):
+		hud.call("show_message", value)
+
+func _add_static_box(parent: Node, label: String, world_position: Vector3, box_size: Vector3, color: Color) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = world_position
+	body.collision_layer = 1
+	body.collision_mask = 1
+	var mesh_instance := MeshInstance3D.new()
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = box_size
+	mesh_instance.mesh = box_mesh
+	mesh_instance.material_override = _make_material(color)
+	body.add_child(mesh_instance)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = box_size
+	collision.shape = shape
+	body.add_child(collision)
+	parent.add_child(body)
+	return body
+
+func _make_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.84
+	return material
+
+func _add_tree(tree_position: Vector3) -> void:
+	_add_static_box(self, "TreeTrunk", tree_position + Vector3(0.0, 1.1, 0.0), Vector3(0.42, 2.2, 0.42), Color(0.29, 0.2, 0.13))
+	var crown := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 1.55
+	sphere.height = 3.1
+	crown.mesh = sphere
+	crown.position = tree_position + Vector3(0.0, 3.1, 0.0)
+	crown.material_override = _make_material(Color(0.22, 0.39, 0.25))
+	add_child(crown)
+
+func _add_bench(bench_position: Vector3) -> void:
+	_add_static_box(self, "BenchSeat", bench_position, Vector3(2.2, 0.18, 0.55), Color(0.37, 0.25, 0.16))
+	_add_static_box(self, "BenchBack", bench_position + Vector3(0.0, 0.62, -0.22), Vector3(2.2, 1.0, 0.16), Color(0.37, 0.25, 0.16))
+	_add_static_box(self, "BenchLegA", bench_position + Vector3(-0.82, -0.28, 0.0), Vector3(0.15, 0.55, 0.4), Color(0.22, 0.24, 0.26))
+	_add_static_box(self, "BenchLegB", bench_position + Vector3(0.82, -0.28, 0.0), Vector3(0.15, 0.55, 0.4), Color(0.22, 0.24, 0.26))
+
+func _add_lamp(lamp_position: Vector3) -> void:
+	_add_static_box(self, "StreetLampPost", lamp_position + Vector3(0.0, 2.2, 0.0), Vector3(0.12, 4.4, 0.12), Color(0.18, 0.2, 0.22))
+	_add_static_box(self, "StreetLampHead", lamp_position + Vector3(0.0, 4.45, 0.0), Vector3(0.65, 0.18, 0.35), Color(0.85, 0.78, 0.56))

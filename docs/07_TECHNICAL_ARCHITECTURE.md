@@ -251,7 +251,7 @@ The first engine-neutral host façade is documented in [document 74 — Engine s
 
 The reference API owns only the boundary that can be validated without selecting an engine: read the authoritative clock, advance the world in whole simulation minutes, consume bounded causal-event pages and obtain detached JSON-compatible snapshots. The kernel remains authoritative for all domain rules, entities, time and persistence. Engine rendering/input systems must not hold live kernel model objects or advance world time from render-frame deltas.
 
-This is a reference contract, not an integrated adapter. Gameplay commands, compact read models, a kernel-owned persistence port and an actual Windows/Android engine host remain future work. The engine stays OPEN; Unreal Engine 5.9 remains PROPOSED only until the benchmark and owner-approval gates are satisfied.
+This is a reference contract, not an integrated adapter. Gameplay commands, compact read models, a kernel-owned persistence port and the production integration remain future work. The Godot 4.8 host bootstrap is now present at production/godot/; Godot is provisionally selected under DEC-047, while comparative packaged-build and physical-device qualification remain OPEN.
 
 
 ## 19. Engine-neutral host commands and read models
@@ -309,3 +309,10 @@ Source evidence copied by the memory communication and direct observation comman
 ## 29. Bounded NPC memory history pagination
 
 The host memory projection now exposes bounded backward pagination over event-log sequence numbers. The latest page remains the default; the returned exclusive cursor retrieves the next older page. This preserves event order, keeps read cost bounded at the returned-record level, and avoids changing the legacy memory reference list or save schema. The bridge validates every reference before returning a page so a dangling older reference cannot remain silently hidden behind a cursor.
+
+
+## 30. Provisional production host — Godot 4.8
+
+DEC-047 provisionally selects Godot 4.8-stable Standard/GDScript under DEC-038 for the first production game increment. The project resides in production/godot/ and keeps presentation/input in the engine while the Python kernel remains the authoritative simulation reference until the production adapter exists. A provisional Mobile renderer is configured as a common Windows/Android starting point; renderer suitability, quality, frame-time and memory are UNMEASURED.
+
+The first bootstrap deliberately uses procedural primitives, a local controllable CharacterBody3D, third-person spring-arm camera, a hinged door, a simple waypoint NPC, HUD and prototype save/load. These are scaffolding for a runnable compact district, not yet the integrated life simulator. The NPC routine and prototype JSON file must be replaced or driven by the existing SimulationBridge/SimulationPersistence contract before the vertical-slice gate.

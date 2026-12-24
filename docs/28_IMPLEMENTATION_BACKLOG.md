@@ -1,7 +1,7 @@
 # Implementation Backlog / Registro attività di implementazione
 
 **Status:** ACTIVE — prioritized work breakdown.  
-**Scope note:** the repository contains an engine-independent Python reference simulation and automated tests. Completed reference-kernel work is evidence about selected data and system rules only; it is not the selected game engine, a production game build or a playable 3D vertical slice. The backlog below must be read with the prototype progress and limitations in `prototype/reference_sim/README.md` and `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
+**Scope note:** the repository now contains both the engine-independent Python reference simulation and the first Godot production-game bootstrap. The latter is not yet a verified build or integrated vertical slice; reference-kernel evidence does not prove production gameplay. The backlog below must be read with the prototype progress and limitations in prototype/reference_sim/README.md and docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md.
 
 ## 1. Working rules
 
@@ -367,3 +367,20 @@ Adopted a two-speed verification workflow. Localized code/test changes use compi
 ### 10.51 Cross-process SaveStore delete/write serialization
 
 Added a deterministic subprocess regression that pauses a writer inside the atomic temp-file/replace window, starts a concurrent deleter, and verifies that the shared advisory lock serializes deletion after the completed write so no slot can be resurrected. The test is isolated to the SaveStore group and does not change the save envelope or world schema. Fast targeted validation #11 passed all 43 SaveStore tests on Ubuntu and 42 plus one intentional filesystem skip on Windows; CodeQL #443 completed on the same exact SHA. This is process-level locking evidence only, not physical power-loss or filesystem durability qualification.
+
+
+## 12. Production game checkpoint — 2026-12-24
+
+| Task | Stato | Evidenza presente | Verifica ancora richiesta |
+|---|---|---|---|
+| P0-001 | PROVISIONAL SELECTION — DEC-047 | Godot 4.8-stable Standard/GDScript selezionato per bootstrap; Unreal 5.9 resta alternativa | Benchmark comparativo su build pacchettizzate e device reali |
+| P0-002 | IMPLEMENTED — VALIDATION PENDING | Progetto production/godot/, versione pin, scena e istruzioni riproducibili | Headless editor import, gameplay smoke e build host sullo SHA esatto |
+| P0-003 | IMPLEMENTED — VALIDATION PENDING | District blockout procedurale, casa/interior semplice, collisioni, park/street | Avvio e traversal manuali; controllare collisioni e dimensioni |
+| P0-004 | IMPLEMENTED — VALIDATION PENDING | CharacterBody3D, movimento, sprint/salto, camera terza persona, mouse/touch look | Headless smoke e manuale su Windows/Android |
+| P0-005 | PARTIAL | Porta interagibile, HUD, pausa e menu save/load | Interaction framework riutilizzabile, feedback/accessibilità e test manuale |
+| P0-006 | PARTIAL | NPC visibile con waypoint routine e breve dialogo | Navigazione e routine kernel-backed via SimulationBridge |
+| P0-007 | OPEN | Contract reference esistente; Godot host bootstrap | Adapter di produzione e round-trip comando/read model |
+| P0-008 | PROTOTYPE ONLY | Salvataggio JSON locale versionato di posizione/porta/waypoint | SaveStore/SimulationPersistence adapter, migrazione e recovery |
+| P0-009 | OPEN | Smoke Godot headless aggiunto | Esecuzione smoke, Windows/Android package e target-device evidence |
+
+Il progetto usa asset generati proceduralmente e nessuna dipendenza o servizio a pagamento. Il waypoint NPC e il salvataggio locale sono scaffolding, non la simulazione autorevole. Le etichette IMPLEMENTED/PARTIAL descrivono codice presente, non test superati né una vertical slice verificata.

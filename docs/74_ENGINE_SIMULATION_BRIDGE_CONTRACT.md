@@ -1,13 +1,13 @@
 # Engine simulation bridge contract / Contratto del bridge di simulazione
 
-**Status:** reference façade API revision 12 (v1.13 NPC memory source-root projection) IMPLEMENTED in the Python reference; production engine adapter PROPOSED. The engine decision remains OPEN.  
+**Status:** reference façade API revision 12 (v1.13 NPC memory source-root projection) IMPLEMENTED in the Python reference; Godot 4.8 production host bootstrap ADDED; production engine adapter and kernel-owned save integration remain OPEN. Godot is provisionally selected under DEC-047.  
 **Scope:** a small, engine-neutral host boundary over the Python reference kernel. This is not a production bridge, engine plugin, packaged game or approval of Unreal Engine or Godot.
 
 ## 1. Purpose and decision boundary / Scopo e perimetro decisionale
 
 The reference kernel already owns the authoritative world clock, entities, domain rules, event history and versioned snapshots. A future 3D host needs a narrow interface that does not make engine objects authoritative or couple simulation rules to a particular engine.
 
-Il bridge introduce soltanto un primo contratto tecnico reversibile. Non seleziona il motore, non cambia la direzione creativa e non amplia la vertical slice approvata. Unreal Engine 5.9 remains a candidate only; the engine-selection benchmark and explicit owner approval remain mandatory.
+Il bridge definisce il confine neutrale rispetto al motore. DEC-047 ha selezionato provvisoriamente Godot 4.8 per il primo host di produzione, in base alla delega DEC-038. La scelta resta reversibile; benchmark e qualifica fisica sono ancora OPEN, ma non bloccano più il bootstrap.
 
 ## 2. State ownership / Proprietà dello stato
 
@@ -195,3 +195,10 @@ This is structural provenance reconciliation only. Distinct event roots are not 
 ## 23. Iterative and memoized source-root resolution
 
 The v1.13 memory read model resolves source roots with an explicit iterative depth-first traversal rather than Python call-stack recursion. A valid chain of inference/contestation references can be much deeper than the bounded eight-hop communication lineage, so recursion depth is not a safe proxy for evidence-graph depth. The traversal preserves the existing ordered, deduplicated root output and fail-closed handling of unknown, malformed, dangling and cyclic references. A per-read memo table reuses resolved roots when multiple memory records converge on the same evidence subgraph. The cache is request-local and is neither persisted nor exposed in the DTO; no event or save-schema format changes.
+
+
+## 30. Godot production host bootstrap (DEC-047)
+
+The first production-engine host project now lives under production/godot/. Its player, camera, environment, presentation actors and HUD are Godot-side systems. The Python reference kernel remains authoritative for simulation-domain state, event semantics, time, commands and SaveStore persistence. The current NPC waypoint routine and JSON save file are explicitly temporary prototype behaviours; they must not be presented as the integrated SimulationBridge or kernel persistence adapter.
+
+Next adapter work must expose bounded clock/person/nearby reads and dispatch validated bridge commands through an explicit transport boundary. Engine nodes must retain stable domain IDs separately from temporary actor instances; the renderer must not advance authoritative time or synthesize domain outcomes. Save/load must move to the kernel-owned persistence port rather than extending the prototype JSON file.

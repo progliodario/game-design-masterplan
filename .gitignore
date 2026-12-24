@@ -38,3 +38,6 @@ local.properties
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Godot editor cache and generated project data
+.godot/

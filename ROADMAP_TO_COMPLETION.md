@@ -18,8 +18,8 @@ A ogni sessione:
 ## 2. Stato di partenza e priorità reale
 
 - Esistono un design esteso e un reference kernel Python molto testato (566 test); questo non costituisce un videogioco.
-- **Non esiste ancora un progetto engine di produzione, un mondo 3D giocabile, un controller, una build distribuibile o una vertical slice integrata.** Questo è il principale gap.
-- Motore OPEN; Unreal Engine 5.9 è candidato, non selezionato. Piattaforme Windows e Android; single-player first; budget €0.
+- Esiste ora il primo progetto engine di produzione in production/godot/: distretto procedurale, player/controller/camera, porta, NPC placeholder, HUD e salvataggio prototipo. Il bootstrap non equivale ancora a una build o vertical slice verificata.
+- Motore: Godot 4.8-stable Standard/GDScript PROVISIONALLY SELECTED under DEC-047; Unreal Engine 5.9 remains the comparative alternative. Windows/Android physical qualification is still OPEN; single-player first; budget €0.
 - Il reference kernel ha già coperto numerose regole di simulazione, identità, memoria, persistenza e provenienza. Va mantenuto stabile e riutilizzato: ulteriori feature Python non sono una priorità autonoma.
 - I test su filesystem fisici, power-loss, termiche e prestazioni device restano necessari prima della release, ma non bloccano progetto, scena giocabile e sistemi indipendenti.
 - Prima milestone: quartiere compatto realmente avviabile, personaggio controllabile, camera, collisioni, interazione con un oggetto, NPC visibile con routine semplice, HUD essenziale e salvataggio/ricaricamento.
@@ -85,14 +85,15 @@ Ordine:
 
 Questa fase deve essere breve e non può trasformarsi in un altro progetto di benchmark senza gioco.
 
-1. Confrontare Unreal Engine 5.x e Godot 4.x usando requisiti reali, documentazione ufficiale aggiornata, licenze, toolchain Windows/Android, maturità 3D, streaming, animazione, AI/NPC e costo totale.
-2. Registrare una scelta **PROVISIONAL** sotto DEC-038 quando i benchmark fisici non sono disponibili. Esplicitare assunzioni e condizioni che potrebbero cambiarla; non inventare FPS o compatibilità.
-3. Scegliere una versione esatta supportata e fissare editor/runtime, SDK/NDK e toolchain; non aspettare un confronto fisico completo per creare il progetto.
-4. Creare subito il progetto engine reale, layout di codice/content, convenzioni, logging e istruzioni riproducibili.
-5. Aggiungere build/editor smoke per Windows e Android quando la toolchain disponibile lo consente; se un device non è disponibile, lasciare aperta solo la qualifica fisica.
-6. Preparare una scena di quartiere con asset placeholder originali o permissivamente licenziati, senza servizi o asset a pagamento.
+1. **COMPLETATO PROVISIONALMENTE (DEC-047):** Godot 4.8-stable Standard/GDScript selezionato sotto DEC-038 usando release, piattaforme, licenza e costo ufficiali. Unreal Engine 5.9 resta l'alternativa per confronto.
+2. Fissare editor/runtime, SDK/NDK/toolchain e convenzioni; non attendere benchmark fisici per creare il progetto.
+3. **IMPLEMENTATO, VALIDAZIONE PENDENTE:** progetto reale in production/godot/, scena di quartiere procedurale, player/controller/camera, porta interagibile, NPC waypoint, HUD/pausa e prototipo save/load.
+4. Eseguire import headless e gameplay/save-load smoke via .github/workflows/godot-game-smoke.yml; correggere gli errori prima di estendere.
+5. Costruire e lanciare il target Windows in modo riproducibile; predisporre/exportare Android quando disponibili export templates e SDK; distinguere build host da test su device fisico.
+6. Integrare SimulationBridge/SimulationPersistence; sostituire la routine NPC e il salvataggio locale provvisori senza duplicare regole kernel.
+7. Confrontare Godot e Unreal con workload equivalente su build pacchettizzate; lasciare esplicitamente UNMEASURED i gate device non eseguiti.
 
-**Gate:** decisione tecnica motivata e progetto engine reale presente nel repository, apribile e compilabile almeno sul target disponibile. Non è richiesto un benchmark device completo per iniziare il gameplay.
+**Gate parziale:** DEC-047 ha motivato la scelta provvisoria e il progetto engine reale è presente. Il gate tecnico di questa fase resta OPEN fino a import/build riproducibile e smoke sul target disponibile. Non è richiesto un benchmark device completo per iniziare il gameplay.
 
 ### Fase 3 — Primo gameplay giocabile (priorità massima)
 
@@ -179,3 +180,8 @@ Un task passa a VERIFIED soltanto quando:
 - Specifiche e contratti: aprire il documento numerato pertinente alla fase.
 - Codice e test: sono la prova dell'implementazione reale; un documento di design non prova che una feature esista.
 - Handoff storico: `CONTINUATION_HISTORY.md`, da non usare come stato operativo.
+
+
+### Checkpoint produzione — 2026-12-24
+
+DEC-047 ha effettuato la scelta provvisoria Godot 4.8 e il progetto production/godot/ è stato aggiunto con il primo batch di gameplay. La scena è costruita con primitive originali e contiene un player CharacterBody3D, camera third-person, collisioni, movimento/sprint/salto, porta utilizzabile, NPC a waypoint, HUD/pausa e save/load JSON locale. Il progetto include uno smoke headless automatizzato. **Lo smoke e la build non sono ancora verificati** al momento di questo checkpoint; il prossimo gate è eseguirli e correggere ogni errore.

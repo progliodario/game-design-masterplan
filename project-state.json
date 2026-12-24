@@ -10,13 +10,15 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Extensive design baseline and mature engine-independent reference simulation; production game implementation has not started. DEC-046 makes the production engine project and playable vertical slice the permanent top priority.",
+    "design": "Extensive design baseline and mature engine-independent reference simulation; Godot 4.8 production project bootstrap and first district gameplay code now exist. Production runtime/build validation and integrated vertical slice remain open. DEC-046 keeps actual gameplay as the permanent top priority.",
     "engine": {
-      "status": "OPEN",
-      "leading_candidate": "Unreal Engine 5.9",
-      "candidate_status": "PROPOSED only; not selected or approved"
+      "status": "PROVISIONAL",
+      "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
+      "candidate_status": "PROVISIONALLY SELECTED under DEC-038 on 2026-12-24; reversible pending comparative packaged-build and device evidence",
+      "selection_decision": "DEC-047",
+      "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance and bounded claim-relative dependency classification. DEC-045 contextual source-reliability calibration is implemented as a separate read-only module with 24 focused regressions and is VERIFIED by full matrix CI #635 and CodeQL #465 on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b. The 566-test suite passes across CPython 3.11–3.15 × Ubuntu/Windows; physical SaveStore power-loss and target-device qualification remain open. Under DEC-046, this reference kernel is maintenance/support only; no further reference-only feature expansion unless a concrete production gameplay requirement is blocked.",
+    "executable_prototype": "Engine-independent Python reference simulation and SimulationBridge v1.13 remain stable support/oracle only. A Godot 4.8 standard/GDScript production project has now been added under production/godot with a procedural compact district, CharacterBody3D player/controller/camera, door interaction, one waypoint NPC, HUD/pause, and a versioned local save/load prototype. Headless editor import and gameplay smoke are automated but have not yet been executed on this commit; no build or device result is claimed.",
     "platforms": [
       "Windows",
       "Android"
@@ -27,7 +29,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 12,
-      "status": "Reference façade v1.13 exposes ten validated commands and detached person/nearby/activity-plan/memory read models; memory records include recursively resolved causal source roots, with separate hypothesis/counter-evidence roots for contestation; production engine adapter remains incomplete; source-root projection uses iterative depth-first traversal with request-local memoization for deep evidence graphs",
+      "status": "Reference façade v1.13 remains the authoritative domain contract; the Godot 4.8 production host bootstrap exists, while production SimulationBridge adapter and kernel-owned save integration remain open.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -48,7 +50,8 @@
         "recursive causal source-root projection in memory read DTOs; convergent relay branches deduplicate to one root and contestation preserves separate hypothesis/counter-evidence root sets"
       ],
       "kernel_snapshot_schema": 28,
-      "engine_selected": false
+      "engine_selected": true,
+      "production_adapter": "OPEN — Godot-side bridge/transport and persistence adapter not yet implemented; no domain rules are duplicated or claimed integrated."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
@@ -149,24 +152,22 @@
     "DEC-046 permanent production-first development policy: actual engine project and playable vertical slice outrank further Python reference expansion; batch player-facing features, use focused verification, and measure progress by playable outcomes."
   ],
   "not_yet_complete": [
-    "Provisional/final production engine selection and actual production engine project",
-    "Runnable production 3D district and reproducible development build",
-    "Playable character, input, camera, movement, collision and animation",
-    "World interaction, HUD, pause/menu and usable objects",
-    "Production NPC actor/navigation/routine connected to SimulationBridge",
-    "Production engine adapter and integrated engine-to-simulation bridge",
-    "Minimal production save/load and full integrated playable vertical slice",
+    "Godot 4.8 project headless import/gameplay smoke execution and fixes; reproducible Windows development build",
+    "Playable character tuning, animation, input polish and validated third-person camera/collision on real desktop and Android devices",
+    "Production interaction framework, expanded usable objects, polished HUD, pause/settings and accessibility",
+    "Production NPC navigation, schedule/routine and dialogue backed by authoritative SimulationBridge data",
+    "Godot production adapter for SimulationBridge and kernel-owned persistence; current local JSON save is prototype-only",
+    "Integrated playable vertical slice with save/load, Windows/Android distributable builds and reproducible packaging",
     "Regional streaming, hierarchical simulation LOD and content pipeline",
-    "Windows and Android distributable builds",
     "Physical-device performance, thermal, storage and packaging qualification"
   ],
   "next_priorities": [
-    "Make a provisional reversible production-engine selection under DEC-038 using current official Windows/Android toolchain, licensing and capability evidence; do not wait for physical benchmarks to begin.",
-    "Create the real production-engine project, pin the available toolchain, add a reproducible bootstrap and a compact 3D district blockout.",
-    "Implement in a coherent gameplay batch a controllable player, input, third-person camera, movement, collision and a runnable scene/build.",
-    "Add contextual interaction, one usable object, essential HUD/pause, one visible NPC with navigation/routine, and minimal save/load in subsequent coherent batches.",
-    "Integrate the existing SimulationBridge and expand the compact district into the first playable vertical slice; keep Python reference changes limited to concrete gameplay blockers.",
-    "Qualify Windows/Android performance, thermals, storage and packaging on real target devices when available; these gates do not block independent gameplay development."
+    "Run the Godot 4.8 headless editor import and gameplay acceptance smoke on the exact new commit; fix parser/runtime errors before adding more systems.",
+    "Launch and tune the compact district on Windows, make the first reproducible development build, and refine camera, collision, doorway traversal and touch/desktop input.",
+    "Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.",
+    "Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.",
+    "Expand the compact district into the integrated vertical slice: persistent NPC life, contextual objects, daily loop, UI, animation/audio and indoor/outdoor traversal.",
+    "Export and test Windows and Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices."
   ],
   "resume_protocol": [
     "Read SESSION_START.md, AGENTS.md and project-state.json only for initial orientation.",
@@ -237,17 +238,13 @@
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 38,
-        "run_id": 51499825814,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51499825814",
-        "evidence_commit": "f9d9ae3f3a55953f42b07b92cd59ff31ad045889",
-        "conclusion": "success",
+        "run_number": 39,
+        "run_id": 51500886142,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51500886142",
+        "evidence_commit": "0eb3e7adc27e519a713fb8224a8faf907eb5d823",
+        "conclusion": "failure",
         "matrix": "CPython 3.13 × Ubuntu/Windows targeted checks",
-        "status": "completed_success",
-        "jobs": [
-          "Targeted checks (windows-latest)",
-          "Targeted checks (ubuntu-latest)"
-        ]
+        "status": "failed_snapshot_stale"
       }
     },
     "security_analysis": {
@@ -286,10 +283,10 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 471,
-        "run_id": 51499825871,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51499825871",
-        "evidence_commit": "f9d9ae3f3a55953f42b07b92cd59ff31ad045889",
+        "run_number": 472,
+        "run_id": 51500886183,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51500886183",
+        "evidence_commit": "0eb3e7adc27e519a713fb8224a8faf907eb5d823",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -323,21 +320,33 @@
       "validation_command": "python scripts/project_snapshot.py --check",
       "policy": "Read SESSION_START.md, AGENTS.md and project-state.json first; batch independent live GitHub reads; expand only into sources, implementation and tests needed for the selected task.",
       "ci_gate": "Snapshot freshness is checked in every Ubuntu/Windows × CPython 3.11–3.15 CI matrix job."
+    },
+    "production_game_smoke": {
+      "workflow_path": ".github/workflows/godot-game-smoke.yml",
+      "engine_version": "4.8-stable Standard/GDScript",
+      "host": "ubuntu-latest",
+      "checks": [
+        "download official Godot build",
+        "headless editor import",
+        "gameplay bootstrap/door interaction",
+        "local save/load round-trip"
+      ],
+      "latest_attempt": "PENDING — new workflow trigger will run on this commit",
+      "required_exact_sha": "pending_commit"
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-24T03:24:03Z",
-    "main_head": "f9d9ae3f3a55953f42b07b92cd59ff31ad045889",
+    "checked_at_utc": "2026-12-24T03:30:01Z",
+    "main_head": "0eb3e7adc27e519a713fb8224a8faf907eb5d823",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 51499825814,
-    "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 51499825871,
+    "ci_run_id": 51500886142,
+    "ci_conclusion": "failure",
+    "codeql_latest_known_run_id": 51500886183,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 51499825871,
-    "note": "Live reconciliation before this session-handoff update: only main branch and no open PRs. Fast targeted validation #38 passed Ubuntu and Windows; CodeQL #471 passed Python and GitHub Actions, both on exact SHA f9d9ae3f3a55953f42b07b92cd59ff31ad045889. This was a documentation/policy-only update; after its commit, verify the push workflows on the resulting exact HEAD. Next unblocked work is the provisional engine decision and production-engine bootstrap."
+    "note": "Live check before this batch: main only, no open PRs; Fast targeted validation #39 and full matrix #637 failed solely because SESSION_START.md was stale (all jobs stopped at snapshot check); Python compileall passed. CodeQL #472 completed successfully on exact SHA 0eb3e7adc27e519a713fb8224a8faf907eb5d823. This batch regenerates the snapshot from project-state.json and adds a separate Godot headless gameplay smoke workflow; exact-SHA outcomes remain pending."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -352,17 +361,17 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "DEC-045 reference reliability is VERIFIED (566 tests; CI #635 and CodeQL #465 on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b). DEC-046 APPROVED: permanent production-first development. The game itself has not started. Immediate work is a provisional reversible engine selection, production project bootstrap, runnable district and player controller; do not expand the Python reference kernel absent a concrete gameplay blocker.",
+    "current_stage": "DEC-045 reference reliability remains VERIFIED on its recorded exact SHA; DEC-046 production-first remains APPROVED. DEC-047 provisionally selects Godot 4.8 standard/GDScript under DEC-038. A real Godot project has been added with procedural district, player/controller/camera, door, waypoint NPC, HUD/pause and prototype save/load; engine headless/runtime smoke has not yet run. The next gate is to execute/fix the Godot smoke, then create a reproducible Windows development build and integrate SimulationBridge.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Make a provisional reversible production-engine selection under DEC-038 using current official Windows/Android toolchain, licensing and capability evidence; do not wait for physical benchmarks to begin.",
+    "immediate_agent_task": "Execute the newly added Godot 4.8 project headless import and gameplay/save-load smoke, fix all discovered issues, and verify a reproducible Windows development build.",
     "next_task_sequence": [
-      "Make a provisional reversible production-engine selection under DEC-038 using current official Windows/Android toolchain, licensing and capability evidence; do not wait for physical benchmarks to begin.",
-      "Create the real production-engine project, pin the available toolchain, add a reproducible bootstrap and a compact 3D district blockout.",
-      "Implement in a coherent gameplay batch a controllable player, input, third-person camera, movement, collision and a runnable scene/build.",
-      "Add contextual interaction, one usable object, essential HUD/pause, one visible NPC with navigation/routine, and minimal save/load in subsequent coherent batches.",
-      "Integrate the existing SimulationBridge and expand the compact district into the first playable vertical slice; keep Python reference changes limited to concrete gameplay blockers.",
-      "Qualify Windows/Android performance, thermals, storage and packaging on real target devices when available; these gates do not block independent gameplay development."
+      "Run the Godot 4.8 headless editor import and gameplay acceptance smoke on the exact new commit; fix parser/runtime errors before adding more systems.",
+      "Launch and tune the compact district on Windows, make the first reproducible development build, and refine camera, collision, doorway traversal and touch/desktop input.",
+      "Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.",
+      "Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.",
+      "Expand the compact district into the integrated vertical slice: persistent NPC life, contextual objects, daily loop, UI, animation/audio and indoor/outdoor traversal.",
+      "Export and test Windows and Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices."
     ]
   },
   "delegated_authority": {
@@ -413,9 +422,39 @@
     "target_applies_until": "first integrated playable vertical slice",
     "reference_simulation_policy": "maintenance_and_support_only; add features only when a concrete production gameplay requirement is blocked",
     "batching": "implement several compatible player-facing features per coherent work package and keep a runnable build",
-    "engine_selection": "make a provisional reversible choice autonomously using current official documentation, licensing and platform/toolchain evidence; physical benchmarks qualify/refine but do not block project bootstrap",
+    "engine_selection": "Godot 4.8 stable Standard/GDScript is provisionally selected under DEC-047 for the initial production project; compare packaged Windows/Android builds and physical-device evidence before treating the engine as finally qualified.",
     "verification": "focused tests and production build/gameplay smoke for localized and engine changes; full Python reference matrix only for high-risk reference changes, meaningful milestones and release",
     "progress_measure": "playable, visible, end-to-end features and reproducible builds; never test/document/commit counts",
-    "no_fabrication": "keep hardware, performance, compatibility and physical qualification gates OPEN until measured"
+    "no_fabrication": "keep hardware, performance, compatibility and physical qualification gates OPEN until measured",
+    "renderer": "Godot Mobile renderer configured provisionally for common initial Windows/Android prototype target; performance and visual quality are unmeasured."
+  },
+  "production_gameplay": {
+    "project_path": "production/godot/",
+    "engine": "Godot 4.8-stable Standard/GDScript",
+    "decision": "DEC-047",
+    "implementation_status": "BOOTSTRAP ADDED — VALIDATION PENDING",
+    "features": [
+      "Procedurally generated compact 3D district with street, plaza, park and home interior",
+      "CharacterBody3D player with third-person spring-arm camera, movement, sprint, jump and collision",
+      "Desktop keyboard/mouse plus basic touch controls and touch camera look",
+      "Interactive hinged door and one waypoint NPC with simple interaction dialogue",
+      "HUD, contextual interaction prompt, pause menu and versioned local save/load prototype",
+      "Headless smoke for scene construction, door state change and save/load round-trip"
+    ],
+    "validation": {
+      "godot_headless_import": "PENDING — workflow added, not yet executed on this commit",
+      "gameplay_save_load_smoke": "PENDING — workflow added, not yet executed on this commit",
+      "windows_packaged_build": "UNMEASURED",
+      "android_package_and_device": "UNMEASURED",
+      "performance_and_thermals": "UNMEASURED",
+      "simulation_bridge_adapter": "OPEN",
+      "kernel_owned_persistence": "OPEN"
+    },
+    "explicit_limitations": [
+      "The NPC is a local waypoint placeholder, not a kernel-backed autonomous inhabitant.",
+      "The local JSON save is not SaveStore/SimulationPersistence and has no final migration/recovery guarantees.",
+      "No engine build, vertical slice, FPS, memory, thermal or physical-device result is claimed."
+    ],
+    "workflow_path": ".github/workflows/godot-game-smoke.yml"
   }
 }

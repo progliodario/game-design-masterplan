@@ -1,31 +1,31 @@
-# CONTINUATION — handoff operativo LIFE SIMULATION WORLD
+# CONTINUATION — LIFE SIMULATION WORLD
 
-> Handoff breve. La repository è la memoria durevole; verificare sempre GitHub live prima di scrivere. Seguire `AGENTS.md` e `ROADMAP_TO_COMPLETION.md`.
+> Handoff breve. La repository è la memoria durevole; verificare sempre GitHub live, seguire AGENTS.md e ROADMAP_TO_COMPLETION.md.
 
-## Stato verificato al 2026-12-24
+## Stato al 2026-12-24
 
-- Repository: [progliodario/game-design-masterplan](https://github.com/progliodario/game-design-masterplan), branch `main` soltanto; nessuna PR aperta.
-- Baseline live prima di questo aggiornamento: `f9d9ae3f3a55953f42b07b92cd59ff31ad045889`.
-- Fast targeted validation [#38](https://github.com/progliodario/game-design-masterplan/actions/runs/51499825814): **success**, entrambi i job Ubuntu e Windows superati sullo SHA esatto `f9d9ae3f3a55953f42b07b92cd59ff31ad045889`.
-- CodeQL [#471](https://github.com/progliodario/game-design-masterplan/actions/runs/51499825871): **success**, job Python e GitHub Actions superati sullo stesso SHA. Il completamento dell'analisi non prova che gli alert siano assenti o già triagiati.
-- Ultima matrice reference completa: 566 test, CI #635; Ubuntu 566 passati, Windows 565 passati + 1 skip intenzionale per filesystem case-insensitive. CI #635 e CodeQL #465 sono sullo SHA `0c27720ae58099f250400fa07a403a51d2bba09b`, non sul baseline live più recente.
-- DEC-046 è APPROVED: produzione-first, target almeno 70% dello sforzo ingegneristico sul gioco reale finché non esiste la vertical slice. Python reference in maintenance/support; niente espansioni senza un blocco gameplay concreto.
-- Motore ancora OPEN; Unreal Engine 5.9 è soltanto candidato PROPOSED. Windows e Android, single-player first, budget €0, nessuna dipendenza a pagamento.
+- Repository progliodario/game-design-masterplan, branch unico main; prima del presente batch HEAD 0eb3e7adc27e519a713fb8224a8faf907eb5d823, nessuna PR aperta.
+- DEC-046: produzione-first, batching ampio, Python reference in maintenance/support; non aggiungere sistemi reference-only.
+- DEC-047: Godot 4.8-stable Standard/GDScript PROVISIONALLY SELECTED sotto DEC-038. Decisione reversibile, non una qualification finale né un claim di performance.
+- Progetto reale aggiunto in production/godot/: distretto procedurale, CharacterBody3D player/controller, camera third-person, collisioni, sprint/salto, porta interagibile, NPC waypoint con dialogo, HUD/pausa, save/load JSON locale versionato.
+- Workflow .github/workflows/godot-game-smoke.yml aggiunto: scarica il motore ufficiale Godot 4.8 e lancia import headless e smoke di interazione/round-trip.
+- Nessun esito Godot è ancora disponibile al momento del commit del batch; finché il workflow non termina sullo SHA esatto, build/runtime smoke restano UNVERIFIED.
+- Il salvataggio JSON e la routine NPC sono scaffolding; SimulationBridge adapter e SaveStore kernel-owned restano OPEN.
+- La CI Python preesistente sul precedente SHA 0eb3e7a era rossa solo perché SESSION_START.md non era rigenerato dopo modifiche allo stato; il batch rigenera lo snapshot dal project-state.json. CodeQL #472 era verde sullo SHA precedente.
+- Budget €0; Windows e Android; single-player first; nessuna dipendenza a pagamento.
 
-## Prossimo lavoro non bloccato — iniziare il gioco reale
+## Prossimo task non bloccato
 
-1. Confrontare rapidamente Unreal Engine 5.x e Godot 4.x con fonti ufficiali aggiornate: licenze, toolchain Windows/Android, maturità 3D, workflow e costo.
-2. Prendere autonomamente una decisione PROVISIONAL e reversibile sotto DEC-038; registrare motivazioni, assunzioni e condizioni di revisione. Non aspettare benchmark fisici per iniziare.
-3. Creare il progetto engine reale e un bootstrap riproducibile, quindi un blockout 3D compatto.
-4. Nel primo batch gameplay implementare personaggio controllabile, input, camera terza persona, movimento e collisioni; aggiungere subito dopo interazione, HUD, un NPC navigabile e save/load minimo.
-5. Integrare SimulationBridge senza duplicare nel motore le regole già presenti nel reference kernel.
+1. Eseguire il workflow Godot su questo commit e correggere parser/runtime smoke finché verde.
+2. Avviare il progetto su Windows e produrre una development build riproducibile.
+3. Integrare SimulationBridge e SimulationPersistence nel progetto Godot senza duplicare regole autorevoli.
+4. Sostituire NPC placeholder e save locale con stato kernel-backed; estendere la scena in una vertical slice.
+5. Aggiungere export Android e test su hardware quando disponibili; misurare frame-time/memoria/termiche senza inferire risultati mancanti.
 
-## Regole di esecuzione
+## Regole
 
-- Autonomia completa per tutte le decisioni interne; lavorare direttamente su `main` con expected-SHA protection.
-- Raggruppare funzionalità compatibili in batch coerenti. Misurare il progresso in funzionalità realmente giocabili e build riproducibili.
-- Test proporzionati al rischio: snapshot/integrity per docs, test mirati per codice localizzato, build + smoke gameplay per batch engine; matrice reference completa solo per cambi reference ad alto rischio, gate significativi e release.
-- Non dichiarare esistente il progetto engine, una scena giocabile, una build o una vertical slice finché non sono stati creati e verificati davvero.
-- Non inventare compatibilità, FPS, benchmark, prove fisiche o test superati. Se manca un device, lasciare aperta solo la qualifica che richiede quel device e continuare il lavoro indipendente.
-- Dopo il prossimo commit, controllare che Fast targeted validation e CodeQL terminino sullo SHA esatto del nuovo HEAD.
-
+- Commit diretto su main con expected SHA; nessun branch/PR.
+- Raggruppare funzionalità compatibili per commit; progressi misurati in gameplay lanciabile, non in conteggi di test.
+- Test focalizzati: Godot headless import + smoke per batch produzione; full reference matrix soltanto per cambi reference ad alto rischio/gate/release.
+- Non dichiarare una scena o un controller verificato senza aver lanciato davvero il progetto.
+- Non inventare FPS, performance, compatibilità, build o risultati device.

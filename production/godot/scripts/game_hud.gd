@@ -1,0 +1,169 @@
+extends CanvasLayer
+signal resume_requested
+signal save_requested
+signal load_requested
+signal pause_requested
+var _prompt_label: Label
+var _message_label: Label
+var _pause_overlay: ColorRect
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build_interface()
+
+func _build_interface() -> void:
+	var root := Control.new()
+	root.name = "HUDRoot"
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	var title := Label.new()
+	title.text = "LIFE SIMULATION WORLD  ·  DISTRETTO 01"
+	title.position = Vector2(22.0, 18.0)
+	title.size = Vector2(520.0, 28.0)
+	title.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
+	title.add_theme_font_size_override("font_size", 17)
+	root.add_child(title)
+	var help := Label.new()
+	help.text = "WASD: muovi   SHIFT: corri   SPAZIO: salta   E: interagisci   ESC: pausa   F5/F9: salva/carica"
+	help.position = Vector2(22.0, 48.0)
+	help.size = Vector2(900.0, 28.0)
+	help.add_theme_color_override("font_color", Color(0.9, 0.94, 0.97, 0.88))
+	help.add_theme_font_size_override("font_size", 13)
+	root.add_child(help)
+	var crosshair := Label.new()
+	crosshair.text = "·"
+	crosshair.set_anchors_preset(Control.PRESET_CENTER)
+	crosshair.position = Vector2(-9.0, -22.0)
+	crosshair.size = Vector2(18.0, 32.0)
+	crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	crosshair.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.9))
+	crosshair.add_theme_font_size_override("font_size", 30)
+	root.add_child(crosshair)
+	_prompt_label = Label.new()
+	_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_prompt_label.position = Vector2(-230.0, -90.0)
+	_prompt_label.size = Vector2(460.0, 42.0)
+	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_prompt_label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
+	_prompt_label.add_theme_font_size_override("font_size", 19)
+	root.add_child(_prompt_label)
+	_message_label = Label.new()
+	_message_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_message_label.position = Vector2(-340.0, -142.0)
+	_message_label.size = Vector2(680.0, 36.0)
+	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message_label.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
+	_message_label.add_theme_font_size_override("font_size", 16)
+	root.add_child(_message_label)
+	_build_pause_menu(root)
+	if OS.has_feature("android") or OS.has_feature("ios"):
+		_build_touch_controls(root)
+
+func _build_pause_menu(root: Control) -> void:
+	_pause_overlay = ColorRect.new()
+	_pause_overlay.name = "PauseOverlay"
+	_pause_overlay.color = Color(0.025, 0.04, 0.07, 0.76)
+	_pause_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pause_overlay.visible = false
+	_pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(_pause_overlay)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-185.0, -190.0)
+	panel.custom_minimum_size = Vector2(370.0, 380.0)
+	_pause_overlay.add_child(panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 13)
+	panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "PAUSA"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 26)
+	stack.add_child(heading)
+	var resume := _menu_button("Riprendi")
+	resume.pressed.connect(func() -> void: resume_requested.emit())
+	stack.add_child(resume)
+	var save := _menu_button("Salva partita")
+	save.pressed.connect(func() -> void: save_requested.emit())
+	stack.add_child(save)
+	var load := _menu_button("Carica partita")
+	load.pressed.connect(func() -> void: load_requested.emit())
+	stack.add_child(load)
+	var quit := _menu_button("Torna al desktop")
+	quit.pressed.connect(func() -> void: quit_requested())
+	stack.add_child(quit)
+	var hint := Label.new()
+	hint.text = "Il salvataggio del prototipo conserva posizione, porta e giro dell'NPC."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 12)
+	stack.add_child(hint)
+
+func quit_requested() -> void:
+	get_tree().quit()
+
+func _menu_button(caption: String) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(300.0, 42.0)
+	button.focus_mode = Control.FOCUS_NONE
+	return button
+
+func _build_touch_controls(root: Control) -> void:
+	var pad := GridContainer.new()
+	pad.columns = 3
+	pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	pad.position = Vector2(20.0, -218.0)
+	pad.add_theme_constant_override("h_separation", 6)
+	pad.add_theme_constant_override("v_separation", 6)
+	root.add_child(pad)
+	pad.add_child(_touch_spacer())
+	pad.add_child(_touch_button("↑", "move_forward"))
+	pad.add_child(_touch_spacer())
+	pad.add_child(_touch_button("←", "move_left"))
+	pad.add_child(_touch_button("↓", "move_back"))
+	pad.add_child(_touch_button("→", "move_right"))
+	var actions := VBoxContainer.new()
+	actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	actions.position = Vector2(-122.0, -194.0)
+	actions.add_theme_constant_override("separation", 8)
+	root.add_child(actions)
+	actions.add_child(_touch_button("SALTA", "jump"))
+	actions.add_child(_touch_button("USA", "interact"))
+	var pause := _menu_button("Ⅱ")
+	pause.custom_minimum_size = Vector2(88.0, 48.0)
+	pause.pressed.connect(func() -> void: pause_requested.emit())
+	actions.add_child(pause)
+
+func _touch_spacer() -> Control:
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(62.0, 62.0)
+	return spacer
+
+func _touch_button(caption: String, action: StringName) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(62.0, 62.0)
+	button.focus_mode = Control.FOCUS_NONE
+	button.button_down.connect(_press_action.bind(action))
+	button.button_up.connect(_release_action.bind(action))
+	return button
+
+func _press_action(action: StringName) -> void:
+	Input.action_press(action)
+
+func _release_action(action: StringName) -> void:
+	Input.action_release(action)
+
+func set_prompt(value: String) -> void:
+	if _prompt_label != null:
+		_prompt_label.text = value
+
+func show_message(value: String) -> void:
+	if _message_label != null:
+		_message_label.text = value
+
+func set_paused(value: bool) -> void:
+	if _pause_overlay != null:
+		_pause_overlay.visible = value

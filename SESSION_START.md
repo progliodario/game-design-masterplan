@@ -6,7 +6,7 @@
 
 - Repository: [`progliodario/game-design-masterplan`](https://github.com/progliodario/game-design-masterplan); branch predefinito: `main`.
 - Politica branch: `main-only`; PR: `direct-commits-to-main`.
-- Motore: **OPEN**; Unreal Engine 5.9 è **PROPOSED only; not selected or approved**.
+- Motore: **PROVISIONAL**; Godot 4.8-stable (standard/GDScript) è **PROVISIONALLY SELECTED under DEC-038 on 2026-12-24; reversible pending comparative packaged-build and device evidence**.
 - Piattaforme: Windows, Android; multiplayer: Deferred; single-player first.
 - Budget obiettivo: **€0**; dipendenze a pagamento non autorizzate.
 - Il proprietario ha delegato con DEC-038 le decisioni interne all'agente: scegliere, motivare, registrare, implementare e verificare senza chiedere ulteriori approvazioni.
@@ -73,25 +73,23 @@
 
 ## Ancora incompleto
 
-- Provisional/final production engine selection and actual production engine project
-- Runnable production 3D district and reproducible development build
-- Playable character, input, camera, movement, collision and animation
-- World interaction, HUD, pause/menu and usable objects
-- Production NPC actor/navigation/routine connected to SimulationBridge
-- Production engine adapter and integrated engine-to-simulation bridge
-- Minimal production save/load and full integrated playable vertical slice
+- Godot 4.8 project headless import/gameplay smoke execution and fixes; reproducible Windows development build
+- Playable character tuning, animation, input polish and validated third-person camera/collision on real desktop and Android devices
+- Production interaction framework, expanded usable objects, polished HUD, pause/settings and accessibility
+- Production NPC navigation, schedule/routine and dialogue backed by authoritative SimulationBridge data
+- Godot production adapter for SimulationBridge and kernel-owned persistence; current local JSON save is prototype-only
+- Integrated playable vertical slice with save/load, Windows/Android distributable builds and reproducible packaging
 - Regional streaming, hierarchical simulation LOD and content pipeline
-- Windows and Android distributable builds
 - Physical-device performance, thermal, storage and packaging qualification
 
 ## Prossime priorità
 
-1. Make a provisional reversible production-engine selection under DEC-038 using current official Windows/Android toolchain, licensing and capability evidence; do not wait for physical benchmarks to begin.
-2. Create the real production-engine project, pin the available toolchain, add a reproducible bootstrap and a compact 3D district blockout.
-3. Implement in a coherent gameplay batch a controllable player, input, third-person camera, movement, collision and a runnable scene/build.
-4. Add contextual interaction, one usable object, essential HUD/pause, one visible NPC with navigation/routine, and minimal save/load in subsequent coherent batches.
-5. Integrate the existing SimulationBridge and expand the compact district into the first playable vertical slice; keep Python reference changes limited to concrete gameplay blockers.
-6. Qualify Windows/Android performance, thermals, storage and packaging on real target devices when available; these gates do not block independent gameplay development.
+1. Run the Godot 4.8 headless editor import and gameplay acceptance smoke on the exact new commit; fix parser/runtime errors before adding more systems.
+2. Launch and tune the compact district on Windows, make the first reproducible development build, and refine camera, collision, doorway traversal and touch/desktop input.
+3. Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.
+4. Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.
+5. Expand the compact district into the integrated vertical slice: persistent NPC life, contextual objects, daily loop, UI, animation/audio and indoor/outdoor traversal.
+6. Export and test Windows and Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices.
 
 ## Ripresa rapida
 
@@ -127,9 +125,7 @@ python scripts/validate_project_integrity.py
 ```
 
 Modifiche localizzate al reference: usare `python scripts/run_targeted_tests.py --base BASE_SHA --head HEAD_SHA`.
-
 Modifiche engine/gameplay: compilare il target interessato ed eseguire smoke/acceptance gameplay.
-
 Suite reference completa soltanto per cambi reference ad alto rischio, gate significativi o release:
 
 ```bash

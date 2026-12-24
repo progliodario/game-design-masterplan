@@ -1,6 +1,6 @@
 # Engine Benchmark Execution Plan / Piano operativo dei benchmark del motore
 
-**Status:** PROPOSED — repeatable evaluation procedure; no engine or performance tier is approved by this document.  
+**Status:** Procedure PROPOSED. Godot 4.8-stable Standard/GDScript is PROVISIONALLY SELECTED under DEC-047 for bootstrap only; all physical performance/platform gates remain UNMEASURED.  
 **Parent specifications:** docs/07, docs/08, docs/13, docs/15 and docs/34.  
 **Purpose:** ensure that competing engine candidates are compared against the same game workload, target devices and evidence standard.
 
@@ -11,8 +11,8 @@ The benchmark plan is a qualification and comparison method, not a reason to pos
 ## 1. Decision boundary
 
 The current candidates remain:
-- Unreal Engine 5.x — leading candidate, not selected;
-- Godot 4.x — alternative, not selected;
+- Godot 4.8-stable Standard/GDScript — provisional production bootstrap engine under DEC-047;
+- Unreal Engine 5.9 — retained comparative alternative;
 - another candidate only when a documented requirement is unmet by both.
 
 Select exact engine versions only when a benchmark is scheduled. At that time, record the exact editor/runtime version, export templates, SDK/NDK/toolchain versions, plugin versions, license terms and the official documentation checked on that date.
@@ -182,3 +182,8 @@ The agent selects the engine under DEC-038; no additional owner approval is requ
 - the vertical-slice workload is measured on Windows and Android target profiles when the physical devices are available.
 
 If physical evidence is unavailable, the agent may make a provisional technical selection based on reproducible non-device evidence and documented trade-offs, but must keep target qualification OPEN and must not claim measured performance or platform readiness. A benchmark does not authorize unsupported performance claims or external store/legal actions.
+
+
+## Bootstrap state after DEC-047 / Stato del bootstrap dopo DEC-047
+
+A Godot 4.8 project now exists at production/godot/. It is a compact procedural first-gameplay increment, not a completed benchmark fixture or vertical slice. A CI workflow downloads the official standard editor and runs headless import plus a gameplay/save-load smoke script. Until those jobs execute successfully on the exact commit, the project build and smoke outcome remain NOT RUN/UNVERIFIED. Windows packaging, Android packaging, frame-time, memory, streaming, sustained thermals and physical storage qualification remain UNMEASURED.

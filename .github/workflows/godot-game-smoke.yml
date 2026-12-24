@@ -1,0 +1,40 @@
+name: Godot production game smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - "production/godot/**"
+      - ".github/workflows/godot-game-smoke.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: godot-game-smoke-main
+  cancel-in-progress: true
+jobs:
+  headless-gameplay-smoke:
+    name: Godot 4.8 headless gameplay smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download official Godot 4.8 standard build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 \
+            "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.8" \
+            --output "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 1 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+      - name: Import project in headless editor
+        run: "$GODOT_BIN --headless --editor --path production/godot --quit-after 5"
+      - name: Run gameplay and save/load acceptance smoke
+        run: "$GODOT_BIN --headless --path production/godot --script res://tests/headless_smoke.gd"

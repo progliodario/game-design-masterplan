@@ -9,8 +9,8 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 ## Current status / Stato attuale
 
 - **Vision / Visione:** initial direction captured from the creator's answers on 2026-12-19.
-- **Design maturity / Maturità:** extensive design baseline plus an engine-independent reference simulation prototype. Not production-ready; no 3D vertical slice or engine decision yet.
-- **Game engine / Motore:** Unreal Engine 5.9 is the leading proposal, not yet locked. A benchmark prototype must validate Android and Windows performance.
+- **Design maturity / Maturità:** extensive design baseline, engine-independent Python reference and a first Godot 4.8 production project bootstrap. The integrated vertical slice and reproducible packaged builds are not yet verified.
+- **Game engine / Motore:** Godot 4.8-stable Standard/GDScript provisionally selected under DEC-047 for the first production increment. Unreal Engine 5.9 remains a comparative alternative; physical and comparative benchmark gates remain open.
 - **Primary platforms / Piattaforme principali:** Windows and Android.
 - **Mode / Modalità:** single-player first; multiplayer is a future possibility, not part of the initial release scope.
 - **Cost policy / Politica dei costi:** €0 spending target. Prefer free tools, original or permissively licensed assets, local builds and no mandatory paid online services.
@@ -18,7 +18,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 
 ## Permanent development priority / Priorità permanente di sviluppo
 
-**Production-first:** the real playable game is the primary deliverable. The Python reference simulation is already a substantial, tested support model; do not expand it unless a concrete gameplay requirement is blocked. Every session should prioritize production-engine code, a running scene/build and visible gameplay. Batch related features into coherent increments. Use focused tests and gameplay smoke builds; reserve the full reference matrix for high-risk reference changes and major gates. Physical device benchmarks qualify the engine and release but do not block a provisional reversible engine choice or independent gameplay implementation.
+**Production-first:** the real playable game is the primary deliverable. The Python reference simulation is already a substantial, tested support model; do not expand it unless a concrete gameplay requirement is blocked. Every session should prioritize production-engine code, a running scene/build and visible gameplay. The first Godot 4.8 project lives in production/godot/; its headless gameplay smoke must pass before any vertical-slice claim. Batch related features into coherent increments. Use focused tests and gameplay smoke builds; reserve the full reference matrix for high-risk reference changes and major gates. Physical device benchmarks qualify the engine and release but do not block a provisional reversible engine choice or independent gameplay implementation.
 
 **Production-first:** il videogioco realmente giocabile è il prodotto principale. Il prototipo Python è già un supporto consistente e testato: non ampliarlo se non blocca un requisito concreto del gameplay. Ogni sessione deve privilegiare codice del motore, scena/build avviabile e funzionalità visibili. Raggruppare funzionalità correlate in incrementi coerenti. Usare test mirati e smoke test di gameplay; la matrice completa resta per modifiche reference ad alto rischio e gate importanti. I benchmark fisici qualificano motore e release, ma non bloccano una scelta provvisoria reversibile né lo sviluppo indipendente.
 
@@ -166,3 +166,8 @@ Social retellings preserve a stable source lineage and are bounded to eight tran
 ## NPC acquisition provenance (DEC-042)
 
 The reference kernel exposes a read-only, detached acquisition-provenance projection for explicitly recorded observations, in-person memory relays, evidence-linked inferences and unresolved contestations. Observer, account author, recipient, channel, source-event references and relay lineage remain distinct. Missing historical metadata stays unknown; stale, dangling or malformed paths are incomplete. Co-location is not treated as proof of sight, hearing, attention or comprehension. The projection does not judge truth or independence and does not mutate schema-v28 saves, event history or NPC behaviour.
+
+
+## Production game bootstrap / Bootstrap del videogioco reale
+
+The first production project is at production/godot/. It uses Godot 4.8 Standard/GDScript, a procedural starter district, a controllable third-person character, a usable door, one waypoint NPC, HUD/pause and a prototype save/load flow. The dedicated Godot GitHub Actions workflow performs a headless import and gameplay smoke. Until the exact commit passes that workflow and the project is manually exercised on target platforms, do not call it a verified vertical slice or distributable release.

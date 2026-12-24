@@ -1,0 +1,94 @@
+extends CharacterBody3D
+const WALK_SPEED: float = 1.65
+const ARRIVAL_DISTANCE: float = 0.42
+var waypoints: Array[Vector3] = []
+var waypoint_index: int = 0
+var _dialogue_index: int = 0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	_build_body()
+
+func configure_waypoints(points: Array[Vector3]) -> void:
+	waypoints = points.duplicate()
+	waypoint_index = 0
+
+func _build_body() -> void:
+	var shape_node := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.34
+	shape.height = 1.72
+	shape_node.shape = shape
+	shape_node.position.y = 0.86
+	add_child(shape_node)
+	var visual := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.34
+	capsule.height = 1.72
+	visual.mesh = capsule
+	visual.position.y = 0.86
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.77, 0.47, 0.28)
+	material.roughness = 0.82
+	visual.material_override = material
+	add_child(visual)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.22
+	head_mesh.height = 0.44
+	head.mesh = head_mesh
+	head.position = Vector3(0.0, 1.83, 0.0)
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.76, 0.57, 0.43)
+	head.material_override = skin
+	add_child(head)
+
+func _physics_process(delta: float) -> void:
+	if waypoints.is_empty():
+		velocity.x = move_toward(velocity.x, 0.0, WALK_SPEED)
+		velocity.z = move_toward(velocity.z, 0.0, WALK_SPEED)
+	else:
+		var target := waypoints[waypoint_index]
+		var offset := target - global_position
+		offset.y = 0.0
+		if offset.length() <= ARRIVAL_DISTANCE:
+			waypoint_index = (waypoint_index + 1) % waypoints.size()
+			target = waypoints[waypoint_index]
+			offset = target - global_position
+			offset.y = 0.0
+		if offset.length_squared() > 0.001:
+			var direction := offset.normalized()
+			velocity.x = direction.x * WALK_SPEED
+			velocity.z = direction.z * WALK_SPEED
+			look_at(global_position + direction, Vector3.UP)
+		else:
+			velocity.x = 0.0
+			velocity.z = 0.0
+	var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+
+func get_interaction_label() -> String:
+	return "Parla con Luca"
+
+func interact(_actor: Node) -> String:
+	var lines: Array[String] = [
+		"Ciao! Sto facendo un giro nel quartiere.",
+		"Qui la giornata scorre tranquilla. Tu che programmi hai?",
+		"Ci vediamo in giro!"
+	]
+	var result := lines[_dialogue_index % lines.size()]
+	_dialogue_index += 1
+	return result
+
+func get_waypoint_index() -> int:
+	return waypoint_index
+
+func set_waypoint_index(value: int) -> void:
+	if waypoints.is_empty():
+		waypoint_index = 0
+	else:
+		waypoint_index = posmod(value, waypoints.size())
