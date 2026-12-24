@@ -12,6 +12,7 @@ var _peer: StreamPeerTCP
 var _token: String = ""
 var _request_sequence: int = 0
 var _receive_buffer: PackedByteArray = PackedByteArray()
+var _request_in_flight: bool = false
 var _methods: Array = []
 var _connected: bool = false
 
@@ -155,6 +156,15 @@ func connect_to_sidecar(host: String, port: int, token: String) -> Dictionary:
 
 
 func request(method: String, params: Dictionary = {}) -> Dictionary:
+	while _request_in_flight:
+		await get_tree().process_frame
+	_request_in_flight = true
+	var response: Dictionary = await _request_serialized(method, params)
+	_request_in_flight = false
+	return response
+
+
+func _request_serialized(method: String, params: Dictionary = {}) -> Dictionary:
 	if not _connected or _peer == null or _peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
 		return _failure("not_connected", "The SimulationBridge sidecar is not connected.")
 	if method != "hello" and not _methods.has(method):

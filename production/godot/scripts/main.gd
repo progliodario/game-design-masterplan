@@ -46,6 +46,7 @@ func _start_simulation_sidecar() -> void:
 	if npc != null:
 		npc.call("set_simulation_client", simulation_client)
 	_show_message("Simulazione collegata.")
+	call_deferred("_simulation_clock_loop")
 	print("PACKAGED SIMULATION SIDECAR CONNECTED: pid=%d" % int(connection.get("result", {}).get("pid", -1)))
 	if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
 		var shutdown: Dictionary = await simulation_client.call("stop_packaged_sidecar")
@@ -55,6 +56,21 @@ func _start_simulation_sidecar() -> void:
 			return
 		print("PACKAGED SIMULATION SIDECAR STOPPED")
 		get_tree().quit(0)
+
+
+func _simulation_clock_loop() -> void:
+	while not _closing and simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
+		await get_tree().create_timer(2.0).timeout
+		if _closing:
+			break
+		if get_tree().paused:
+			continue
+		var tick: Dictionary = await simulation_client.call("request", "advance_world", {"minutes": 1})
+		if not bool(tick.get("ok", false)):
+			_show_message("Simulazione in pausa: connessione al kernel interrotta.")
+			break
+		if npc != null and is_instance_valid(npc):
+			await npc.call("refresh_kernel_status", false)
 
 
 func _notification(what: int) -> void:

@@ -5,6 +5,7 @@ signal load_requested
 signal pause_requested
 var _prompt_label: Label
 var _message_label: Label
+var _clock_label: Label
 var _pause_overlay: ColorRect
 
 func _ready() -> void:
@@ -40,6 +41,13 @@ func _build_interface() -> void:
 	crosshair.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.9))
 	crosshair.add_theme_font_size_override("font_size", 30)
 	root.add_child(crosshair)
+	_clock_label = Label.new()
+	_clock_label.position = Vector2(22.0, 76.0)
+	_clock_label.size = Vector2(300.0, 24.0)
+	_clock_label.add_theme_color_override("font_color", Color(0.94, 0.96, 0.86))
+	_clock_label.add_theme_font_size_override("font_size", 14)
+	_clock_label.text = "Ora del mondo: --:--"
+	root.add_child(_clock_label)
 	_prompt_label = Label.new()
 	_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt_label.position = Vector2(-230.0, -90.0)
@@ -167,3 +175,8 @@ func show_message(value: String) -> void:
 func set_paused(value: bool) -> void:
 	if _pause_overlay != null:
 		_pause_overlay.visible = value
+
+
+func set_world_clock(value: String) -> void:
+	if _clock_label != null:
+		_clock_label.text = "Ora del mondo: " + value

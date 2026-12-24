@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Godot 4.8 production project now has Linux/Windows gameplay and SaveStore sidecar smoke, a Windows x86_64 debug export, bundled CPython 3.14.11 embeddable runtime, and game-owned sidecar launch/ready handshake/graceful shutdown verified from the exported executable. The GDScript client has completed kernel clock/nearby/SaveStore/idempotent-command round-trips. Manual GUI play, NPC kernel binding, final in-game persistence, Android/device qualification and full vertical slice remain open. A follow-up gameplay batch routes player-to-Luca greeting/small-talk/compliment interactions through validated SimulationBridge social commands; exact-SHA CI is pending.",
+    "design": "Godot 4.8 production project now has Linux/Windows gameplay and SaveStore sidecar smoke, a Windows x86_64 debug export, bundled CPython 3.14.11 embeddable runtime, and game-owned sidecar launch/ready handshake/graceful shutdown verified from the exported executable. The GDScript client has completed kernel clock/nearby/SaveStore/idempotent-command round-trips. Manual GUI play, NPC kernel binding, final in-game persistence, Android/device qualification and full vertical slice remain open. A follow-up gameplay batch routes player-to-Luca greeting/small-talk/compliment interactions through validated SimulationBridge social commands; exact-SHA CI is pending. The game now advances the authoritative kernel clock by one simulation minute every two real seconds while unpaused, displays kernel time in the HUD, and serializes concurrent TCP requests to preserve response/request pairing; exact-SHA CI is pending.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -51,7 +51,7 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "WINDOWS PACKAGED LIFECYCLE VERIFIED — GDScript client launches the bundled embedded Python runtime and sidecar, validates ready-file host/token, completes protocol/contract/API handshake, and requests authenticated graceful shutdown. CI smoke also verifies kernel clock, nearby, SaveStore slot round-trip and idempotent command receipts. Ongoing health/restart and Android transport remain OPEN. The NPC now dispatches real social_interaction commands as resident-ada and refreshes the kernel read model after accepted receipts; exact-SHA smoke is pending."
+      "production_adapter": "WINDOWS PACKAGED LIFECYCLE VERIFIED — GDScript client launches the bundled embedded Python runtime and sidecar, validates ready-file host/token, completes protocol/contract/API handshake, and requests authenticated graceful shutdown. CI smoke also verifies kernel clock, nearby, SaveStore slot round-trip and idempotent command receipts. Ongoing health/restart and Android transport remain OPEN. The NPC now dispatches real social_interaction commands as resident-ada and refreshes the kernel read model after accepted receipts; exact-SHA smoke is pending. The GDScript TCP client serializes concurrent requests; the Windows game advances authoritative kernel time at 1 sim-minute / 2 real seconds while unpaused and displays world time in HUD."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
@@ -397,7 +397,7 @@
     "codeql_evidence_sha": "bedc1ad5a2fd498726004b117f0955527f3265d9",
     "windows_artifact_id": 17766333255,
     "windows_artifact_size_bytes": 47991110,
-    "note": "Exact HEAD bedc1ad5a2fd498726004b117f0955527f3265d9: Godot workflow #18 passed Linux and Windows gameplay/SimulationBridge smoke. Windows export bundles official CPython 3.14.11 embeddable runtime (official release manifest SHA-256 516a66eb4ac3e0ae7d3ec16ae637f7857b4e7e50bfd7655a66a3c483cfbc8c47), reference package and sidecar. The exported game itself launched the sidecar, validated ready-file/token handshake and gracefully stopped it in headless runtime smoke. Windows artifact 47,991,110 bytes, ID 17766333255, expires 2027-01-07. Fast targeted #67 and CodeQL #500 passed on same SHA. Nine standalone sidecar protocol tests previously passed on Ubuntu/Windows; shutdown is additionally covered by end-to-end Godot smoke, while the new standalone shutdown unit test is not yet confirmed in a full kernel run. No manual GUI, Android/device or physical performance/thermal/storage qualification is claimed. New batch adds player-to-NPC greet/small-talk/compliment social_interaction commands via SimulationBridge, plus an acceptance assertion that the social need increases in the authoritative kernel; exact-SHA CI pending."
+    "note": "Exact HEAD bedc1ad5a2fd498726004b117f0955527f3265d9: Godot workflow #18 passed Linux and Windows gameplay/SimulationBridge smoke. Windows export bundles official CPython 3.14.11 embeddable runtime (official release manifest SHA-256 516a66eb4ac3e0ae7d3ec16ae637f7857b4e7e50bfd7655a66a3c483cfbc8c47), reference package and sidecar. The exported game itself launched the sidecar, validated ready-file/token handshake and gracefully stopped it in headless runtime smoke. Windows artifact 47,991,110 bytes, ID 17766333255, expires 2027-01-07. Fast targeted #67 and CodeQL #500 passed on same SHA. Nine standalone sidecar protocol tests previously passed on Ubuntu/Windows; shutdown is additionally covered by end-to-end Godot smoke, while the new standalone shutdown unit test is not yet confirmed in a full kernel run. No manual GUI, Android/device or physical performance/thermal/storage qualification is claimed. New batch adds player-to-NPC greet/small-talk/compliment social_interaction commands via SimulationBridge, plus an acceptance assertion that the social need increases in the authoritative kernel; exact-SHA CI pending. Added serialized TCP requests and a continuous unpaused kernel clock (one sim minute per two real seconds) with HUD time display; exact-SHA verification pending."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -415,7 +415,7 @@
     "current_stage": "DEC-047 provisionally approves Godot 4.8 Standard/GDScript. Godot 4.8 gameplay/save-load/SimulationBridge smoke passed on Linux and Windows. The Windows Desktop x86_64 debug export now bundles official CPython 3.14.11 embeddable runtime (SHA-256 pinned), reference source and sidecar; the exported executable successfully launches its own sidecar, validates ready-file/token handshake, completes the protocol and gracefully shuts it down. Workflow #18 on exact SHA bedc1ad5a2fd498726004b117f0955527f3265d9 passed and uploaded a 47,991,110-byte ZIP artifact (ID 17766333255). Fast targeted #67 and CodeQL #500 also passed on this SHA. Next: bind NPC/gameplay to kernel read models and replace local JSON save with SaveStore. Manual GUI, Android/device and physical performance remain open.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Verify kernel-backed NPC social interaction command path on exact-SHA CI; then replace waypoint-only NPC movement with kernel-backed location/activity and schedule projections.",
+    "immediate_agent_task": "Verify continuous authoritative clock, serialized TCP requests and NPC social interactions on exact-SHA CI; then bind NPC movement/location/activity to kernel schedules and route nodes.",
     "next_task_sequence": [
       "Verify kernel-backed NPC social interaction command path on exact-SHA CI; then replace waypoint-only NPC movement with kernel-backed location/activity and schedule projections.",
       "Replace local JSON save/load with kernel-owned SaveStore slots, autosave, backup recovery and migration UX.",
@@ -498,7 +498,8 @@
       "Headless smoke covers scene/door/furniture, local prototype save/load and end-to-end sidecar clock/nearby/SaveStore/idempotency round-trip",
       "Windows Desktop x86_64 debug export preset and CI workflow; exported executable headless startup check and uploaded ZIP artifact",
       "Windows exported game bundles official CPython 3.14.11 embeddable runtime, reference package and Python sidecar; game-owned startup, ready-file/token handshake and graceful shutdown pass exported-executable headless smoke",
-      "Player dialogue with Luca dispatches validated, idempotent SimulationBridge social_interaction commands (greet, small_talk, compliment) and refreshes authoritative NPC/person state after successful receipts"
+      "Player dialogue with Luca dispatches validated, idempotent SimulationBridge social_interaction commands (greet, small_talk, compliment) and refreshes authoritative NPC/person state after successful receipts",
+      "Authoritative simulation clock advances at 1 in-game minute per 2 real seconds while unpaused; world time is shown in HUD and TCP requests are serialized"
     ],
     "validation": {
       "godot_headless_import": "SUCCESS — Godot 4.8 headless editor import on Linux and Windows for exact source SHA 9733c46f1e31bf22674be999f2b59bb28d304d62.",
@@ -519,7 +520,8 @@
       "windows_build_artifact_expires_at": "2027-01-07T12:17:56Z",
       "simulation_bridge_client_smoke": "SUCCESS — workflow run #12 on exact source SHA 9733c46f1e31bf22674be999f2b59bb28d304d62; both Linux and Windows jobs launched the Python loopback sidecar and Godot StreamPeerTCP client passed handshake, clock read/advance, nearby read, kernel-owned SaveStore round-trip and idempotent command receipt.",
       "packaged_sidecar_lifecycle": "SUCCESS — Godot workflow run #18 on exact source SHA bedc1ad5a2fd498726004b117f0955527f3265d9; exported Windows executable launched its bundled CPython 3.14.11 sidecar, validated ready-file/token handshake, connected over loopback, and gracefully stopped the sidecar before exit.",
-      "npc_social_command": "PENDING — Godot headless acceptance checks a completed social_interaction receipt and an increase in resident-ada social need through kernel read_person."
+      "npc_social_command": "PENDING — Godot headless acceptance checks a completed social_interaction receipt and an increase in resident-ada social need through kernel read_person.",
+      "authoritative_clock": "PENDING — exact-SHA Godot smoke covers kernel clock read/advance; continuous in-game timer/HUD integration requires CI."
     },
     "explicit_limitations": [
       "The NPC remains a local waypoint placeholder; the transport and process lifecycle are verified, but NPC state/schedules are not yet bound to kernel-backed person/activity state in the running game.",

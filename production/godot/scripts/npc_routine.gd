@@ -22,7 +22,7 @@ func set_simulation_client(client: Node) -> void:
 	_simulation_client = client
 
 
-func refresh_kernel_status() -> bool:
+func refresh_kernel_status(show_status: bool = true) -> bool:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
 		return false
 	var person_response: Dictionary = await _simulation_client.call(
@@ -46,22 +46,29 @@ func refresh_kernel_status() -> bool:
 	)
 	if not bool(nearby_response.get("ok", false)):
 		return false
+	var clock_response: Dictionary = await _simulation_client.call("request", "read_clock")
+	if clock_response.get("ok", false):
+		var scene_for_clock: Node = get_tree().current_scene
+		var clock_hud: Node = scene_for_clock.get_node_or_null("GameHUD") if scene_for_clock != null else null
+		if clock_hud != null:
+			clock_hud.call("set_world_clock", str(clock_response.get("result", "")))
 	var activity_text: String = str(person_data.get("current_activity", "attività non specificata"))
 	var plan_data: Dictionary = activity_response.get("result", {})
 	var plan_text: String = str(plan_data.get("selected_action", plan_data.get("current_action", "piano disponibile")))
 	if plan_text.length() > 72:
 		plan_text = plan_text.substr(0, 69) + "..."
 	var nearby_entities: Array = nearby_response.get("result", {}).get("entities", [])
-	var message: String = "%s · attività: %s · piano: %s · vicini: %d" % [
-		str(person_data.get("name", "Luca")),
-		activity_text,
-		plan_text,
-		nearby_entities.size()
-	]
-	var scene: Node = get_tree().current_scene
-	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
-	if hud != null:
-		hud.call("show_message", message)
+	if show_status:
+		var message: String = "%s · attività: %s · piano: %s · vicini: %d" % [
+			str(person_data.get("name", "Luca")),
+			activity_text,
+			plan_text,
+			nearby_entities.size()
+		]
+		var scene: Node = get_tree().current_scene
+		var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
+		if hud != null:
+			hud.call("show_message", message)
 	return true
 
 
