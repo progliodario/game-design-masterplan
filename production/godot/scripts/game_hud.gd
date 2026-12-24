@@ -28,7 +28,10 @@ func _build_interface() -> void:
 	title.add_theme_font_size_override("font_size", 17)
 	root.add_child(title)
 	var help := Label.new()
-	help.text = "WASD: muovi   SHIFT: corri   SPAZIO: salta   E: interagisci   ESC: pausa   F5/F9: salva/carica"
+	if OS.has_feature("android") or OS.has_feature("ios"):
+		help.text = "Trascina sul lato destro per guardarti intorno · usa i comandi touch"
+	else:
+		help.text = "WASD: muovi   SHIFT: corri   SPAZIO: salta   E: interagisci   ESC: pausa   F5/F9: salva/carica"
 	help.position = Vector2(22.0, 48.0)
 	help.size = Vector2(900.0, 28.0)
 	help.add_theme_color_override("font_color", Color(0.9, 0.94, 0.97, 0.88))
@@ -138,6 +141,7 @@ func _menu_button(caption: String) -> Button:
 
 func _build_touch_controls(root: Control) -> void:
 	var pad := GridContainer.new()
+	pad.name = "TouchMovementPad"
 	pad.columns = 3
 	pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	pad.position = Vector2(20.0, -218.0)
@@ -145,19 +149,33 @@ func _build_touch_controls(root: Control) -> void:
 	pad.add_theme_constant_override("v_separation", 6)
 	root.add_child(pad)
 	pad.add_child(_touch_spacer())
-	pad.add_child(_touch_button("↑", "move_forward"))
+	var forward := _touch_button("↑", "move_forward")
+	forward.name = "TouchMoveForward"
+	pad.add_child(forward)
 	pad.add_child(_touch_spacer())
-	pad.add_child(_touch_button("←", "move_left"))
-	pad.add_child(_touch_button("↓", "move_back"))
-	pad.add_child(_touch_button("→", "move_right"))
+	var left := _touch_button("←", "move_left")
+	left.name = "TouchMoveLeft"
+	pad.add_child(left)
+	var back := _touch_button("↓", "move_back")
+	back.name = "TouchMoveBack"
+	pad.add_child(back)
+	var right := _touch_button("→", "move_right")
+	right.name = "TouchMoveRight"
+	pad.add_child(right)
 	var actions := VBoxContainer.new()
+	actions.name = "TouchActions"
 	actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	actions.position = Vector2(-122.0, -194.0)
 	actions.add_theme_constant_override("separation", 8)
 	root.add_child(actions)
 	actions.add_child(_touch_button("SALTA", "jump"))
+	var sprint := _touch_button("CORRI", "sprint")
+	sprint.name = "TouchSprint"
+	sprint.custom_minimum_size = Vector2(88.0, 48.0)
+	actions.add_child(sprint)
 	actions.add_child(_touch_button("USA", "interact"))
 	var pause := _menu_button("Ⅱ")
+	pause.name = "TouchPause"
 	pause.custom_minimum_size = Vector2(88.0, 48.0)
 	pause.pressed.connect(func() -> void: pause_requested.emit())
 	actions.add_child(pause)

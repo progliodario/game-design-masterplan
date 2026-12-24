@@ -21,6 +21,21 @@ func _run() -> void:
 	if player == null or npc == null or door == null or hud == null:
 		_fail("Bootstrap gameplay incompleto: player, NPC, porta o HUD assente.")
 		return
+	var hud_root: Control = hud.get_node("HUDRoot") as Control
+	hud.call("_build_touch_controls", hud_root)
+	var sprint_button: Button = hud.get_node_or_null("HUDRoot/TouchActions/TouchSprint") as Button
+	var movement_pad: GridContainer = hud.get_node_or_null("HUDRoot/TouchMovementPad") as GridContainer
+	if sprint_button == null or movement_pad == null or movement_pad.columns != 3:
+		_fail("Layout mobile: pad direzionale o pulsante corsa mancante.")
+		return
+	hud.call("_press_action", &"sprint")
+	if not Input.is_action_pressed("sprint"):
+		_fail("Layout mobile: il pulsante CORRI non attiva l'azione sprint.")
+		return
+	hud.call("_release_action", &"sprint")
+	if Input.is_action_pressed("sprint"):
+		_fail("Layout mobile: il pulsante CORRI non rilascia l'azione sprint.")
+		return
 	door.call("interact", player)
 	if not bool(door.get("is_open")):
 		_fail("Interazione porta non ha cambiato lo stato.")
@@ -70,8 +85,12 @@ func _run() -> void:
 	if int(npc.call("get_waypoint_index")) != 2:
 		_fail("Save round-trip: il waypoint NPC non è stato ripristinato.")
 		return
-	if FileAccess.file_exists("user://life_sim_save_slot-1.json"):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://life_sim_save_v1.json"))
+	var host_save_path: String = game.call("_host_save_path", "slot-1")
+	if FileAccess.file_exists(host_save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(host_save_path))
+	if FileAccess.file_exists(host_save_path):
+		_fail("Il test non ha ripulito il file di salvataggio host.")
+		return
 	var sidecar_smoke_ok: bool = await _run_sidecar_smoke()
 	if not sidecar_smoke_ok:
 		return

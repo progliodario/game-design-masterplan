@@ -68,3 +68,5 @@ Nuovo batch: il clock loop tenta ora tre riavvii bounded del sidecar con backoff
 ## Stato verificato — 2026-12-24
 
 Godot workflow #37 **SUCCESS** sullo SHA `c74c2afe73ab77cd94d33c230e95a1572c5b429f`: Linux/Windows gameplay + SimulationBridge smoke; Windows export con CPython 3.14.11 e sidecar stop/restart/clock-health/stop; Android arm64 APK esportato, allineato, firmato v2/v3 e verificato per package/version/architettura. Fast targeted #89 e CodeQL #522 success sullo stesso SHA. Artifact Windows ID `17787650207` (47,999,531 byte); Android ID `17787296306` (54,791,504 byte). HUD persistente mostra stato kernel-backed di Luca. Android rimane offline fino al trasporto kernel; device smoke e GUI playtest non sono ancora eseguiti.
+
+Mobile gameplay batch: added hold-to-sprint touch control, explicit right-side drag camera-look guidance, named touch-control nodes and headless input-routing assertions. Fixed stale test cleanup path for host slot-1 save and assert cleanup. CI pending.
