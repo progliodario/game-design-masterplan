@@ -18,7 +18,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **566** (501 kernel, 43 SaveStore, 22 scenari).
+- Inventario suite attuale: **572** (507 kernel, 43 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **566 test** sul commit `0c27720ae58099f250400fa07a403a51d2bba09b`.
 - Ubuntu: 566 superati; Windows: 565 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -84,12 +84,13 @@
 
 ## Prossime priorità
 
-1. Integrate the authoritative SimulationBridge v1.13 and SimulationPersistence contracts into the Godot host through a documented, bounded transport; do not duplicate kernel domain rules or package a fake bridge.
-2. Replace the waypoint-only NPC and local JSON save with kernel-backed person/nearby/activity reads, idempotent commands and SaveStore slots; add end-to-end Windows acceptance checks.
-3. Create an Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and the Android SDK; run an emulator install/start smoke where supported.
-4. Run a manual Windows playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
-5. Expand the compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
-6. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete a comparable engine qualification before release.
+1. Verify the loopback sidecar protocol tests; implement the Godot StreamPeerTCP client, token handshake and bounded request/response transport on Windows.
+2. Package and launch the Python sidecar alongside the Windows game with an explicit lifecycle, graceful shutdown, restart/error UX and a documented Python runtime requirement or zero-cost embeddable runtime.
+3. Replace the waypoint-only NPC and local JSON save with kernel-backed person/nearby/activity reads, idempotent commands and SaveStore slots; add end-to-end Windows acceptance checks.
+4. Create an Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and the Android SDK; determine a viable Android kernel-host transport before claiming integration.
+5. Run a manual Windows playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
+6. Expand the compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
+7. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete a comparable engine qualification before release.
 
 ## Ripresa rapida
 
