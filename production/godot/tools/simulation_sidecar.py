@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Loopback-only JSON-lines transport for the Godot host and SimulationBridge.
+"""Windows loopback JSON-lines transport for the shared SimulationBridge host.
 
-The sidecar owns no domain rules. It exposes bounded calls to the existing
-Python SimulationBridge/SimulationPersistence contracts and never returns live
-kernel objects. This first adapter is a Windows development transport; Android
-packaging and lifecycle are a separate architecture gate.
+The allowlisted BridgeApplication and authoritative Python domain/persistence
+logic live in simulation_host.py and are shared with Android's in-process host.
+This module owns only desktop process and loopback transport lifecycle.
 """
 from __future__ import annotations
 

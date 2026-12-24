@@ -78,3 +78,5 @@ Mobile controls: left-side movement pad; right-side drag to look; on-screen jump
 Responsive mobile HUD scales touch controls against viewport size, wraps top status text, moves interaction prompts above the control cluster and releases held touch actions when the app loses focus to prevent stuck movement/sprint.
 
 NPC presentation: Luca has billboarded 3D name and activity labels; activity text is populated from the kernel person/activity-plan read models and explicitly shows offline status when disconnected.
+
+Transport implementation: `simulation_host.py` is the single-source dispatcher shared by the Windows loopback JSON-lines sidecar and Android embedded CPython. Desktop defaults to `loopback-jsonl`; Android will select `in-process` without duplicating domain or persistence logic.
