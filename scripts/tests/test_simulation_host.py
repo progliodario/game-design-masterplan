@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "prototype" / "reference_sim" / "src"))
 sys.path.insert(0, str(ROOT / "production" / "godot" / "tools"))
 
+import simulation_sidecar
 from simulation_host import API_REVISION, BridgeApplication, PROTOCOL_VERSION
 
 
@@ -37,6 +38,11 @@ class SimulationHostTests(unittest.TestCase):
         self.assertEqual(response["result"]["protocol_version"], PROTOCOL_VERSION)
         self.assertEqual(response["result"]["api_revision"], API_REVISION)
         self.assertIn("save_slot", response["result"]["methods"])
+
+    def test_desktop_sidecar_reuses_the_shared_dispatcher(self) -> None:
+        self.assertIs(simulation_sidecar.BridgeApplication, BridgeApplication)
+        self.assertEqual(simulation_sidecar.PROTOCOL_VERSION, PROTOCOL_VERSION)
+        self.assertEqual(simulation_sidecar.API_REVISION, API_REVISION)
 
     def test_desktop_transport_remains_the_default(self) -> None:
         desktop = BridgeApplication(self.temp_dir.name, self.token)

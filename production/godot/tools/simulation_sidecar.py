@@ -8,8 +8,6 @@ This module owns only desktop process and loopback transport lifecycle.
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict, is_dataclass
-import hmac
 import json
 import os
 from pathlib import Path
@@ -27,132 +25,15 @@ REFERENCE_SOURCE = REPOSITORY_ROOT / "prototype" / "reference_sim" / "src"
 if str(REFERENCE_SOURCE) not in sys.path:
     sys.path.insert(0, str(REFERENCE_SOURCE))
 
-from lifesim.persistence import SimulationPersistence
-from lifesim.save_store import SaveStore
-from lifesim.scenarios import build_demo_world
-from lifesim.engine_bridge import SimulationBridge
-
-PROTOCOL_VERSION = 1
-CONTRACT_VERSION = 1
-API_REVISION = 12
-MAX_REQUEST_BYTES = 256 * 1024
-MAX_RESPONSE_BYTES = 4 * 1024 * 1024
+from simulation_host import (
+    API_REVISION,
+    CONTRACT_VERSION,
+    MAX_REQUEST_BYTES,
+    MAX_RESPONSE_BYTES,
+    PROTOCOL_VERSION,
+    BridgeApplication,
+)
 SOCKET_TIMEOUT_SECONDS = 10.0
-
-
-def _json_value(value: Any) -> Any:
-    if is_dataclass(value):
-        return asdict(value)
-    return value
-
-
-class BridgeApplication:
-    """Serializes transport calls and swaps the active bridge on slot restore."""
-
-    METHODS = (
-        "hello", "read_clock", "advance_world", "read_events", "read_snapshot",
-        "read_person", "read_nearby", "read_activity_plan", "read_memories",
-        "dispatch_command", "save_slot", "load_slot", "list_slots",
-        "delete_slot", "autosave", "shutdown",
-    )
-
-    def __init__(self, data_dir: str | os.PathLike[str], token: str):
-        if not isinstance(token, str) or len(token) < 24:
-            raise ValueError("sidecar session token must contain at least 24 characters")
-        self._token = token
-        self._lock = threading.RLock()
-        self._store = SaveStore(data_dir)
-        self._persistence = SimulationPersistence(self._store)
-        self._bridge = SimulationBridge(build_demo_world())
-
-    def _authorize(self, request: dict[str, Any]) -> None:
-        token = request.get("token")
-        if not isinstance(token, str) or not hmac.compare_digest(token, self._token):
-            raise PermissionError("invalid sidecar session token")
-
-    @staticmethod
-    def _require_object(value: Any, name: str) -> dict[str, Any]:
-        if not isinstance(value, dict) or any(not isinstance(key, str) for key in value):
-            raise ValueError(f"{name} must be a JSON object")
-        return value
-
-    def dispatch(self, request: Any) -> dict[str, Any]:
-        if not isinstance(request, dict):
-            return {"id": None, "ok": False, "error": {"code": "invalid_request", "message": "request must be an object"}}
-        request_id = request.get("id")
-        if not isinstance(request_id, (str, int)) or isinstance(request_id, bool):
-            return {"id": None, "ok": False, "error": {"code": "invalid_request", "message": "id must be a string or integer"}}
-        if len(str(request_id)) > 128:
-            return {"id": None, "ok": False, "error": {"code": "invalid_request", "message": "id is too long"}}
-        try:
-            self._authorize(request)
-            method = request.get("method")
-            if not isinstance(method, str) or method not in self.METHODS:
-                raise ValueError("unsupported sidecar method")
-            params = self._require_object(request.get("params", {}), "params")
-            with self._lock:
-                result = self._call(method, params)
-            return {"id": request_id, "ok": True, "result": _json_value(result)}
-        except PermissionError as exc:
-            return {"id": request_id, "ok": False, "error": {"code": "unauthorized", "message": str(exc)}}
-        except (TypeError, ValueError, KeyError) as exc:
-            return {"id": request_id, "ok": False, "error": {"code": "domain_error", "message": str(exc)}}
-        except Exception:
-            return {"id": request_id, "ok": False, "error": {"code": "internal_error", "message": "sidecar operation failed"}}
-
-    def _call(self, method: str, params: dict[str, Any]) -> Any:
-        bridge = self._bridge
-        if method == "hello":
-            return {
-                "protocol_version": PROTOCOL_VERSION,
-                "contract_version": CONTRACT_VERSION,
-                "api_revision": API_REVISION,
-                "snapshot_schema": 28,
-                "methods": list(self.METHODS),
-                "transport": "loopback-jsonl",
-            }
-        if method == "read_clock":
-            return bridge.read_clock()
-        if method == "advance_world":
-            return asdict(bridge.advance_world(params["minutes"]))
-        if method == "read_events":
-            page = bridge.read_events(params.get("after_sequence", 0), params.get("limit", 128))
-            return asdict(page)
-        if method == "read_snapshot":
-            return bridge.read_snapshot()
-        if method == "read_person":
-            return bridge.read_person(params["person_id"])
-        if method == "read_nearby":
-            return bridge.read_nearby(
-                params["actor_id"], params["location_id"],
-                params.get("after_cursor"), params.get("limit", 64),
-            )
-        if method == "read_activity_plan":
-            return bridge.read_activity_plan(params["person_id"])
-        if method == "read_memories":
-            return bridge.read_memories(
-                params["person_id"], params.get("limit", 64), params.get("before_sequence"),
-            )
-        if method == "dispatch_command":
-            return asdict(bridge.dispatch_command(
-                params["command_id"], params["actor_id"], params["action"],
-                params.get("target_id"), params.get("arguments"),
-            ))
-        if method == "save_slot":
-            return self._persistence.save_slot(params["slot_id"], bridge)
-        if method == "load_slot":
-            restored = self._persistence.load_slot(params["slot_id"])
-            self._bridge = restored
-            return {"slot_id": params["slot_id"], "world_time": restored.read_clock(), "recovery": self._persistence.last_recovery}
-        if method == "list_slots":
-            return self._persistence.list_slots()
-        if method == "delete_slot":
-            return {"deleted": self._persistence.delete_slot(params["slot_id"])}
-        if method == "autosave":
-            return self._persistence.autosave(bridge, params.get("keep", 3))
-        if method == "shutdown":
-            return {"stopping": True}
-        raise ValueError("unsupported sidecar method")
 
 
 class BridgeRequestHandler(socketserver.StreamRequestHandler):
