@@ -76,3 +76,5 @@ Mobile HUD batch #2: responsive viewport scaling, wrapped mobile status/instruct
 Responsive HUD correction: Godot workflow #39 caught a `mobile_ui` scope error introduced by a duplicated help-text branch. The flag and viewport size are now declared once at the top of `_build_interface`; revalidation pending.
 
 Next gameplay batch: Luca receives readable 3D name and activity labels above the character; activity text is sourced from kernel person/activity-plan read models and explicitly shows offline status when disconnected. Headless acceptance checks both labels after kernel refresh; CI pending.
+
+Verified gameplay batch: Godot workflow #41 SUCCESS on exact SHA `c0146f62128b231857420032e9782e2ce4bc287d`. Luca's 3D billboard name/activity labels pass kernel-backed smoke; responsive mobile controls/focus-loss release and host-save cleanup also pass. Windows export + packaged CPython/sidecar lifecycle and Android arm64 APK export/sign/package checks passed. Fast targeted #94 and CodeQL #527 passed. Windows artifact `17792648082` (48,002,450 bytes); Android artifact `17793640505` (54,796,787 bytes). Android remains offline pending DEC-048 embedded CPython host.

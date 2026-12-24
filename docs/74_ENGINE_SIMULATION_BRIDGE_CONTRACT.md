@@ -213,3 +213,54 @@ A first transport implementation lives at `production/godot/tools/simulation_sid
 The allowlist exposes clock read/whole-minute advancement, bounded event pages, detached snapshot/person/nearby/activity/memory reads, validated idempotent command dispatch, and slot save/load/list/delete/autosave through `SimulationPersistence`. Calls are serialized by the host adapter; the bridge remains the kernel's own serialized boundary and SaveStore remains the only persistence implementation. Errors are returned as typed transport/domain failures without leaking tracebacks. The server refuses non-loopback bind addresses and non-loopback peers.
 
 Nine focused protocol regressions cover handshake, token rejection, whole-minute clock advancement, bounded nearby reads, idempotent command receipts, kernel-owned save/load, loopback-only bind enforcement, invalid-JSON recovery and request-size rejection. All nine passed in fast targeted validation #60 on Ubuntu and Windows (510 kernel tests per OS). The Godot `StreamPeerTCP` client now connects to the sidecar and has passed an end-to-end smoke on Linux and Windows: version/token handshake, clock read/advance, nearby read, kernel-owned SaveStore round-trip and idempotent command receipt. The CI workflow starts the sidecar externally for this test. The packaged game still does not bundle an embeddable Python runtime, automatically launch/monitor/restart/shutdown the sidecar, or bind NPC gameplay to kernel read models. Android transport remains a separate architecture/package gate. The Windows follow-up is now verified on exact SHA `bedc1ad5a2fd498726004b117f0955527f3265d9`: the exported game bundles official CPython 3.14.11 embeddable runtime (SHA-256 `516a66eb4ac3e0ae7d3ec16ae637f7857b4e7e50bfd7655a66a3c483cfbc8c47`), reference package and sidecar, launches it, validates ready-file/token handshake and gracefully shuts it down. Workflow #18 uploaded a 47,991,110-byte ZIP artifact (ID `17766333255`). Ongoing health monitoring/restart is not implemented. Next, bind NPC/gameplay to kernel read models and replace the local JSON prototype save with SaveStore. Do not start a parallel authoritative simulation clock or duplicate domain rules in GDScript.
+
+
+## 26. Android embedded-kernel host architecture (DEC-048)
+
+### Decision and boundary
+
+Android must run the same authoritative Python kernel as Windows, but it must not assume a desktop process model. The current Android APK is a valid Godot arm64 debug export and remains explicitly **offline** until this section is implemented. Do not launch `python.exe`, use Termux/Pydroid as an external prerequisite, contact a remote simulation server, or duplicate kernel domain rules in GDScript.
+
+The selected zero-cost architecture is embedded CPython 3.13 inside the Godot Android application:
+
+- Godot 4.8 Android plugin v2 packages a Gradle/AAR library and its native dependencies.
+- A GDExtension C++ host owns one embedded CPython interpreter and one serialized worker.
+- CPython's Android arm64 `libpython`, required native standard-library modules, standard library and the existing `lifesim` source package ship inside the APK.
+- Runtime assets are extracted atomically into the application's private data directory; no shared/external storage permission is required.
+- The worker initializes CPython once, imports `SimulationBridge` and `SimulationPersistence`, and owns all Python object references and the GIL.
+- GDScript submits only bounded, versioned requests. Responses are detached JSON-compatible values/signals; Python pointers never cross into the scene tree, renderer or UI.
+- The allowlist and semantics remain identical to desktop protocol v1 / contract v1 / API revision 12. The transport is in-process, not TCP, but request IDs, serialized ordering, size limits, timeouts, error codes and idempotent command receipts remain equivalent.
+- SaveStore remains the sole save-envelope, checksum, recovery and migration implementation. Its files live in the app-private data directory.
+
+### Native and scripting boundary
+
+Implement an `AndroidKernelHost` GDExtension class with:
+
+1. `start(runtime_path, data_path)`: validate bundled runtime manifest/hash, extract versioned assets safely, initialize CPython in isolated mode and import the kernel.
+2. `submit(request_id, method, params_json)`: reject unknown methods, invalid IDs, malformed JSON, requests above 256 KiB and queue depth above 64; enqueue without blocking the main thread.
+3. A single worker thread that owns the Python interpreter and processes one request at a time. Use explicit GIL ownership and never execute arbitrary Python source.
+4. A response signal carrying request ID, success/error and detached JSON. Cap encoded responses at 4 MiB.
+5. `shutdown()`: stop accepting work, drain or cancel queued work deterministically, release Python references and finalize the interpreter only when safe. If interpreter finalization proves unsafe on Android, keep the interpreter alive until process exit and document that lifecycle choice rather than risking a native crash.
+
+GDScript should expose the same async `request(method, params)` surface currently used by `simulation_bridge_client.gd`; Windows continues using the packaged loopback sidecar. Select the backend by platform without changing gameplay callers.
+
+### Build and acceptance gates
+
+1. Pin CPython 3.13 source/toolchain and NDK revision; build arm64 shared runtime and only the native modules required by the kernel/SaveStore.
+2. Build the GDExtension against Godot 4.8-compatible `godot-cpp`; package it and CPython libraries in a plugin-v2 AAR. Enable Gradle Android export only for this preset.
+3. Add a manifest of runtime file names, versions and SHA-256 digests; verify before extraction and never overwrite unrelated user data.
+4. CI must inspect the APK for the plugin classes, GDExtension library, `libpython`, standard library payload and required Python extension modules. Validate ABI dependencies with NDK tooling.
+5. Runtime smoke must prove interpreter initialization, kernel import, API revision handshake, read_clock, read_person, read_nearby, validated dispatch/idempotent receipt, SaveStore save/list/load, app pause/resume and clean shutdown or documented process-lifetime retention.
+6. Only after a successful emulator/device smoke may Android be marked kernel-connected. Physical performance, thermal and memory qualification remain separate gates.
+
+### Alternatives rejected
+
+- Desktop subprocess sidecar: no bundled executable process model on Android and not equivalent to Windows `OS.create_process`.
+- External Python app or Termux: breaks standalone distribution and adds user setup.
+- Remote kernel service: violates offline-first single-player architecture and introduces network/service/privacy/availability dependencies.
+- GDScript reimplementation: duplicates authoritative domain rules and risks behavioral drift.
+- Paid embedding SDK: prohibited by the zero-spend policy.
+
+### Evidence and limitations
+
+The official Python Android guide describes embedded mode with `libpython`, standard-library and application assets, private extraction and the embedding API. Godot's v2 Android plugin system supports native libraries and GDExtension through Gradle/AAR packaging. These documents establish a supported architectural route, **not** a successful build or runtime proof for this project. The Android transport remains OPEN until the acceptance gates above pass.

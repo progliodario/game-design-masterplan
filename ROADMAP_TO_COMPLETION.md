@@ -184,6 +184,8 @@ Un task passa a VERIFIED soltanto quando:
 
 ### Checkpoint produzione — 2026-12-24
 
+Godot workflow #41, fast targeted #94 e CodeQL #527 SUCCESS sullo SHA `c0146f62128b231857420032e9782e2ce4bc287d`. Windows x86_64 artifact `17792648082` (48,002,450 byte), CPython 3.14.11 e lifecycle sidecar stop/restart/clock health/stop verificato; Android arm64 APK `17793640505` (54,796,787 byte) esportato, firmato e verificato. Mobile touch responsive e NPC 3D name/activity kernel-backed verificati. Android resta offline fino al runtime CPython embedded DEC-048; nessun device smoke dichiarato.
+
 Godot workflow #40, fast targeted #93 e CodeQL #526 **SUCCESS** sullo SHA `c8176e9d1f5f22ac47c41440b6d20f1291bde464`. Windows x86_64 artifact `17792267914` (48,001,160 byte), CPython 3.14.11, lifecycle sidecar stop/restart/clock health/stop verificato; Android arm64 APK `17793266327` (54,794,326 byte) esportato, firmato e verificato. Mobile sprint, HUD responsive e rilascio input al focus-loss verificati in smoke. Android resta offline fino all'host kernel; nessun device smoke dichiarato.
 
 Godot workflow #37, fast targeted #89 e CodeQL #522 **SUCCESS** sullo SHA `c74c2afe73ab77cd94d33c230e95a1572c5b429f`. Windows x86_64 artifact `17787650207` (47,999,531 byte), CPython 3.14.11, lifecycle sidecar stop/restart/clock health/stop verificato; Android arm64 APK `17787296306` (54,791,504 byte) esportato, firmato e verificato. HUD NPC kernel-backed verificato. Android resta offline fino all'host kernel; nessun device smoke dichiarato.

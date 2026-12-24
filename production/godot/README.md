@@ -76,3 +76,5 @@ HUD: world clock and NPC activity/plan/nearby read models are persistent labels.
 Mobile controls: left-side movement pad; right-side drag to look; on-screen jump, sprint, interact and pause. Touch sprint uses the same input action as desktop Shift and is covered by headless input-routing smoke; physical device feel is not yet qualified.
 
 Responsive mobile HUD scales touch controls against viewport size, wraps top status text, moves interaction prompts above the control cluster and releases held touch actions when the app loses focus to prevent stuck movement/sprint.
+
+NPC presentation: Luca has billboarded 3D name and activity labels; activity text is populated from the kernel person/activity-plan read models and explicitly shows offline status when disconnected.

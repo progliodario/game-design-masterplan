@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Godot 4.8 production project now has Linux/Windows gameplay and SaveStore sidecar smoke, a Windows x86_64 debug export, bundled CPython 3.14.11 embeddable runtime, and game-owned sidecar launch/ready handshake/graceful shutdown verified from the exported executable. The GDScript client has completed kernel clock/nearby/SaveStore/idempotent-command round-trips. Manual GUI play, NPC kernel binding, final in-game persistence, Android/device qualification and full vertical slice remain open. A follow-up gameplay batch routes player-to-Luca greeting/small-talk/compliment interactions through validated SimulationBridge social commands; exact-SHA CI is pending. The game now advances the authoritative kernel clock by one simulation minute every two real seconds while unpaused, displays kernel time in the HUD, and serializes concurrent TCP requests to preserve response/request pairing; exact-SHA CI is pending. The in-game F5/F9 save/load path now mirrors the kernel world through SaveStore slot `main` while retaining the host-only player/door state locally; the acceptance smoke exercises the game's own SaveStore helpers. The pause menu now selects among three independent save slots; host state is stored per slot and the kernel world uses matching SaveStore slot IDs. End-to-end multi-slot acceptance is being added. An Android arm64 debug export preset and reproducible APK workflow have been added; it is an offline prototype build pending CI and physical-device smoke. Android kernel-host transport remains open. Android arm64 debug APK export is now verified in Godot workflow #33 on exact SHA e3c4f27ba4d43c9d05837b371b4aa22f6a89562f: official templates, SDK/JDK 17, ETC2 import, APK export, zipalign, ephemeral debug signing, apkanalyzer package/version checks and arm64 native library check all passed. Artifact ID 17785653154 (54,786,561 bytes). This build is offline on Android; kernel host transport and physical-device smoke remain open. The HUD now continuously displays authoritative NPC activity/plan/nearby status and kernel world time in dedicated persistent labels; Android explicitly displays that its current debug build is offline until Android kernel-host transport is implemented. Exact-SHA smoke is pending. The persistent NPC HUD now renders authoritative activity, selected activity-plan and nearby-count read models; Android displays an explicit offline-kernel notice. The Windows packaged game now performs bounded automatic sidecar recovery (three attempts with exponential backoff), and CI verifies stop → restart → clock health → stop. Mobile HUD now exposes a hold-to-sprint touch control alongside movement, jump, interact and pause, with right-side drag camera look instructions; Linux headless smoke creates the mobile control tree and verifies sprint press/release input routing. Also fixed a stale smoke cleanup path that removed the wrong host save filename. Mobile HUD now scales touch controls to viewport dimensions, wraps top status/instructions to the available screen width, moves prompts clear of the lower control cluster, and releases held touch actions on application focus loss to prevent a stuck sprint or movement input. Exact-SHA smoke is pending. The first responsive HUD run exposed a scope error in the mobile_ui declaration; the declaration is now moved to the top of _build_interface before all responsive labels. Exact-SHA revalidation pending. Responsive mobile HUD, touch sprint, focus-loss input release and host-save cleanup now pass exact-SHA Godot workflow #40; Linux/Windows gameplay smoke and Windows/Android export succeeded. The next batch adds in-world NPC identity/activity labels.",
+    "design": "Godot 4.8 production project now has Linux/Windows gameplay and SaveStore sidecar smoke, a Windows x86_64 debug export, bundled CPython 3.14.11 embeddable runtime, and game-owned sidecar launch/ready handshake/graceful shutdown verified from the exported executable. The GDScript client has completed kernel clock/nearby/SaveStore/idempotent-command round-trips. Manual GUI play, NPC kernel binding, final in-game persistence, Android/device qualification and full vertical slice remain open. A follow-up gameplay batch routes player-to-Luca greeting/small-talk/compliment interactions through validated SimulationBridge social commands; exact-SHA CI is pending. The game now advances the authoritative kernel clock by one simulation minute every two real seconds while unpaused, displays kernel time in the HUD, and serializes concurrent TCP requests to preserve response/request pairing; exact-SHA CI is pending. The in-game F5/F9 save/load path now mirrors the kernel world through SaveStore slot `main` while retaining the host-only player/door state locally; the acceptance smoke exercises the game's own SaveStore helpers. The pause menu now selects among three independent save slots; host state is stored per slot and the kernel world uses matching SaveStore slot IDs. End-to-end multi-slot acceptance is being added. An Android arm64 debug export preset and reproducible APK workflow have been added; it is an offline prototype build pending CI and physical-device smoke. Android kernel-host transport remains open. Android arm64 debug APK export is now verified in Godot workflow #33 on exact SHA e3c4f27ba4d43c9d05837b371b4aa22f6a89562f: official templates, SDK/JDK 17, ETC2 import, APK export, zipalign, ephemeral debug signing, apkanalyzer package/version checks and arm64 native library check all passed. Artifact ID 17785653154 (54,786,561 bytes). This build is offline on Android; kernel host transport and physical-device smoke remain open. The HUD now continuously displays authoritative NPC activity/plan/nearby status and kernel world time in dedicated persistent labels; Android explicitly displays that its current debug build is offline until Android kernel-host transport is implemented. Exact-SHA smoke is pending. The persistent NPC HUD now renders authoritative activity, selected activity-plan and nearby-count read models; Android displays an explicit offline-kernel notice. The Windows packaged game now performs bounded automatic sidecar recovery (three attempts with exponential backoff), and CI verifies stop → restart → clock health → stop. Mobile HUD now exposes a hold-to-sprint touch control alongside movement, jump, interact and pause, with right-side drag camera look instructions; Linux headless smoke creates the mobile control tree and verifies sprint press/release input routing. Also fixed a stale smoke cleanup path that removed the wrong host save filename. Mobile HUD now scales touch controls to viewport dimensions, wraps top status/instructions to the available screen width, moves prompts clear of the lower control cluster, and releases held touch actions on application focus loss to prevent a stuck sprint or movement input. Exact-SHA smoke is pending. The first responsive HUD run exposed a scope error in the mobile_ui declaration; the declaration is now moved to the top of _build_interface before all responsive labels. Exact-SHA revalidation pending. Responsive mobile HUD, touch sprint, focus-loss input release and host-save cleanup now pass exact-SHA Godot workflow #40; Linux/Windows gameplay smoke and Windows/Android export succeeded. The next batch adds in-world NPC identity/activity labels. Luca now has billboarded in-world 3D name and activity labels; workflow #41 verified both labels are populated after kernel person/activity-plan refresh on exact SHA c0146f62128b231857420032e9782e2ce4bc287d.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -152,7 +152,7 @@
     "DEC-046 permanent production-first development policy: actual engine project and playable vertical slice outrank further Python reference expansion; batch player-facing features, use focused verification, and measure progress by playable outcomes."
   ],
   "not_yet_complete": [
-    "Verify Luca's in-world kernel-backed 3D name/activity labels on exact-SHA Godot CI.",
+    "Implement and CI-verify the CPython 3.13 Android embedded-kernel GDExtension/Gradle plugin build spike defined by DEC-048; Android remains offline until runtime acceptance passes.",
     "Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.",
     "Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.",
     "Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.",
@@ -165,7 +165,7 @@
     "Physical-device performance, thermal, storage and packaging qualification."
   ],
   "next_priorities": [
-    "Verify Luca's in-world kernel-backed 3D name/activity labels on exact-SHA Godot CI.",
+    "Implement and CI-verify the CPython 3.13 Android embedded-kernel GDExtension/Gradle plugin build spike defined by DEC-048; Android remains offline until runtime acceptance passes.",
     "Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.",
     "Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.",
     "Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.",
@@ -244,10 +244,10 @@
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 93,
-        "run_id": 51646980535,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51646980535",
-        "evidence_commit": "c8176e9d1f5f22ac47c41440b6d20f1291bde464",
+        "run_number": 94,
+        "run_id": 51647333490,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51647333490",
+        "evidence_commit": "c0146f62128b231857420032e9782e2ce4bc287d",
         "conclusion": "success",
         "matrix": "CPython 3.13 × Ubuntu/Windows targeted checks",
         "status": "passed"
@@ -289,10 +289,10 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 526,
-        "run_id": 51646980577,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51646980577",
-        "evidence_commit": "c8176e9d1f5f22ac47c41440b6d20f1291bde464",
+        "run_number": 527,
+        "run_id": 51647333449,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51647333449",
+        "evidence_commit": "c0146f62128b231857420032e9782e2ce4bc287d",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -333,41 +333,43 @@
         "local save/load round-trip"
       ],
       "latest_attempt": {
-        "run_id": 51646980615,
-        "run_number": 40,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51646980615",
-        "evidence_commit": "c8176e9d1f5f22ac47c41440b6d20f1291bde464",
+        "run_id": 51647333412,
+        "run_number": 41,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51647333412",
+        "evidence_commit": "c0146f62128b231857420032e9782e2ce4bc287d",
         "conclusion": "success",
         "jobs": [
           {
-            "job_id": 159643221105,
+            "job_id": 159644239800,
             "name": "Godot 4.8 Windows x86_64 development export",
             "conclusion": "success",
             "checks": [
               "Godot 4.8 Windows import and gameplay/SimulationBridge smoke",
+              "kernel-backed NPC 3D name/activity label assertions",
               "Windows Desktop x86_64 debug export",
               "bundled CPython 3.14.11 official SHA-256 verification",
-              "game-owned sidecar startup and authenticated handshake",
-              "packaged sidecar stop/restart/post-restart clock health/final stop",
+              "game-owned sidecar start/stop/restart/post-restart clock health/final stop",
               "artifact upload"
             ],
-            "artifact_id": 17792267914,
-            "artifact_size_bytes": 48001160
+            "artifact_id": 17792648082,
+            "artifact_size_bytes": 48002450
           },
           {
-            "job_id": 159643220781,
+            "job_id": 159644239504,
             "name": "Godot 4.8 headless gameplay smoke",
             "conclusion": "success",
             "checks": [
               "Linux Godot import",
-              "mobile touch movement/sprint control tree and press/focus-loss release",
+              "mobile touch movement/sprint control tree and focus-loss release",
               "host save cleanup assertion",
-              "door/furniture interaction and local save/load",
-              "SimulationBridge handshake, NPC kernel reads, social interaction, clock, multi-slot SaveStore and idempotent command receipt"
+              "NPC kernel person/activity/nearby reads and 3D Nameplate/ActivityLabel assertions",
+              "social interaction and needs update",
+              "authoritative clock",
+              "multi-slot SaveStore and idempotent command receipt"
             ]
           },
           {
-            "job_id": 159643221183,
+            "job_id": 159644239950,
             "name": "Godot 4.8 Android arm64 debug APK",
             "conclusion": "success",
             "checks": [
@@ -381,37 +383,37 @@
               "arm64 native library check",
               "artifact upload"
             ],
-            "artifact_id": 17793266327,
-            "artifact_size_bytes": 54794326
+            "artifact_id": 17793640505,
+            "artifact_size_bytes": 54796787
           }
         ],
-        "android_runtime_limit": "APK export verified; no physical-device smoke; Android SimulationBridge host transport not implemented."
+        "android_runtime_limit": "APK export verified; no physical-device smoke; Android SimulationBridge host transport not implemented. DEC-048 architecture selected; implementation pending."
       },
       "required_exact_sha": "pending_commit",
       "next_attempt": "Next run on kernel-backed NPC/gameplay, SaveStore migration/autosave, sidecar health/restart or Android export source changes."
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-24T18:50:00Z",
-    "main_head": "c8176e9d1f5f22ac47c41440b6d20f1291bde464",
+    "checked_at_utc": "2026-12-24T18:52:30Z",
+    "main_head": "c0146f62128b231857420032e9782e2ce4bc287d",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "godot_run_id": 51646980615,
+    "godot_run_id": 51647333412,
     "godot_conclusion": "success",
-    "godot_evidence_sha": "c8176e9d1f5f22ac47c41440b6d20f1291bde464",
-    "fast_validation_run_id": 51646980535,
+    "godot_evidence_sha": "c0146f62128b231857420032e9782e2ce4bc287d",
+    "fast_validation_run_id": 51647333490,
     "fast_validation_conclusion": "success",
-    "fast_validation_evidence_sha": "c8176e9d1f5f22ac47c41440b6d20f1291bde464",
-    "codeql_run_id": 51646980577,
+    "fast_validation_evidence_sha": "c0146f62128b231857420032e9782e2ce4bc287d",
+    "codeql_run_id": 51647333449,
     "codeql_conclusion": "success",
-    "codeql_evidence_sha": "c8176e9d1f5f22ac47c41440b6d20f1291bde464",
-    "windows_artifact_id": 17792267914,
-    "windows_artifact_size_bytes": 48001160,
-    "android_artifact_id": 17793266327,
-    "android_artifact_size_bytes": 54794326,
-    "note": "Exact SHA c8176e9d1f5f22ac47c41440b6d20f1291bde464: Godot workflow #40 passed Linux gameplay/SimulationBridge smoke, mobile sprint control tree, sprint input press/focus-loss release, host save cleanup, Windows x86_64 export with CPython 3.14.11 and packaged sidecar stop/restart/clock-health/stop, plus Android arm64 debug APK export/signing/package/architecture verification. Fast targeted #93 and CodeQL #526 passed. Android APK remains offline; no physical-device test or Android kernel-host transport is claimed. Artifacts expire 2027-01-07."
+    "codeql_evidence_sha": "c0146f62128b231857420032e9782e2ce4bc287d",
+    "windows_artifact_id": 17792648082,
+    "windows_artifact_size_bytes": 48002450,
+    "android_artifact_id": 17793640505,
+    "android_artifact_size_bytes": 54796787,
+    "note": "Exact SHA c0146f62128b231857420032e9782e2ce4bc287d: Godot workflow #41 passed Linux/Windows gameplay/SimulationBridge smoke, responsive mobile touch/focus-loss handling, host save cleanup, kernel-backed 3D NPC name/activity labels, Windows x86_64 export with CPython 3.14.11 and packaged sidecar stop/restart/clock-health/stop, plus Android arm64 debug APK export/signing/package/architecture verification. Fast targeted #94 and CodeQL #527 passed. Android APK remains offline; DEC-048 selects embedded CPython 3.13/Godot plugin-v2/GDExtension, but no Android kernel runtime or physical-device smoke is claimed. Artifacts expire 2027-01-07."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -426,12 +428,12 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "Godot 4.8 Standard/GDScript production game passes Linux/Windows gameplay + SimulationBridge smoke, Windows x86_64 export with bundled CPython 3.14.11 and game-owned sidecar stop/restart/clock-health/stop, kernel-backed NPC social interaction and persistent HUD, authoritative clock and three independent SaveStore slots. Android arm64 debug APK export/signing/package/architecture verification also passed. Mobile sprint, responsive HUD, focus-loss touch release and host-save cleanup passed in Godot workflow #40 on exact SHA c8176e9d1f5f22ac47c41440b6d20f1291bde464. Android remains offline pending kernel-host transport; no physical-device smoke or manual GUI test is claimed. Fast targeted #93 and CodeQL #526 also passed on this SHA. Artifacts: Windows ID 17792267914 (48,001,160 bytes); Android ID 17793266327 (54,794,326 bytes).",
+    "current_stage": "Godot 4.8 Standard/GDScript production game passes Linux/Windows gameplay + SimulationBridge smoke, Windows x86_64 export with bundled CPython 3.14.11 and game-owned sidecar stop/restart/clock-health/stop, kernel-backed NPC social interaction, persistent HUD and in-world NPC 3D name/activity labels, authoritative clock and three independent SaveStore slots. Android arm64 debug APK export/signing/package/architecture verification also passed. Mobile sprint, responsive HUD, focus-loss touch release, host-save cleanup and kernel-backed NPC labels passed in Godot workflow #41 on exact SHA c0146f62128b231857420032e9782e2ce4bc287d. Android remains offline pending DEC-048 embedded CPython host; no physical-device smoke or manual GUI test is claimed. Fast targeted #94 and CodeQL #527 also passed on this SHA. Artifacts: Windows ID 17792648082 (48,002,450 bytes); Android ID 17793640505 (54,796,787 bytes).",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Verify Luca's in-world kernel-backed 3D name/activity labels on exact-SHA Godot CI.",
+    "immediate_agent_task": "Implement and CI-verify the CPython 3.13 Android embedded-kernel GDExtension/Gradle plugin build spike defined by DEC-048; Android remains offline until runtime acceptance passes.",
     "next_task_sequence": [
-      "Verify Luca's in-world kernel-backed 3D name/activity labels on exact-SHA Godot CI.",
+      "Implement and CI-verify the CPython 3.13 Android embedded-kernel GDExtension/Gradle plugin build spike defined by DEC-048; Android remains offline until runtime acceptance passes.",
       "Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.",
       "Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.",
       "Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.",
@@ -525,7 +527,8 @@
       "Persistent NPC status label shows kernel-backed activity/selected plan/nearby count; Windows packaged sidecar auto-recovery attempts three bounded restarts with exponential backoff and the exported build smoke verifies stop/restart/health/stop",
       "Mobile touch controls include hold-to-sprint, named movement controls and explicit right-side drag camera-look guidance; sprint action press/release is covered by Godot smoke",
       "Responsive mobile HUD scales touch controls by viewport, wraps status labels, keeps interaction prompts above controls and releases held actions on application focus loss",
-      "Responsive mobile HUD with viewport-scaled touch targets, wrapped mobile status text and automatic release of held touch actions on application focus loss"
+      "Responsive mobile HUD with viewport-scaled touch targets, wrapped mobile status text and automatic release of held touch actions on application focus loss",
+      "Luca has billboarded in-world 3D name and activity labels driven by kernel-backed person/activity-plan reads, with explicit offline state"
     ],
     "validation": {
       "godot_headless_import": "SUCCESS — Godot 4.8 headless editor import on Linux and Windows for exact source SHA 9733c46f1e31bf22674be999f2b59bb28d304d62.",
@@ -552,7 +555,7 @@
       "mobile_touch_controls": "SUCCESS — Godot workflow #40 on exact SHA c8176e9d1f5f22ac47c41440b6d20f1291bde464 verified mobile control tree, movement pad, sprint touch target dimensions, sprint input press and release on focus loss. Physical Android touch/camera feel remains unverified.",
       "host_save_cleanup": "SUCCESS — Godot workflow #40 on exact SHA c8176e9d1f5f22ac47c41440b6d20f1291bde464 verified the smoke removes the actual `user://life_sim_save_slot-1.json` file.",
       "responsive_mobile_hud": "SUCCESS — viewport-scaled touch controls, wrapped mobile help/status text and prompts positioned above the touch cluster compile and pass Linux/Windows Godot smoke. Physical screen cutout/orientation usability still needs device testing.",
-      "npc_world_labels": "PENDING — add billboarded 3D name/activity labels to Luca; activity text is derived from kernel person/activity-plan read models and must pass exact-SHA smoke."
+      "npc_world_labels": "SUCCESS — Godot workflow #41 on exact SHA c0146f62128b231857420032e9782e2ce4bc287d verifies Luca's billboarded 3D Nameplate and ActivityLabel exist, the name is Luca, and activity text is populated after authoritative kernel person/activity-plan read."
     },
     "explicit_limitations": [
       "The NPC remains a local waypoint placeholder; the transport and process lifecycle are verified, but NPC state/schedules are not yet bound to kernel-backed person/activity state in the running game.",

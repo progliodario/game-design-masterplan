@@ -73,7 +73,7 @@
 
 ## Ancora incompleto
 
-- Verify Luca's in-world kernel-backed 3D name/activity labels on exact-SHA Godot CI.
+- Implement and CI-verify the CPython 3.13 Android embedded-kernel GDExtension/Gradle plugin build spike defined by DEC-048; Android remains offline until runtime acceptance passes.
 - Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 - Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
@@ -87,7 +87,7 @@
 
 ## Prossime priorità
 
-1. Verify Luca's in-world kernel-backed 3D name/activity labels on exact-SHA Godot CI.
+1. Implement and CI-verify the CPython 3.13 Android embedded-kernel GDExtension/Gradle plugin build spike defined by DEC-048; Android remains offline until runtime acceptance passes.
 2. Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 3. Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 4. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
