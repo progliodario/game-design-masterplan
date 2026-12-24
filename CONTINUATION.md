@@ -86,3 +86,5 @@ Android CPython build attempt #1: official source/NDK/dependency setup succeeded
 Android CPython build attempt #2: source checksum and extraction passed; build stopped before compilation because the workflow changed into the CPython source tree and then resolved the repository script relative to that directory. Corrected to invoke `$GITHUB_WORKSPACE/android/runtime/build-cpython.sh`; retry pending. No runtime artifact.
 
 Android bridge preparation: extracted the allowlisted `BridgeApplication` into `production/godot/tools/simulation_host.py`. Windows sidecar imports the shared module and keeps `loopback-jsonl` as default; embedded Android will select `in-process`. Added unit tests for both transport modes, auth/method allowlist, clock and SaveStore round-trip; CI pending.
+
+Shared host test correction: fast targeted #99 passed compileall and snapshot freshness, then passed transport, authorization and allowlist tests. The SaveStore test incorrectly expected `read_clock` to return a dictionary; the contract returns an ISO-8601 string. Assertion corrected; rerun pending.

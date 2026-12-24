@@ -60,7 +60,8 @@ class SimulationHostTests(unittest.TestCase):
     def test_clock_and_save_store_round_trip(self) -> None:
         clock = self.request("read_clock")
         self.assertTrue(clock["ok"])
-        self.assertIsInstance(clock["result"], dict)
+        self.assertIsInstance(clock["result"], str)
+        self.assertRegex(clock["result"], r"^\\d{4}-\\d{2}-\\d{2}T")
         saved = self.request("save_slot", {"slot_id": "slot-1"})
         self.assertTrue(saved["ok"])
         listed = self.request("list_slots")
