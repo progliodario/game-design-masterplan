@@ -46,3 +46,5 @@ Nuovo batch: F5/F9 ora usa anche SaveStore kernel-owned slot `main` per il mondo
 Android export batch: added arm64 preset, official Godot 4.8 template installer and CI APK export/signature/package verification. The APK is explicitly offline until Android kernel-host transport is implemented; CI result pending.
 
 Android export update: Godot's Android preset validation required ETC2/ASTC texture import. Enabled `rendering/textures/vram_compression/import_etc2_astc` and Android ETC2 export; next CI run will revalidate.
+
+Android export update: Godot required an absolute APK output path (relative paths were resolved under the project root and the folder was missing). Workflow now resolves project_root/apk_directory and exports to an absolute path. CI rerun pending.
