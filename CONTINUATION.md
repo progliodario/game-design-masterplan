@@ -20,7 +20,7 @@
 
 ## Stato verificato e prossimo task — 2026-12-24
 
-- HEAD `main` al momento della riconciliazione: `e66a97de24bc2452068d9dc96b4c03e44bc06df9`; unico branch, nessuna PR aperta. Il runtime è verificato sullo SHA `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`.
+- HEAD `main` al momento della riconciliazione: `ee6486798d57830aeef3aa19da932c7a06024235`; unico branch, nessuna PR aperta. Il runtime è verificato sullo SHA `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`.
 - CI #630 e CodeQL #452 hanno entrambi successo sullo SHA esatto; full matrix: 542 test su 10 job CPython 3.11–3.15 × Ubuntu/Windows (Ubuntu 542 pass; Windows 541 pass + 1 skip intenzionale per filesystem case-insensitive).
 - Fast targeted validation #19: 27 test script superati su Ubuntu e Windows, più integrity e demo.
 - SaveStore qualification harness implementato e verificato end-to-end su volumi temporanei CI: 43 SaveStore test pass su Ubuntu; Windows 42 pass + 1 skip intenzionale. I due test di crash di processo sono stati effettivamente scoperti/eseguiti. Nessuna prova di power-loss o qualificazione fisica dei dispositivi.

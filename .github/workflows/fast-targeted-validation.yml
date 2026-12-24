@@ -35,11 +35,6 @@ jobs:
       - name: Compile all project Python sources
         run: python -m compileall -q scripts prototype/reference_sim/src prototype/reference_sim/tests prototype/reference_sim/run_demo.py
 
-      - name: Diagnose Windows session snapshot byte comparison
-        if: runner.os == 'Windows'
-        run: >-
-          python -c "from pathlib import Path; import runpy; m=runpy.run_path('scripts/project_snapshot.py'); e=m['make_snapshot'](); a=Path('SESSION_START.md').read_text(encoding='utf-8'); i=next((i for i,(x,y) in enumerate(zip(e,a)) if x!=y), min(len(e),len(a))); print('lens',len(e),len(a),'diff',i); print('E',repr(e[max(0,i-100):i+150])); print('A',repr(a[max(0,i-100):i+150]))"
-
       - name: Verify compact session snapshot is current
         run: python scripts/project_snapshot.py --check
 
