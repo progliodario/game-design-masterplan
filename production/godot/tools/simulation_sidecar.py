@@ -21,9 +21,11 @@ import threading
 from typing import Any
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
+TOOLS_DIRECTORY = Path(__file__).resolve().parent
 REFERENCE_SOURCE = REPOSITORY_ROOT / "prototype" / "reference_sim" / "src"
-if str(REFERENCE_SOURCE) not in sys.path:
-    sys.path.insert(0, str(REFERENCE_SOURCE))
+for import_directory in (TOOLS_DIRECTORY, REFERENCE_SOURCE):
+    if str(import_directory) not in sys.path:
+        sys.path.insert(0, str(import_directory))
 
 from simulation_host import (
     API_REVISION,
