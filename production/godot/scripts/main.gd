@@ -25,6 +25,9 @@ func _ready() -> void:
 	_create_npc()
 	_create_player()
 	_create_hud()
+	if OS.has_feature("android"):
+		hud.call("set_npc_status", "Modalità offline · kernel non disponibile su Android")
+		_show_message("Build Android offline: simulazione kernel non ancora integrata.")
 	if OS.has_feature("windows") and not OS.has_feature("editor") and (not OS.has_feature("headless") or OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1"):
 		get_tree().auto_accept_quit = false
 		call_deferred("_start_simulation_sidecar")
@@ -40,6 +43,8 @@ func _start_simulation_sidecar() -> void:
 	if not bool(connection.get("ok", false)):
 		var failure_message: String = str(connection.get("error", {}).get("message", "bridge non disponibile"))
 		_show_message("Simulazione offline: " + failure_message)
+		if hud != null:
+			hud.call("set_npc_status", "Kernel offline · " + failure_message)
 		push_error("PACKAGED SIMULATION SIDECAR START FAILED: " + failure_message)
 		if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
 			get_tree().quit(1)
@@ -47,6 +52,8 @@ func _start_simulation_sidecar() -> void:
 	if npc != null:
 		npc.call("set_simulation_client", simulation_client)
 	_show_message("Simulazione collegata.")
+	if npc != null:
+		await npc.call("refresh_kernel_status")
 	call_deferred("_simulation_clock_loop")
 	print("PACKAGED SIMULATION SIDECAR CONNECTED: pid=%d" % int(connection.get("result", {}).get("pid", -1)))
 	if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
@@ -69,9 +76,11 @@ func _simulation_clock_loop() -> void:
 		var tick: Dictionary = await simulation_client.call("request", "advance_world", {"minutes": 1})
 		if not bool(tick.get("ok", false)):
 			_show_message("Simulazione in pausa: connessione al kernel interrotta.")
+			if hud != null:
+				hud.call("set_npc_status", "Kernel disconnesso · simulazione sospesa")
 			break
 		if npc != null and is_instance_valid(npc):
-			await npc.call("refresh_kernel_status", false)
+			await npc.call("refresh_kernel_status")
 
 
 func _notification(what: int) -> void:

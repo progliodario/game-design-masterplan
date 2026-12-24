@@ -70,3 +70,5 @@ The smoke checks scene construction, required gameplay actors, door interaction 
 ## Android debug export
 
 The `Android` export preset targets arm64 and the Godot 4.8 official templates. CI creates a short-lived debug keystore, exports and signs a debug APK, verifies its package identity/signature, and uploads a 14-day artifact. This is an offline gameplay prototype build only: the Python SimulationBridge host transport is not yet implemented on Android, and no physical-device installation/performance qualification is claimed. Workflow #33 verified the Android package ID/version, v2/v3 signature and arm64 native library on exact SHA `e3c4f27ba4d43c9d05837b371b4aa22f6a89562f`; artifact ID `17785653154` (54,786,561 bytes). The same run uploaded Windows artifact ID `17786547953` (47,997,690 bytes).
+
+HUD: world clock and NPC activity/plan/nearby read models are persistent labels. Android debug build explicitly labels its offline status until an Android kernel-host transport exists.

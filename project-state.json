@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Godot 4.8 production project now has Linux/Windows gameplay and SaveStore sidecar smoke, a Windows x86_64 debug export, bundled CPython 3.14.11 embeddable runtime, and game-owned sidecar launch/ready handshake/graceful shutdown verified from the exported executable. The GDScript client has completed kernel clock/nearby/SaveStore/idempotent-command round-trips. Manual GUI play, NPC kernel binding, final in-game persistence, Android/device qualification and full vertical slice remain open. A follow-up gameplay batch routes player-to-Luca greeting/small-talk/compliment interactions through validated SimulationBridge social commands; exact-SHA CI is pending. The game now advances the authoritative kernel clock by one simulation minute every two real seconds while unpaused, displays kernel time in the HUD, and serializes concurrent TCP requests to preserve response/request pairing; exact-SHA CI is pending. The in-game F5/F9 save/load path now mirrors the kernel world through SaveStore slot `main` while retaining the host-only player/door state locally; the acceptance smoke exercises the game's own SaveStore helpers. The pause menu now selects among three independent save slots; host state is stored per slot and the kernel world uses matching SaveStore slot IDs. End-to-end multi-slot acceptance is being added. An Android arm64 debug export preset and reproducible APK workflow have been added; it is an offline prototype build pending CI and physical-device smoke. Android kernel-host transport remains open. Android arm64 debug APK export is now verified in Godot workflow #33 on exact SHA e3c4f27ba4d43c9d05837b371b4aa22f6a89562f: official templates, SDK/JDK 17, ETC2 import, APK export, zipalign, ephemeral debug signing, apkanalyzer package/version checks and arm64 native library check all passed. Artifact ID 17785653154 (54,786,561 bytes). This build is offline on Android; kernel host transport and physical-device smoke remain open.",
+    "design": "Godot 4.8 production project now has Linux/Windows gameplay and SaveStore sidecar smoke, a Windows x86_64 debug export, bundled CPython 3.14.11 embeddable runtime, and game-owned sidecar launch/ready handshake/graceful shutdown verified from the exported executable. The GDScript client has completed kernel clock/nearby/SaveStore/idempotent-command round-trips. Manual GUI play, NPC kernel binding, final in-game persistence, Android/device qualification and full vertical slice remain open. A follow-up gameplay batch routes player-to-Luca greeting/small-talk/compliment interactions through validated SimulationBridge social commands; exact-SHA CI is pending. The game now advances the authoritative kernel clock by one simulation minute every two real seconds while unpaused, displays kernel time in the HUD, and serializes concurrent TCP requests to preserve response/request pairing; exact-SHA CI is pending. The in-game F5/F9 save/load path now mirrors the kernel world through SaveStore slot `main` while retaining the host-only player/door state locally; the acceptance smoke exercises the game's own SaveStore helpers. The pause menu now selects among three independent save slots; host state is stored per slot and the kernel world uses matching SaveStore slot IDs. End-to-end multi-slot acceptance is being added. An Android arm64 debug export preset and reproducible APK workflow have been added; it is an offline prototype build pending CI and physical-device smoke. Android kernel-host transport remains open. Android arm64 debug APK export is now verified in Godot workflow #33 on exact SHA e3c4f27ba4d43c9d05837b371b4aa22f6a89562f: official templates, SDK/JDK 17, ETC2 import, APK export, zipalign, ephemeral debug signing, apkanalyzer package/version checks and arm64 native library check all passed. Artifact ID 17785653154 (54,786,561 bytes). This build is offline on Android; kernel host transport and physical-device smoke remain open. The HUD now continuously displays authoritative NPC activity/plan/nearby status and kernel world time in dedicated persistent labels; Android explicitly displays that its current debug build is offline until Android kernel-host transport is implemented. Exact-SHA smoke is pending.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -152,7 +152,8 @@
     "DEC-046 permanent production-first development policy: actual engine project and playable vertical slice outrank further Python reference expansion; batch player-facing features, use focused verification, and measure progress by playable outcomes."
   ],
   "not_yet_complete": [
-    "Design and implement an Android kernel-host transport; current Android APK is an offline prototype and cannot run authoritative SimulationBridge simulation.",
+    "Verify persistent kernel-backed NPC HUD status, Android offline notice and all prior gameplay/build checks on exact-SHA CI.",
+    "Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.",
     "Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.",
     "Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.",
     "Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.",
@@ -164,7 +165,8 @@
     "Physical-device performance, thermal, storage and packaging qualification."
   ],
   "next_priorities": [
-    "Design and implement Android kernel-host transport while preserving the authoritative Python kernel; the verified Android APK is currently offline.",
+    "Verify persistent kernel-backed NPC HUD status, Android offline notice and all prior gameplay/build checks on exact-SHA CI.",
+    "Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.",
     "Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.",
     "Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.",
     "Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.",
@@ -411,7 +413,7 @@
     "windows_artifact_size_bytes": 47997690,
     "android_artifact_id": 17785653154,
     "android_artifact_size_bytes": 54786561,
-    "note": "Exact HEAD e3c4f27ba4d43c9d05837b371b4aa22f6a89562f: Godot workflow #33 passed Linux gameplay/SimulationBridge smoke, Windows x86_64 export with bundled CPython 3.14.11 and game-owned sidecar lifecycle, plus Android arm64 debug APK export, zipalign, v2/v3 signing, apkanalyzer package/version and arm64 library checks. Android APK is offline; no physical-device test or Android kernel-host transport is claimed. Fast targeted #84 and CodeQL #517 passed on the same SHA. Artifacts: Windows 47,997,690 bytes, Android 54,786,561 bytes; both expire 2027-01-07."
+    "note": "Exact HEAD e3c4f27ba4d43c9d05837b371b4aa22f6a89562f: Godot workflow #33 passed Linux gameplay/SimulationBridge smoke, Windows x86_64 export with bundled CPython 3.14.11 and game-owned sidecar lifecycle, plus Android arm64 debug APK export, zipalign, v2/v3 signing, apkanalyzer package/version and arm64 library checks. Android APK is offline; no physical-device test or Android kernel-host transport is claimed. Fast targeted #84 and CodeQL #517 passed on the same SHA. Artifacts: Windows 47,997,690 bytes, Android 54,786,561 bytes; both expire 2027-01-07. Added persistent HUD status for kernel-backed NPC activity/plan/nearby and explicit Android offline mode notice; exact-SHA smoke pending."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -429,9 +431,10 @@
     "current_stage": "Godot 4.8 Standard/GDScript production game now passes Linux/Windows gameplay + SimulationBridge smoke, Windows x86_64 export with bundled CPython 3.14.11 and game-owned sidecar lifecycle, kernel-backed NPC social interaction, continuous authoritative clock, and three independent SaveStore slots. Android arm64 debug APK export/signing/package/architecture verification also passed on exact SHA e3c4f27ba4d43c9d05837b371b4aa22f6a89562f; APK is explicitly offline pending Android kernel-host transport. Godot workflow #33, fast targeted #84 and CodeQL #517 passed on this exact SHA. Artifacts: Windows ID 17786547953 (47,997,690 bytes); Android ID 17785653154 (54,786,561 bytes). Physical-device/manual GUI smoke remains open.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Design and implement Android kernel-host transport while preserving the authoritative Python kernel; the verified Android APK is currently offline.",
+    "immediate_agent_task": "Verify persistent kernel-backed NPC HUD status, Android offline notice and all prior gameplay/build checks on exact-SHA CI.",
     "next_task_sequence": [
-      "Design and implement Android kernel-host transport while preserving the authoritative Python kernel; the verified Android APK is currently offline.",
+      "Verify persistent kernel-backed NPC HUD status, Android offline notice and all prior gameplay/build checks on exact-SHA CI.",
+      "Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.",
       "Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.",
       "Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.",
       "Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.",
@@ -518,7 +521,8 @@
       "F5/F9 gameplay save/load mirrors authoritative simulation through SimulationPersistence SaveStore slot `main`, alongside validated local player transform and door state",
       "Pause menu offers three selectable save slots; each slot stores the authoritative kernel world through SaveStore and its matching host player/door state separately",
       "Android arm64 debug export preset and CI APK pipeline with official Godot 4.8 templates, ephemeral debug signing, package identity and signature verification (offline prototype only)",
-      "Verified Android arm64 debug APK export with official Godot 4.8 templates, ETC2 import, zip alignment, ephemeral CI signing and package/version/arm64 validation; explicitly offline until Android kernel-host transport is implemented"
+      "Verified Android arm64 debug APK export with official Godot 4.8 templates, ETC2 import, zip alignment, ephemeral CI signing and package/version/arm64 validation; explicitly offline until Android kernel-host transport is implemented",
+      "Persistent HUD labels show authoritative kernel world time and Luca's activity/selected plan/nearby count; Android offline mode is explicitly labelled"
     ],
     "validation": {
       "godot_headless_import": "SUCCESS — Godot 4.8 headless editor import on Linux and Windows for exact source SHA 9733c46f1e31bf22674be999f2b59bb28d304d62.",
@@ -540,7 +544,8 @@
       "simulation_bridge_client_smoke": "SUCCESS — workflow run #12 on exact source SHA 9733c46f1e31bf22674be999f2b59bb28d304d62; both Linux and Windows jobs launched the Python loopback sidecar and Godot StreamPeerTCP client passed handshake, clock read/advance, nearby read, kernel-owned SaveStore round-trip and idempotent command receipt.",
       "packaged_sidecar_lifecycle": "SUCCESS — exact-SHA Godot workflow #33 verified game-owned Windows sidecar startup, ready-file/token handshake, protocol and API handshake, clock/nearby reads, NPC social interaction receipt and needs update, three independent SaveStore slots and graceful shutdown.",
       "npc_social_command": "PENDING — the first exact-SHA Godot run exposed an inverted assertion: kernel satisfy_need correctly decreases the social-need value. The assertion has been corrected to verify a decrease; rerun pending.",
-      "authoritative_clock": "PENDING — exact-SHA Godot smoke covers kernel clock read/advance; continuous in-game timer/HUD integration requires CI."
+      "authoritative_clock": "PENDING — exact-SHA Godot smoke covers kernel clock read/advance; continuous in-game timer/HUD integration requires CI.",
+      "npc_hud_status": "PENDING — exact-SHA Godot smoke asserts the HUD's persistent NPC status is populated from kernel person/activity/nearby read models; Android displays an explicit offline status."
     },
     "explicit_limitations": [
       "The NPC remains a local waypoint placeholder; the transport and process lifecycle are verified, but NPC state/schedules are not yet bound to kernel-backed person/activity state in the running game.",

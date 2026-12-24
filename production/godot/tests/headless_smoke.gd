@@ -70,7 +70,7 @@ func _run() -> void:
 	if int(npc.call("get_waypoint_index")) != 2:
 		_fail("Save round-trip: il waypoint NPC non è stato ripristinato.")
 		return
-	if FileAccess.file_exists("user://life_sim_save_v1.json"):
+	if FileAccess.file_exists("user://life_sim_save_slot-1.json"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://life_sim_save_v1.json"))
 	var sidecar_smoke_ok: bool = await _run_sidecar_smoke()
 	if not sidecar_smoke_ok:

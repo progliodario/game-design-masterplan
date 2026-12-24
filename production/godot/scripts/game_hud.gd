@@ -7,6 +7,7 @@ signal pause_requested
 var _prompt_label: Label
 var _message_label: Label
 var _clock_label: Label
+var _npc_status_label: Label
 var _pause_overlay: ColorRect
 
 func _ready() -> void:
@@ -49,6 +50,13 @@ func _build_interface() -> void:
 	_clock_label.add_theme_font_size_override("font_size", 14)
 	_clock_label.text = "Ora del mondo: --:--"
 	root.add_child(_clock_label)
+	_npc_status_label = Label.new()
+	_npc_status_label.position = Vector2(22.0, 100.0)
+	_npc_status_label.size = Vector2(720.0, 24.0)
+	_npc_status_label.add_theme_color_override("font_color", Color(0.82, 0.9, 0.96))
+	_npc_status_label.add_theme_font_size_override("font_size", 13)
+	_npc_status_label.text = "Luca · kernel non collegato"
+	root.add_child(_npc_status_label)
 	_prompt_label = Label.new()
 	_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt_label.position = Vector2(-230.0, -90.0)
@@ -196,3 +204,12 @@ func _selected_slot_id() -> String:
 	if _slot_selector == null or _slot_selector.item_count == 0:
 		return "slot-1"
 	return str(_slot_selector.get_item_metadata(_slot_selector.selected))
+
+
+func set_npc_status(value: String) -> void:
+	if _npc_status_label != null:
+		_npc_status_label.text = value
+
+
+func get_npc_status() -> String:
+	return _npc_status_label.text if _npc_status_label != null else ""

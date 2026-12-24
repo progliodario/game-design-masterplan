@@ -22,7 +22,7 @@ func set_simulation_client(client: Node) -> void:
 	_simulation_client = client
 
 
-func refresh_kernel_status(show_status: bool = true) -> bool:
+func refresh_kernel_status() -> bool:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
 		return false
 	var person_response: Dictionary = await _simulation_client.call(
@@ -52,23 +52,30 @@ func refresh_kernel_status(show_status: bool = true) -> bool:
 		var clock_hud: Node = scene_for_clock.get_node_or_null("GameHUD") if scene_for_clock != null else null
 		if clock_hud != null:
 			clock_hud.call("set_world_clock", str(clock_response.get("result", "")))
-	var activity_text: String = str(person_data.get("current_activity", "attività non specificata"))
+	var activity_data: Variant = person_data.get("current_activity")
+	var activity_text: String = "libero"
+	if typeof(activity_data) == TYPE_DICTIONARY:
+		activity_text = str(activity_data.get("activity_id", activity_data.get("kind", "attività")))
+	elif activity_data != null:
+		activity_text = str(activity_data)
 	var plan_data: Dictionary = activity_response.get("result", {})
-	var plan_text: String = str(plan_data.get("selected_action", plan_data.get("current_action", "piano disponibile")))
+	var selected_plan: Variant = plan_data.get("selected")
+	var plan_text: String = str(plan_data.get("reason", plan_data.get("status", "nessuna attività pianificata")))
+	if typeof(selected_plan) == TYPE_DICTIONARY:
+		plan_text = str(selected_plan.get("activity_id", selected_plan.get("action_id", "piano disponibile")))
 	if plan_text.length() > 72:
 		plan_text = plan_text.substr(0, 69) + "..."
 	var nearby_entities: Array = nearby_response.get("result", {}).get("entities", [])
-	if show_status:
-		var message: String = "%s · attività: %s · piano: %s · vicini: %d" % [
-			str(person_data.get("name", "Luca")),
-			activity_text,
-			plan_text,
-			nearby_entities.size()
-		]
-		var scene: Node = get_tree().current_scene
-		var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
-		if hud != null:
-			hud.call("show_message", message)
+	var message: String = "%s · attività: %s · piano: %s · vicini: %d" % [
+		str(person_data.get("name", "Luca")),
+		activity_text,
+		plan_text,
+		nearby_entities.size()
+	]
+	var scene: Node = get_tree().current_scene
+	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
+	if hud != null:
+		hud.call("set_npc_status", message)
 	return true
 
 

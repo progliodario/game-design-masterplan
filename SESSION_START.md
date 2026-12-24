@@ -73,8 +73,9 @@
 
 ## Ancora incompleto
 
-- Verify Android arm64 APK export/signature/package metadata in exact-SHA CI; perform installation and gameplay smoke on a physical Android device when available.
-- Design and implement an Android kernel-host transport; current Android APK is explicitly offline and cannot run authoritative SimulationBridge simulation.
+- Verify persistent kernel-backed NPC HUD status, Android offline notice and all prior gameplay/build checks on exact-SHA CI.
+- Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
+- Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
 - Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
 - Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
@@ -86,14 +87,15 @@
 
 ## Prossime priorità
 
-1. Verify Android arm64 APK export/signature/package metadata in exact-SHA CI; perform installation and gameplay smoke on a physical Android device when available.
-2. Design and implement an Android kernel-host transport; current Android APK is explicitly offline and cannot run authoritative SimulationBridge simulation.
-3. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
-4. Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
-5. Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
-6. Manual Windows GUI playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
-7. Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
-8. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification.
+1. Verify persistent kernel-backed NPC HUD status, Android offline notice and all prior gameplay/build checks on exact-SHA CI.
+2. Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
+3. Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
+4. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
+5. Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
+6. Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
+7. Run manual Windows GUI playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
+8. Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
+9. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification.
 
 ## Ripresa rapida
 
