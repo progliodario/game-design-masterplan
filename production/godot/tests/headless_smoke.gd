@@ -23,6 +23,24 @@ func _run() -> void:
 	if not bool(door.get("is_open")):
 		_fail("Interazione porta non ha cambiato lo stato.")
 		return
+	var sofa := game.get_node_or_null("LivingRoomSofa") as StaticBody3D
+	var bed := game.get_node_or_null("BedroomBed") as StaticBody3D
+	var kitchen := game.get_node_or_null("KitchenCounter") as StaticBody3D
+	if sofa == null or bed == null or kitchen == null:
+		_fail("Oggetti domestici interattivi mancanti.")
+		return
+	if str(sofa.call("get_interaction_label")) != "Riposa sul divano":
+		_fail("Etichetta interazione divano errata.")
+		return
+	if not str(sofa.call("interact", player)).contains("divano"):
+		_fail("Interazione divano non disponibile.")
+		return
+	if not str(bed.call("interact", player)).contains("letto"):
+		_fail("Interazione letto non disponibile.")
+		return
+	if not str(kitchen.call("interact", player)).contains("cucina"):
+		_fail("Interazione cucina non disponibile.")
+		return
 	var expected_position := Vector3(3.0, 0.25, 2.0)
 	player.global_position = expected_position
 	player.rotation.y = 0.65

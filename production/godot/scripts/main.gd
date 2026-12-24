@@ -3,6 +3,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player_controller.gd")
 const NPC_SCRIPT = preload("res://scripts/npc_routine.gd")
 const DOOR_SCRIPT = preload("res://scripts/door.gd")
 const HUD_SCRIPT = preload("res://scripts/game_hud.gd")
+const INTERACTABLE_SCRIPT = preload("res://scripts/world_interactable.gd")
 const SAVE_PATH: String = "user://life_sim_save_v1.json"
 const SAVE_SCHEMA_VERSION: int = 1
 var player: CharacterBody3D
@@ -108,10 +109,10 @@ func _build_house() -> void:
 	_add_static_box(self, "HomeFrontRightWall", Vector3(3.55, 1.75, -5.0), Vector3(4.9, 3.0, 0.3), wall)
 	_add_static_box(self, "HomeDoorLintel", Vector3(0.0, 3.08, -5.0), Vector3(2.2, 0.34, 0.34), trim)
 	_add_static_box(self, "HomeFrontStep", Vector3(0.0, 0.18, -4.25), Vector3(2.5, 0.36, 1.0), Color(0.48, 0.48, 0.45))
-	_add_static_box(self, "LivingRoomSofa", Vector3(-3.4, 0.7, -8.0), Vector3(2.6, 0.85, 1.0), Color(0.32, 0.38, 0.43))
+	_add_interactable_box("LivingRoomSofa", Vector3(-3.4, 0.7, -8.0), Vector3(2.6, 0.85, 1.0), Color(0.32, 0.38, 0.43), "Riposa sul divano", "Ti siedi sul divano. È bello fermarsi un momento.")
 	_add_static_box(self, "LivingRoomTable", Vector3(-1.3, 0.55, -9.0), Vector3(1.5, 0.16, 0.9), Color(0.34, 0.22, 0.14))
-	_add_static_box(self, "KitchenCounter", Vector3(3.8, 0.65, -14.6), Vector3(3.0, 0.8, 0.8), Color(0.49, 0.48, 0.43))
-	_add_static_box(self, "BedroomBed", Vector3(3.4, 0.4, -8.4), Vector3(2.2, 0.45, 3.0), Color(0.68, 0.68, 0.65))
+	_add_interactable_box("KitchenCounter", Vector3(3.8, 0.65, -14.6), Vector3(3.0, 0.8, 0.8), Color(0.49, 0.48, 0.43), "Usa il piano cucina", "Dai un’occhiata alla cucina. Per ora non c’è niente da preparare.")
+	_add_interactable_box("BedroomBed", Vector3(3.4, 0.4, -8.4), Vector3(2.2, 0.45, 3.0), Color(0.68, 0.68, 0.65), "Riposa sul letto", "Ti siedi sul bordo del letto. Il riposo completo arriverà con il sistema dei bisogni.")
 	_add_static_box(self, "BedroomHeadboard", Vector3(3.4, 0.95, -9.9), Vector3(2.2, 1.1, 0.18), trim)
 
 func _create_door() -> void:
@@ -280,6 +281,14 @@ func _add_static_box(parent: Node, label: String, world_position: Vector3, box_s
 	body.add_child(collision)
 	parent.add_child(body)
 	return body
+
+func _add_interactable_box(label: String, world_position: Vector3, box_size: Vector3, color: Color, action_label: String, feedback: String) -> StaticBody3D:
+	var body := _add_static_box(self, label, world_position, box_size, color)
+	body.set_script(INTERACTABLE_SCRIPT)
+	body.set("interaction_label", action_label)
+	body.set("interaction_feedback", feedback)
+	return body
+
 
 func _make_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
