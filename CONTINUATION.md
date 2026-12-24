@@ -74,3 +74,5 @@ Mobile gameplay batch: added hold-to-sprint touch control, explicit right-side d
 Mobile HUD batch #2: responsive viewport scaling, wrapped mobile status/instructions, prompts moved above controls, and held touch actions released on app focus loss. Godot workflow #38 verified the prior mobile sprint/cleanup batch; fast targeted #91 failed only because SESSION_START.md was stale, while Python compilation passed. Regenerated snapshot and new responsive assertions are pending exact-SHA CI.
 
 Responsive HUD correction: Godot workflow #39 caught a `mobile_ui` scope error introduced by a duplicated help-text branch. The flag and viewport size are now declared once at the top of `_build_interface`; revalidation pending.
+
+Next gameplay batch: Luca receives readable 3D name and activity labels above the character; activity text is sourced from kernel person/activity-plan read models and explicitly shows offline status when disconnected. Headless acceptance checks both labels after kernel refresh; CI pending.

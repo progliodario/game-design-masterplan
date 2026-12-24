@@ -132,6 +132,12 @@ func _run_sidecar_smoke() -> bool:
 	var npc_kernel_ok: bool = await kernel_npc.call("refresh_kernel_status")
 	if not npc_kernel_ok:
 		_fail("Luca non ha letto person/activity/nearby dal kernel.")
+	var npc_nameplate: Label3D = kernel_npc.get_node_or_null("Nameplate") as Label3D
+	var npc_activity_label: Label3D = kernel_npc.get_node_or_null("ActivityLabel") as Label3D
+	if npc_nameplate == null or npc_nameplate.text != "Luca" or npc_activity_label == null or npc_activity_label.text.is_empty():
+		_fail("Il cartellino 3D di Luca non mostra nome e attività.")
+		client.queue_free()
+		return false
 		client.queue_free()
 		return false
 

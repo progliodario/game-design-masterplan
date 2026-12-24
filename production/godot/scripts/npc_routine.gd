@@ -5,6 +5,8 @@ var waypoints: Array[Vector3] = []
 var waypoint_index: int = 0
 var _dialogue_index: int = 0
 var _simulation_client: Node
+var _nameplate: Label3D
+var _activity_label: Label3D
 var _social_command_sequence: int = 0
 
 func _ready() -> void:
@@ -76,7 +78,14 @@ func refresh_kernel_status() -> bool:
 	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
 	if hud != null:
 		hud.call("set_npc_status", message)
+	if _activity_label != null:
+		_activity_label.text = plan_text if activity_text == "libero" else activity_text
 	return true
+
+
+func set_offline_status() -> void:
+	if _activity_label != null:
+		_activity_label.text = "Simulazione offline"
 
 
 func dispatch_social_interaction(action_id: String) -> bool:
@@ -137,6 +146,30 @@ func _build_body() -> void:
 	skin.albedo_color = Color(0.76, 0.57, 0.43)
 	head.material_override = skin
 	add_child(head)
+
+	_nameplate = Label3D.new()
+	_nameplate.name = "Nameplate"
+	_nameplate.text = "Luca"
+	_nameplate.position = Vector3(0.0, 2.45, 0.0)
+	_nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_nameplate.font_size = 42
+	_nameplate.pixel_size = 0.005
+	_nameplate.outline_size = 8
+	_nameplate.outline_modulate = Color(0.04, 0.06, 0.08, 0.92)
+	_nameplate.modulate = Color(1.0, 0.94, 0.78)
+	add_child(_nameplate)
+
+	_activity_label = Label3D.new()
+	_activity_label.name = "ActivityLabel"
+	_activity_label.text = "Nel quartiere"
+	_activity_label.position = Vector3(0.0, 2.08, 0.0)
+	_activity_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_activity_label.font_size = 28
+	_activity_label.pixel_size = 0.0045
+	_activity_label.outline_size = 6
+	_activity_label.outline_modulate = Color(0.04, 0.06, 0.08, 0.92)
+	_activity_label.modulate = Color(0.82, 0.92, 1.0)
+	add_child(_activity_label)
 
 func _physics_process(delta: float) -> void:
 	if waypoints.is_empty():

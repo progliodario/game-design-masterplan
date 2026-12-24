@@ -27,6 +27,7 @@ func _ready() -> void:
 	_create_hud()
 	if OS.has_feature("android"):
 		hud.call("set_npc_status", "Modalità offline · kernel non disponibile su Android")
+		npc.call("set_offline_status")
 		_show_message("Build Android offline: simulazione kernel non ancora integrata.")
 	if OS.has_feature("windows") and not OS.has_feature("editor") and (not OS.has_feature("headless") or OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1"):
 		get_tree().auto_accept_quit = false
@@ -45,6 +46,8 @@ func _start_simulation_sidecar() -> void:
 		_show_message("Simulazione offline: " + failure_message)
 		if hud != null:
 			hud.call("set_npc_status", "Kernel offline · " + failure_message)
+		if npc != null:
+			npc.call("set_offline_status")
 		push_error("PACKAGED SIMULATION SIDECAR START FAILED: " + failure_message)
 		if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
 			get_tree().quit(1)
