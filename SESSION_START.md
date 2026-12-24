@@ -73,7 +73,7 @@
 
 ## Ancora incompleto
 
-- Complete a same-commit Godot Android APK export with the debug/release CPython plugin AAR embedded; validate APK contents, then add emulator/device execution proving singleton initialization, protocol handshake, clock/social commands and SaveStore round-trip.
+- Re-run same-commit Godot Android export with Gradle build enabled and android_source.zip installed; verify AAR native libraries/Python assets in APK, then plan emulator/device runtime initialization and protocol/SaveStore acceptance.
 - Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 - Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
@@ -87,7 +87,7 @@
 
 ## Prossime priorità
 
-1. Complete a same-commit Godot Android APK export with the debug/release CPython plugin AAR embedded; validate APK contents, then add emulator/device execution proving singleton initialization, protocol handshake, clock/social commands and SaveStore round-trip.
+1. Re-run same-commit Godot Android export with Gradle build enabled and android_source.zip installed; verify AAR native libraries/Python assets in APK, then plan emulator/device runtime initialization and protocol/SaveStore acceptance.
 2. Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 3. Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 4. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
