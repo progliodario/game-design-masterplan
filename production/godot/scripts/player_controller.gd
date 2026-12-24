@@ -78,7 +78,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_apply_look(event.relative)
 	elif event is InputEventScreenDrag:
-		var viewport_width := get_viewport_rect().size.x
+		var viewport_width: float = get_viewport().get_visible_rect().size.x
 		if event.position.x > viewport_width * 0.42:
 			_apply_look(event.relative)
 

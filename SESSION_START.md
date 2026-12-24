@@ -84,7 +84,7 @@
 
 ## Prossime priorità
 
-1. Run the Godot 4.8 headless editor import and gameplay acceptance smoke on the exact new commit; fix parser/runtime errors before adding more systems.
+1. Rerun the Godot 4.8 headless gameplay/save-load smoke after correcting the viewport API and typed NPC waypoint input; fix any newly exposed runtime issues.
 2. Launch and tune the compact district on Windows, make the first reproducible development build, and refine camera, collision, doorway traversal and touch/desktop input.
 3. Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.
 4. Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.

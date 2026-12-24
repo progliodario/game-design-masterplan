@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Extensive design baseline and mature engine-independent reference simulation; Godot 4.8 production project bootstrap and first district gameplay code now exist. Production runtime/build validation and integrated vertical slice remain open. DEC-046 keeps actual gameplay as the permanent top priority.",
+    "design": "Extensive design baseline and mature engine-independent reference simulation; Godot 4.8 production project and first district gameplay code exist. The first Godot gameplay smoke exposed two GDScript integration errors and is being corrected; no verified game run/build or vertical slice is claimed.",
     "engine": {
       "status": "PROVISIONAL",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Engine-independent Python reference simulation and SimulationBridge v1.13 remain stable support/oracle only. A Godot 4.8 standard/GDScript production project has now been added under production/godot with a procedural compact district, CharacterBody3D player/controller/camera, door interaction, one waypoint NPC, HUD/pause, and a versioned local save/load prototype. Headless editor import and gameplay smoke are automated but have not yet been executed on this commit; no build or device result is claimed.",
+    "executable_prototype": "Godot 4.8 project bootstrap exists under production/godot. The Godot editor filesystem scan completed, but the first gameplay smoke failed because the controller called a nonexistent get_viewport_rect() method and the NPC waypoint API rejected an untyped Array. Both source fixes are staged in this follow-up commit; rerun the exact-SHA workflow before claiming the game runs. NPC and save remain local prototypes; SimulationBridge production adapter is not yet implemented.",
     "platforms": [
       "Windows",
       "Android"
@@ -162,7 +162,7 @@
     "Physical-device performance, thermal, storage and packaging qualification"
   ],
   "next_priorities": [
-    "Run the Godot 4.8 headless editor import and gameplay acceptance smoke on the exact new commit; fix parser/runtime errors before adding more systems.",
+    "Rerun the Godot 4.8 headless gameplay/save-load smoke after correcting the viewport API and typed NPC waypoint input; fix any newly exposed runtime issues.",
     "Launch and tune the compact district on Windows, make the first reproducible development build, and refine camera, collision, doorway traversal and touch/desktop input.",
     "Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.",
     "Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.",
@@ -331,22 +331,36 @@
         "gameplay bootstrap/door interaction",
         "local save/load round-trip"
       ],
-      "latest_attempt": "PENDING — new workflow trigger will run on this commit",
-      "required_exact_sha": "pending_commit"
+      "latest_attempt": {
+        "run_id": 51503424297,
+        "run_number": 1,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51503424297",
+        "evidence_commit": "bdf922c42242c604bbc273660669f7db1300c0b2",
+        "conclusion": "failure",
+        "failures": [
+          "player_controller.gd used get_viewport_rect() on CharacterBody3D; use get_viewport().get_visible_rect()",
+          "NPC configure_waypoints expected Array[Vector3] but dynamic call supplied untyped Array"
+        ],
+        "fix_commit": "pending"
+      },
+      "required_exact_sha": "pending_commit",
+      "next_attempt": "Expected on current source-fix commit; not yet executed."
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-24T03:30:01Z",
-    "main_head": "0eb3e7adc27e519a713fb8224a8faf907eb5d823",
+    "checked_at_utc": "2026-12-24T03:47:45Z",
+    "main_head": "aa562bf66c58ef9ecaa6e9817e887a860402a591",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 51500886142,
-    "ci_conclusion": "failure",
-    "codeql_latest_known_run_id": 51500886183,
-    "codeql_latest_known_status": "completed_success",
-    "note": "Live check before this batch: main only, no open PRs; Fast targeted validation #39 and full matrix #637 failed solely because SESSION_START.md was stale (all jobs stopped at snapshot check); Python compileall passed. CodeQL #472 completed successfully on exact SHA 0eb3e7adc27e519a713fb8224a8faf907eb5d823. This batch regenerates the snapshot from project-state.json and adds a separate Godot headless gameplay smoke workflow; exact-SHA outcomes remain pending."
+    "godot_run_id": 51503424297,
+    "godot_conclusion": "failure",
+    "fast_validation_run_id": 51503513191,
+    "fast_validation_status": "queued on exact current SHA at reconciliation time",
+    "codeql_run_id": 51503513186,
+    "codeql_status": "queued on exact current SHA at reconciliation time",
+    "note": "Godot smoke #1 on bdf922c downloaded Godot 4.8 and completed editor filesystem scan, but gameplay smoke failed with two GDScript errors (get_viewport_rect unavailable on CharacterBody3D; typed Array mismatch in NPC waypoint API). Corrected player and NPC script blobs are included in the next gameplay fix commit. Fast targeted run #40 on bdf922c also found the missing NEW_CHAT_PROMPT.md handoff reference; CONTINUATION.md was fixed in aa562bf, with run #41 queued on exact aa562 SHA. No passing Godot smoke or build is claimed."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -361,12 +375,12 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "DEC-045 reference reliability remains VERIFIED on its recorded exact SHA; DEC-046 production-first remains APPROVED. DEC-047 provisionally selects Godot 4.8 standard/GDScript under DEC-038. A real Godot project has been added with procedural district, player/controller/camera, door, waypoint NPC, HUD/pause and prototype save/load; engine headless/runtime smoke has not yet run. The next gate is to execute/fix the Godot smoke, then create a reproducible Windows development build and integrate SimulationBridge.",
+    "current_stage": "DEC-047 provisionally selects Godot 4.8 Standard/GDScript. The initial project and gameplay code exist, but Godot smoke #1 failed on SHA bdf922c with two GDScript issues (viewport method and typed NPC waypoint array). The player controller and NPC input contract have been corrected in the next commit; rerun smoke on the new exact SHA, then fix any newly exposed runtime errors before Windows build/SimulationBridge integration.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Execute the newly added Godot 4.8 project headless import and gameplay/save-load smoke, fix all discovered issues, and verify a reproducible Windows development build.",
+    "immediate_agent_task": "Rerun Godot 4.8 headless import and gameplay/save-load smoke on the current source-fix commit; resolve any parser or runtime errors, then build a reproducible Windows development target.",
     "next_task_sequence": [
-      "Run the Godot 4.8 headless editor import and gameplay acceptance smoke on the exact new commit; fix parser/runtime errors before adding more systems.",
+      "Rerun the Godot 4.8 headless gameplay/save-load smoke after correcting the viewport API and typed NPC waypoint input; fix any newly exposed runtime issues.",
       "Launch and tune the compact district on Windows, make the first reproducible development build, and refine camera, collision, doorway traversal and touch/desktop input.",
       "Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.",
       "Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.",
@@ -442,8 +456,8 @@
       "Headless smoke for scene construction, door state change and save/load round-trip"
     ],
     "validation": {
-      "godot_headless_import": "PENDING — workflow added, not yet executed on this commit",
-      "gameplay_save_load_smoke": "PENDING — workflow added, not yet executed on this commit",
+      "godot_headless_import": "Editor filesystem scan completed on SHA bdf922c; script parse errors logged, so import/compile acceptance NOT PASSED.",
+      "gameplay_save_load_smoke": "FAILED — Godot smoke run #1 on SHA bdf922c (job 159167260088); corrected viewport API and NPC waypoint input in the next commit; rerun pending.",
       "windows_packaged_build": "UNMEASURED",
       "android_package_and_device": "UNMEASURED",
       "performance_and_thermals": "UNMEASURED",
@@ -453,7 +467,8 @@
     "explicit_limitations": [
       "The NPC is a local waypoint placeholder, not a kernel-backed autonomous inhabitant.",
       "The local JSON save is not SaveStore/SimulationPersistence and has no final migration/recovery guarantees.",
-      "No engine build, vertical slice, FPS, memory, thermal or physical-device result is claimed."
+      "No engine build, vertical slice, FPS, memory, thermal or physical-device result is claimed.",
+      "First Godot smoke failed on a missing viewport API call and a typed-array mismatch; source corrections are included in the following commit, and only a passing rerun can establish acceptance."
     ],
     "workflow_path": ".github/workflows/godot-game-smoke.yml"
   }

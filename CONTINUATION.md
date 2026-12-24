@@ -6,6 +6,8 @@
 
 ## Stato al 2026-12-24
 
+> Esito Godot smoke iniziale: run #1 sullo SHA `bdf922c` ha scaricato Godot 4.8 e completato lo scan editor, ma il gameplay smoke è fallito per `get_viewport_rect()` non disponibile su `CharacterBody3D` e per il passaggio di un `Array` non tipizzato all'API NPC `Array[Vector3]`. Le due correzioni sorgente sono incluse nel batch successivo; il nuovo esito è ancora pendente.
+
 - Repository progliodario/game-design-masterplan, branch unico main; prima del presente batch HEAD 0eb3e7adc27e519a713fb8224a8faf907eb5d823, nessuna PR aperta.
 - DEC-046: produzione-first, batching ampio, Python reference in maintenance/support; non aggiungere sistemi reference-only.
 - DEC-047: Godot 4.8-stable Standard/GDScript PROVISIONALLY SELECTED sotto DEC-038. Decisione reversibile, non una qualification finale né un claim di performance.

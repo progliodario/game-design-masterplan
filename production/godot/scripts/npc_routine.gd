@@ -9,8 +9,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_build_body()
 
-func configure_waypoints(points: Array[Vector3]) -> void:
-	waypoints = points.duplicate()
+func configure_waypoints(points: Array) -> void:
+	waypoints.clear()
+	for point in points:
+		if point is Vector3:
+			waypoints.append(point)
 	waypoint_index = 0
 
 func _build_body() -> void:
