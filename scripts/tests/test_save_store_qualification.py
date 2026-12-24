@@ -19,11 +19,21 @@ class SaveStoreQualificationHarnessTests(unittest.TestCase):
             path=Path(root); self.assertEqual(validate_workspace(str(path)),path.resolve())
     def test_report_separates_process_crashes_from_power_loss(self):
         report=build_report(filesystem_label="test-fs",device_label="device",scratch_retained=False,
-            return_code=0,timed_out=False,output="Ran 43 tests in 1.0s\nOK\n",started_at="a",finished_at="b")
+            return_code=0,timed_out=False,output=("test_abrupt_process_exit_after_replace_keeps_new_save_and_previous_backup ... ok\n"
+                "test_abrupt_exit_during_autosave_rotation_restores_previous_generations ... ok\n"
+                "Ran 43 tests in 1.0s\nOK\n"),started_at="a",finished_at="b")
         self.assertEqual(report["result"]["status"],"passed")
         self.assertEqual(report["workload"]["test_count_reported_by_unittest"],43)
         self.assertFalse(report["evidence_limits"]["physical_power_loss_tested"])
-        self.assertIn("abrupt process exit"," ".join(report["workload"]["process_crash_simulations"]))
+        self.assertTrue(report["workload"]["process_crash_coverage_complete"])
+        self.assertEqual(len(report["workload"]["observed_process_crash_tests"]),2)
+    def test_missing_crash_regression_is_not_reported_as_pass(self):
+        report=build_report(filesystem_label="fs",device_label="",scratch_retained=False,
+            return_code=0,timed_out=False,output="Ran 41 tests in 1.0s\\nOK",
+            started_at="a",finished_at="b")
+        self.assertEqual(report["result"]["status"],"failed")
+        self.assertFalse(report["result"]["required_coverage_complete"])
+        self.assertEqual(len(report["workload"]["missing_process_crash_tests"]),2)
     def test_failures_and_timeouts_are_not_passes(self):
         base=dict(filesystem_label="fs",device_label="",scratch_retained=False,started_at="a",finished_at="b")
         failed=build_report(**base,return_code=1,timed_out=False,output="FAILED")

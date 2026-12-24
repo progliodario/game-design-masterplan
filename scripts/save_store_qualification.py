@@ -7,6 +7,10 @@ import json, os, platform, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 REFERENCE_ROOT=Path(__file__).resolve().parents[1]/"prototype"/"reference_sim"
 TEST_PATTERN="test_save_store.py"
+REQUIRED_PROCESS_CRASH_TESTS=(
+    "test_abrupt_process_exit_after_replace_keeps_new_save_and_previous_backup",
+    "test_abrupt_exit_during_autosave_rotation_restores_previous_generations",
+)
 
 def validate_workspace(raw: str) -> Path:
     path=Path(raw).expanduser()
@@ -19,6 +23,9 @@ def validate_workspace(raw: str) -> Path:
 def build_report(*, filesystem_label, device_label, scratch_retained, return_code,
                  timed_out, output, started_at, finished_at):
     match=re.search(r"Ran (\d+) tests? in ",output)
+    observed=[name for name in REQUIRED_PROCESS_CRASH_TESTS if name in output]
+    missing=[name for name in REQUIRED_PROCESS_CRASH_TESTS if name not in output]
+    coverage_complete=not missing
     return {
       "schema_version":1,"started_at_utc":started_at,"finished_at_utc":finished_at,
       "environment":{"os":platform.system(),"os_release":platform.release(),
@@ -26,11 +33,14 @@ def build_report(*, filesystem_label, device_label, scratch_retained, return_cod
         "filesystem_label":filesystem_label,"device_label":device_label or None},
       "workload":{"suite":"SaveStore unittest module","test_pattern":TEST_PATTERN,
         "test_count_reported_by_unittest":int(match.group(1)) if match else None,
-        "process_crash_simulations":["abrupt process exit after atomic replace and before directory fsync",
-          "abrupt process exit during autosave rotation and during recovery"],
+        "required_process_crash_tests":list(REQUIRED_PROCESS_CRASH_TESTS),
+        "observed_process_crash_tests":observed,
+        "missing_process_crash_tests":missing,
+        "process_crash_coverage_complete":coverage_complete,
         "temporary_files_redirected_to_workspace":True},
-      "result":{"status":"timed_out" if timed_out else ("passed" if return_code==0 else "failed"),
-        "return_code":return_code,"timed_out":timed_out,"scratch_retained":scratch_retained},
+      "result":{"status":"timed_out" if timed_out else ("passed" if return_code==0 and coverage_complete else "failed"),
+        "return_code":return_code,"timed_out":timed_out,"scratch_retained":scratch_retained,
+        "required_coverage_complete":coverage_complete},
       "evidence_limits":{"physical_power_loss_tested":False,"storage_controller_cache_tested":False,
         "network_filesystem_semantics_qualified":False,"android_device_qualification_established":False,
         "statement":"A pass demonstrates only that this process-level regression workload passed on the recorded environment; it does not establish power-loss durability, controller-cache behaviour, network-filesystem semantics or Android device qualification."}}
@@ -72,6 +82,7 @@ def main(argv=None):
     finally:
         if not args.keep_scratch: shutil.rmtree(scratch,ignore_errors=False)
     print(output,end="" if output.endswith("\n") else "\n",flush=True)
+    if args.keep_scratch: print(f"Scratch retained at: {scratch}",flush=True)
     report=build_report(filesystem_label=args.filesystem_label.strip(),device_label=args.device_label.strip(),
         scratch_retained=args.keep_scratch,return_code=return_code,timed_out=timed_out,output=output,
         started_at=started,finished_at=datetime.now(timezone.utc).isoformat())
