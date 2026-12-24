@@ -86,3 +86,5 @@ The Windows sidecar is transport-only: it imports `BridgeApplication` and protoc
 The Godot headless acceptance smoke now verifies two independent local game slots end-to-end (player position/yaw, door state and NPC waypoint), restores each slot in both directions, rejects a path-traversal slot identifier, and cleans both files. The Windows SimulationBridge smoke separately verifies the same slot IDs in the authoritative kernel SaveStore.
 
 Android integration now has a GDScript client path for the `LifeSimulationAndroidKernel` singleton. It validates protocol/contract/API revisions and uses the same kernel requests as desktop; the game remains explicitly offline if the AAR is not packaged or CPython initialization fails.
+
+The production HUD now displays up to four sorted need values from Luca's authoritative `read_person.needs` projection, with a clear offline state when the kernel is unavailable. Headless gameplay acceptance checks the needs line after the kernel refresh.

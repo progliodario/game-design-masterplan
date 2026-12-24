@@ -159,6 +159,11 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Il cartellino 3D di Luca non mostra nome e attività.")
 		client.queue_free()
 		return false
+	var needs_label: Label = hud.get_node_or_null("HUDRoot/NeedsStatus") as Label
+	if needs_label == null or not needs_label.text.begins_with("Bisogni di Luca:"):
+		_fail("L'HUD non mostra i bisogni letti dal modello persona del kernel.")
+		client.queue_free()
+		return false
 		client.queue_free()
 		return false
 

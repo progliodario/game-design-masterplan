@@ -8,6 +8,7 @@ var _prompt_label: Label
 var _message_label: Label
 var _clock_label: Label
 var _npc_status_label: Label
+var _needs_label: Label
 var _pause_overlay: ColorRect
 var _held_touch_actions: Array[StringName] = []
 
@@ -65,6 +66,15 @@ func _build_interface() -> void:
 	_npc_status_label.add_theme_font_size_override("font_size", 13)
 	_npc_status_label.text = "Luca · kernel non collegato"
 	root.add_child(_npc_status_label)
+	_needs_label = Label.new()
+	_needs_label.name = "NeedsStatus"
+	_needs_label.position = Vector2(22.0, 100.0 + (42.0 if mobile_ui else 24.0))
+	_needs_label.size = Vector2(maxf(280.0, viewport_size.x - 44.0), 24.0)
+	_needs_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_needs_label.add_theme_color_override("font_color", Color(0.94, 0.84, 0.67))
+	_needs_label.add_theme_font_size_override("font_size", 12)
+	_needs_label.text = "Bisogni di Luca: in attesa del kernel"
+	root.add_child(_needs_label)
 	_prompt_label = Label.new()
 	_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt_label.position = Vector2(-230.0, -270.0 if mobile_ui else -90.0)
@@ -259,3 +269,12 @@ func set_npc_status(value: String) -> void:
 
 func get_npc_status() -> String:
 	return _npc_status_label.text if _npc_status_label != null else ""
+
+
+func set_needs_status(value: String) -> void:
+	if _needs_label != null:
+		_needs_label.text = value
+
+
+func get_needs_status() -> String:
+	return _needs_label.text if _needs_label != null else ""

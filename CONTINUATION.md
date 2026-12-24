@@ -106,3 +106,5 @@ Latest completed game gate: Godot workflow #48 passed all three jobs on exact SH
 Android plugin AAR #5: CPython 3.13.18 arm64 build and runtime/kernel source staging passed; Gradle Kotlin compilation failed because `getActivity()` is nullable. Safe-call/AssetManager availability fix committed. GDScript client/main now route Android through the plugin singleton with a versioned handshake and explicit offline fallback; rerun pending.
 
 Godot workflow #49: Windows gameplay/packaged sidecar lifecycle and Android arm64 APK export passed. Linux headless job failed before smoke because `secrets.token_urlsafe(32)` occasionally begins with `-`, which argparse treats as an option instead of the `--token` value. Workflow now uses hex-only `secrets.token_hex(32)` and the unambiguous `--token=value` form for Linux and Windows; rerun pending.
+
+Gameplay UI batch: added a responsive `NeedsStatus` HUD line for Luca, populated from the authoritative `read_person.needs` dictionary (stable sorted keys, bounded to four values) and an explicit offline fallback. Godot headless smoke now asserts the line is populated after kernel refresh; exact-SHA validation pending.

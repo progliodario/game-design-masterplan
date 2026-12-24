@@ -67,6 +67,16 @@ func refresh_kernel_status() -> bool:
 		plan_text = str(selected_plan.get("activity_id", selected_plan.get("action_id", "piano disponibile")))
 	if plan_text.length() > 72:
 		plan_text = plan_text.substr(0, 69) + "..."
+	var needs_value: Variant = person_data.get("needs", {})
+	var needs_parts: PackedStringArray = []
+	if typeof(needs_value) == TYPE_DICTIONARY:
+		var need_keys: Array = needs_value.keys()
+		need_keys.sort()
+		for need_key in need_keys:
+			if needs_parts.size() >= 4:
+				break
+			needs_parts.append("%s %s" % [str(need_key).replace("_", " "), str(needs_value[need_key])])
+	var needs_message: String = "Bisogni di Luca: " + (" · ".join(needs_parts) if not needs_parts.is_empty() else "dati non disponibili")
 	var nearby_entities: Array = nearby_response.get("result", {}).get("entities", [])
 	var message: String = "%s · attività: %s · piano: %s · vicini: %d" % [
 		str(person_data.get("name", "Luca")),
@@ -78,6 +88,7 @@ func refresh_kernel_status() -> bool:
 	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
 	if hud != null:
 		hud.call("set_npc_status", message)
+		hud.call("set_needs_status", needs_message)
 	if _activity_label != null:
 		_activity_label.text = plan_text if activity_text == "libero" else activity_text
 	return true
@@ -86,6 +97,10 @@ func refresh_kernel_status() -> bool:
 func set_offline_status() -> void:
 	if _activity_label != null:
 		_activity_label.text = "Simulazione offline"
+	var scene: Node = get_tree().current_scene
+	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
+	if hud != null:
+		hud.call("set_needs_status", "Bisogni di Luca: kernel offline")
 
 
 func dispatch_social_interaction(action_id: String) -> bool:
