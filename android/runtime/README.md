@@ -2,7 +2,9 @@
 
 This directory contains the reproducible build contract for the Android kernel-host spike (DEC-048).
 
-The GitHub Actions workflow `.github/workflows/android-python-runtime.yml`:
+The GitHub Actions workflow `.github/workflows/android-python-runtime.yml` calls `build-cpython.sh`, which runs the documented four-stage sequence: configure/make the host build Python, then configure/make the Android arm64 Python. The single `build HOST` invocation does not create the prerequisite host build Python in the current CPython 3.13 Android driver.
+
+The workflow:
 
 1. Downloads the official CPython 3.13.18 source archive and verifies its published SHA-256.
 2. Uses CPython's own `Android/android.py` driver to cross-build `aarch64-linux-android` with NDK 27.3.13750724 and Android API 21.

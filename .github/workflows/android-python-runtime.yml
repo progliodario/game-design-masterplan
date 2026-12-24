@@ -74,7 +74,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$CPYTHON_SOURCE"
-          python3 Android/android.py build aarch64-linux-android
+          bash android/runtime/build-cpython.sh "$CPYTHON_SOURCE"
           prefix="$CPYTHON_SOURCE/cross-build/aarch64-linux-android/prefix"
           test -s "$prefix/lib/libpython3.13.so"
           test -s "$prefix/include/python3.13/Python.h"
