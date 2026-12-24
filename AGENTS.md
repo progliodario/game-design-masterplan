@@ -19,7 +19,9 @@ The repository is the durable project memory. Do not rely on chat history being 
 - At each session, choose the earliest unfinished task. When a design, semantic or technical choice is open, decide autonomously, document the rationale and proceed; do not wait for owner approval.
 - If a physical device, external evidence, credentials or other real-world resource is missing, record the limitation and continue the highest-priority independent task instead of stopping or inventing an answer.
 - Treat every new chat as a continuation of the same project. Do not ask the owner to repeat information already in the repository. Do not leave a session with only suggestions when an authorized, testable implementation task is available.
-- Keep one coherent work package per commit; do not jump to later production phases before their prerequisite technical evidence is available.\n\n## Repository workflow
+- Keep one coherent work package per commit; do not jump to later production phases before their prerequisite technical evidence is available.
+
+## Repository workflow
 
 - The only working branch is main.
 - Commit directly to main.

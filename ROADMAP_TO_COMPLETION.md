@@ -37,8 +37,10 @@ A ogni modifica:
 - usare la delega DEC-038 per decidere autonomamente e registrare ogni scelta tecnica/progettuale; non spendere denaro né introdurre dipendenze a pagamento;
 - leggere codice e test prima di cambiare comportamento;
 - aggiungere regressioni, proteggere compatibilità dei salvataggi e mantenere documentazione italiana/inglese allineata;
-- eseguire snapshot check, integrità repository, suite completa e smoke test;
-- verificare CI e CodeQL sullo SHA esatto del commit finale;
+- verificare snapshot freshness e integrità repository per modifiche documentali/configurazione;
+- per codice localizzato eseguire compilazione e test mirati; per batch engine eseguire build del target e smoke/acceptance gameplay;
+- riservare la suite reference completa e la matrice multipiattaforma ai cambi reference ad alto rischio, ai gate significativi e alla release;
+- verificare CI e CodeQL sullo SHA esatto del commit finale, controllando i singoli job;
 - lasciare stato e prossimo task aggiornati.
 
 **Uscita continua:** ogni commit è riproducibile, revisionato e accompagnato da prove; nessun esito è inventato.

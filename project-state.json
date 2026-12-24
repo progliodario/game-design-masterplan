@@ -174,9 +174,9 @@
     "Read ROADMAP_TO_COMPLETION.md and start at the earliest unfinished, unblocked phase/gate; do not read the full handoff by default.",
     "Open only the exact backlog item, decision, requirement, specification, implementation and tests needed for the chosen task.",
     "DEC-038 delegates internal decisions: decide and proceed without owner approval. If hardware, external access or physical evidence is unavailable, record the limitation and continue the highest-priority independent task; never fabricate evidence.",
-    "Complete a coherent work package with regression/acceptance tests, full verification, documentation updates and diff review.",
-    "Update project-state.json and CONTINUATION.md only when the operational state/next task changes; regenerate SESSION_START.md with scripts/project_snapshot.py --write.",
-    "Commit directly to main under expected-SHA protection; verify CI and CodeQL on the exact final commit SHA and leave the next ready task."
+    "Complete a coherent work package with risk-proportionate regression/acceptance tests, production build/smoke checks where applicable, documentation updates and diff review; do not run the full reference matrix for ordinary or engine-only changes.",
+    "Update project-state.json and CONTINUATION.md when the operational state/next task changes; regenerate SESSION_START.md with scripts/project_snapshot.py --write and keep it consistent with the generator.",
+    "Commit directly to main under expected-SHA protection; verify the relevant CI and CodeQL jobs on the exact final commit SHA and leave the next ready task."
   ],
   "source_of_truth_order": [
     "DEC-038 in docs/06_DECISION_LOG.md delegates internal project decision authority to the agent; other approved decisions and accepted owner baseline remain constraints.",
@@ -236,15 +236,18 @@
         "test_total": 566
       },
       "latest_attempt": {
-        "workflow": "Repository integrity and reference simulation",
-        "run_number": 635,
-        "run_id": 51497274563,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51497274563",
-        "evidence_commit": "0c27720ae58099f250400fa07a403a51d2bba09b",
+        "workflow": "Fast targeted validation",
+        "run_number": 38,
+        "run_id": 51499825814,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51499825814",
+        "evidence_commit": "f9d9ae3f3a55953f42b07b92cd59ff31ad045889",
         "conclusion": "success",
-        "matrix": "CPython 3.11–3.15 × Ubuntu/Windows (10 successful jobs)",
-        "test_total": 566,
-        "status": "completed_success"
+        "matrix": "CPython 3.13 × Ubuntu/Windows targeted checks",
+        "status": "completed_success",
+        "jobs": [
+          "Targeted checks (windows-latest)",
+          "Targeted checks (ubuntu-latest)"
+        ]
       }
     },
     "security_analysis": {
@@ -283,17 +286,21 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 465,
-        "run_id": 51497274681,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51497274681",
-        "evidence_commit": "0c27720ae58099f250400fa07a403a51d2bba09b",
+        "run_number": 471,
+        "run_id": 51499825871,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51499825871",
+        "evidence_commit": "f9d9ae3f3a55953f42b07b92cd59ff31ad045889",
         "conclusion": "success",
         "analyses": [
           "python",
           "actions"
         ],
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
-        "status": "completed_success"
+        "status": "completed_success",
+        "jobs": [
+          "CodeQL (actions)",
+          "CodeQL (python)"
+        ]
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
@@ -319,18 +326,18 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-24T03:07:07Z",
-    "main_head": "0c27720ae58099f250400fa07a403a51d2bba09b",
+    "checked_at_utc": "2026-12-24T03:24:03Z",
+    "main_head": "f9d9ae3f3a55953f42b07b92cd59ff31ad045889",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 51497274563,
+    "ci_run_id": 51499825814,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 51497274681,
-    "codeql_latest_known_status": "completed",
-    "codeql_last_completed_successful_run_id": 51497274681,
-    "note": "Live reconciliation: main HEAD 0c27720ae58099f250400fa07a403a51d2bba09b; only main branch and no open PRs. Full matrix CI #635 and CodeQL #465 both succeeded on this exact SHA; Fast targeted validation #32 also succeeded. DEC-045 is VERIFIED. Physical SaveStore power-loss/target-device qualification remains open; next unblocked task is Phase 2 engine feasibility."
+    "codeql_latest_known_run_id": 51499825871,
+    "codeql_latest_known_status": "completed_success",
+    "codeql_last_completed_successful_run_id": 51499825871,
+    "note": "Live reconciliation before this session-handoff update: only main branch and no open PRs. Fast targeted validation #38 passed Ubuntu and Windows; CodeQL #471 passed Python and GitHub Actions, both on exact SHA f9d9ae3f3a55953f42b07b92cd59ff31ad045889. This was a documentation/policy-only update; after its commit, verify the push workflows on the resulting exact HEAD. Next unblocked work is the provisional engine decision and production-engine bootstrap."
   },
   "repository_integrity": {
     "numbered_documents": 76,

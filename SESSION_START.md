@@ -117,11 +117,22 @@
 - Ordine vincolante delle fasi e gate fino alla release 1.0: `ROADMAP_TO_COMPLETION.md`.
 - Handoff breve: `CONTINUATION.md`; archivio storico non operativo: `CONTINUATION_HISTORY.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.
 
-## Verifica locale rapida
+## Verifica in base al rischio
+
+Modifiche documentali/configurazione:
 
 ```bash
 python scripts/project_snapshot.py --check
 python scripts/validate_project_integrity.py
+```
+
+Modifiche localizzate al reference: usare `python scripts/run_targeted_tests.py --base BASE_SHA --head HEAD_SHA`.
+
+Modifiche engine/gameplay: compilare il target interessato ed eseguire smoke/acceptance gameplay.
+
+Suite reference completa soltanto per cambi reference ad alto rischio, gate significativi o release:
+
+```bash
 cd prototype/reference_sim
 PYTHONPATH=src python -m unittest discover -s tests -v
 python run_demo.py
