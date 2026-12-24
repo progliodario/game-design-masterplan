@@ -106,6 +106,7 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	kernel_npc.call("set_simulation_client", client)
+	game_scene.set("simulation_client", client)
 	var npc_kernel_ok: bool = await kernel_npc.call("refresh_kernel_status")
 	if not npc_kernel_ok:
 		_fail("Luca non ha letto person/activity/nearby dal kernel.")
@@ -156,15 +157,15 @@ func _run_sidecar_smoke() -> bool:
 		return false
 
 	var saved_clock: Dictionary = await client.request("read_clock")
-	var saved: Dictionary = await client.request("save_slot", {"slot_id": "godot-sidecar-smoke"})
-	if not bool(saved.get("ok", false)):
-		_fail("SaveStore kernel-owned non riuscito.")
+	var saved: bool = await game_scene.call("_save_kernel_slot")
+	if not saved:
+		_fail("Salvataggio SaveStore tramite funzione di gioco non riuscito.")
 		client.queue_free()
 		return false
 	await client.request("advance_world", {"minutes": 15})
-	var restored: Dictionary = await client.request("load_slot", {"slot_id": "godot-sidecar-smoke"})
-	if not bool(restored.get("ok", false)):
-		_fail("Ripristino SaveStore kernel-owned non riuscito.")
+	var restored: bool = await game_scene.call("_load_kernel_slot")
+	if not restored:
+		_fail("Caricamento SaveStore tramite funzione di gioco non riuscito.")
 		client.queue_free()
 		return false
 	var restored_clock: Dictionary = await client.request("read_clock")
@@ -190,7 +191,7 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Idempotenza del command receipt SimulationBridge non rispettata.")
 		client.queue_free()
 		return false
-	await client.request("delete_slot", {"slot_id": "godot-sidecar-smoke"})
+	await client.request("delete_slot", {"slot_id": "main"})
 	var stopped: Dictionary = await client.request("shutdown")
 	if not bool(stopped.get("ok", false)) or not bool(stopped.get("result", {}).get("stopping", false)):
 		_fail("Arresto graceful del sidecar non riuscito.")

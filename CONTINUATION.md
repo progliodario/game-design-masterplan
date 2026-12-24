@@ -39,3 +39,6 @@ Ogni modifica va committata direttamente su main con expected SHA; nessun branch
 - Non dichiarare una scena o un controller verificato senza aver lanciato davvero il progetto.
 - Build Windows attuale: debug non firmata, smoke di processo headless superato; GUI manuale, installazione utente, Android e hardware restano non verificati.
 - Non inventare FPS, performance, compatibilità, build o risultati device.
+
+
+Nuovo batch: F5/F9 ora usa anche SaveStore kernel-owned slot `main` per il mondo simulato; il file locale conserva solo transform player/porta/waypoint host. La smoke chiama le funzioni del gioco e verifica il clock ripristinato. CI pendente.

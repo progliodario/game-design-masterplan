@@ -7,6 +7,7 @@ const INTERACTABLE_SCRIPT = preload("res://scripts/world_interactable.gd")
 const SIMULATION_BRIDGE_CLIENT_SCRIPT = preload("res://scripts/simulation_bridge_client.gd")
 const SAVE_PATH: String = "user://life_sim_save_v1.json"
 const SAVE_SCHEMA_VERSION: int = 1
+const KERNEL_SAVE_SLOT: String = "main"
 var player: CharacterBody3D
 var npc: CharacterBody3D
 var door: StaticBody3D
@@ -266,6 +267,8 @@ func save_game() -> bool:
 	file.flush()
 	file.close()
 	_show_message("Partita salvata.")
+	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
+		call_deferred("_save_kernel_slot")
 	return true
 
 func load_game() -> bool:
@@ -309,7 +312,42 @@ func load_game() -> bool:
 	door.call("set_open", bool(data["door_open"]), false)
 	npc.call("set_waypoint_index", int(npc_waypoint_index))
 	_show_message("Partita caricata.")
+	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
+		call_deferred("_load_kernel_slot")
 	return true
+
+
+func _save_kernel_slot() -> bool:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return false
+	var response: Dictionary = await simulation_client.call(
+		"request", "save_slot", {"slot_id": KERNEL_SAVE_SLOT}
+	)
+	if not bool(response.get("ok", false)):
+		_show_message("Salvataggio simulazione non riuscito: " + str(response.get("error", {}).get("message", "errore sconosciuto")))
+		return false
+	_show_message("Mondo e partita salvati.")
+	return true
+
+
+func _load_kernel_slot() -> bool:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return false
+	var response: Dictionary = await simulation_client.call(
+		"request", "load_slot", {"slot_id": KERNEL_SAVE_SLOT}
+	)
+	if not bool(response.get("ok", false)):
+		_show_message("Caricamento mondo non riuscito: " + str(response.get("error", {}).get("message", "errore sconosciuto")))
+		return false
+	if npc != null:
+		await npc.call("refresh_kernel_status", false)
+	var recovery: String = str(response.get("result", {}).get("recovery", ""))
+	if recovery == "backup":
+		_show_message("Mondo ripristinato dal backup.")
+	else:
+		_show_message("Mondo simulato caricato.")
+	return true
+
 
 func _is_json_integer(value: Variant) -> bool:
 	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
