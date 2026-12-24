@@ -20,8 +20,9 @@
 
 ## Stato verificato e prossimo task — 2026-12-24
 
-- HEAD main: 8feb82635121285e3aeeb59746727ea644d33e3d; unico branch, nessuna PR aperta.
-- Ultima baseline runtime verificata: CI #630 e CodeQL #452 sullo SHA esatto 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 542 test su 10 job CPython 3.11–3.15 × Ubuntu/Windows (Ubuntu 542 pass; Windows 541 pass + 1 skip intenzionale per filesystem case-insensitive).
-- DEC-045 runtime implementato in lifesim.reliability; 24 regressioni dedicate. Inventario corrente: 566 test (501 kernel, 43 SaveStore, 22 scenari).
-- Full CI #634 e Fast #31 hanno eseguito 566 test ma fallito per un NameError nel nuovo test di validazione: mancava l'import di ReliabilityCalibrationResult. È un errore del test harness, non un esito negativo della logica di calibrazione. CodeQL #464 è in corso.
-- Il prossimo commit aggiunge l'import mancante e un elenco esplicito degli export pubblici del modulo; poi ripetere full matrix e CodeQL sullo stesso SHA.
+- HEAD main: 0c27720ae58099f250400fa07a403a51d2bba09b; unico branch, nessuna PR aperta.
+- DEC-045 è VERIFIED: CI #635 e CodeQL #465 hanno successo sullo SHA esatto 0c27720ae58099f250400fa07a403a51d2bba09b.
+- Matrice completa: 566 test su 10 job CPython 3.11–3.15 × Ubuntu/Windows; Ubuntu 566 pass, Windows 565 pass + 1 skip intenzionale per filesystem case-insensitive.
+- Fast targeted validation #32: 27 script tests e 501 kernel tests passati su Ubuntu e Windows; snapshot, integrity e demo passati.
+- SaveStore harness eseguito su volumi temporanei CI: Ubuntu 43 pass; Windows 42 pass + 1 skip intenzionale. È evidenza di test di processo su runner, non qualifica power-loss o dispositivi fisici.
+- Prossimo task non bloccato: Phase 2 engine feasibility. Esaminare docs/34 e docs/73, toolchain/licenze ufficiali, profili generici Windows/Android e formulare una selezione provvisoria senza inventare benchmark hardware.
