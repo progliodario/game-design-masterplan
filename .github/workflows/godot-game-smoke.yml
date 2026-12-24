@@ -166,7 +166,7 @@ jobs:
           $pythonUrl = "https://www.python.org/ftp/python/3.14.11/python-3.14.11-embeddable-amd64.zip"
           curl.exe --fail --location --retry 3 $pythonUrl --output $pythonArchive
           if ($LASTEXITCODE -ne 0) { throw "Official CPython embeddable package download failed." }
-          $expectedHash = "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964"
+          $expectedHash = "516a66eb4ac3e0ae7d3ec16ae637f7857b4e7e50bfd7655a66a3c483cfbc8c47"
           $actualHash = (Get-FileHash -LiteralPath $pythonArchive -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actualHash -ne $expectedHash) { throw "CPython embeddable package SHA-256 mismatch: $actualHash" }
           Expand-Archive -LiteralPath $pythonArchive -DestinationPath $pythonDirectory -Force
