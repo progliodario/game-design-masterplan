@@ -48,7 +48,7 @@ Questa fase ha due filoni distinti.
 
 #### 1A. Identità dei claim e dipendenza delle prove (decisione autonoma)
 
-Stato attuale: DEC-040/041 hanno implementato in lifesim.claims claim/assertion immutabili, identità canoniche e collegamenti evento tipizzati; DEC-042 ha implementato in lifesim.provenance una proiezione read-only dei metadati di acquisizione per osservazioni, relay, inferenze e contestazioni. Entrambi i moduli sono non persistenti e preservano schema v28, eventi e memorie. Il classificatore claim-relative a tre esiti è IMPLEMENTED in `lifesim.dependencies` con 21 regressioni; la suite aggiornata a 540 test è in attesa di verifica esatta CI/CodeQL. Non esiste un owner gate: DEC-038 delega le decisioni interne all'agente.
+Stato attuale: DEC-040/041 hanno implementato in lifesim.claims claim/assertion immutabili, identità canoniche e collegamenti evento tipizzati; DEC-042 ha implementato in lifesim.provenance una proiezione read-only dei metadati di acquisizione per osservazioni, relay, inferenze e contestazioni. DEC-043 ha implementato il classificatore claim-relative dimensionale e fail-closed. I tre incrementi sono VERIFIED dalla matrice completa CI #630 (542 test) e CodeQL #452 sullo SHA esatto `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`. I moduli restano non persistenti e preservano schema v28, eventi e memorie. Non esiste un owner gate: DEC-038 delega le decisioni interne all'agente.
 
 Ordine obbligatorio:
 1. DEC-040 ha approvato il dominio workplace-attendance: `present_at_workplace(subject_person_id, workplace_building_id)`, namespace v1 e intervallo UTC half-open. Implementato senza alias o risoluzione fuzzy.
@@ -56,7 +56,7 @@ Ordine obbligatorio:
 3. Identità dell'asserzione, polarità separata, source/account esplicito e collegamenti evento-claim tipizzati: IMPLEMENTED e coperti da regressioni. Nessuna identità incidente generica è inferita; nessuna persistenza o migrazione v28.
 4. Metadati espliciti di acquisizione e proiezione read-only, detached e deterministica: IMPLEMENTED in lifesim.provenance; missing, stale or dangling facts remain unknown/incomplete.
 5. Implementare il classificatore claim-relative a tre esiti — **dependent / independent / unknown** —: IMPLEMENTED in `lifesim.dependencies`, dimensioni separate e limiti fail-closed.
-6. Ventidue regressioni mirate aggiunte; verificare la suite aggiornata da 519 a 541 test con CI/CodeQL esatti. Dopo il gate, proseguire con la qualificazione SaveStore.
+6. Ventidue regressioni mirate aggiunte; la suite aggiornata da 519 a 542 test è VERIFIED da CI #630 e CodeQL #452 sullo SHA esatto. Proseguire con il task di affidabilità contestuale delle fonti, mantenendo separata la calibrazione numerica.
 
 **Divieti:** niente NLP/fuzzy matching, maggioranza, conteggio delle radici come confidenza, adjudication automatica, effetti comportamentali o migrazione dei salvataggi senza una decisione separata e prove dedicate.
 
@@ -64,12 +64,12 @@ Attendibilità numerica, calibrazione, confidenza e decay sono una fase successi
 
 #### 1B. Durabilità e portabilità dei salvataggi
 
-Stato attuale: SaveStore ha test per checksum, backup, sostituzione atomica, fsync POSIX, lock multiprocesso, journal autosave, interruzione di processo ed ENOSPC simulato. Queste prove **non** dimostrano sicurezza contro perdita fisica di alimentazione né qualificano tutti i filesystem.
+Stato attuale: SaveStore ha test per checksum, backup, sostituzione atomica, fsync POSIX, lock multiprocesso, journal autosave, interruzione di processo ed ENOSPC simulato. Il nuovo harness non distruttivo è implementato e verificato end-to-end su volumi temporanei CI Ubuntu/Windows (43 test Ubuntu; 42 + 1 skip intenzionale Windows) in CI #630. Queste prove **non** dimostrano sicurezza contro perdita fisica di alimentazione né qualificano i filesystem reali dei dispositivi target.
 
 Ordine:
 1. Mantenere una matrice esplicita di garanzie e limiti per POSIX, Windows, Android app-private storage e filesystem di rete.
 2. Consolidare test deterministici per ogni punto di interruzione del journal, writer concorrenti, file corrotti/mancanti, recovery idempotente, ENOSPC e compatibilità delle versioni.
-3. Preparare uno harness ripetibile che registri filesystem, sistema operativo, dispositivo, versione, workload, esito e log senza includere identificativi personali.
+3. **COMPLETATO:** harness ripetibile `scripts/save_store_qualification.py`, report JSON minimizzato, directory temporanea sul volume selezionato, rilevamento fail-closed delle due regressioni di crash e smoke execution in CI su Ubuntu/Windows.
 4. Qualificare su filesystem locali Windows e Android reali, quando i dispositivi/ambienti sono disponibili; eseguire test di interruzione/alimentazione soltanto su dati sacrificabili e con protocollo controllato.
 5. Decidere esplicitamente se i filesystem di rete siano fuori supporto oppure implementare e testare semantiche specifiche.
 6. Integrare UI per slot, backup, recovery e messaggi d'errore nel progetto engine, non nel kernel autorevole.

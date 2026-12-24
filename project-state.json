@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance, and a bounded claim-relative dependency classifier. The 541-test full matrix baseline is verified by CI #626. The 542nd test adds cross-process SaveStore delete/write serialization and is verified in the targeted 43-test SaveStore module on Ubuntu and Windows by Fast targeted validation #11; CodeQL #443 passed on exact SHA f1ea6f9181ebe9ca5066d6073923cb378245cbfb. Full 542-test matrix and physical filesystem durability qualification remain open.",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance and bounded claim-relative dependency classification. The full 542-test matrix is verified by CI #630 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 (Ubuntu 542 passed; Windows 541 passed plus one intentional case-insensitive-filesystem skip). CodeQL #452 completed Python and Actions analysis on the same SHA. The SaveStore qualification harness ran end-to-end on ephemeral Ubuntu and Windows CI temporary volumes (43 passed on Ubuntu; 42 passed plus one intentional skip on Windows), and confirmed both required process-crash regressions were discovered. This is process-level CI evidence only; physical power-loss and target-device filesystem qualification remain open.",
     "platforms": [
       "Windows",
       "Android"
@@ -61,46 +61,45 @@
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 541,
+      "passed": 542,
       "skipped": 0
     },
     "windows": {
-      "passed": 540,
+      "passed": 541,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 626,
-      "run_id": 50793231304,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50793231304",
-      "evidence_commit": "9894d10948e4990ec44f51e428701d880295d73a",
+      "run_number": 630,
+      "run_id": 51492907020,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51492907020",
+      "evidence_commit": "16bd11c3fb7aec704a5505971ddeb8bb41341cc8",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 541
+      "test_total": 542
     },
-    "note": "Current source inventory: 542 test functions (477 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest full cross-platform suite baseline is CI #626 on 9894d10948e4990ec44f51e428701d880295d73a with 541 tests (Ubuntu 541 passed; Windows 540 passed and one intentional case-insensitive filesystem skip). The additional SaveStore cross-process delete/write serialization regression was verified by Fast targeted validation #11 on exact SHA f1ea6f9181ebe9ca5066d6073923cb378245cbfb: 43 SaveStore tests passed on Ubuntu and 42 passed plus one intentional skip on Windows; the 21 script tests, integrity validator and deterministic demo also passed on both runners. CodeQL #443 completed Python and Actions analysis on that same SHA. The full 542-test matrix remains for the next high-risk persistence milestone; do not claim the 542-test full suite has passed yet.",
+    "note": "Current source inventory: 542 test functions (477 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest full cross-platform suite is CI #630 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8: Ubuntu 542 passed; Windows 541 passed and one intentional case-insensitive-filesystem skip; all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs succeeded. Fast targeted validation #19 on the same SHA passed all 27 script tests on both Ubuntu and Windows, plus repository integrity and deterministic demo. The full workflow also exercised the SaveStore qualification harness on ephemeral CI temporary volumes: 43 SaveStore tests passed on Ubuntu; Windows reported 42 passed and one intentional skip. Both required process-crash regressions were observed. These runs do not establish physical power-loss durability, storage-controller cache behaviour, Android device qualification or network-filesystem support. CodeQL #452 completed Python and GitHub Actions analysis on the same SHA; completion does not mean zero alerts or completed alert triage.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
-      "run_number": 11,
-      "run_id": 50807119862,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50807119862",
-      "evidence_commit": "f1ea6f9181ebe9ca5066d6073923cb378245cbfb",
+      "run_number": 19,
+      "run_id": 51492906975,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51492906975",
+      "evidence_commit": "16bd11c3fb7aec704a5505971ddeb8bb41341cc8",
       "conclusion": "success",
       "matrix": "CPython 3.13 × ubuntu-latest/windows-latest",
       "selected_groups": [
-        "save-store"
+        "scripts"
       ],
-      "save_store_tests": 43,
+      "script_tests": 27,
       "ubuntu": {
-        "passed": 43,
+        "passed": 27,
         "skipped": 0
       },
       "windows": {
-        "passed": 42,
-        "skipped": 1,
-        "skip_reason": "One case-only filename collision test is intentionally skipped on the case-insensitive Windows filesystem."
+        "passed": 27,
+        "skipped": 0
       }
     }
   },
@@ -143,7 +142,8 @@
     "Backward-compatible autosave journal format: new v2 journals include per-staged-file SHA-256 digests checked before any live-path mutation; v1 recovery remains supported and is covered by a positive regression.",
     "Versioned NPC workplace-attendance claim identity (npc.workplace_attendance/v1): strict registered person/building IDs, present_at_workplace predicate, half-open UTC validity interval, canonical SHA-256 claim IDs, separate positive/negative/unknown assertion polarity and stable assertion IDs, optional explicit source-account identity and typed event links; immutable World-validated factories do not mutate event history, NPC memories or schema-v28 snapshots.",
     "Read-only typed NPC acquisition-provenance projection (DEC-042) over explicit npc.memory_observed, npc.memory_shared, npc.memory_inferred and npc.memory_contested records; separates observer, account author, recipient, channel and source-event IDs, validates stored relay lineage and copied evidence snapshots, preserves unknown/incomplete states, and does not mutate event history, NPC memories or schema-v28 snapshots.",
-    "Bounded claim-relative dependency classifier (DEC-043) source implementation present with 22 regression tests; results are separate for causal root, direct observer and information path; incident/instrument-channel remain unknown. Exact-SHA verification pending."
+    "Bounded claim-relative dependency classifier (DEC-043) verified by full 542-test matrix CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 22 regression tests, dimension-specific unknown/fail-closed behavior, no adjudication or behavioural effects.",
+    "Repeatable, non-destructive SaveStore filesystem qualification harness with caller-selected disposable workspace, privacy-minimized JSON report, fail-closed crash-regression coverage checks and end-to-end CI exercise on Ubuntu/Windows temporary volumes; no physical power-loss claim."
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -152,11 +152,12 @@
     "Production region streaming and hierarchical simulation LOD",
     "Windows and Android distributable builds",
     "Physical-device performance and thermal benchmark evidence",
-    "Integrated playable vertical slice"
+    "Integrated playable vertical slice",
+    "Physical SaveStore filesystem and power-loss qualification on real Windows/Android target storage; network-filesystem support decision."
   ],
   "next_priorities": [
-    "Build a repeatable, non-destructive SaveStore filesystem qualification harness for target OS/filesystem runs; clearly distinguish process-crash simulation from real power-loss durability. Keep Android/Windows/network-filesystem claims unqualified until real devices are measured.",
-    "Design contextual source-reliability calibration as a separate domain-scoped task; preserve separate honesty, competence, recall, access and communication-fidelity dimensions, without inferring truth from dependency.",
+    "Qualify SaveStore on real Windows and Android target filesystems when physical environments are available; keep power-loss, storage-controller, Android provider and network-filesystem claims OPEN until measured.",
+    "Design contextual source-reliability calibration as a separate domain-scoped model; preserve honesty, competence, recall, access and communication-fidelity as distinct dimensions, without inferring truth or intent from dependency or a single error.",
     "Evaluate and make a provisional Windows/Android engine selection under docs/73 using current official toolchain/licensing evidence; retain all unmeasured device performance gates as open.",
     "Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order."
   ],
@@ -205,6 +206,7 @@
         "compileall of scripts and reference prototype",
         "repository integrity and documentation validation",
         "complete unittest suite",
+        "SaveStore qualification harness on Python 3.13 Ubuntu/Windows CI temporary volumes",
         "deterministic sample-district smoke test"
       ],
       "timeout_minutes": 20,
@@ -218,23 +220,23 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 623,
-        "run_id": 50718580275,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50718580275",
-        "evidence_commit": "ab121f3c608c0eecfcb267cfacd81ddd7eb3a278",
+        "run_number": 630,
+        "run_id": 51492907020,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51492907020",
+        "evidence_commit": "16bd11c3fb7aec704a5505971ddeb8bb41341cc8",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 519
+        "test_total": 542
       },
       "latest_attempt": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 623,
-        "run_id": 50718580275,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50718580275",
-        "evidence_commit": "ab121f3c608c0eecfcb267cfacd81ddd7eb3a278",
+        "run_number": 630,
+        "run_id": 51492907020,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51492907020",
+        "evidence_commit": "16bd11c3fb7aec704a5505971ddeb8bb41341cc8",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-        "test_total": 519,
+        "test_total": 542,
         "status": "completed_success"
       }
     },
@@ -261,10 +263,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 435,
-        "run_id": 50741107990,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50741107990",
-        "evidence_commit": "9894d10948e4990ec44f51e428701d880295d73a",
+        "run_number": 452,
+        "run_id": 51492906926,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51492906926",
+        "evidence_commit": "16bd11c3fb7aec704a5505971ddeb8bb41341cc8",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -274,20 +276,24 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 432,
-        "run_id": 50718580301,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50718580301",
-        "evidence_commit": "ab121f3c608c0eecfcb267cfacd81ddd7eb3a278",
+        "run_number": 452,
+        "run_id": 51492906926,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51492906926",
+        "evidence_commit": "16bd11c3fb7aec704a5505971ddeb8bb41341cc8",
         "conclusion": "success",
+        "analyses": [
+          "python",
+          "actions"
+        ],
         "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
         "status": "completed_success"
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 443,
-        "run_id": 50807119832,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/50807119832",
-        "evidence_commit": "f1ea6f9181ebe9ca5066d6073923cb378245cbfb",
+        "run_number": 452,
+        "run_id": 51492906926,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51492906926",
+        "evidence_commit": "16bd11c3fb7aec704a5505971ddeb8bb41341cc8",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -306,18 +312,18 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-21T03:12:00Z",
-    "main_head": "47c0fc1edcaca64f2be87d9d2e92c28330571d1f",
+    "checked_at_utc": "2026-12-24T02:37:14Z",
+    "main_head": "16bd11c3fb7aec704a5505971ddeb8bb41341cc8",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 50718580275,
+    "ci_run_id": 51492907020,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 50718580301,
+    "codeql_latest_known_run_id": 51492906926,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 50718580301,
-    "note": "Current main HEAD 47c0fc1edcaca64f2be87d9d2e92c28330571d1f is documentation/handoff reconciliation after DEC-043 and SaveStore targeted verification. Full 541-test matrix CI #626 and CodeQL #435 share exact SHA 9894d10948e4990ec44f51e428701d880295d73a. The 542nd SaveStore test passed the targeted 43-test module on Ubuntu and 42 tests plus one intentional skip on Windows in Fast targeted validation #11; CodeQL #443 completed on exact source SHA f1ea6f9181ebe9ca5066d6073923cb378245cbfb. Fast targeted validation #14 passed both Ubuntu and Windows on current documentation HEAD. Full 542-test matrix remains for the next high-risk persistence milestone."
+    "codeql_last_completed_successful_run_id": 51492906926,
+    "note": "Live reconciliation: main HEAD 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; only main branch and no open PRs. Full 542-test matrix CI #630, Fast targeted validation #19 and CodeQL #452 all succeeded on this exact SHA. SaveStore qualification harness ran on ephemeral Ubuntu/Windows CI temporary volumes; this is not physical target-device or power-loss qualification."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -325,17 +331,17 @@
     "local_markdown_links_verified": 139,
     "content_manifest_tests": 13,
     "content_schema_validator_parity": true,
-    "verified_commit": "4bf3a38c004d3bce17eeca0b76654dff3aa11d6e",
-    "ci_run_id": 50713905064,
-    "note": "Verified on the baseline commit before the current handoff-only documentation changes; next-session CI validates the new HEAD."
+    "verified_commit": "16bd11c3fb7aec704a5505971ddeb8bb41341cc8",
+    "ci_run_id": 51492907020,
+    "note": "Repository integrity, sequential numbered-document sections, local Markdown links and content-schema parity passed on exact commit 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 in CI #630."
   },
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "DEC-040/041 claim identity and DEC-042 acquisition provenance are verified by exact-SHA CI #623 and CodeQL #432 on ab121f3c608c0eecfcb267cfacd81ddd7eb3a278 (519 tests). DEC-043 claim-relative dependency classifier is implemented with 22 regressions, including protection against treating observation of a relay as observation of the underlying event; current source inventory is 541 tests and awaits full matrix/CodeQL. DEC-044 risk-based verification policy is being implemented with targeted checks on every push and full 10-job matrix only for high-risk core paths, weekly, manually and at release gates. After DEC-043 gate, continue SaveStore qualification.",
+    "current_stage": "DEC-040/041 claim identity, DEC-042 acquisition provenance, DEC-043 claim-relative dependency classification and DEC-044 risk-based verification are VERIFIED. The 542-test full matrix CI #630 and CodeQL #452 both succeeded on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8. The SaveStore qualification harness is implemented, covered by runner tests and exercised on ephemeral Ubuntu/Windows CI volumes; physical target-device and power-loss qualification remain OPEN. Continue with the independent domain-scoped contextual source-reliability design under document 75 while preserving all epistemic dimensions and unknown states.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Complete the current high-risk DEC-043 gate: run 541 reference tests across Ubuntu/Windows × CPython 3.11–3.15 and CodeQL on the exact commit; fix any failures while retaining dimension-specific unknown/fail-closed behavior."
+    "immediate_agent_task": "Design the next domain-scoped contextual source-reliability calibration contract under docs/75: define observable outcome labels, per-domain/channel/time scope, sample-selection and uncertainty rules, and strict separation of honesty, competence, recall quality, access and communication fidelity. Do not implement numeric scores or behavioural effects until the design defines valid ground-truth sources and calibration safeguards."
   },
   "delegated_authority": {
     "status": "APPROVED",
@@ -368,7 +374,8 @@
       "project snapshot/integrity validators",
       "weekly schedule",
       "manual workflow dispatch",
-      "release milestones"
+      "release milestones",
+      "SaveStore qualification harness and its runner contract tests"
     ],
     "rule": "Do not run the full 10-job matrix for documentation-only or localized changes when targeted checks are sufficient. Unknown Python paths select all test groups. Never claim tests that were not executed."
   }

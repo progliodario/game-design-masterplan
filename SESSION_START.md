@@ -16,11 +16,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **542** (477 kernel, 43 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **541 test** sul commit `9894d10948e4990ec44f51e428701d880295d73a`.
-- Ubuntu: 541 superati; Windows: 540 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Ultima suite CI registrata: **542 test** sul commit `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`.
+- Ubuntu: 542 superati; Windows: 541 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #626](https://github.com/progliodario/game-design-masterplan/actions/runs/50793231304) — success; SHA verificato `9894d10948e4990ec44f51e428701d880295d73a`.
-- CodeQL: [run #435](https://github.com/progliodario/game-design-masterplan/actions/runs/50741107990) — success; SHA `9894d10948e4990ec44f51e428701d880295d73a` (analisi completata non significa triage degli alert).
+- CI: [run #630](https://github.com/progliodario/game-design-masterplan/actions/runs/51492907020) — success; SHA verificato `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`.
+- CodeQL: [run #452](https://github.com/progliodario/game-design-masterplan/actions/runs/51492906926) — success; SHA `16bd11c3fb7aec704a5505971ddeb8bb41341cc8` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -63,7 +63,8 @@
 - Backward-compatible autosave journal format: new v2 journals include per-staged-file SHA-256 digests checked before any live-path mutation; v1 recovery remains supported and is covered by a positive regression.
 - Versioned NPC workplace-attendance claim identity (npc.workplace_attendance/v1): strict registered person/building IDs, present_at_workplace predicate, half-open UTC validity interval, canonical SHA-256 claim IDs, separate positive/negative/unknown assertion polarity and stable assertion IDs, optional explicit source-account identity and typed event links; immutable World-validated factories do not mutate event history, NPC memories or schema-v28 snapshots.
 - Read-only typed NPC acquisition-provenance projection (DEC-042) over explicit npc.memory_observed, npc.memory_shared, npc.memory_inferred and npc.memory_contested records; separates observer, account author, recipient, channel and source-event IDs, validates stored relay lineage and copied evidence snapshots, preserves unknown/incomplete states, and does not mutate event history, NPC memories or schema-v28 snapshots.
-- Bounded claim-relative dependency classifier (DEC-043) source implementation present with 22 regression tests; results are separate for causal root, direct observer and information path; incident/instrument-channel remain unknown. Exact-SHA verification pending.
+- Bounded claim-relative dependency classifier (DEC-043) verified by full 542-test matrix CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 22 regression tests, dimension-specific unknown/fail-closed behavior, no adjudication or behavioural effects.
+- Repeatable, non-destructive SaveStore filesystem qualification harness with caller-selected disposable workspace, privacy-minimized JSON report, fail-closed crash-regression coverage checks and end-to-end CI exercise on Ubuntu/Windows temporary volumes; no physical power-loss claim.
 
 ## Ancora incompleto
 
@@ -74,11 +75,12 @@
 - Windows and Android distributable builds
 - Physical-device performance and thermal benchmark evidence
 - Integrated playable vertical slice
+- Physical SaveStore filesystem and power-loss qualification on real Windows/Android target storage; network-filesystem support decision.
 
 ## Prossime priorità
 
-1. Build a repeatable, non-destructive SaveStore filesystem qualification harness for target OS/filesystem runs; clearly distinguish process-crash simulation from real power-loss durability. Keep Android/Windows/network-filesystem claims unqualified until real devices are measured.
-2. Design contextual source-reliability calibration as a separate domain-scoped task; preserve separate honesty, competence, recall, access and communication-fidelity dimensions, without inferring truth from dependency.
+1. Qualify SaveStore on real Windows and Android target filesystems when physical environments are available; keep power-loss, storage-controller, Android provider and network-filesystem claims OPEN until measured.
+2. Design contextual source-reliability calibration as a separate domain-scoped model; preserve honesty, competence, recall, access and communication-fidelity as distinct dimensions, without inferring truth or intent from dependency or a single error.
 3. Evaluate and make a provisional Windows/Android engine selection under docs/73 using current official toolchain/licensing evidence; retain all unmeasured device performance gates as open.
 4. Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order.
 
@@ -87,7 +89,7 @@
 1. Leggere questo file, `AGENTS.md` e `project-state.json`.
 2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
 3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo task non completato.
-4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.
+4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, codice e test soltanto per il task scelto.
 5. DEC-038 elimina gli owner gate interni; se mancano hardware, accesso o prove fisiche, registrare il limite e proseguire con il task indipendente.
 6. Completare un'unità di lavoro coerente con regressioni, integrity + suite completa, documentazione e revisione del diff.
 7. Committare direttamente su main con expected SHA e verificare CI e CodeQL sullo SHA esatto.
