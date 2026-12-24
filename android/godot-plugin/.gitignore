@@ -1,0 +1,6 @@
+.gradle/
+**/build/
+plugin/src/main/jniLibs/
+plugin/src/main/assets/python-runtime/
+plugin/src/main/assets/python-app/
+plugin/src/main/cpp/include/python3.13/

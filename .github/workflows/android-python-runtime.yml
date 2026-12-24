@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - "android/runtime/**"
+      - "android/godot-plugin/**"
+      - "production/godot/addons/life_simulation_android_kernel/**"
+      - "production/godot/tools/simulation_host.py"
+      - "prototype/reference_sim/src/lifesim/**"
       - "docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md"
       - ".github/workflows/android-python-runtime.yml"
   workflow_dispatch:
@@ -52,7 +56,7 @@ jobs:
             ln -sfn "$cmdline_root" "$ANDROID_HOME/cmdline-tools/latest"
           fi
           printf 'y\n%.0s' {1..100} | "$sdkmanager" --licenses >/dev/null
-          "$sdkmanager" --install "platform-tools" "platforms;android-35" "ndk;$ANDROID_NDK_VERSION"
+          "$sdkmanager" --install "platform-tools" "platforms;android-35" "platforms;android-36" "build-tools;36.0.0" "ndk;$ANDROID_NDK_VERSION"
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
           echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
@@ -122,6 +126,61 @@ jobs:
           tar -C "$stage" -czf "$RUNNER_TEMP/android-python-artifact/cpython-android-arm64.tar.gz" .
           sha256sum "$RUNNER_TEMP/android-python-artifact/cpython-android-arm64.tar.gz" | tee "$RUNNER_TEMP/android-python-artifact/SHA256SUMS.txt"
           du -sh "$stage" "$RUNNER_TEMP/android-python-artifact/cpython-android-arm64.tar.gz"
+
+      - name: Stage CPython runtime, headers and shared simulation sources into Android plugin
+        shell: bash
+        run: |
+          set -euo pipefail
+          plugin="$GITHUB_WORKSPACE/android/godot-plugin/plugin"
+          stage="$RUNNER_TEMP/android-python-runtime"
+          mkdir -p "$plugin/src/main/jniLibs/arm64-v8a"
+          mkdir -p "$plugin/src/main/assets/python-runtime/lib"
+          mkdir -p "$plugin/src/main/assets/python-app"
+          mkdir -p "$plugin/src/main/cpp/include"
+          cp -a "$stage/jniLibs/arm64-v8a/." "$plugin/src/main/jniLibs/arm64-v8a/"
+          cp -a "$stage/assets/python3.13" "$plugin/src/main/assets/python-runtime/lib/"
+          cp -a "$stage/include/python3.13" "$plugin/src/main/cpp/include/"
+          cp "$GITHUB_WORKSPACE/production/godot/tools/simulation_host.py" "$plugin/src/main/assets/python-app/"
+          cp -a "$GITHUB_WORKSPACE/prototype/reference_sim/src/lifesim" "$plugin/src/main/assets/python-app/"
+          test -s "$plugin/src/main/jniLibs/arm64-v8a/libpython3.13.so"
+          test -s "$plugin/src/main/cpp/include/python3.13/Python.h"
+          test -s "$plugin/src/main/assets/python-runtime/lib/python3.13/os.py"
+          test -s "$plugin/src/main/assets/python-app/simulation_host.py"
+          test -s "$plugin/src/main/assets/python-app/lifesim/__init__.py"
+
+      - name: Install Gradle 8.14.3
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://services.gradle.org/distributions/gradle-8.14.3-bin.zip" --output "$RUNNER_TEMP/gradle.zip"
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.14.3/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/gradle-8.14.3/bin/gradle" --version
+
+      - name: Build Godot 4.8 Android plugin v2 AAR with embedded CPython
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/android/godot-plugin"
+          gradle --no-daemon --stacktrace :plugin:assembleDebug
+          aar="$GITHUB_WORKSPACE/android/godot-plugin/plugin/build/outputs/aar/plugin-debug.aar"
+          test -s "$aar"
+          unzip -l "$aar" | grep -F "jni/arm64-v8a/libpython3.13.so"
+          unzip -l "$aar" | grep -F "jni/arm64-v8a/liblifesim_android.so"
+          unzip -l "$aar" | grep -F "assets/python-runtime/lib/python3.13/os.py"
+          unzip -l "$aar" | grep -F "assets/python-app/simulation_host.py"
+          mkdir -p "$RUNNER_TEMP/android-kernel-plugin-artifact"
+          cp "$aar" "$RUNNER_TEMP/android-kernel-plugin-artifact/LifeSimulationAndroidKernel-debug.aar"
+          sha256sum "$RUNNER_TEMP/android-kernel-plugin-artifact/LifeSimulationAndroidKernel-debug.aar" | tee "$RUNNER_TEMP/android-kernel-plugin-artifact/SHA256SUMS.txt"
+          du -h "$RUNNER_TEMP/android-kernel-plugin-artifact/LifeSimulationAndroidKernel-debug.aar"
+
+      - name: Upload Godot Android kernel plugin AAR
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: LIFE-SIMULATION-WORLD-Godot-Android-kernel-plugin
+          path: ${{ runner.temp }}/android-kernel-plugin-artifact/
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Upload CPython Android arm64 runtime build artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

@@ -73,7 +73,7 @@
 
 ## Ancora incompleto
 
-- Complete end-to-end Android kernel host integration: package the verified CPython arm64 runtime in a Godot Android plugin v2 AAR, add the JNI/GDExtension lifecycle bridge, initialize the shared BridgeApplication in-process and prove APK-level handshake/SaveStore round-trip before device qualification.
+- Compile and inspect the Godot 4.8 Android plugin v2 AAR (Kotlin singleton + JNI CPython 3.13.18), resolve native/Gradle issues, then wire the GDScript client and verify an exported APK handshake, kernel clock and SaveStore round-trip.
 - Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 - Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
@@ -87,7 +87,7 @@
 
 ## Prossime priorità
 
-1. Complete end-to-end Android kernel host integration: package the verified CPython arm64 runtime in a Godot Android plugin v2 AAR, add the JNI/GDExtension lifecycle bridge, initialize the shared BridgeApplication in-process and prove APK-level handshake/SaveStore round-trip before device qualification.
+1. Compile and inspect the Godot 4.8 Android plugin v2 AAR (Kotlin singleton + JNI CPython 3.13.18), resolve native/Gradle issues, then wire the GDScript client and verify an exported APK handshake, kernel clock and SaveStore round-trip.
 2. Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 3. Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 4. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
@@ -102,7 +102,7 @@
 1. Leggere questo file, `AGENTS.md` e `project-state.json`.
 2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
 3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo task non completato.
-4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.
+4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, codice e test soltanto per il task scelto.
 5. DEC-038 elimina gli owner gate interni; se mancano hardware, accesso o prove fisiche, registrare il limite e proseguire con il task indipendente.
 6. Completare un batch di gameplay coerente; verificare con build/smoke e test mirati. Usare la suite reference completa soltanto per gate reference ad alto rischio.
 7. Committare direttamente su main con expected SHA e verificare CI e CodeQL sullo SHA esatto.

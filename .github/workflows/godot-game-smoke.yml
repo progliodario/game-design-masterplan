@@ -269,6 +269,7 @@ jobs:
           $sourceDirectory = Join-Path $sidecarRoot "prototype/reference_sim/src"
           New-Item -ItemType Directory -Force -Path $toolsDirectory,$sourceDirectory | Out-Null
           Copy-Item -LiteralPath "production/godot/tools/simulation_sidecar.py" -Destination (Join-Path $toolsDirectory "simulation_sidecar.py")
+          Copy-Item -LiteralPath "production/godot/tools/simulation_host.py" -Destination (Join-Path $toolsDirectory "simulation_host.py")
           Copy-Item -LiteralPath "prototype/reference_sim/src/lifesim" -Destination $sourceDirectory -Recurse
           $embeddedPython = Join-Path $pythonDirectory "python.exe"
           $embeddedSidecar = Join-Path $toolsDirectory "simulation_sidecar.py"
