@@ -73,10 +73,10 @@
 
 ## Ancora incompleto
 
-- Verify bundled CPython 3.14.11 runtime and game-owned Windows sidecar launch/ready handshake/health/shutdown; publish the larger development artifact only after exact-SHA CI passes.
-- Bind NPC and gameplay read models to kernel-backed person/nearby/activity state and route real gameplay commands through SimulationBridge.
+- Bind NPC and gameplay read models to kernel-backed person/nearby/activity state and route real validated gameplay commands through SimulationBridge.
 - Replace local JSON save/load with kernel-owned SaveStore slots, autosave, backup recovery and migration UX.
-- Android export preset, debug APK/AAB pipeline, installation and physical-device smoke; decide viable Android kernel-host transport.
+- Add ongoing sidecar health monitoring/restart and graceful recovery UX; current startup/handshake/shutdown lifecycle is verified.
+- Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport.
 - Manual Windows GUI playtest and controller/camera/collision/input polish on a real desktop.
 - Integrated playable vertical slice with persistent NPC life, needs, social/work/economy loop, multi-slot SaveStore and polished UX.
 - Character animation, audio, accessible settings, localization and production asset pipeline.
@@ -85,10 +85,10 @@
 
 ## Prossime priorità
 
-1. Verify bundled CPython 3.14.11 and game-owned Windows sidecar lifecycle (launch, ready-file handshake, health, graceful shutdown) in the exported executable; then publish the larger development artifact.
-2. Bind NPC and gameplay loop to kernel-backed person/nearby/activity read models and dispatch real validated gameplay commands through SimulationBridge.
-3. Replace local JSON save/load with kernel-owned SaveStore slots, autosave, backup recovery and migration UX.
-4. Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine viable Android kernel-host transport and emulator/device smoke.
+1. Bind NPC and gameplay loop to kernel-backed person/nearby/activity read models and dispatch real validated gameplay commands through SimulationBridge; eliminate placeholder waypoint/domain state.
+2. Replace local JSON save/load with kernel-owned SaveStore slots, autosave, backup recovery and migration UX.
+3. Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
+4. Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport and emulator/device smoke.
 5. Run manual Windows playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
 6. Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
 7. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification before release.

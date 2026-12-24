@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Extensive design baseline and mature engine-independent reference simulation; Godot 4.8 production project has passing Linux/Windows gameplay and save/load smoke, interactive home furniture, a reproducible Windows x86_64 debug export, and a GDScript TCP client that has completed an end-to-end handshake/read/clock/SaveStore/idempotent-command round-trip against the Python SimulationBridge sidecar on both CI operating systems. Manual GUI play, in-game sidecar process lifecycle/runtime bundling, Android package/device qualification and final vertical slice remain open.",
+    "design": "Godot 4.8 production project now has Linux/Windows gameplay and SaveStore sidecar smoke, a Windows x86_64 debug export, bundled CPython 3.14.11 embeddable runtime, and game-owned sidecar launch/ready handshake/graceful shutdown verified from the exported executable. The GDScript client has completed kernel clock/nearby/SaveStore/idempotent-command round-trips. Manual GUI play, NPC kernel binding, final in-game persistence, Android/device qualification and full vertical slice remain open.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript production game under production/godot. On exact source SHA 9733c46f1e31bf22674be999f2b59bb28d304d62, Linux and Windows headless gameplay/save-load/SimulationBridge smoke passed; the Windows export preset produced LIFE_SIMULATION_WORLD.exe, the exported executable passed headless startup, and a 34,847,797-byte ZIP artifact was uploaded. The GDScript TCP client verified token handshake, clock advancement, nearby read, kernel-owned SaveStore round-trip and idempotent command receipt against a separately launched Python sidecar. The CI orchestrates the sidecar process; the packaged game does not yet auto-launch or bundle Python. A new batch adds official CPython 3.14.11 embeddable runtime, copies the reference package and sidecar beside the Windows executable, and makes the game start/stop its own sidecar; this batch is pending CI.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript production game under production/godot. On exact source SHA bedc1ad5a2fd498726004b117f0955527f3265d9, Linux and Windows gameplay/save-load/SimulationBridge smoke passed; Windows export produced LIFE_SIMULATION_WORLD.exe, bundled official CPython 3.14.11 embeddable runtime and the reference package, and the exported game launched its own sidecar, completed ready-file/token handshake and gracefully shut it down. Artifact ZIP 47,991,110 bytes uploaded (ID 17766333255). The build remains unsigned and has not been manually GUI-tested on a physical desktop.",
     "platforms": [
       "Windows",
       "Android"
@@ -29,7 +29,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 12,
-      "status": "Reference façade v1.13 and SimulationPersistence remain authoritative. Python loopback sidecar plus Godot StreamPeerTCP client now pass end-to-end smoke on Linux and Windows, including kernel-owned slot save/load; automatic in-game sidecar lifecycle and runtime packaging remain open.",
+      "status": "Reference façade v1.13 and SimulationPersistence remain authoritative. Python loopback sidecar plus Godot StreamPeerTCP client pass end-to-end Linux/Windows smoke; Windows game now bundles CPython 3.14.11 and owns sidecar launch, ready-file/token handshake and graceful shutdown. Ongoing health monitoring/restart, Android host transport and binding NPC gameplay to kernel read models remain open.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -51,7 +51,7 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "END-TO-END TRANSPORT VERIFIED IN CI; GAME-OWNED WINDOWS SIDECAR LIFECYCLE IMPLEMENTED BUT NOT YET VERIFIED — GDScript client starts bundled CPython, validates ready-file token/port, performs handshake and requests graceful shutdown. Windows runtime bundling and launch/stop smoke are pending."
+      "production_adapter": "WINDOWS PACKAGED LIFECYCLE VERIFIED — GDScript client launches the bundled embedded Python runtime and sidecar, validates ready-file host/token, completes protocol/contract/API handshake, and requests authenticated graceful shutdown. CI smoke also verifies kernel clock, nearby, SaveStore slot round-trip and idempotent command receipts. Ongoing health/restart and Android transport remain OPEN."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
@@ -152,10 +152,10 @@
     "DEC-046 permanent production-first development policy: actual engine project and playable vertical slice outrank further Python reference expansion; batch player-facing features, use focused verification, and measure progress by playable outcomes."
   ],
   "not_yet_complete": [
-    "Verify bundled CPython 3.14.11 runtime and game-owned Windows sidecar launch/ready handshake/health/shutdown; publish the larger development artifact only after exact-SHA CI passes.",
-    "Bind NPC and gameplay read models to kernel-backed person/nearby/activity state and route real gameplay commands through SimulationBridge.",
+    "Bind NPC and gameplay read models to kernel-backed person/nearby/activity state and route real validated gameplay commands through SimulationBridge.",
     "Replace local JSON save/load with kernel-owned SaveStore slots, autosave, backup recovery and migration UX.",
-    "Android export preset, debug APK/AAB pipeline, installation and physical-device smoke; decide viable Android kernel-host transport.",
+    "Add ongoing sidecar health monitoring/restart and graceful recovery UX; current startup/handshake/shutdown lifecycle is verified.",
+    "Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport.",
     "Manual Windows GUI playtest and controller/camera/collision/input polish on a real desktop.",
     "Integrated playable vertical slice with persistent NPC life, needs, social/work/economy loop, multi-slot SaveStore and polished UX.",
     "Character animation, audio, accessible settings, localization and production asset pipeline.",
@@ -163,10 +163,10 @@
     "Physical-device performance, thermal, storage and packaging qualification."
   ],
   "next_priorities": [
-    "Verify bundled CPython 3.14.11 and game-owned Windows sidecar lifecycle (launch, ready-file handshake, health, graceful shutdown) in the exported executable; then publish the larger development artifact.",
-    "Bind NPC and gameplay loop to kernel-backed person/nearby/activity read models and dispatch real validated gameplay commands through SimulationBridge.",
+    "Bind NPC and gameplay loop to kernel-backed person/nearby/activity read models and dispatch real validated gameplay commands through SimulationBridge; eliminate placeholder waypoint/domain state.",
     "Replace local JSON save/load with kernel-owned SaveStore slots, autosave, backup recovery and migration UX.",
-    "Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine viable Android kernel-host transport and emulator/device smoke.",
+    "Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.",
+    "Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport and emulator/device smoke.",
     "Run manual Windows playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.",
     "Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.",
     "Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification before release."
@@ -240,18 +240,14 @@
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 64,
-        "run_id": 51581632019,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51581632019",
-        "evidence_commit": "fb38d6d50fa028ccc68e9d419c8f4d28085219f1",
-        "conclusion": "pending",
+        "run_number": 67,
+        "run_id": 51583248331,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51583248331",
+        "evidence_commit": "bedc1ad5a2fd498726004b117f0955527f3265d9",
+        "conclusion": "success",
         "matrix": "CPython 3.13 × Ubuntu/Windows targeted checks",
-        "selected_groups": [
-          "kernel"
-        ],
         "script_tests": 27,
-        "kernel_tests": 511,
-        "status": "queued; ten sidecar protocol/lifecycle tests expected"
+        "status": "passed"
       }
     },
     "security_analysis": {
@@ -290,10 +286,10 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 494,
-        "run_id": 51580876819,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51580876819",
-        "evidence_commit": "9733c46f1e31bf22674be999f2b59bb28d304d62",
+        "run_number": 500,
+        "run_id": 51583248370,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51583248370",
+        "evidence_commit": "bedc1ad5a2fd498726004b117f0955527f3265d9",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -334,70 +330,74 @@
         "local save/load round-trip"
       ],
       "latest_attempt": {
-        "run_id": 51580876774,
-        "run_number": 12,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51580876774",
-        "evidence_commit": "9733c46f1e31bf22674be999f2b59bb28d304d62",
+        "run_id": 51583248438,
+        "run_number": 18,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51583248438",
+        "evidence_commit": "bedc1ad5a2fd498726004b117f0955527f3265d9",
         "conclusion": "success",
         "jobs": [
           {
-            "job_id": 159422334822,
+            "job_id": 159430255671,
             "name": "Godot 4.8 headless gameplay smoke",
             "conclusion": "success",
             "checks": [
-              "Godot 4.8 Linux editor import",
+              "Godot 4.8 Linux import",
               "scene/actor/HUD bootstrap",
               "door/furniture interactions",
               "local save/load",
               "Python sidecar handshake",
-              "clock read and advancement",
+              "clock read/advance",
               "nearby read",
               "kernel SaveStore round-trip",
-              "idempotent command receipt"
+              "idempotent command receipt",
+              "authenticated sidecar shutdown"
             ]
           },
           {
-            "job_id": 159422334168,
+            "job_id": 159430255204,
             "name": "Godot 4.8 Windows x86_64 development export",
             "conclusion": "success",
             "checks": [
-              "Godot 4.8 Windows editor import",
-              "Windows gameplay/local save smoke",
-              "Python sidecar handshake and kernel integration",
+              "Godot 4.8 Windows import",
+              "Windows gameplay/SimulationBridge smoke",
               "Windows Desktop x86_64 debug export",
-              "exported executable headless startup",
-              "34,847,797-byte ZIP artifact upload"
+              "official CPython 3.14.11 embeddable bundle with SHA-256 verification",
+              "reference package/sidecar copy",
+              "exported executable game-owned sidecar startup and ready-file/token handshake",
+              "authenticated graceful sidecar shutdown",
+              "47,991,110-byte artifact upload"
             ]
           }
         ],
-        "artifact_id": 17765514888,
+        "artifact_id": 17766333255,
         "artifact_name": "LIFE-SIMULATION-WORLD-Windows-x86_64-debug",
-        "artifact_size_bytes": 34847797,
-        "artifact_expires_at": "2027-01-07T12:03:14Z"
+        "artifact_size_bytes": 47991110,
+        "artifact_expires_at": "2027-01-07T12:17:56Z",
+        "python_embeddable_sha256": "516a66eb4ac3e0ae7d3ec16ae637f7857b4e7e50bfd7655a66a3c483cfbc8c47"
       },
       "required_exact_sha": "pending_commit",
-      "next_attempt": "Next run on an updated sidecar lifecycle/runtime packaging, kernel-backed NPC, persistence or Android source batch."
+      "next_attempt": "Next run on kernel-backed NPC/gameplay, SaveStore migration/autosave, sidecar health/restart or Android export source changes."
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-24T12:05:00Z",
-    "main_head": "9733c46f1e31bf22674be999f2b59bb28d304d62",
+    "checked_at_utc": "2026-12-24T12:18:00Z",
+    "main_head": "bedc1ad5a2fd498726004b117f0955527f3265d9",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "godot_run_id": 51580876774,
+    "godot_run_id": 51583248438,
     "godot_conclusion": "success",
-    "godot_evidence_sha": "9733c46f1e31bf22674be999f2b59bb28d304d62",
-    "fast_validation_run_id": 51580876674,
+    "godot_evidence_sha": "bedc1ad5a2fd498726004b117f0955527f3265d9",
+    "fast_validation_run_id": 51583248331,
     "fast_validation_conclusion": "success",
-    "fast_validation_evidence_sha": "9733c46f1e31bf22674be999f2b59bb28d304d62",
-    "codeql_run_id": 51580876819,
+    "fast_validation_evidence_sha": "bedc1ad5a2fd498726004b117f0955527f3265d9",
+    "codeql_run_id": 51583248370,
     "codeql_conclusion": "success",
-    "codeql_evidence_sha": "9733c46f1e31bf22674be999f2b59bb28d304d62",
-    "windows_artifact_id": 17765514888,
-    "windows_artifact_size_bytes": 34847797,
-    "note": "Exact HEAD 9733c46f1e31bf22674be999f2b59bb28d304d62: Godot workflow #12 passed Linux and Windows headless gameplay/SimulationBridge smoke. Both jobs launched the token-authenticated loopback Python sidecar and the GDScript StreamPeerTCP client passed handshake, clock read/advance, nearby read, kernel SaveStore round-trip and idempotent command receipt. Windows job also exported and launched the x86_64 debug EXE and uploaded artifact LIFE-SIMULATION-WORLD-Windows-x86_64-debug (34,847,797 bytes; artifact ID 17765514888; expires 2027-01-07). Fast targeted #61 and CodeQL #494 passed on the same SHA. This is CI sidecar integration only: the packaged game does not yet bundle or auto-launch Python. No manual GUI, Android/device or physical performance/thermal/storage qualification is claimed. A follow-up batch adds authenticated shutdown, a game-owned packaged sidecar launcher, CPython 3.14.11 embeddable runtime with pinned SHA-256, and exported-game startup/shutdown smoke. Source inventory rises to 576 (511 kernel, 43 SaveStore, 22 scenarios); ten sidecar protocol/lifecycle tests are pending exact-SHA CI."
+    "codeql_evidence_sha": "bedc1ad5a2fd498726004b117f0955527f3265d9",
+    "windows_artifact_id": 17766333255,
+    "windows_artifact_size_bytes": 47991110,
+    "note": "Exact HEAD bedc1ad5a2fd498726004b117f0955527f3265d9: Godot workflow #18 passed Linux and Windows gameplay/SimulationBridge smoke. Windows export bundles official CPython 3.14.11 embeddable runtime (official release manifest SHA-256 516a66eb4ac3e0ae7d3ec16ae637f7857b4e7e50bfd7655a66a3c483cfbc8c47), reference package and sidecar. The exported game itself launched the sidecar, validated ready-file/token handshake and gracefully stopped it in headless runtime smoke. Windows artifact 47,991,110 bytes, ID 17766333255, expires 2027-01-07. Fast targeted #67 and CodeQL #500 passed on same SHA. Nine standalone sidecar protocol tests previously passed on Ubuntu/Windows; shutdown is additionally covered by end-to-end Godot smoke, while the new standalone shutdown unit test is not yet confirmed in a full kernel run. No manual GUI, Android/device or physical performance/thermal/storage qualification is claimed."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -412,15 +412,15 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "DEC-047 provisionally approves Godot 4.8 Standard/GDScript. Godot 4.8 headless gameplay/save-load and SimulationBridge transport smoke passed on exact SHA 9733c46f1e31bf22674be999f2b59bb28d304d62 on Linux and Windows: workflow #12 launched the Python sidecar, then the GDScript StreamPeerTCP client completed handshake, clock read/advance, nearby read, kernel-owned SaveStore round-trip and idempotent command receipt. Windows Desktop x86_64 debug executable exported, launched headlessly and uploaded as a 34,847,797-byte artifact. Next: bundle an embeddable Python runtime and make the game own sidecar lifecycle, then bind NPC/gameplay to kernel read models and replace local JSON save. Manual GUI, Android/device and physical performance remain open. A Windows packaging batch adds official CPython 3.14.11 embeddable runtime, reference package and sidecar beside the game; the exported executable is configured to launch the sidecar, handshake and gracefully stop it in a headless acceptance run. This bundled runtime/process lifecycle is pending exact-SHA CI.",
+    "current_stage": "DEC-047 provisionally approves Godot 4.8 Standard/GDScript. Godot 4.8 gameplay/save-load/SimulationBridge smoke passed on Linux and Windows. The Windows Desktop x86_64 debug export now bundles official CPython 3.14.11 embeddable runtime (SHA-256 pinned), reference source and sidecar; the exported executable successfully launches its own sidecar, validates ready-file/token handshake, completes the protocol and gracefully shuts it down. Workflow #18 on exact SHA bedc1ad5a2fd498726004b117f0955527f3265d9 passed and uploaded a 47,991,110-byte ZIP artifact (ID 17766333255). Fast targeted #67 and CodeQL #500 also passed on this SHA. Next: bind NPC/gameplay to kernel read models and replace local JSON save with SaveStore. Manual GUI, Android/device and physical performance remain open.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Verify the embedded Python 3.14.11 bundle and exported-game sidecar lifecycle on Windows; resolve packaging/runtime errors before claiming the bundled build. Then bind the NPC to kernel-backed read models.",
+    "immediate_agent_task": "Bind the waypoint NPC to kernel-backed person/nearby/activity read models and route contextual interactions through validated SimulationBridge commands; preserve a visible offline/error state if the sidecar disconnects.",
     "next_task_sequence": [
-      "Verify bundled CPython 3.14.11 and game-owned Windows sidecar lifecycle (launch, ready-file handshake, health, graceful shutdown) in the exported executable; then publish the larger development artifact.",
-      "Bind NPC and gameplay loop to kernel-backed person/nearby/activity read models and dispatch real validated gameplay commands through SimulationBridge.",
+      "Bind NPC and gameplay loop to kernel-backed person/nearby/activity read models and dispatch real validated gameplay commands through SimulationBridge; eliminate placeholder waypoint/domain state.",
       "Replace local JSON save/load with kernel-owned SaveStore slots, autosave, backup recovery and migration UX.",
-      "Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine viable Android kernel-host transport and emulator/device smoke.",
+      "Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.",
+      "Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport and emulator/device smoke.",
       "Run manual Windows playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.",
       "Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.",
       "Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification before release."
@@ -484,7 +484,7 @@
     "project_path": "production/godot/",
     "engine": "Godot 4.8-stable Standard/GDScript",
     "decision": "DEC-047",
-    "implementation_status": "PLAYABLE PROTOTYPE + GODOT/PYTHON SIMULATIONBRIDGE TRANSPORT VERIFIED; WINDOWS DEBUG EXPORT VERIFIED",
+    "implementation_status": "PLAYABLE PROTOTYPE + GODOT/PYTHON SIMULATIONBRIDGE TRANSPORT + WINDOWS EMBEDDED SIDECAR LIFECYCLE VERIFIED",
     "features": [
       "Procedurally generated compact 3D district with street, plaza, park and enterable home interior",
       "CharacterBody3D player with third-person spring-arm camera, movement, sprint, jump and collision",
@@ -496,12 +496,13 @@
       "Godot StreamPeerTCP SimulationBridge client with loopback-only connection, token handshake, protocol/API version checks, bounded requests/responses, request ID matching and timeouts",
       "Python sidecar exposes authoritative kernel clock, nearby/person/activity/event/memory reads, idempotent commands and SimulationPersistence slot operations",
       "Headless smoke covers scene/door/furniture, local prototype save/load and end-to-end sidecar clock/nearby/SaveStore/idempotency round-trip",
-      "Windows Desktop x86_64 debug export preset and CI workflow; exported executable headless startup check and uploaded ZIP artifact"
+      "Windows Desktop x86_64 debug export preset and CI workflow; exported executable headless startup check and uploaded ZIP artifact",
+      "Windows exported game bundles official CPython 3.14.11 embeddable runtime, reference package and Python sidecar; game-owned startup, ready-file/token handshake and graceful shutdown pass exported-executable headless smoke"
     ],
     "validation": {
       "godot_headless_import": "SUCCESS — Godot 4.8 headless editor import on Linux and Windows for exact source SHA 9733c46f1e31bf22674be999f2b59bb28d304d62.",
       "gameplay_save_load_smoke": "SUCCESS — workflow run #12 on exact source SHA 9733c46f1e31bf22674be999f2b59bb28d304d62; Linux and Windows gameplay smoke passed, including contextual sofa/bed/kitchen interactions and local save/load round-trip.",
-      "windows_packaged_build": "SUCCESS — unsigned Windows Desktop x86_64 debug executable exported from Godot 4.8, passed headless startup, and uploaded as artifact LIFE-SIMULATION-WORLD-Windows-x86_64-debug (34,847,797-byte ZIP). This build contains the Godot host/client but does not yet bundle or auto-launch the Python sidecar.",
+      "windows_packaged_build": "SUCCESS — unsigned Windows Desktop x86_64 debug executable exported from Godot 4.8, bundled CPython 3.14.11 embeddable runtime (official manifest SHA-256 516a66eb4ac3e0ae7d3ec16ae637f7857b4e7e50bfd7655a66a3c483cfbc8c47), reference package and sidecar; exported game passed self-managed sidecar launch/handshake/shutdown smoke and uploaded a 47,991,110-byte ZIP artifact.",
       "android_package_and_device": "UNMEASURED — no Android export preset/package/device run yet.",
       "performance_and_thermals": "UNMEASURED — no physical desktop/Android profiling.",
       "simulation_bridge_adapter": "OPEN",
@@ -509,21 +510,21 @@
       "smoke_run_id": 51503898575,
       "smoke_run_url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51503898575",
       "source_commit": "0b49f5365cc780d6efe5f82fbc0822161cf406e0",
-      "windows_build_run_id": 51580876774,
-      "windows_build_run_url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51580876774",
-      "windows_build_source_commit": "9733c46f1e31bf22674be999f2b59bb28d304d62",
-      "windows_build_artifact_id": 17765514888,
-      "windows_build_artifact_size_bytes": 34847797,
-      "windows_build_artifact_expires_at": "2027-01-07T12:03:14Z",
+      "windows_build_run_id": 51583248438,
+      "windows_build_run_url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51583248438",
+      "windows_build_source_commit": "bedc1ad5a2fd498726004b117f0955527f3265d9",
+      "windows_build_artifact_id": 17766333255,
+      "windows_build_artifact_size_bytes": 47991110,
+      "windows_build_artifact_expires_at": "2027-01-07T12:17:56Z",
       "simulation_bridge_client_smoke": "SUCCESS — workflow run #12 on exact source SHA 9733c46f1e31bf22674be999f2b59bb28d304d62; both Linux and Windows jobs launched the Python loopback sidecar and Godot StreamPeerTCP client passed handshake, clock read/advance, nearby read, kernel-owned SaveStore round-trip and idempotent command receipt.",
-      "packaged_sidecar_lifecycle": "PENDING — current source batch packages official CPython 3.14.11 embeddable distribution (SHA-256 pinned), copies Python reference package and sidecar, then runs the exported Windows game headlessly with autostart enabled and asserts connected/stopped logs."
+      "packaged_sidecar_lifecycle": "SUCCESS — Godot workflow run #18 on exact source SHA bedc1ad5a2fd498726004b117f0955527f3265d9; exported Windows executable launched its bundled CPython 3.14.11 sidecar, validated ready-file/token handshake, connected over loopback, and gracefully stopped the sidecar before exit."
     },
     "explicit_limitations": [
-      "The NPC remains a local waypoint placeholder; the GDScript client and sidecar transport are verified, but NPC reads/routines are not yet bound to kernel-backed person/activity state in the running game.",
+      "The NPC remains a local waypoint placeholder; the transport and process lifecycle are verified, but NPC state/schedules are not yet bound to kernel-backed person/activity state in the running game.",
       "The local JSON save remains a prototype and is not SaveStore/SimulationPersistence; CI separately verifies kernel SaveStore through the sidecar.",
-      "The Windows artifact is an unsigned development build; it has passed headless process-start and end-to-end sidecar CI smoke but not manual GUI interaction, installation testing or physical-device qualification.",
-      "The Python sidecar is started by CI for acceptance testing; the Windows artifact does not yet bundle the embedded Python runtime or automatically manage the sidecar process.",
-      "Android package, Android device smoke, sustained performance, memory, thermal and storage qualification remain unmeasured."
+      "The Windows artifact is an unsigned development build; it has passed headless process startup and self-managed sidecar lifecycle but not manual GUI interaction, installation testing or physical-device qualification.",
+      "Android package, Android device smoke, sustained performance, memory, thermal and storage qualification remain unmeasured.",
+      "Ten sidecar protocol/lifecycle tests are in the source inventory; nine transport regressions passed targeted Linux/Windows checks, and shutdown is covered by the Godot end-to-end smoke. The added standalone shutdown unit test has not yet been included in a full kernel test execution."
     ],
     "workflow_path": ".github/workflows/godot-game-smoke.yml"
   }
