@@ -82,15 +82,15 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          & $env:GODOT_EXE --headless --editor --path production/godot --quit-after 5
-          if ($LASTEXITCODE -ne 0) { throw "Godot Windows headless editor import failed with exit code $LASTEXITCODE" }
+          $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--editor", "--path", "production/godot", "--quit-after", "5") -NoNewWindow -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Godot Windows headless editor import failed with exit code $($process.ExitCode)" }
 
       - name: Run gameplay and save/load acceptance smoke on Windows
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          & $env:GODOT_EXE --headless --path production/godot --script res://tests/headless_smoke.gd
-          if ($LASTEXITCODE -ne 0) { throw "Godot Windows gameplay/save-load smoke failed with exit code $LASTEXITCODE" }
+          $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", "production/godot", "--script", "res://tests/headless_smoke.gd") -NoNewWindow -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Godot Windows gameplay/save-load smoke failed with exit code $($process.ExitCode)" }
 
       - name: Export Windows x86_64 debug executable
         shell: pwsh
@@ -100,8 +100,8 @@ jobs:
           $outputDirectory = Join-Path $project "build/windows"
           New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
           $executable = Join-Path $outputDirectory "LIFE_SIMULATION_WORLD.exe"
-          & $env:GODOT_EXE --headless --path $project --export-debug "Windows Desktop" $executable
-          if ($LASTEXITCODE -ne 0) { throw "Windows export failed with exit code $LASTEXITCODE" }
+          $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", $project, "--export-debug", "Windows Desktop", $executable) -NoNewWindow -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Windows export failed with exit code $($process.ExitCode)" }
           if (-not (Test-Path -LiteralPath $executable)) { throw "Windows export command returned without producing the executable." }
           $file = Get-Item -LiteralPath $executable
           if ($file.Length -lt 1000000) { throw "Windows executable is unexpectedly small ($($file.Length) bytes)." }
@@ -111,8 +111,8 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $executable = (Resolve-Path "production/godot/build/windows/LIFE_SIMULATION_WORLD.exe").Path
-          & $executable --headless --quit-after 30
-          if ($LASTEXITCODE -ne 0) { throw "Exported Windows executable failed its headless startup smoke with exit code $LASTEXITCODE" }
+          $process = Start-Process -FilePath $executable -ArgumentList @("--headless", "--quit-after", "30") -NoNewWindow -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Exported Windows executable failed its headless startup smoke with exit code $($process.ExitCode)" }
 
       - name: Package development build and record checksum
         shell: pwsh
