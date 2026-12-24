@@ -520,7 +520,7 @@
       "windows_build_artifact_expires_at": "2027-01-07T12:17:56Z",
       "simulation_bridge_client_smoke": "SUCCESS — workflow run #12 on exact source SHA 9733c46f1e31bf22674be999f2b59bb28d304d62; both Linux and Windows jobs launched the Python loopback sidecar and Godot StreamPeerTCP client passed handshake, clock read/advance, nearby read, kernel-owned SaveStore round-trip and idempotent command receipt.",
       "packaged_sidecar_lifecycle": "SUCCESS — Godot workflow run #18 on exact source SHA bedc1ad5a2fd498726004b117f0955527f3265d9; exported Windows executable launched its bundled CPython 3.14.11 sidecar, validated ready-file/token handshake, connected over loopback, and gracefully stopped the sidecar before exit.",
-      "npc_social_command": "PENDING — Godot headless acceptance checks a completed social_interaction receipt and an increase in resident-ada social need through kernel read_person.",
+      "npc_social_command": "PENDING — the first exact-SHA Godot run exposed an inverted assertion: kernel satisfy_need correctly decreases the social-need value. The assertion has been corrected to verify a decrease; rerun pending.",
       "authoritative_clock": "PENDING — exact-SHA Godot smoke covers kernel clock read/advance; continuous in-game timer/HUD integration requires CI."
     },
     "explicit_limitations": [

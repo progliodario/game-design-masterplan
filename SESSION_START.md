@@ -73,9 +73,9 @@
 
 ## Ancora incompleto
 
-- Bind NPC and gameplay read models to kernel-backed person/nearby/activity state and route real validated gameplay commands through SimulationBridge.
+- Verify the new end-to-end NPC social command integration on exact-SHA Linux/Windows Godot CI, then bind the NPC's movement/activity to authoritative kernel schedules and locations.
 - Replace local JSON save/load with kernel-owned SaveStore slots, autosave, backup recovery and migration UX.
-- Add ongoing sidecar health monitoring/restart and graceful recovery UX; current startup/handshake/shutdown lifecycle is verified.
+- Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
 - Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport.
 - Manual Windows GUI playtest and controller/camera/collision/input polish on a real desktop.
 - Integrated playable vertical slice with persistent NPC life, needs, social/work/economy loop, multi-slot SaveStore and polished UX.
@@ -85,7 +85,7 @@
 
 ## Prossime priorità
 
-1. Bind NPC and gameplay loop to kernel-backed person/nearby/activity read models and dispatch real validated gameplay commands through SimulationBridge; eliminate placeholder waypoint/domain state.
+1. Verify kernel-backed NPC social interaction command path on exact-SHA CI; then replace waypoint-only NPC movement with kernel-backed location/activity and schedule projections.
 2. Replace local JSON save/load with kernel-owned SaveStore slots, autosave, backup recovery and migration UX.
 3. Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
 4. Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport and emulator/device smoke.

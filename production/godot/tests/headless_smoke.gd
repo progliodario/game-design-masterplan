@@ -130,8 +130,8 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	var social_after_needs: Dictionary = social_after.get("result", {}).get("needs", {})
-	if int(social_after_needs.get("social", 0)) <= social_before_value:
-		_fail("Interazione sociale non ha soddisfatto il bisogno sociale nel kernel.")
+	if int(social_after_needs.get("social", 0)) >= social_before_value:
+		_fail("Interazione sociale non ha ridotto il bisogno sociale nel kernel.")
 		client.queue_free()
 		return false
 
