@@ -135,7 +135,12 @@ jobs:
           keytool -genkeypair -v -keystore "$RUNNER_TEMP/life-sim-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=LIFE SIMULATION WORLD,C=US"
           apksigner sign --ks "$RUNNER_TEMP/life-sim-debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out $signed_apk "$RUNNER_TEMP/LIFE_SIMULATION_WORLD-aligned.apk"
           apksigner verify --verbose $signed_apk
-          aapt dump badging $signed_apk | grep -F "package: name='com.proglio.lifesimulationworld' versionCode='1' versionName='0.1.0'"
+          apkanalyzer="$(find "$ANDROID_HOME/cmdline-tools" -type f -name apkanalyzer -print | sort | tail -n 1)"
+          test -n "$apkanalyzer"
+          test "$("$apkanalyzer" manifest application-id "$signed_apk")" = "com.proglio.lifesimulationworld"
+          test "$("$apkanalyzer" manifest version-code "$signed_apk")" = "1"
+          test "$("$apkanalyzer" manifest version-name "$signed_apk")" = "0.1.0"
+          unzip -l "$signed_apk" | grep -Fq "lib/arm64-v8a/libgodot_android.so"
           sha256sum $signed_apk | tee $apk_directory/SHA256SUMS.txt
           printf '%s\n' "Configuration: Android arm64 debug APK" "Engine: Godot 4.8-stable Standard/GDScript" "Source commit: $GITHUB_SHA" "Signing: ephemeral CI debug keystore; not for store publication" "SimulationBridge: offline prototype; Android kernel-host transport is not yet implemented" > $apk_directory/BUILD-INFO.txt
 
