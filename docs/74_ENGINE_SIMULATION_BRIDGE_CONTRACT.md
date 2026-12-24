@@ -264,3 +264,15 @@ GDScript should expose the same async `request(method, params)` surface currentl
 ### Evidence and limitations
 
 The official Python Android guide describes embedded mode with `libpython`, standard-library and application assets, private extraction and the embedding API. Godot's v2 Android plugin system supports native libraries and GDExtension through Gradle/AAR packaging. These documents establish a supported architectural route, **not** a successful build or runtime proof for this project. The Android transport remains OPEN until the acceptance gates above pass.
+
+
+### Native CPython arm64 build proof — 2026-12-24
+
+Workflow #3 [Android embedded CPython runtime build](https://github.com/progliodario/game-design-masterplan/actions/runs/51648689334) passed on source SHA `ce2a8aa65007f414a46d6fceb48a08160db4a11b`. Artifact `17794011132` (80,461,617 bytes) contains CPython 3.13.18 built for `aarch64-linux-android` with NDK 27.3.13750724/API 21. Independent artifact inspection verified:
+
+- `libpython3.13.so` is ELF64/AArch64 and targets Android 21; its dynamic dependencies are Android system libraries.
+- `Python.h` and the Python 3.13 standard library are present.
+- `fcntl`, `_hashlib`, `_ssl` and `zlib` extension modules are present.
+- Bundled native libraries and the SHA-256 inventory verify.
+
+This proves only native CPython build/package layout. The GDExtension, Gradle AAR, in-process interpreter initialization, bridge acceptance and physical-device runtime remain OPEN.

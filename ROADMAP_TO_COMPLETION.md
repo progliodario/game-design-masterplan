@@ -184,6 +184,8 @@ Un task passa a VERIFIED soltanto quando:
 
 ### Checkpoint produzione — 2026-12-24
 
+DEC-048: native CPython 3.13.18 arm64 build/package gate passed (workflow #3, artifact `17794011132`, 80,461,617 bytes). ELF64/AArch64 libpython, headers, stdlib, fcntl/_hashlib/_ssl/zlib and checksums independently verified. Next gate: Android GDExtension C++ + plugin v2 Gradle/AAR; no in-game interpreter yet.
+
 DEC-048 seleziona l'host Android CPython embedded. Primo gate in corso: cross-build CPython 3.13.18 arm64 con driver ufficiale, NDK 27.3.13750724/API 21, verifica moduli e staging JNI/stdlib. Nessun runtime in Godot ancora; APK Android resta offline.
 
 Godot workflow #41, fast targeted #94 e CodeQL #527 SUCCESS sullo SHA `c0146f62128b231857420032e9782e2ce4bc287d`. Windows x86_64 artifact `17792648082` (48,002,450 byte), CPython 3.14.11 e lifecycle sidecar stop/restart/clock health/stop verificato; Android arm64 APK `17793640505` (54,796,787 byte) esportato, firmato e verificato. Mobile touch responsive e NPC 3D name/activity kernel-backed verificati. Android resta offline fino al runtime CPython embedded DEC-048; nessun device smoke dichiarato.

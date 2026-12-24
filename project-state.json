@@ -51,7 +51,7 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "WINDOWS PACKAGED LIFECYCLE VERIFIED — GDScript client launches the bundled embedded Python runtime and sidecar, validates ready-file host/token, completes protocol/contract/API handshake, and requests authenticated graceful shutdown. CI smoke also verifies kernel clock, nearby, SaveStore slot round-trip and idempotent command receipts. Ongoing health/restart and Android transport remain OPEN. The NPC now dispatches real social_interaction commands as resident-ada and refreshes the kernel read model after accepted receipts; exact-SHA smoke is pending. The GDScript TCP client serializes concurrent requests; the Windows game advances authoritative kernel time at 1 sim-minute / 2 real seconds while unpaused and displays world time in HUD. Godot gameplay save/load now calls SimulationPersistence `save_slot`/`load_slot` on slot `main`; the host-only player transform/door state remains in a separate validated local file. Windows packaged lifecycle remains verified. Android debug APK export is now verified, but Android has no in-process/embedded Python kernel host yet and therefore runs offline prototype gameplay. Automatic sidecar recovery now attempts three bounded restarts with exponential backoff; the Windows packaged executable smoke now verifies stop/restart/health-check/stop. The Windows packaged game attempts three bounded restarts with exponential backoff after clock transport failure. Exact-SHA smoke verifies packaged sidecar stop/restart/health/stop; injected transport-failure recovery/backoff still needs a dedicated test. DEC-048 now has a reproducible CPython 3.13.18 arm64 build spike using CPython's official Android build driver, NDK 27.3.13750724 and API 21. Workflow addition pending; no interpreter is yet loaded inside Godot and Android remains offline. First Android CPython CI attempt reached the official Android configure step but failed because the driver was invoked with only the target host; the native build-Python prerequisite had not been created. The workflow now uses CPython's documented configure-build/make-build/pythoninfo-build/configure-host/make-host sequence through a checked-in shell script. Retry pending. The second CPython Android workflow attempt failed before compilation because the build script path was resolved after changing directory into the downloaded CPython source tree. The workflow now invokes the repository script via GITHUB_WORKSPACE; retry pending. The allowlisted BridgeApplication dispatcher is now extracted into `production/godot/tools/simulation_host.py`, shared by the Windows loopback sidecar and the planned Android in-process CPython host. Transport selection is explicit (`loopback-jsonl` or `in-process`); request authorization, method allowlist, domain calls and SaveStore remain single-source. The first shared-host unit-test run confirmed authorization, method allowlist, transport metadata and sidecar compilation; one test expectation incorrectly assumed read_clock returned a dictionary, while the established contract returns an ISO-8601 string. Corrected the assertion to match the contract; rerun pending."
+      "production_adapter": "WINDOWS PACKAGED LIFECYCLE VERIFIED — GDScript client launches the bundled embedded Python runtime and sidecar, validates ready-file host/token, completes protocol/contract/API handshake, and requests authenticated graceful shutdown. CI smoke also verifies kernel clock, nearby, SaveStore slot round-trip and idempotent command receipts. Ongoing health/restart and Android transport remain OPEN. The NPC now dispatches real social_interaction commands as resident-ada and refreshes the kernel read model after accepted receipts; exact-SHA smoke is pending. The GDScript TCP client serializes concurrent requests; the Windows game advances authoritative kernel time at 1 sim-minute / 2 real seconds while unpaused and displays world time in HUD. Godot gameplay save/load now calls SimulationPersistence `save_slot`/`load_slot` on slot `main`; the host-only player transform/door state remains in a separate validated local file. Windows packaged lifecycle remains verified. Android debug APK export is now verified, but Android has no in-process/embedded Python kernel host yet and therefore runs offline prototype gameplay. Automatic sidecar recovery now attempts three bounded restarts with exponential backoff; the Windows packaged executable smoke now verifies stop/restart/health-check/stop. The Windows packaged game attempts three bounded restarts with exponential backoff after clock transport failure. Exact-SHA smoke verifies packaged sidecar stop/restart/health/stop; injected transport-failure recovery/backoff still needs a dedicated test. DEC-048 now has a reproducible CPython 3.13.18 arm64 build spike using CPython's official Android build driver, NDK 27.3.13750724 and API 21. Workflow addition pending; no interpreter is yet loaded inside Godot and Android remains offline. First Android CPython CI attempt reached the official Android configure step but failed because the driver was invoked with only the target host; the native build-Python prerequisite had not been created. The workflow now uses CPython's documented configure-build/make-build/pythoninfo-build/configure-host/make-host sequence through a checked-in shell script. Retry pending. The second CPython Android workflow attempt failed before compilation because the build script path was resolved after changing directory into the downloaded CPython source tree. The workflow now invokes the repository script via GITHUB_WORKSPACE; retry pending. The allowlisted BridgeApplication dispatcher is now extracted into `production/godot/tools/simulation_host.py`, shared by the Windows loopback sidecar and the planned Android in-process CPython host. Transport selection is explicit (`loopback-jsonl` or `in-process`); request authorization, method allowlist, domain calls and SaveStore remain single-source. The first shared-host unit-test run confirmed authorization, method allowlist, transport metadata and sidecar compilation; one test expectation incorrectly assumed read_clock returned a dictionary, while the established contract returns an ISO-8601 string. Corrected the assertion to match the contract; rerun pending. The first native Android CPython runtime build passed: official CPython 3.13.18 source checksum, arm64/aarch64 shared libpython, headers, stdlib, fcntl/_hashlib/_ssl/zlib modules, NDK dependencies and package checksums verified in workflow #3. Artifact 17794011132 (80,461,617 bytes). This is a native build/package proof only; GDExtension, AAR, in-process interpreter and gameplay transport remain open."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
@@ -152,7 +152,7 @@
     "DEC-046 permanent production-first development policy: actual engine project and playable vertical slice outrank further Python reference expansion; batch player-facing features, use focused verification, and measure progress by playable outcomes."
   ],
   "not_yet_complete": [
-    "Run and harden the official CPython 3.13.18 Android arm64 cross-build/package spike in CI; prove the embedded runtime ABI, required extension modules and deterministic artifact before building the GDExtension/Gradle AAR.",
+    "Build the Android GDExtension C++ host and Godot plugin v2 Gradle/AAR, link the verified CPython 3.13 arm64 runtime, extract its assets into app-private storage and prove interpreter initialization plus shared BridgeApplication handshake.",
     "Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.",
     "Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.",
     "Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.",
@@ -165,7 +165,7 @@
     "Physical-device performance, thermal, storage and packaging qualification."
   ],
   "next_priorities": [
-    "Run and harden the official CPython 3.13.18 Android arm64 cross-build/package spike in CI; prove the embedded runtime ABI, required extension modules and deterministic artifact before building the GDExtension/Gradle AAR.",
+    "Build the Android GDExtension C++ host and Godot plugin v2 Gradle/AAR, link the verified CPython 3.13 arm64 runtime, extract its assets into app-private storage and prove interpreter initialization plus shared BridgeApplication handshake.",
     "Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.",
     "Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.",
     "Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.",
@@ -244,12 +244,12 @@
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 99,
-        "run_id": 51649143589,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51649143589",
+        "run_number": 100,
+        "run_id": 51649399255,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51649399255",
         "evidence_commit": "3d8c822d593f28ba8b66bd280e086d16b782264b",
         "conclusion": "failure",
-        "failure": "New host unit test expected read_clock to return a dict; the actual stable contract returns an ISO-8601 string. Corrected assertion; retry pending."
+        "failure": "The clock ISO-8601 test regex was over-escaped; replaced with explicit `T` and `+00:00` assertions. Retry pending."
       }
     },
     "security_analysis": {
@@ -393,22 +393,30 @@
     },
     "android_python_runtime": {
       "workflow": "Android embedded CPython runtime build",
-      "status": "workflow being added",
+      "status": "native build and package-layout success",
       "python_version": "3.13.18",
       "target": "aarch64-linux-android",
       "abi": "arm64-v8a",
       "ndk": "27.3.13750724",
       "android_api_level": 21,
-      "scope": "cross-build and package-layout only; no GDExtension or in-game interpreter runtime yet",
-      "source_sha256": "abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68",
-      "latest_attempt": {
-        "run_id": 51648502229,
-        "run_number": 2,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51648502229",
-        "evidence_commit": "741a50b1cded66dd7a48d0791e106853856bf768",
-        "conclusion": "failure",
-        "failure": "The build script path was resolved relative to the downloaded CPython source directory instead of the repository. Workflow now invokes the script through GITHUB_WORKSPACE; no compilation occurred."
-      }
+      "run_id": 51648689334,
+      "run_number": 3,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51648689334",
+      "evidence_commit": "ce2a8aa65007f414a46d6fceb48a08160db4a11b",
+      "conclusion": "success",
+      "artifact_id": 17794011132,
+      "artifact_size_bytes": 80461617,
+      "artifact_expires_at": "2026-12-31T19:03:57Z",
+      "verified": [
+        "official CPython source SHA-256",
+        "libpython3.13.so ELF64 AArch64",
+        "Python.h headers",
+        "Python 3.13 standard library",
+        "fcntl/_hashlib/_ssl/zlib extension modules",
+        "Android native shared libraries",
+        "SHA-256 inventory"
+      ],
+      "runtime_limit": "Not yet loaded inside Godot; GDExtension, Gradle AAR and device acceptance remain open."
     }
   },
   "last_live_reconciliation": {
@@ -431,7 +439,7 @@
     "windows_artifact_size_bytes": 48002450,
     "android_artifact_id": 17793640505,
     "android_artifact_size_bytes": 54796787,
-    "note": "Exact SHA c0146f62128b231857420032e9782e2ce4bc287d: Godot workflow #41 passed Linux/Windows gameplay/SimulationBridge smoke, responsive mobile touch/focus-loss handling, host save cleanup, kernel-backed 3D NPC name/activity labels, Windows x86_64 export with CPython 3.14.11 and packaged sidecar stop/restart/clock-health/stop, plus Android arm64 debug APK export/signing/package/architecture verification. Fast targeted #94 and CodeQL #527 passed. Android APK remains offline; DEC-048 selects embedded CPython 3.13/Godot plugin-v2/GDExtension, but no Android kernel runtime or physical-device smoke is claimed. Artifacts expire 2027-01-07. DEC-048 CPython Android native build spike is now specified: official CPython 3.13.18 Android driver, arm64, NDK 27.3.13750724, API 21, staged libpython/stdlib/JNI assets and checksums. CI workflow is being added; no in-game interpreter proof. Android CPython build workflow #1 failed at the host build-Python prerequisite; switched to the official documented staged sequence. No Android runtime artifact was produced. Android CPython workflow #2 failed before compilation due to a relative script path after cd into CPython source; changed to an absolute GITHUB_WORKSPACE path. No runtime artifact. Extracted shared SimulationBridge dispatcher into simulation_host.py for Android embedded CPython while retaining Windows loopback adapter; unit tests and exact-SHA desktop smoke pending. Fast targeted #99 caught only a test assertion mismatch: read_clock returns an ISO-8601 string, not a dict. Fixed the test to match the established contract; rerun pending."
+    "note": "Exact SHA c0146f62128b231857420032e9782e2ce4bc287d: Godot workflow #41 passed Linux/Windows gameplay/SimulationBridge smoke, responsive mobile touch/focus-loss handling, host save cleanup, kernel-backed 3D NPC name/activity labels, Windows x86_64 export with CPython 3.14.11 and packaged sidecar stop/restart/clock-health/stop, plus Android arm64 debug APK export/signing/package/architecture verification. Fast targeted #94 and CodeQL #527 passed. Android APK remains offline; DEC-048 selects embedded CPython 3.13/Godot plugin-v2/GDExtension, but no Android kernel runtime or physical-device smoke is claimed. Artifacts expire 2027-01-07. DEC-048 CPython Android native build spike is now specified: official CPython 3.13.18 Android driver, arm64, NDK 27.3.13750724, API 21, staged libpython/stdlib/JNI assets and checksums. CI workflow is being added; no in-game interpreter proof. Android CPython build workflow #1 failed at the host build-Python prerequisite; switched to the official documented staged sequence. No Android runtime artifact was produced. Android CPython workflow #2 failed before compilation due to a relative script path after cd into CPython source; changed to an absolute GITHUB_WORKSPACE path. No runtime artifact. Extracted shared SimulationBridge dispatcher into simulation_host.py for Android embedded CPython while retaining Windows loopback adapter; unit tests and exact-SHA desktop smoke pending. Fast targeted #99 caught only a test assertion mismatch: read_clock returns an ISO-8601 string, not a dict. Fixed the test to match the established contract; rerun pending. Android embedded CPython build workflow #3 succeeded on exact SHA ce2a8aa65007f414a46d6fceb48a08160db4a11b; artifact 17794011132 (80,461,617 bytes) downloaded and inspected: ELF64 AArch64 libpython, stdlib/modules, NDK dependencies and checksums verified. Fast targeted #100 failed only because the new clock assertion regex was over-escaped; corrected."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -446,12 +454,12 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "Godot 4.8 Standard/GDScript production game passes Linux/Windows gameplay + SimulationBridge smoke, Windows x86_64 export with bundled CPython 3.14.11 and game-owned sidecar stop/restart/clock-health/stop, kernel-backed NPC social interaction, persistent HUD and in-world NPC 3D name/activity labels, authoritative clock and three independent SaveStore slots. Android arm64 debug APK export/signing/package/architecture verification also passed. Mobile sprint, responsive HUD, focus-loss touch release, host-save cleanup and kernel-backed NPC labels passed in Godot workflow #41 on exact SHA c0146f62128b231857420032e9782e2ce4bc287d. Android remains offline pending DEC-048 embedded CPython host; no physical-device smoke or manual GUI test is claimed. Fast targeted #94 and CodeQL #527 also passed on this SHA. Artifacts: Windows ID 17792648082 (48,002,450 bytes); Android ID 17793640505 (54,796,787 bytes).",
+    "current_stage": "Godot 4.8 Standard/GDScript production game passes Linux/Windows gameplay + SimulationBridge smoke, Windows x86_64 export with bundled CPython 3.14.11 and game-owned sidecar stop/restart/clock-health/stop, kernel-backed NPC social interaction, persistent HUD and in-world NPC 3D name/activity labels, authoritative clock and three independent SaveStore slots. Android arm64 debug APK export/signing/package/architecture verification also passed. Mobile sprint, responsive HUD, focus-loss touch release, host-save cleanup and kernel-backed NPC labels passed in Godot workflow #41 on exact SHA c0146f62128b231857420032e9782e2ce4bc287d. Android remains offline pending DEC-048 embedded CPython host; no physical-device smoke or manual GUI test is claimed. Fast targeted #94 and CodeQL #527 also passed on this SHA. Artifacts: Windows ID 17792648082 (48,002,450 bytes); Android ID 17793640505 (54,796,787 bytes). First native CPython Android arm64 runtime build/package gate passed in workflow #3 (artifact 17794011132, 80,461,617 bytes); GDExtension/Gradle AAR and interpreter runtime remain open.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Run and harden the official CPython 3.13.18 Android arm64 cross-build/package spike in CI; prove the embedded runtime ABI, required extension modules and deterministic artifact before building the GDExtension/Gradle AAR.",
+    "immediate_agent_task": "Build the Android GDExtension C++ host and Godot plugin v2 Gradle/AAR, link the verified CPython 3.13 arm64 runtime, extract its assets into app-private storage and prove interpreter initialization plus shared BridgeApplication handshake.",
     "next_task_sequence": [
-      "Run and harden the official CPython 3.13.18 Android arm64 cross-build/package spike in CI; prove the embedded runtime ABI, required extension modules and deterministic artifact before building the GDExtension/Gradle AAR.",
+      "Build the Android GDExtension C++ host and Godot plugin v2 Gradle/AAR, link the verified CPython 3.13 arm64 runtime, extract its assets into app-private storage and prove interpreter initialization plus shared BridgeApplication handshake.",
       "Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.",
       "Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.",
       "Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.",
@@ -574,8 +582,8 @@
       "host_save_cleanup": "SUCCESS — Godot workflow #40 on exact SHA c8176e9d1f5f22ac47c41440b6d20f1291bde464 verified the smoke removes the actual `user://life_sim_save_slot-1.json` file.",
       "responsive_mobile_hud": "SUCCESS — viewport-scaled touch controls, wrapped mobile help/status text and prompts positioned above the touch cluster compile and pass Linux/Windows Godot smoke. Physical screen cutout/orientation usability still needs device testing.",
       "npc_world_labels": "SUCCESS — Godot workflow #41 on exact SHA c0146f62128b231857420032e9782e2ce4bc287d verifies Luca's billboarded 3D Nameplate and ActivityLabel exist, the name is Luca, and activity text is populated after authoritative kernel person/activity-plan read.",
-      "android_embedded_cpython_build": "PENDING — attempt #2 failed before compilation because the workflow changed to the CPython source directory before invoking a repository-relative script. Updated to call `$GITHUB_WORKSPACE/android/runtime/build-cpython.sh`; retry pending. No runtime artifact was produced.",
-      "shared_host_dispatcher": "PENDING — the first unit-test run passed transport metadata and auth/allowlist tests; the SaveStore round-trip reached the clock assertion, which incorrectly expected a dictionary instead of the contract's ISO-8601 string. Corrected the test expectation; rerun pending."
+      "android_embedded_cpython_build": "SUCCESS — workflow #3 on exact SHA ce2a8aa65007f414a46d6fceb48a08160db4a11b built official CPython 3.13.18 for aarch64-linux-android using NDK 27.3.13750724/API 21. Verified `libpython3.13.so` ELF64/AArch64, Python.h, standard library, fcntl/_hashlib/_ssl/zlib modules, shared dependencies and SHA-256 manifest. Artifact ID 17794011132, 80,461,617 bytes, expires 2026-12-31. Downloaded and independently inspected archive contents, ELF machine/dependencies and file checksums. No GDExtension, Gradle AAR or in-game interpreter runtime is yet proven.",
+      "shared_host_dispatcher": "PENDING — test assertion corrected: read_clock returns an ISO-8601 string ending in +00:00, not a dictionary. Re-run transport metadata, auth/allowlist, clock and SaveStore round-trip tests; Godot desktop sidecar smoke is tracked separately."
     },
     "explicit_limitations": [
       "The NPC remains a local waypoint placeholder; the transport and process lifecycle are verified, but NPC state/schedules are not yet bound to kernel-backed person/activity state in the running game.",

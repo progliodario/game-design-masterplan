@@ -18,3 +18,5 @@ Official references:
 - CPython 3.13 Android build guide: https://github.com/python/cpython/blob/3.13/Android/README.md
 - Python Android embedding guide: https://docs.python.org/3.13/using/android.html
 - Godot 4.8 Android plugin v2 / GDExtension: https://docs.godotengine.org/en/4.8/tutorials/platform/android/android_plugin.html
+
+Native build proof: CPython 3.13.18 for arm64/aarch64-linux-android was successfully built and packaged in workflow #3 (artifact `17794011132`). The downloaded artifact was independently inspected for ELF64/AArch64 `libpython3.13.so`, Python headers, stdlib, required `fcntl`/`_hashlib`/`_ssl`/`zlib` modules, Android dependencies and checksums. This still does not prove interpreter initialization inside Godot.
