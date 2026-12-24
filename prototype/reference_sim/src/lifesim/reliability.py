@@ -338,7 +338,77 @@ class ReliabilityCalibrationResult:
     method_version: str = METHOD_VERSION
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "outcome_counts", MappingProxyType(dict(self.outcome_counts)))
+        try:
+            status = CalibrationStatus(self.status)
+        except (TypeError, ValueError):
+            raise ValueError("unsupported calibration status") from None
+        for field in (
+            "raw_sample_count", "independent_sample_count", "success_count",
+            "failure_count", "unknown_outcome_count", "unknown_dependency_cluster_count",
+        ):
+            _count(getattr(self, field), field, True)
+        if not isinstance(self.sampling_representative, bool):
+            raise ValueError("sampling_representative must be boolean")
+        if self.independent_sample_count > self.raw_sample_count:
+            raise ValueError("independent sample count exceeds raw sample count")
+        if self.unknown_dependency_cluster_count > self.raw_sample_count:
+            raise ValueError("unknown dependency count exceeds raw sample count")
+        counts = dict(self.outcome_counts)
+        if any(not isinstance(key, str) or not key for key in counts):
+            raise ValueError("outcome count keys must be non-empty strings")
+        if any(not isinstance(value, int) or isinstance(value, bool) or value < 0 for value in counts.values()):
+            raise ValueError("outcome counts must be non-negative integers")
+        known = self.success_count + self.failure_count
+        if self.context.dimension == ReliabilityDimension.ACCESS:
+            if status != CalibrationStatus.CATEGORICAL_ONLY:
+                raise ValueError("access must remain categorical and non-scored")
+            if self.success_count or self.failure_count or any(
+                value is not None for value in (self.estimate, self.lower_bound, self.upper_bound, self.interval_width)
+            ):
+                raise ValueError("access results cannot contain numeric reliability values")
+            if sum(counts.values()) != self.raw_sample_count:
+                raise ValueError("access outcome counts must account for every raw sample")
+        else:
+            if status == CalibrationStatus.CATEGORICAL_ONLY:
+                raise ValueError("categorical-only status is reserved for access")
+            if known + self.unknown_outcome_count > self.independent_sample_count:
+                raise ValueError("known and unknown outcomes exceed independent sample count")
+            if sum(counts.values()) != known + self.unknown_outcome_count:
+                raise ValueError("outcome counts do not match independent sample outcomes")
+            numeric = (self.estimate, self.lower_bound, self.upper_bound, self.interval_width)
+            if self.estimate is None:
+                if any(value is not None for value in numeric[1:]):
+                    raise ValueError("interval bounds require an estimate")
+            else:
+                if any(
+                    isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not isfinite(value) or not 0 <= value <= 1
+                    for value in numeric
+                ):
+                    raise ValueError("estimate and interval values must be finite and in [0, 1]")
+                if self.lower_bound > self.upper_bound:
+                    raise ValueError("Wilson interval lower bound exceeds upper bound")
+                if abs(self.interval_width - (self.upper_bound - self.lower_bound)) > 1e-12:
+                    raise ValueError("Wilson interval width does not match its bounds")
+                if known == 0 or abs(self.estimate - self.success_count / known) > 1e-12:
+                    raise ValueError("estimate does not match success/failure counts")
+            if status == CalibrationStatus.CALIBRATED:
+                if (
+                    not self.sampling_representative or known < MINIMUM_INDEPENDENT_SAMPLES
+                    or self.interval_width is None or self.interval_width > MAX_WILSON_WIDTH
+                ):
+                    raise ValueError("calibrated status violates sample or uncertainty gates")
+            elif status == CalibrationStatus.INSUFFICIENT:
+                if self.estimate is None or (
+                    known >= MINIMUM_INDEPENDENT_SAMPLES and self.interval_width <= MAX_WILSON_WIDTH
+                ):
+                    raise ValueError("insufficient status does not match sample/uncertainty gates")
+            elif status == CalibrationStatus.UNAVAILABLE and known:
+                raise ValueError("unavailable status cannot contain known outcomes")
+            elif status == CalibrationStatus.DESCRIPTIVE_ONLY and self.sampling_representative:
+                raise ValueError("descriptive-only status requires a non-representative sampling frame")
+        object.__setattr__(self, "status", status)
+        object.__setattr__(self, "outcome_counts", MappingProxyType(counts))
 
     def to_dict(self) -> dict[str, Any]:
         return {

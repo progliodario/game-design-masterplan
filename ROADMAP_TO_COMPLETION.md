@@ -60,7 +60,7 @@ Ordine obbligatorio:
 
 **Divieti:** niente NLP/fuzzy matching, maggioranza, conteggio delle radici come confidenza, adjudication automatica, effetti comportamentali o migrazione dei salvataggi senza una decisione separata e prove dedicate.
 
-Attendibilità contestuale: DEC-045 ha approvato un modello separato, read-only e domain/channel/time-scoped con esiti espliciti, accesso come gate e intervalli Wilson; il runtime read-only è implementato in lifesim.reliability con 23 regressioni; la matrice completa e CodeQL sullo SHA esatto sono il gate immediato. Nessun punteggio universale, verità automatica, decay o effetto comportamentale è autorizzato.
+Attendibilità contestuale: DEC-045 ha approvato un modello separato, read-only e domain/channel/time-scoped con esiti espliciti, accesso come gate e intervalli Wilson; il runtime read-only è implementato in lifesim.reliability con 24 regressioni; la matrice completa e CodeQL sullo SHA esatto sono il gate immediato. Nessun punteggio universale, verità automatica, decay o effetto comportamentale è autorizzato.
 
 #### 1B. Durabilità e portabilità dei salvataggi
 

@@ -20,9 +20,9 @@
 
 ## Stato verificato e prossimo task — 2026-12-24
 
-- HEAD main: 1995ba075fa006ed52ff5179034dd900ec59d6ba; unico branch, nessuna PR aperta.
+- HEAD main: 81d4595536caf5dadad26e0e939303973c9470e6; unico branch, nessuna PR aperta.
 - Ultima baseline runtime verificata: CI #630 e CodeQL #452 sullo SHA esatto 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 542 test su 10 job CPython 3.11–3.15 × Ubuntu/Windows (Ubuntu 542 pass; Windows 541 pass + 1 skip intenzionale per filesystem case-insensitive).
-- DEC-045 runtime implementato in lifesim.reliability; 23 regressioni dedicate. Inventario corrente: 565 test (500 kernel, 43 SaveStore, 22 scenari).
-- Il controllo source-registration e l'immutabilità dei conteggi del risultato sono inclusi. CodeQL #461 ha completato con successo l'analisi Python e GitHub Actions sullo SHA esatto 1995ba075fa006ed52ff5179034dd900ec59d6ba.
-- Fast #28 e full CI #632 sono falliti al controllo SESSION_START.md, prima dell'esecuzione delle suite; non sono esiti negativi dei test runtime. La correzione dello snapshot e il successivo commit runtime sono in preparazione.
-- Prossimo passo: full matrix 565 test e CodeQL sullo stesso SHA finale; correggere eventuali regressioni prima di dichiarare DEC-045 VERIFIED.
+- DEC-045 runtime implementato in lifesim.reliability; 24 regressioni dedicate. Inventario corrente: 566 test (501 kernel, 43 SaveStore, 22 scenari).
+- Il modulo verifica la registrazione della fonte, mantiene immutabili i conteggi del risultato e valida coerenza fra conteggi, stima e intervallo Wilson.
+- CodeQL #463 ha completato con successo l'analisi Python e GitHub Actions sullo SHA esatto 81d4595536caf5dadad26e0e939303973c9470e6. Full CI #633 e Fast #30 si sono fermati al controllo snapshot, prima dei test; il diagnostico ha individuato un blank line mancante, corretto nel nuovo snapshot.
+- Prossimo passo: verificare la matrice completa 566 test e CodeQL sullo stesso SHA finale; correggere eventuali regressioni prima di dichiarare DEC-045 VERIFIED.

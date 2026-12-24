@@ -15,7 +15,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **565** (500 kernel, 43 SaveStore, 22 scenari).
+- Inventario suite attuale: **566** (501 kernel, 43 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **542 test** sul commit `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`.
 - Ubuntu: 542 superati; Windows: 541 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -65,7 +65,8 @@
 - Read-only typed NPC acquisition-provenance projection (DEC-042) over explicit npc.memory_observed, npc.memory_shared, npc.memory_inferred and npc.memory_contested records; separates observer, account author, recipient, channel and source-event IDs, validates stored relay lineage and copied evidence snapshots, preserves unknown/incomplete states, and does not mutate event history, NPC memories or schema-v28 snapshots.
 - Bounded claim-relative dependency classifier (DEC-043) verified by full 542-test matrix CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 22 regression tests, dimension-specific unknown/fail-closed behavior, no adjudication or behavioural effects.
 - Repeatable, non-destructive SaveStore filesystem qualification harness with caller-selected disposable workspace, privacy-minimized JSON report, fail-closed crash-regression coverage checks and end-to-end CI exercise on Ubuntu/Windows temporary volumes; no physical power-loss claim.
-- DEC-045 contextual source-reliability calibration: typed, domain/channel/time-scoped evidence records, separate honesty/competence/recall/access/communication-fidelity dimensions, Wilson 95% intervals, independent-cluster accounting and fail-closed sample gates; 23 focused regressions added, exact-SHA full matrix/CodeQL pending.
+- DEC-045 contextual source-reliability calibration: typed, domain/channel/time-scoped evidence records, separate honesty/competence/recall/access/communication-fidelity dimensions, Wilson 95% intervals, independent-cluster accounting and fail-closed sample gates; 24 focused regressions added, exact-SHA full matrix/CodeQL pending.
+
 ## Ancora incompleto
 
 - Final engine selection and production engine project
@@ -76,11 +77,11 @@
 - Physical-device performance and thermal benchmark evidence
 - Integrated playable vertical slice
 - Physical SaveStore filesystem and power-loss qualification on real Windows/Android target storage; network-filesystem support decision.
-- DEC-045 exact-SHA verification: full 565-test cross-platform matrix and CodeQL on the implementation commit are pending.
+- DEC-045 exact-SHA verification: full 566-test cross-platform matrix and CodeQL on the implementation commit are pending.
 
 ## Prossime priorità
 
-1. Complete the 565-test full matrix and CodeQL on the exact DEC-045 implementation SHA; fix any failures before moving the runtime milestone to VERIFIED.
+1. Complete the 566-test full matrix and CodeQL on the exact DEC-045 implementation SHA; fix any failures before moving the runtime milestone to VERIFIED.
 2. Qualify SaveStore on real Windows and Android target filesystems when physical environments are available; keep power-loss, storage-controller, Android provider and network-filesystem claims OPEN until measured.
 3. Evaluate and make a provisional Windows/Android engine selection under docs/73 using current official toolchain/licensing evidence; retain all unmeasured device performance gates as open.
 4. Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order.

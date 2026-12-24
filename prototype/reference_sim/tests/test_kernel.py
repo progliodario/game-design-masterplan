@@ -4885,6 +4885,20 @@ class ReliabilityCalibrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing evidence event IDs"):
             calibrate_source_reliability(self.world, context, frame, [sample])
 
+    def test_calibration_result_rejects_inconsistent_counts_and_intervals(self):
+        context = self.context()
+        with self.assertRaisesRegex(ValueError, "exceed independent sample count"):
+            ReliabilityCalibrationResult(
+                context, CalibrationStatus.CALIBRATED, 1, 1, 2, 0, 0, 0, {},
+                1.0, 0.8, 1.0, 0.2, True,
+            )
+        with self.assertRaisesRegex(ValueError, "lower bound exceeds upper bound"):
+            ReliabilityCalibrationResult(
+                context, CalibrationStatus.INSUFFICIENT, 30, 30, 15, 15, 0, 0,
+                {CalibrationOutcome.CORRECT.value: 15, CalibrationOutcome.INCORRECT.value: 15},
+                0.5, 0.8, 0.2, 0.6, True,
+            )
+
     def test_calibration_result_outcome_counts_are_immutable(self):
         context = self.context()
         samples = [self.sample(context, i) for i in range(30)]
