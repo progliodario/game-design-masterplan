@@ -5054,7 +5054,7 @@ class SimulationSidecarProtocolTests(unittest.TestCase):
     def test_invalid_json_is_rejected_and_connection_remains_usable(self):
         with socket.create_connection(("127.0.0.1", self.port), timeout=2) as connection:
             stream = connection.makefile("rwb")
-            stream.write(b"{not-json\\n")
+            stream.write(b"{not-json" + bytes([10]))
             stream.flush()
             invalid = json.loads(stream.readline().decode("utf-8"))
             self.assertFalse(invalid["ok"])
@@ -5065,7 +5065,7 @@ class SimulationSidecarProtocolTests(unittest.TestCase):
                 "params": {},
                 "token": self.token,
             }
-            stream.write(json.dumps(request).encode("utf-8") + b"\\n")
+            stream.write(json.dumps(request).encode("utf-8") + bytes([10]))
             stream.flush()
             valid = json.loads(stream.readline().decode("utf-8"))
             self.assertTrue(valid["ok"])
