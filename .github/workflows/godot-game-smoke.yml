@@ -38,3 +38,105 @@ jobs:
         run: "$GODOT_BIN --headless --editor --path production/godot --quit-after 5"
       - name: Run gameplay and save/load acceptance smoke
         run: "$GODOT_BIN --headless --path production/godot --script res://tests/headless_smoke.gd"
+
+  windows-development-export:
+    name: Godot 4.8 Windows x86_64 development export
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download official Godot 4.8 standard editor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $engineZip = Join-Path $env:RUNNER_TEMP "Godot_v4.8-stable_win64.exe.zip"
+          $engineUrl = "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip"
+          curl.exe --fail --location --retry 3 $engineUrl --output $engineZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed with exit code $LASTEXITCODE" }
+          $engineDirectory = Join-Path $env:RUNNER_TEMP "godot-editor"
+          New-Item -ItemType Directory -Force -Path $engineDirectory | Out-Null
+          Expand-Archive -LiteralPath $engineZip -DestinationPath $engineDirectory -Force
+          $godot = Join-Path $engineDirectory "Godot_v4.8-stable_win64.exe"
+          if (-not (Test-Path -LiteralPath $godot)) { throw "Godot 4.8 Windows editor executable was not found after extraction." }
+          & $godot --version
+          if ($LASTEXITCODE -ne 0) { throw "Godot version check failed." }
+          "GODOT_EXE=$godot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Download and install Windows x86_64 export templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $templateArchive = Join-Path $env:RUNNER_TEMP "Godot_v4.8-stable_export_templates.tpz"
+          $templateUrl = "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz"
+          curl.exe --fail --location --retry 3 $templateUrl --output $templateArchive
+          if ($LASTEXITCODE -ne 0) { throw "Godot export template download failed with exit code $LASTEXITCODE" }
+          $templateDirectory = Join-Path $env:APPDATA "Godot\export_templates\4.8.stable"
+          python production/godot/tools/install_windows_templates.py --archive $templateArchive --destination $templateDirectory
+          if ($LASTEXITCODE -ne 0) { throw "Godot export template installation failed." }
+
+      - name: Import project in the Windows editor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          & $env:GODOT_EXE --headless --editor --path production/godot --quit-after 5
+          if ($LASTEXITCODE -ne 0) { throw "Godot Windows headless editor import failed with exit code $LASTEXITCODE" }
+
+      - name: Run gameplay and save/load acceptance smoke on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          & $env:GODOT_EXE --headless --path production/godot --script res://tests/headless_smoke.gd
+          if ($LASTEXITCODE -ne 0) { throw "Godot Windows gameplay/save-load smoke failed with exit code $LASTEXITCODE" }
+
+      - name: Export Windows x86_64 debug executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $project = (Resolve-Path "production/godot").Path
+          $outputDirectory = Join-Path $project "build/windows"
+          New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
+          $executable = Join-Path $outputDirectory "LIFE_SIMULATION_WORLD.exe"
+          & $env:GODOT_EXE --headless --path $project --export-debug "Windows Desktop" $executable
+          if ($LASTEXITCODE -ne 0) { throw "Windows export failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path -LiteralPath $executable)) { throw "Windows export command returned without producing the executable." }
+          $file = Get-Item -LiteralPath $executable
+          if ($file.Length -lt 1000000) { throw "Windows executable is unexpectedly small ($($file.Length) bytes)." }
+
+      - name: Launch exported executable in headless runtime smoke
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $executable = (Resolve-Path "production/godot/build/windows/LIFE_SIMULATION_WORLD.exe").Path
+          & $executable --headless --quit-after 30
+          if ($LASTEXITCODE -ne 0) { throw "Exported Windows executable failed its headless startup smoke with exit code $LASTEXITCODE" }
+
+      - name: Package development build and record checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $outputDirectory = (Resolve-Path "production/godot/build/windows").Path
+          $executable = Join-Path $outputDirectory "LIFE_SIMULATION_WORLD.exe"
+          $hash = (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash
+          @(
+            "Product: LIFE SIMULATION WORLD"
+            "Engine: Godot 4.8-stable Standard/GDScript"
+            "Configuration: Windows Desktop x86_64 debug"
+            "Source commit: $env:GITHUB_SHA"
+            "Executable SHA-256: $hash"
+            "Signing: unsigned development build"
+          ) | Set-Content -LiteralPath (Join-Path $outputDirectory "BUILD-INFO.txt") -Encoding utf8
+          $archive = Join-Path $env:RUNNER_TEMP "LIFE_SIMULATION_WORLD-Windows-x86_64-debug.zip"
+          Compress-Archive -Path (Join-Path $outputDirectory "*") -DestinationPath $archive -CompressionLevel Optimal
+          "WINDOWS_BUILD_ARCHIVE=$archive" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Upload Windows development build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: LIFE-SIMULATION-WORLD-Windows-x86_64-debug
+          path: ${{ env.WINDOWS_BUILD_ARCHIVE }}
+          if-no-files-found: error
+          retention-days: 14

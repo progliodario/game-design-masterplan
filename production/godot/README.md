@@ -1,6 +1,6 @@
 # LIFE SIMULATION WORLD — Godot production project
 
-**Status / Stato:** first production-game bootstrap and compact playable-prototype implementation. The headless gameplay smoke is defined in tests/headless_smoke.gd; its result remains **unverified until the Godot workflow executes on this commit**. This is not yet the release vertical slice.
+**Status / Stato:** first production-game bootstrap and compact playable-prototype implementation. Godot 4.8 headless gameplay smoke passed on source commit `0b49f5365cc780d6efe5f82fbc0822161cf406e0`. The Windows export preset and automated Windows build/runtime smoke are now included; their result remains pending until this workflow completes on the current commit. This is not yet the release vertical slice.
 
 ## Toolchain
 
@@ -41,6 +41,10 @@ The NPC routine is deliberately a small presentation-side placeholder, not the f
 
 Approach the door or NPC and use E/USA when the interaction prompt appears. Move the player through the doorway to explore the simple interior.
 
+## Windows development build
+
+The project includes a committed `export_presets.cfg` with an unsigned Windows Desktop x86_64 debug preset. The GitHub Actions workflow downloads the official Godot 4.8 editor and export templates, installs only the Windows x86_64 templates, runs the gameplay acceptance smoke on Windows, exports `LIFE_SIMULATION_WORLD.exe`, starts it in headless mode, records its SHA-256 and uploads a 14-day ZIP artifact. This validates export and process startup; it does not replace manual Windows UI testing or a signed public release.
+
 ## Headless checks
 
 With the Godot 4.8 standard executable and the project root as the working directory, run:
@@ -52,7 +56,7 @@ The smoke checks scene construction, required gameplay actors, door interaction 
 
 ## Next production increments
 
-1. Execute and fix the Godot headless import/gameplay smoke.
-2. Run the scene manually on Windows, tune movement/camera/door collision and produce a reproducible Windows development build.
+1. Verify the Windows development export workflow and its executable artifact on the exact commit.
+2. Run the exported scene manually on Windows, tune movement/camera/door collision and refine touch/desktop input.
 3. Replace the NPC placeholder routine and local save with a Godot production adapter over the authoritative simulation contract in docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md.
 4. Add proper character animation, sound, interior traversal, contextual object framework and Android export preset/device smoke.
