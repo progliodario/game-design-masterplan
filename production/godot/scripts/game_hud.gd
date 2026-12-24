@@ -29,10 +29,7 @@ func _build_interface() -> void:
 	title.add_theme_font_size_override("font_size", 17)
 	root.add_child(title)
 	var help := Label.new()
-	if OS.has_feature("android") or OS.has_feature("ios"):
-		help.text = "Trascina sul lato destro per guardarti intorno · usa i comandi touch"
-	else:
-		var mobile_ui: bool = OS.has_feature("android") or OS.has_feature("ios")
+	var mobile_ui: bool = OS.has_feature("android") or OS.has_feature("ios")
 	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 	if mobile_ui:
 		help.text = "Trascina sul lato destro per guardarti intorno · usa i comandi touch"

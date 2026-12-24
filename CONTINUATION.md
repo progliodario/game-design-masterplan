@@ -72,3 +72,5 @@ Godot workflow #37 **SUCCESS** sullo SHA `c74c2afe73ab77cd94d33c230e95a1572c5b42
 Mobile gameplay batch: added hold-to-sprint touch control, explicit right-side drag camera-look guidance, named touch-control nodes and headless input-routing assertions. Fixed stale test cleanup path for host slot-1 save and assert cleanup. CI pending.
 
 Mobile HUD batch #2: responsive viewport scaling, wrapped mobile status/instructions, prompts moved above controls, and held touch actions released on app focus loss. Godot workflow #38 verified the prior mobile sprint/cleanup batch; fast targeted #91 failed only because SESSION_START.md was stale, while Python compilation passed. Regenerated snapshot and new responsive assertions are pending exact-SHA CI.
+
+Responsive HUD correction: Godot workflow #39 caught a `mobile_ui` scope error introduced by a duplicated help-text branch. The flag and viewport size are now declared once at the top of `_build_interface`; revalidation pending.
