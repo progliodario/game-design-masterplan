@@ -40,12 +40,12 @@ func _start_simulation_sidecar() -> void:
 		var failure_message: String = str(connection.get("error", {}).get("message", "bridge non disponibile"))
 		_show_message("Simulazione offline: " + failure_message)
 		push_error("PACKAGED SIMULATION SIDECAR START FAILED: " + failure_message)
-		if OS.has_feature("headless") and OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
+		if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
 			get_tree().quit(1)
 		return
 	_show_message("Simulazione collegata.")
 	print("PACKAGED SIMULATION SIDECAR CONNECTED: pid=%d" % int(connection.get("result", {}).get("pid", -1)))
-	if OS.has_feature("headless") and OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
+	if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
 		var shutdown: Dictionary = await simulation_client.call("stop_packaged_sidecar")
 		if not bool(shutdown.get("ok", false)):
 			push_error("PACKAGED SIMULATION SIDECAR SHUTDOWN FAILED: " + str(shutdown.get("error", {})))
