@@ -84,7 +84,7 @@ The production game is the primary deliverable. This epic takes precedence over 
 | E-004 | Relationship graph | D-001, B-003 | Asymmetric bond persistence |
 | E-005 | Social interaction and memory updates | E-004, D-004 | Conversation consequence test |
 
-## 7. Epic F — Environment and platform
+## 8. Epic F — Environment and platform
 
 | ID | Task | Dependency | Completion evidence |
 |---|---|---|---|
@@ -94,14 +94,14 @@ The production game is the primary deliverable. This epic takes precedence over 
 | F-004 | Android package | A-001 | Install/resume smoke test |
 | F-005 | Performance benchmark scene | F-003, F-004 | Repeatable report |
 
-## 8. Critical path
+## 9. Critical path
 
 A sensible initial sequence is:
 A-001 → A-002/A-004 → B-001/B-002/B-003/B-004 → B-005 → C-001/C-002/C-004 → D-001/D-002 → E-001/E-003/E-004 → F-001 → F-003/F-004 → F-005.
 
 Do not start mass population, full world generation or advanced institutions before this path is stable.
 
-## 9. Definition of done
+## 10. Definition of done
 
 A task is done only when:
 - code or content is present in the project;
@@ -112,7 +112,7 @@ A task is done only when:
 - known limitations are recorded;
 - the result is reproducible from a clean checkout.
 
-## 10. Current state
+## 11. Current state
 
 The repository is now both a design masterplan and a working, engine-independent Python reference prototype. The benchmark process now has a versioned report template, a machine-readable run manifest template and CSV headers for frame timing, memory, simulation and Android thermal telemetry. These are capture formats only: no physical benchmark result exists until packaged candidate builds are measured. The prototype implements and tests selected systems for world time, entity identity, causal events, needs, NPC activities and commutes, relationships, family links, work tasks, business operations, inventories, households, housing, utilities, weather, road routing, vehicles, scheduled public transport, persistent snapshots and local save slots. The latest reference schema is v28; the detailed verified test count is recorded in the test report and CI.
 
