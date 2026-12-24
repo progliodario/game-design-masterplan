@@ -282,48 +282,41 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 483,
-        "run_id": 51578173654,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51578173654",
-        "evidence_commit": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
+        "run_number": 465,
+        "run_id": 51497274681,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51497274681",
+        "evidence_commit": "0c27720ae58099f250400fa07a403a51d2bba09b",
         "conclusion": "success",
         "analyses": [
           "python",
           "actions"
-        ],
-        "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
+        ]
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 483,
-        "run_id": 51578173654,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51578173654",
-        "evidence_commit": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
-        "conclusion": "success",
+        "run_number": 484,
+        "run_id": 51578758519,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51578758519",
+        "evidence_commit": "88c80ce7bbbb29f3d3d820c05f98390fba40807f",
+        "conclusion": "pending",
+        "status": "in_progress",
         "analyses": [
           "python",
           "actions"
-        ],
-        "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
-        "status": "completed_success",
-        "jobs": [
-          "CodeQL (actions)",
-          "CodeQL (python)"
         ]
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 483,
-        "run_id": 51578173654,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51578173654",
-        "evidence_commit": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
+        "run_number": 465,
+        "run_id": 51497274681,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51497274681",
+        "evidence_commit": "0c27720ae58099f250400fa07a403a51d2bba09b",
         "conclusion": "success",
         "analyses": [
           "python",
           "actions"
-        ],
-        "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
+        ]
       }
     },
     "verification_policy": "A successful run on the exact current main commit is required before claiming that commit is verified. CodeQL workflow success means analysis/upload completed; it does not by itself establish that the alerts view is empty or findings have been triaged.",
@@ -403,7 +396,7 @@
     "codeql_evidence_sha": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
     "windows_artifact_id": 17763344437,
     "windows_artifact_size_bytes": 34842500,
-    "note": "Exact HEAD 6fd953ea104ee7aec66191249c6be04d3f5e0c0e: Godot workflow #7 passed both Linux headless gameplay smoke and Windows export job. Windows job downloaded official Godot 4.8 editor and export templates, imported project, passed Windows gameplay/save-load smoke, exported Windows Desktop x86_64 debug EXE, launched exported EXE headlessly, packaged BUILD-INFO with SHA-256 and uploaded artifact LIFE-SIMULATION-WORLD-Windows-x86_64-debug (34,842,500 bytes; artifact ID 17763344437; expires 2027-01-07). Fast targeted #50 passed on Ubuntu/Windows (27 script tests and 501 kernel tests per OS). CodeQL #483 passed Python and Actions analyses. Exact-SHA results verified; no manual GUI play, Android package/device, or physical performance/thermal/storage qualification is claimed."
+    "note": "Exact HEAD 6fd953ea104ee7aec66191249c6be04d3f5e0c0e: Godot workflow #7 passed both Linux headless gameplay smoke and Windows export job. Windows job downloaded official Godot 4.8 editor and export templates, imported project, passed Windows gameplay/save-load smoke, exported Windows Desktop x86_64 debug EXE, launched exported EXE headlessly, packaged BUILD-INFO with SHA-256 and uploaded artifact LIFE-SIMULATION-WORLD-Windows-x86_64-debug (34,842,500 bytes; artifact ID 17763344437; expires 2027-01-07). Fast targeted #50 passed on Ubuntu/Windows (27 script tests and 501 kernel tests per OS). CodeQL #483 passed Python and Actions analyses. Exact-SHA results verified; no manual GUI play, Android package/device, or physical performance/thermal/storage qualification is claimed. The documentation integrity check on commit 88c80ce detected that the immutable full-suite CI baseline (run #635, SHA 0c27720) and CodeQL last_verified_run must remain paired on the same SHA. CodeQL latest_attempt #483 on 6fd953e is separately recorded as successful; it must not overwrite the historical full-matrix baseline. Restored last_verified_run to matching run #465 on 0c27720."
   },
   "repository_integrity": {
     "numbered_documents": 76,
