@@ -73,21 +73,25 @@
 
 ## Ancora incompleto
 
-- Final engine selection and production engine project
-- Playable 3D world, player controller, camera, animation, audio and game UI
-- Production engine adapter, gameplay command API and integrated engine-to-simulation bridge
-- Production region streaming and hierarchical simulation LOD
+- Provisional/final production engine selection and actual production engine project
+- Runnable production 3D district and reproducible development build
+- Playable character, input, camera, movement, collision and animation
+- World interaction, HUD, pause/menu and usable objects
+- Production NPC actor/navigation/routine connected to SimulationBridge
+- Production engine adapter and integrated engine-to-simulation bridge
+- Minimal production save/load and full integrated playable vertical slice
+- Regional streaming, hierarchical simulation LOD and content pipeline
 - Windows and Android distributable builds
-- Physical-device performance and thermal benchmark evidence
-- Integrated playable vertical slice
-- Physical SaveStore filesystem and power-loss qualification on real Windows/Android target storage; network-filesystem support decision.
+- Physical-device performance, thermal, storage and packaging qualification
 
 ## Prossime priorità
 
-1. Evaluate and make a provisional Windows/Android engine selection under docs/73 using current official toolchain/licensing evidence; distinguish measured evidence from assumptions and retain all unmeasured device performance gates as open.
-2. Qualify SaveStore on real Windows and Android target filesystems when physical environments are available; keep power-loss, storage-controller, Android provider and network-filesystem claims OPEN until measured.
-3. Decide and document whether network filesystems are explicitly unsupported in v1 or require a separately qualified storage strategy; do not imply advisory-lock guarantees on unqualified providers.
-4. Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order.
+1. Make a provisional reversible production-engine selection under DEC-038 using current official Windows/Android toolchain, licensing and capability evidence; do not wait for physical benchmarks to begin.
+2. Create the real production-engine project, pin the available toolchain, add a reproducible bootstrap and a compact 3D district blockout.
+3. Implement in a coherent gameplay batch a controllable player, input, third-person camera, movement, collision and a runnable scene/build.
+4. Add contextual interaction, one usable object, essential HUD/pause, one visible NPC with navigation/routine, and minimal save/load in subsequent coherent batches.
+5. Integrate the existing SimulationBridge and expand the compact district into the first playable vertical slice; keep Python reference changes limited to concrete gameplay blockers.
+6. Qualify Windows/Android performance, thermals, storage and packaging on real target devices when available; these gates do not block independent gameplay development.
 
 ## Ripresa rapida
 
