@@ -43,6 +43,8 @@ func _start_simulation_sidecar() -> void:
 		if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
 			get_tree().quit(1)
 		return
+	if npc != null:
+		npc.call("set_simulation_client", simulation_client)
 	_show_message("Simulazione collegata.")
 	print("PACKAGED SIMULATION SIDECAR CONNECTED: pid=%d" % int(connection.get("result", {}).get("pid", -1)))
 	if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":

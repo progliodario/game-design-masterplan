@@ -99,6 +99,19 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 
+	var game_scene: Node = root.get_child(0)
+	var kernel_npc: Node = game_scene.get_node_or_null("Luca_NPC")
+	if kernel_npc == null:
+		_fail("NPC del distretto non trovato per il test read model.")
+		client.queue_free()
+		return false
+	kernel_npc.call("set_simulation_client", client)
+	var npc_kernel_ok: bool = await kernel_npc.call("refresh_kernel_status")
+	if not npc_kernel_ok:
+		_fail("Luca non ha letto person/activity/nearby dal kernel.")
+		client.queue_free()
+		return false
+
 	var clock_before: Dictionary = await client.request("read_clock")
 	if not bool(clock_before.get("ok", false)):
 		_fail("Lettura clock SimulationBridge non riuscita.")
@@ -163,7 +176,7 @@ func _run_sidecar_smoke() -> bool:
 	client.disconnect_from_sidecar()
 	client.queue_free()
 	await process_frame
-	print("SIMULATION SIDECAR SMOKE PASS: handshake, clock, nearby, SaveStore round-trip and idempotent command receipt.")
+	print("SIMULATION SIDECAR SMOKE PASS: handshake, kernel-backed NPC person/activity/nearby read models, clock, SaveStore round-trip, idempotent command receipt and graceful shutdown.")
 	return true
 
 func _fail(reason: String) -> void:

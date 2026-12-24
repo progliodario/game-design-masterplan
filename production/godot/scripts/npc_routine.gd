@@ -4,6 +4,7 @@ const ARRIVAL_DISTANCE: float = 0.42
 var waypoints: Array[Vector3] = []
 var waypoint_index: int = 0
 var _dialogue_index: int = 0
+var _simulation_client: Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -15,6 +16,53 @@ func configure_waypoints(points: Array) -> void:
 		if point is Vector3:
 			waypoints.append(point)
 	waypoint_index = 0
+
+func set_simulation_client(client: Node) -> void:
+	_simulation_client = client
+
+
+func refresh_kernel_status() -> bool:
+	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
+		return false
+	var person_response: Dictionary = await _simulation_client.call(
+		"request", "read_person", {"person_id": "resident-luca"}
+	)
+	if not bool(person_response.get("ok", false)):
+		return false
+	var person_data: Dictionary = person_response.get("result", {})
+	var activity_response: Dictionary = await _simulation_client.call(
+		"request", "read_activity_plan", {"person_id": "resident-luca"}
+	)
+	if not bool(activity_response.get("ok", false)):
+		return false
+	var nearby_response: Dictionary = await _simulation_client.call(
+		"request", "read_nearby",
+		{
+			"actor_id": "resident-luca",
+			"location_id": str(person_data.get("location_id", "node-residence-a")),
+			"limit": 8
+		}
+	)
+	if not bool(nearby_response.get("ok", false)):
+		return false
+	var activity_text: String = str(person_data.get("current_activity", "attività non specificata"))
+	var plan_data: Dictionary = activity_response.get("result", {})
+	var plan_text: String = str(plan_data.get("selected_action", plan_data.get("current_action", "piano disponibile")))
+	if plan_text.length() > 72:
+		plan_text = plan_text.substr(0, 69) + "..."
+	var nearby_entities: Array = nearby_response.get("result", {}).get("entities", [])
+	var message: String = "%s · attività: %s · piano: %s · vicini: %d" % [
+		str(person_data.get("name", "Luca")),
+		activity_text,
+		plan_text,
+		nearby_entities.size()
+	]
+	var scene: Node = get_tree().current_scene
+	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
+	if hud != null:
+		hud.call("show_message", message)
+	return true
+
 
 func _build_body() -> void:
 	var shape_node := CollisionShape3D.new()
@@ -85,6 +133,8 @@ func interact(_actor: Node) -> String:
 	]
 	var result := lines[_dialogue_index % lines.size()]
 	_dialogue_index += 1
+	if _simulation_client != null:
+		call_deferred("refresh_kernel_status")
 	return result
 
 func get_waypoint_index() -> int:
