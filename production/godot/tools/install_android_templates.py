@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import shutil
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 from typing import Sequence
@@ -22,6 +23,54 @@ def _find_member(archive: zipfile.ZipFile, filename: str) -> str:
         raise ValueError(f"Expected exactly one {filename!r} in export templates archive; found {len(matches)}.")
     return matches[0]
 
+
+
+def _ignore_jetifier_for_plugin(source_template_path: Path) -> None:
+    """Keep the Kotlin AAR out of Jetifier; it contains no legacy Support APIs."""
+    with zipfile.ZipFile(source_template_path, "r") as source:
+        properties_members = [
+            info.filename for info in source.infolist()
+            if info.filename == "gradle.properties"
+        ]
+        if len(properties_members) != 1:
+            raise ValueError(
+                "Expected exactly one root gradle.properties in android_source.zip; "
+                f"found {len(properties_members)}."
+            )
+        properties_name = properties_members[0]
+        properties = source.read(properties_name).decode("utf-8")
+        ignore_lines = [
+            line for line in properties.splitlines()
+            if line.strip().startswith("android.jetifier.ignorelist=")
+        ]
+        if len(ignore_lines) > 1:
+            raise ValueError("Godot Android template has duplicate Jetifier ignore-list settings.")
+        if ignore_lines:
+            current = ignore_lines[0].split("=", 1)[1].strip()
+            patterns = [item.strip() for item in current.split(",") if item.strip()]
+            if "LifeSimulationAndroidKernel" not in patterns:
+                patterns.append("LifeSimulationAndroidKernel")
+            replacement = "android.jetifier.ignorelist=" + ",".join(patterns)
+            properties = properties.replace(ignore_lines[0], replacement, 1)
+        else:
+            properties = properties.rstrip("\\r\\n") + "\\nandroid.jetifier.ignorelist=LifeSimulationAndroidKernel\\n"
+        with tempfile.NamedTemporaryFile(
+            prefix="android-source-", suffix=".zip", dir=source_template_path.parent, delete=False
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+        try:
+            with zipfile.ZipFile(temporary_path, "w") as patched:
+                for info in source.infolist():
+                    data = properties.encode("utf-8") if info.filename == properties_name else source.read(info.filename)
+                    patched.writestr(info, data)
+            temporary_path.replace(source_template_path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+
+    with zipfile.ZipFile(source_template_path, "r") as patched:
+        properties = patched.read("gradle.properties").decode("utf-8")
+    if "android.jetifier.ignorelist=LifeSimulationAndroidKernel" not in properties:
+        raise ValueError("Godot Android template did not retain the plugin Jetifier ignore rule.")
 
 def install(archive_path: Path, destination: Path) -> None:
     if not archive_path.is_file():
@@ -50,6 +99,7 @@ def install(archive_path: Path, destination: Path) -> None:
                     missing = required - names
                     if missing:
                         raise ValueError(f"Godot Android Gradle source template is missing required files: {sorted(missing)}")
+                _ignore_jetifier_for_plugin(output_path)
     missing = [name for name in REQUIRED_TEMPLATES if not (destination / name).is_file()]
     if missing:
         raise RuntimeError(f"Android export template installation incomplete: {missing}")

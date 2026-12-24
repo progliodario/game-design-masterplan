@@ -94,3 +94,5 @@ Android APK export enables the Godot plugin v2 addon, waits for the CPython/JNI 
 Same-commit packaging: the Android export job waits for the CPython runtime/plugin workflow matching the exact Git SHA, downloads both AAR variants, and validates the final signed APK contains both AArch64 native libraries and the Python runtime/kernel assets. The runtime handshake still requires emulator/physical-device testing.
 
 Android export uses Godot's Gradle build path because Android v2 AAR plugins are only merged by `_get_android_libraries()` when `gradle_build/use_gradle_build` is enabled. CI installs the matching `android_source.zip` alongside debug/release APK templates and exports an APK with minimum SDK 24 to match the plugin AAR.
+
+The CI-installed Android Gradle template keeps Jetifier enabled for legacy third-party libraries but adds `android.jetifier.ignorelist=LifeSimulationAndroidKernel` for this plugin's Kotlin AAR. The AAR uses Android platform and Godot APIs only, not legacy Support libraries; excluding it avoids a Jetifier parser failure on Kotlin metadata while preserving transforms for any other dependencies.
