@@ -73,7 +73,7 @@
 
 ## Ancora incompleto
 
-- Implement and CI-verify the CPython 3.13 Android embedded-kernel GDExtension/Gradle plugin build spike defined by DEC-048; Android remains offline until runtime acceptance passes.
+- Run and harden the official CPython 3.13.18 Android arm64 cross-build/package spike in CI; prove the embedded runtime ABI, required extension modules and deterministic artifact before building the GDExtension/Gradle AAR.
 - Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 - Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
@@ -87,7 +87,7 @@
 
 ## Prossime priorità
 
-1. Implement and CI-verify the CPython 3.13 Android embedded-kernel GDExtension/Gradle plugin build spike defined by DEC-048; Android remains offline until runtime acceptance passes.
+1. Run and harden the official CPython 3.13.18 Android arm64 cross-build/package spike in CI; prove the embedded runtime ABI, required extension modules and deterministic artifact before building the GDExtension/Gradle AAR.
 2. Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 3. Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 4. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.

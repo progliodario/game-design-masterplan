@@ -1,0 +1,133 @@
+name: Android embedded CPython runtime build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/runtime/**"
+      - "docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md"
+      - ".github/workflows/android-python-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-python-runtime-main
+  cancel-in-progress: true
+
+jobs:
+  build-cpython-arm64:
+    name: CPython 3.13 Android arm64 embedded runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHON_VERSION: "3.13.18"
+      PYTHON_SOURCE_SHA256: "abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68"
+      ANDROID_NDK_VERSION: "27.3.13750724"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install host build dependencies and Android SDK tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${ANDROID_HOME:-}"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential curl file openjdk-17-jdk-headless pkg-config \
+            libbz2-dev libffi-dev liblzma-dev libncursesw5-dev libreadline-dev \
+            libsqlite3-dev libssl-dev uuid-dev zlib1g-dev
+          export JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort | tail -n 1)"
+          test -n "$sdkmanager"
+          cmdline_root="$(dirname "$(dirname "$sdkmanager")")"
+          if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            ln -sfn "$cmdline_root" "$ANDROID_HOME/cmdline-tools/latest"
+          fi
+          printf 'y\n%.0s' {1..100} | "$sdkmanager" --licenses >/dev/null
+          "$sdkmanager" --install "platform-tools" "platforms;android-35" "ndk;$ANDROID_NDK_VERSION"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Download and verify official CPython source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 5 --retry-all-errors \
+            "https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tar.xz" \
+            --output "$RUNNER_TEMP/Python-$PYTHON_VERSION.tar.xz"
+          echo "$PYTHON_SOURCE_SHA256  $RUNNER_TEMP/Python-$PYTHON_VERSION.tar.xz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/cpython"
+          tar -xf "$RUNNER_TEMP/Python-$PYTHON_VERSION.tar.xz" -C "$RUNNER_TEMP/cpython"
+          echo "CPYTHON_SOURCE=$RUNNER_TEMP/cpython/Python-$PYTHON_VERSION" >> "$GITHUB_ENV"
+
+      - name: Build CPython for Android arm64 using the official Android build driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CPYTHON_SOURCE"
+          python3 Android/android.py build aarch64-linux-android
+          prefix="$CPYTHON_SOURCE/cross-build/aarch64-linux-android/prefix"
+          test -s "$prefix/lib/libpython3.13.so"
+          test -s "$prefix/include/python3.13/Python.h"
+          test -d "$prefix/lib/python3.13"
+          dynload="$prefix/lib/python3.13/lib-dynload"
+          for pattern in 'fcntl*.so' '_hashlib*.so' '_ssl*.so' 'zlib*.so'; do
+            compgen -G "$dynload/$pattern" >/dev/null || {
+              echo "Missing required Android extension module: $pattern" >&2
+              exit 1
+            }
+          done
+          readelf -h "$prefix/lib/libpython3.13.so" | grep -F "AArch64"
+          echo "CPYTHON_ANDROID_PREFIX=$prefix" >> "$GITHUB_ENV"
+
+      - name: Stage embedded runtime and write verified manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          prefix="$CPYTHON_ANDROID_PREFIX"
+          stage="$RUNNER_TEMP/android-python-runtime"
+          mkdir -p "$stage/jniLibs/arm64-v8a" "$stage/assets" "$stage/include"
+          cp -L "$prefix"/lib/*.so* "$stage/jniLibs/arm64-v8a/"
+          cp -a "$prefix/lib/python3.13" "$stage/assets/"
+          cp -a "$prefix/include/python3.13" "$stage/include/"
+          test -s "$stage/jniLibs/arm64-v8a/libpython3.13.so"
+          test -s "$stage/assets/python3.13/os.py"
+          test -d "$stage/assets/python3.13/lib-dynload"
+          cat > "$stage/runtime-manifest.json" <<EOF
+          {
+            "runtime": "CPython",
+            "version": "$PYTHON_VERSION",
+            "source_sha256": "$PYTHON_SOURCE_SHA256",
+            "target": "aarch64-linux-android",
+            "abi": "arm64-v8a",
+            "android_api_level": 21,
+            "ndk": "$ANDROID_NDK_VERSION",
+            "packaging": "Godot Android plugin v2 AAR JNI libraries plus app-private extracted Python assets",
+            "runtime_proof": "native build and package-layout only; not yet loaded by the game"
+          }
+          EOF
+          (
+            cd "$stage"
+            find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          )
+          mkdir -p "$RUNNER_TEMP/android-python-artifact"
+          tar -C "$stage" -czf "$RUNNER_TEMP/android-python-artifact/cpython-android-arm64.tar.gz" .
+          sha256sum "$RUNNER_TEMP/android-python-artifact/cpython-android-arm64.tar.gz" | tee "$RUNNER_TEMP/android-python-artifact/SHA256SUMS.txt"
+          du -sh "$stage" "$RUNNER_TEMP/android-python-artifact/cpython-android-arm64.tar.gz"
+
+      - name: Upload CPython Android arm64 runtime build artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: LIFE-SIMULATION-WORLD-CPython-3.13-Android-arm64-runtime
+          path: ${{ runner.temp }}/android-python-artifact/
+          if-no-files-found: error
+          retention-days: 7
