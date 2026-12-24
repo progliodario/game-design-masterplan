@@ -92,3 +92,5 @@ The production HUD now displays up to four sorted need values from Luca's author
 Android APK export enables the Godot plugin v2 addon, waits for the CPython/JNI AAR built from the same commit, packages both debug/release plugin variants and asserts the signed APK contains `libpython3.13.so`, `liblifesim_android.so`, the Python standard library and shared SimulationBridge source. APK package presence is not yet a runtime handshake/device proof.
 
 Same-commit packaging: the Android export job waits for the CPython runtime/plugin workflow matching the exact Git SHA, downloads both AAR variants, and validates the final signed APK contains both AArch64 native libraries and the Python runtime/kernel assets. The runtime handshake still requires emulator/physical-device testing.
+
+Android export uses Godot's Gradle build path because Android v2 AAR plugins are only merged by `_get_android_libraries()` when `gradle_build/use_gradle_build` is enabled. CI installs the matching `android_source.zip` alongside debug/release APK templates and exports an APK with minimum SDK 24 to match the plugin AAR.

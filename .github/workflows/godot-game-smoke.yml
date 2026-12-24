@@ -187,7 +187,7 @@ jobs:
           unzip -l "$signed_apk" | grep -Fq "assets/python-app/simulation_host.py"
           unzip -l "$signed_apk" | grep -Fq "assets/python-runtime/lib/python3.13/os.py"
           sha256sum $signed_apk | tee $apk_directory/SHA256SUMS.txt
-          printf '%s\n' "Configuration: Android arm64 debug APK" "Engine: Godot 4.8-stable Standard/GDScript" "Source commit: $GITHUB_SHA" "Signing: ephemeral CI debug keystore; not for store publication" "SimulationBridge: in-process CPython 3.13.18 Kotlin/JNI plugin AAR packaged; interpreter handshake and device runtime not yet qualified" > $apk_directory/BUILD-INFO.txt
+          printf '%s\n' "Configuration: Android arm64 debug APK" "Engine: Godot 4.8-stable Standard/GDScript" "Source commit: $GITHUB_SHA" "Signing: ephemeral CI debug keystore; not for store publication" "SimulationBridge: Gradle Android export merges the in-process CPython 3.13.18 Kotlin/JNI plugin AAR; interpreter handshake and device runtime not yet qualified" > $apk_directory/BUILD-INFO.txt
 
       - name: Upload Android debug APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
