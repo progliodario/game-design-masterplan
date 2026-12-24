@@ -29,3 +29,5 @@ The workflow downloads and verifies official CPython 3.13.18, cross-builds arm64
 Kotlin lifecycle note: Godot's plugin activity is nullable during lifecycle transitions. Runtime initialization now returns false when no Activity is available, and asset extraction fails closed with a clear error rather than dereferencing a null Activity.
 
 The runtime bundle marker now includes the exact CI source SHA (or a local bundle version) so app-private Python assets are refreshed when the bundled kernel/dispatcher changes; extraction also verifies the expected stdlib and dispatcher files before reusing a prior copy. The Android runtime workflow builds both debug and release AARs.
+
+The asset cache marker is keyed by `BuildConfig.BUNDLE_VERSION`, populated from `LIFE_SIM_BUNDLE_VERSION`/the Git source SHA in CI. A new game/kernel build therefore refreshes the app-private extracted source/runtime instead of silently reusing stale files. Both debug and release AAR variants are built and checksummed.

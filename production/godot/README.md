@@ -90,3 +90,5 @@ Android integration now has a GDScript client path for the `LifeSimulationAndroi
 The production HUD now displays up to four sorted need values from Luca's authoritative `read_person.needs` projection, with a clear offline state when the kernel is unavailable. Headless gameplay acceptance checks the needs line after the kernel refresh.
 
 Android APK export enables the Godot plugin v2 addon, waits for the CPython/JNI AAR built from the same commit, packages both debug/release plugin variants and asserts the signed APK contains `libpython3.13.so`, `liblifesim_android.so`, the Python standard library and shared SimulationBridge source. APK package presence is not yet a runtime handshake/device proof.
+
+Same-commit packaging: the Android export job waits for the CPython runtime/plugin workflow matching the exact Git SHA, downloads both AAR variants, and validates the final signed APK contains both AArch64 native libraries and the Python runtime/kernel assets. The runtime handshake still requires emulator/physical-device testing.
