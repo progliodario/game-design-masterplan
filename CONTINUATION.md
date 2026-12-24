@@ -108,3 +108,5 @@ Android plugin AAR #5: CPython 3.13.18 arm64 build and runtime/kernel source sta
 Godot workflow #49: Windows gameplay/packaged sidecar lifecycle and Android arm64 APK export passed. Linux headless job failed before smoke because `secrets.token_urlsafe(32)` occasionally begins with `-`, which argparse treats as an option instead of the `--token` value. Workflow now uses hex-only `secrets.token_hex(32)` and the unambiguous `--token=value` form for Linux and Windows; rerun pending.
 
 Gameplay UI batch: added a responsive `NeedsStatus` HUD line for Luca, populated from the authoritative `read_person.needs` dictionary (stable sorted keys, bounded to four values) and an explicit offline fallback. Godot headless smoke now asserts the line is populated after kernel refresh; exact-SHA validation pending.
+
+Needs HUD validation follow-up: Godot workflow #51 failed only at smoke-script parse because the new assertion referenced `hud` outside its function scope. Fixed by resolving `GameHUD` from `game_scene`; rerun pending. Windows and Android export jobs in that run were still in progress.
