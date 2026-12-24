@@ -184,4 +184,6 @@ Un task passa a VERIFIED soltanto quando:
 
 ### Checkpoint produzione — 2026-12-24
 
+Nuovo batch: le interazioni con Luca inviano comandi sociali `greet`, `small_talk`, `compliment` al kernel tramite SimulationBridge; la smoke verifica ricevuta e bisogno sociale. La verifica CI sul nuovo SHA è pendente.
+
 DEC-047 ha selezionato provvisoriamente Godot 4.8. Il progetto `production/godot/` include distretto, player/camera/collisioni, porta, NPC waypoint, HUD, pausa, salvataggio locale e oggetti domestici interattivi (divano, cucina, letto). Workflow #12 sullo SHA `9733c46f1e31bf22674be999f2b59bb28d304d62`: smoke gameplay e SimulationBridge end-to-end Linux/Windows, export Windows Desktop x86_64, avvio headless dell'eseguibile e upload artifact sono tutti passati. Il client GDScript StreamPeerTCP verifica handshake, clock, nearby, SaveStore round-trip e idempotenza comandi contro il sidecar Python. Artifact ZIP 34,847,797 byte, ID `17765514888`, scade 2027-01-07. Fast targeted #61 e CodeQL #494 sono verdi sullo stesso SHA. Il gioco non bundle/avvia ancora Python; restano aperti process lifecycle, NPC kernel-backed, manual GUI, Android/device e vertical slice completa.

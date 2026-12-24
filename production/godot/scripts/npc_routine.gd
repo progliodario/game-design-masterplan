@@ -5,6 +5,7 @@ var waypoints: Array[Vector3] = []
 var waypoint_index: int = 0
 var _dialogue_index: int = 0
 var _simulation_client: Node
+var _social_command_sequence: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -62,6 +63,35 @@ func refresh_kernel_status() -> bool:
 	if hud != null:
 		hud.call("show_message", message)
 	return true
+
+
+func dispatch_social_interaction(action_id: String) -> bool:
+	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
+		return false
+	_social_command_sequence += 1
+	var command_id: String = "godot-luca-social-%d-%d" % [Time.get_ticks_usec(), _social_command_sequence]
+	var command: Dictionary = {
+		"command_id": command_id,
+		"actor_id": "resident-ada",
+		"action": "social_interaction",
+		"target_id": "resident-luca",
+		"arguments": {"action_id": action_id, "channel": "in_person"}
+	}
+	var response: Dictionary = await _simulation_client.call("request", "dispatch_command", command)
+	if not bool(response.get("ok", false)):
+		return false
+	var receipt: Dictionary = response.get("result", {})
+	var completed: bool = str(receipt.get("status", "")) == "completed" and bool(receipt.get("success", false))
+	var hud_message: String = "Luca: interazione sociale registrata." if completed else "Luca: in questo momento non è possibile."
+	if not completed:
+		hud_message = "Luca: " + str(receipt.get("error_message", "interazione non accettata"))
+	var scene: Node = get_tree().current_scene
+	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
+	if hud != null:
+		hud.call("show_message", hud_message)
+	if completed:
+		await refresh_kernel_status()
+	return completed
 
 
 func _build_body() -> void:
@@ -131,10 +161,12 @@ func interact(_actor: Node) -> String:
 		"Qui la giornata scorre tranquilla. Tu che programmi hai?",
 		"Ci vediamo in giro!"
 	]
+	var actions: Array[String] = ["greet", "small_talk", "compliment"]
+	var action_id: String = actions[_dialogue_index % actions.size()]
 	var result := lines[_dialogue_index % lines.size()]
 	_dialogue_index += 1
 	if _simulation_client != null:
-		call_deferred("refresh_kernel_status")
+		call_deferred("dispatch_social_interaction", action_id)
 	return result
 
 func get_waypoint_index() -> int:

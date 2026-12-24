@@ -112,6 +112,29 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 
+	var social_before: Dictionary = await client.request("read_person", {"person_id": "resident-ada"})
+	if not bool(social_before.get("ok", false)):
+		_fail("Lettura iniziale dello stato di Ada non riuscita.")
+		client.queue_free()
+		return false
+	var social_before_needs: Dictionary = social_before.get("result", {}).get("needs", {})
+	var social_before_value: int = int(social_before_needs.get("social", 0))
+	var social_ok: bool = await kernel_npc.call("dispatch_social_interaction", "greet")
+	if not social_ok:
+		_fail("Interazione sociale giocabile non ha prodotto una ricevuta completata.")
+		client.queue_free()
+		return false
+	var social_after: Dictionary = await client.request("read_person", {"person_id": "resident-ada"})
+	if not bool(social_after.get("ok", false)):
+		_fail("Lettura dello stato di Ada dopo l'interazione non riuscita.")
+		client.queue_free()
+		return false
+	var social_after_needs: Dictionary = social_after.get("result", {}).get("needs", {})
+	if int(social_after_needs.get("social", 0)) <= social_before_value:
+		_fail("Interazione sociale non ha soddisfatto il bisogno sociale nel kernel.")
+		client.queue_free()
+		return false
+
 	var clock_before: Dictionary = await client.request("read_clock")
 	if not bool(clock_before.get("ok", false)):
 		_fail("Lettura clock SimulationBridge non riuscita.")
@@ -176,7 +199,7 @@ func _run_sidecar_smoke() -> bool:
 	client.disconnect_from_sidecar()
 	client.queue_free()
 	await process_frame
-	print("SIMULATION SIDECAR SMOKE PASS: handshake, kernel-backed NPC person/activity/nearby read models, clock, SaveStore round-trip, idempotent command receipt and graceful shutdown.")
+	print("SIMULATION SIDECAR SMOKE PASS: handshake, kernel-backed NPC person/activity/nearby read models, idempotent social command and social-need update, clock, SaveStore round-trip, idempotent command receipt and graceful shutdown.")
 	return true
 
 func _fail(reason: String) -> void:
