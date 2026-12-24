@@ -232,14 +232,14 @@
       },
       "latest_attempt": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 633,
-        "run_id": 51496441712,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51496441712",
-        "evidence_commit": "12c8869016224af81f66348c50dfa8ec5894911b",
+        "run_number": 634,
+        "run_id": 51497103815,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51497103815",
+        "evidence_commit": "8feb82635121285e3aeeb59746727ea644d33e3d",
         "conclusion": "failure",
         "matrix": "CPython 3.11–3.15 × Ubuntu/Windows (10 jobs)",
         "test_total": 566,
-        "status": "failed_snapshot_gate"
+        "status": "failed_test_import"
       }
     },
     "security_analysis": {
@@ -278,17 +278,13 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 463,
-        "run_id": 51496595897,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51496595897",
-        "evidence_commit": "81d4595536caf5dadad26e0e939303973c9470e6",
-        "conclusion": "success",
-        "analyses": [
-          "python",
-          "actions"
-        ],
-        "coverage": "Python and GitHub Actions (2 successful analysis jobs)",
-        "status": "completed_success"
+        "run_number": 464,
+        "run_id": 51497103873,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51497103873",
+        "evidence_commit": "8feb82635121285e3aeeb59746727ea644d33e3d",
+        "conclusion": null,
+        "coverage": "Python and GitHub Actions",
+        "status": "in_progress"
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
@@ -315,17 +311,17 @@
   },
   "last_live_reconciliation": {
     "checked_at_utc": "2026-12-24T04:05:00Z",
-    "main_head": "81d4595536caf5dadad26e0e939303973c9470e6",
+    "main_head": "8feb82635121285e3aeeb59746727ea644d33e3d",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "ci_run_id": 51496441712,
+    "ci_run_id": 51497103815,
     "ci_conclusion": "failure",
-    "codeql_latest_known_run_id": 51496595897,
-    "codeql_latest_known_status": "completed_success",
+    "codeql_latest_known_run_id": 51497103873,
+    "codeql_latest_known_status": "in_progress",
     "codeql_last_completed_successful_run_id": 51496595897,
-    "note": "Live reconciliation: main HEAD 81d4595536caf5dadad26e0e939303973c9470e6; only main branch and no open PRs. Fast #30 and full matrix CI #633 failed at SESSION_START freshness before test execution; diagnostics identified a missing blank line between the final implemented-system bullet and the next heading. CodeQL #463 completed successfully on exact SHA 81d4595536caf5dadad26e0e939303973c9470e6. The snapshot correction and result-invariant validation regression are prepared for the next source commit; current inventory is 566 tests."
+    "note": "Live reconciliation: main HEAD 8feb82635121285e3aeeb59746727ea644d33e3d; only main branch and no open PRs. Fast #31 and full CI #634 reached the 566-test suite but failed because the new result-invariant test omitted the ReliabilityCalibrationResult import (one test error); the calibration tests otherwise executed. CodeQL #464 is in progress. Add the missing test import and an explicit public export list, then rerun the 566-test matrix and CodeQL on one exact SHA."
   },
   "repository_integrity": {
     "numbered_documents": 76,

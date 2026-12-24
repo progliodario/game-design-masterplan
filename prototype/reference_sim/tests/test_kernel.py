@@ -4619,7 +4619,7 @@ from types import SimpleNamespace
 from lifesim.reliability import (
     ReliabilityDimension, CalibrationOutcome, EvidenceBasis, AccessEligibility,
     DependencyStatus, SamplingMethod, CalibrationStatus, ReliabilityContext,
-    ReliabilitySamplingFrame, ReliabilitySample, calibrate_source_reliability,
+    ReliabilitySamplingFrame, ReliabilitySample, ReliabilityCalibrationResult, calibrate_source_reliability,
     wilson_interval,
 )
 
