@@ -102,14 +102,17 @@ jobs:
           set -euo pipefail
           plugin_run_id=""
           for attempt in $(seq 1 90); do
-            runs_json="$(gh run list --workflow android-python-runtime.yml --commit "$GITHUB_SHA" --json databaseId,status,conclusion --limit 20)"
-            plugin_run_id="$(jq -r '[.[] | select(.status == "completed" and .conclusion == "success")] | first | .databaseId // empty' <<< "$runs_json")"
-            if [ -n "$plugin_run_id" ]; then
+            runs_json="$(gh run list --workflow android-python-runtime.yml --commit "$GITHUB_SHA" --json databaseId,status,conclusion,createdAt,headSha --limit 20)"
+            latest_run="$(jq -c 'sort_by(.createdAt) | last // empty' <<< "$runs_json")"
+            latest_status="$(jq -r '.status // empty' <<< "$latest_run")"
+            latest_conclusion="$(jq -r '.conclusion // empty' <<< "$latest_run")"
+            if [ "$latest_status" = "completed" ] && [ "$latest_conclusion" = "success" ]; then
+              plugin_run_id="$(jq -r '.databaseId' <<< "$latest_run")"
               break
             fi
-            failed_run="$(jq -r '[.[] | select(.status == "completed" and .conclusion != "success")] | first | .databaseId // empty' <<< "$runs_json")"
-            if [ -n "$failed_run" ]; then
-              echo "The same-commit Android CPython/plugin workflow failed: $failed_run" >&2
+            if [ "$latest_status" = "completed" ] && [ "$latest_conclusion" != "success" ]; then
+              failed_run="$(jq -r '.databaseId' <<< "$latest_run")"
+              echo "The latest same-commit Android CPython/plugin workflow failed: $failed_run ($latest_conclusion)" >&2
               exit 1
             fi
             echo "Waiting for same-commit Android CPython/plugin workflow (attempt $attempt/90)"
@@ -122,6 +125,9 @@ jobs:
           release_aar="$RUNNER_TEMP/lifesim-aar/bin/release/LifeSimulationAndroidKernel-release.aar"
           test -s "$debug_aar"
           test -s "$release_aar"
+          echo "Selected same-commit Android runtime workflow run: $plugin_run_id"
+          echo "Debug AAR SHA-256: $(sha256sum "$debug_aar" | cut -d' ' -f1)"
+          echo "Release AAR SHA-256: $(sha256sum "$release_aar" | cut -d' ' -f1)"
           addon="$GITHUB_WORKSPACE/production/godot/addons/life_simulation_android_kernel/bin"
           mkdir -p "$addon/debug" "$addon/release"
           cp "$debug_aar" "$addon/debug/LifeSimulationAndroidKernel-debug.aar"

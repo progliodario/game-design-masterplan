@@ -20,7 +20,7 @@ At first start, the plugin copies assets into app-private storage, configures is
 - `request(method: String, paramsJson: String)` — returns a JSON response string.
 - `shutdownRuntime()`
 
-The plugin is currently a CI AAR build target. APK export integration, in-game initialization/round-trip and physical-device qualification remain separate gates.
+The plugin is built as debug and release AARs by CI and is enabled in the Godot Android export project. The Android APK job downloads the matching same-commit AARs before export and checks the signed APK for the CPython/JNI libraries and runtime/kernel assets. The integrated APK build and runtime/device handshake remain separate gates.
 
 ## Build
 
