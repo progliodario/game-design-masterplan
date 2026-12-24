@@ -22,6 +22,6 @@
 
 - HEAD main: ffe9029fc23a1ea6d49bc15b469d6b2bacd703ed; unico branch, nessuna PR aperta.
 - Ultima baseline runtime verificata: CI #630 e CodeQL #452 sullo SHA esatto 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 542 test su 10 job CPython 3.11–3.15 × Ubuntu/Windows (Ubuntu 542 pass; Windows 541 pass + 1 skip intenzionale per filesystem case-insensitive).
-- DEC-045 runtime implementato in lifesim.reliability con 21 regressioni aggiunte al modulo kernel. Inventario corrente: 563 test (498 kernel, 43 SaveStore, 22 scenari).
+- DEC-045 runtime implementato in lifesim.reliability con 22 regressioni aggiunte al modulo kernel. Inventario corrente: 564 test (499 kernel, 43 SaveStore, 22 scenari).
 - CodeQL #459 ha completato con successo l'analisi Python e GitHub Actions sullo SHA esatto ffe9029fc23a1ea6d49bc15b469d6b2bacd703ed.
 - CI #631 è fallito al controllo di freschezza di SESSION_START.md, prima dell'esecuzione delle suite; non è un esito negativo dei test runtime. Correggere il riepilogo SESSION_START, poi rilanciare la matrice completa 563 test e verificare CI/CodeQL sullo stesso SHA.

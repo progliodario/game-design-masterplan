@@ -381,6 +381,9 @@ def calibrate_source_reliability(
         raise ValueError("context must be a ReliabilityContext")
     if not isinstance(sampling_frame, ReliabilitySamplingFrame) or sampling_frame.context != context:
         raise ValueError("sampling frame context does not match the requested cohort")
+    people = getattr(world, "people", None)
+    if not isinstance(people, dict) or context.source_person_id not in people:
+        raise ValueError("reliability source person is not registered in the world")
     if not isinstance(samples, (tuple, list)):
         raise ValueError("samples must be a tuple or list")
     records = tuple(samples)

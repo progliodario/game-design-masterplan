@@ -4899,5 +4899,16 @@ class ReliabilityCalibrationTests(unittest.TestCase):
         self.assertEqual(result.status, CalibrationStatus.CALIBRATED)
 
 
+    def test_unregistered_source_person_is_rejected(self):
+        context = self.context()
+        sample = self.sample(context, 1)
+        frame = self.frame(context, 1)
+        self.add_events([sample])
+        world_without_source = World(datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+        world_without_source.events.extend(self.world.events)
+        with self.assertRaisesRegex(ValueError, "source person is not registered"):
+            calibrate_source_reliability(world_without_source, context, frame, [sample])
+
+
 if __name__ == "__main__":
     unittest.main()
