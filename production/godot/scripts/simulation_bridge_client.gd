@@ -15,10 +15,64 @@ var _receive_buffer: PackedByteArray = PackedByteArray()
 var _request_in_flight: bool = false
 var _methods: Array = []
 var _connected: bool = false
+var _android_connected: bool = false
+var _android_plugin: Object
 
 
 var _sidecar_process_id: int = -1
 var _ready_file_path: String = ""
+
+
+func start_android_runtime() -> Dictionary:
+	if is_connected_to_sidecar():
+		return {"ok": true, "result": {"already_connected": true}}
+	disconnect_from_sidecar()
+	if not Engine.has_singleton("LifeSimulationAndroidKernel"):
+		return _failure("android_plugin_missing", "Il plugin Android del kernel non è incluso in questa build.")
+	_android_plugin = Engine.get_singleton("LifeSimulationAndroidKernel")
+	if _android_plugin == null:
+		return _failure("android_plugin_unavailable", "Il singleton Android del kernel non è disponibile.")
+	var initialized: bool = bool(_android_plugin.call("initializeRuntime"))
+	if not initialized:
+		_android_plugin = null
+		return _failure("android_runtime_initialization_failed", "CPython o il kernel LIFE SIMULATION WORLD non si sono inizializzati.")
+	_android_connected = true
+	var handshake: Dictionary = await request("hello")
+	if not bool(handshake.get("ok", false)):
+		stop_android_runtime()
+		return handshake
+	var info: Variant = handshake.get("result")
+	if typeof(info) != TYPE_DICTIONARY:
+		stop_android_runtime()
+		return _failure("invalid_handshake", "Il runtime Android non ha restituito un handshake valido.")
+	if int(info.get("protocol_version", -1)) != PROTOCOL_VERSION:
+		stop_android_runtime()
+		return _failure("protocol_mismatch", "La versione del protocollo Android non è compatibile.")
+	if int(info.get("contract_version", -1)) != CONTRACT_VERSION:
+		stop_android_runtime()
+		return _failure("contract_mismatch", "La versione del contratto SimulationBridge non è compatibile.")
+	if int(info.get("api_revision", -1)) != API_REVISION:
+		stop_android_runtime()
+		return _failure("api_mismatch", "La revisione API Android non è compatibile.")
+	var advertised_methods: Variant = info.get("methods", [])
+	if typeof(advertised_methods) != TYPE_ARRAY or not advertised_methods.has("read_clock") or not advertised_methods.has("dispatch_command"):
+		stop_android_runtime()
+		return _failure("invalid_handshake", "Il kernel Android non espone i metodi SimulationBridge richiesti.")
+	_methods = advertised_methods
+	return {"ok": true, "result": info}
+
+
+func stop_android_runtime() -> Dictionary:
+	if _android_plugin == null:
+		_android_connected = false
+		return {"ok": true, "result": {"already_stopped": true}}
+	var stopped: bool = bool(_android_plugin.call("shutdownRuntime"))
+	_android_plugin = null
+	_android_connected = false
+	_methods.clear()
+	return {"ok": stopped, "result": {"stopped": stopped}}
+
+
 
 
 func start_packaged_sidecar() -> Dictionary:
@@ -165,6 +219,8 @@ func request(method: String, params: Dictionary = {}) -> Dictionary:
 
 
 func _request_serialized(method: String, params: Dictionary = {}) -> Dictionary:
+	if _android_connected:
+		return _request_android(method, params)
 	if not _connected or _peer == null or _peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
 		return _failure("not_connected", "The SimulationBridge sidecar is not connected.")
 	if method != "hello" and not _methods.has(method):
@@ -201,6 +257,20 @@ func _request_serialized(method: String, params: Dictionary = {}) -> Dictionary:
 	return response
 
 
+func _request_android(method: String, params: Dictionary = {}) -> Dictionary:
+	if _android_plugin == null:
+		return _failure("not_connected", "Il runtime SimulationBridge Android non è collegato.")
+	if method != "hello" and not _methods.has(method):
+		return _failure("unsupported_method", "Il kernel Android non pubblica questo metodo.")
+	var raw_response: String = str(_android_plugin.call("request", method, JSON.stringify(params)))
+	var parsed: Variant = JSON.parse_string(raw_response)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return _failure("invalid_response", "Il runtime Android non ha restituito una risposta JSON valida.")
+	return parsed
+
+
+
+
 func _read_response_line() -> Dictionary:
 	var deadline: int = Time.get_ticks_msec() + REQUEST_TIMEOUT_MS
 	while Time.get_ticks_msec() < deadline:
@@ -230,6 +300,8 @@ func _read_response_line() -> Dictionary:
 
 
 func is_connected_to_sidecar() -> bool:
+	if _android_connected:
+		return _android_plugin != null
 	return _connected and _peer != null and _peer.get_status() == StreamPeerTCP.STATUS_CONNECTED
 
 
@@ -241,6 +313,8 @@ func disconnect_from_sidecar() -> void:
 	_methods.clear()
 	_receive_buffer = PackedByteArray()
 	_connected = false
+	_android_connected = false
+	_android_plugin = null
 
 
 func _failure(code: String, message: String) -> Dictionary:
@@ -252,6 +326,10 @@ func _failure(code: String, message: String) -> Dictionary:
 
 
 func _exit_tree() -> void:
+	if _android_plugin != null:
+		_android_plugin.call("shutdownRuntime")
+		_android_plugin = null
+		_android_connected = false
 	if _sidecar_process_id > 0:
 		OS.kill(_sidecar_process_id)
 		_sidecar_process_id = -1

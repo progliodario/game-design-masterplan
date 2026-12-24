@@ -29,7 +29,7 @@ class SimulationBridgePlugin(godot: Godot) : GodotPlugin(godot) {
     fun initializeRuntime(): Boolean {
         if (runtimeStarted) return true
         return try {
-            val context = getActivity().applicationContext
+            val context = getActivity()?.applicationContext ?: return false
             val runtimeHome = File(context.filesDir, "lifesim-python-runtime")
             val sourceHome = File(context.filesDir, "lifesim-python-app")
             val marker = File(context.filesDir, ".lifesim-python-$RUNTIME_VERSION")
@@ -83,7 +83,8 @@ class SimulationBridgePlugin(godot: Godot) : GodotPlugin(godot) {
     }
 
     private fun copyAssetTree(assetPath: String, destination: File) {
-        val children = getActivity().assets.list(assetPath) ?: emptyArray()
+        val assets = getActivity()?.assets ?: error("Godot activity is not available")
+        val children = assets.list(assetPath) ?: emptyArray()
         if (children.isNotEmpty()) {
             if (!destination.exists() && !destination.mkdirs()) {
                 error("Unable to create directory: ${destination.absolutePath}")
@@ -96,7 +97,7 @@ class SimulationBridgePlugin(godot: Godot) : GodotPlugin(godot) {
         destination.parentFile?.let {
             if (!it.exists() && !it.mkdirs()) error("Unable to create directory: ${it.absolutePath}")
         }
-        getActivity().assets.open(assetPath).use { input ->
+        assets.open(assetPath).use { input ->
             FileOutputStream(destination).use { output -> input.copyTo(output) }
         }
     }

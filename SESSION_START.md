@@ -73,7 +73,7 @@
 
 ## Ancora incompleto
 
-- Compile and inspect the Godot 4.8 Android plugin v2 AAR (Kotlin singleton + JNI CPython 3.13.18), resolve native/Gradle issues, then wire the GDScript client and verify an exported APK handshake, kernel clock and SaveStore round-trip.
+- Rerun and complete the Godot 4.8 Android plugin v2 AAR build after the nullable Activity fix; then enable/package the addon in the Android export workflow and verify GDScript singleton handshake, kernel clock/social interaction and SaveStore round-trip in an exported APK.
 - Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 - Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
@@ -87,7 +87,7 @@
 
 ## Prossime priorità
 
-1. Compile and inspect the Godot 4.8 Android plugin v2 AAR (Kotlin singleton + JNI CPython 3.13.18), resolve native/Gradle issues, then wire the GDScript client and verify an exported APK handshake, kernel clock and SaveStore round-trip.
+1. Rerun and complete the Godot 4.8 Android plugin v2 AAR build after the nullable Activity fix; then enable/package the addon in the Android export workflow and verify GDScript singleton handshake, kernel clock/social interaction and SaveStore round-trip in an exported APK.
 2. Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
 3. Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
 4. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.

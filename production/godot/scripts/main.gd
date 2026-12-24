@@ -26,14 +26,33 @@ func _ready() -> void:
 	_create_player()
 	_create_hud()
 	if OS.has_feature("android"):
-		hud.call("set_npc_status", "Modalità offline · kernel non disponibile su Android")
-		npc.call("set_offline_status")
-		_show_message("Build Android offline: simulazione kernel non ancora integrata.")
+		call_deferred("_start_android_simulation_host")
 	if OS.has_feature("windows") and not OS.has_feature("editor") and (not OS.has_feature("headless") or OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1"):
 		get_tree().auto_accept_quit = false
 		call_deferred("_start_simulation_sidecar")
 	if not OS.has_feature("android") and not OS.has_feature("ios"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _start_android_simulation_host() -> void:
+	simulation_client = SIMULATION_BRIDGE_CLIENT_SCRIPT.new() as Node
+	simulation_client.name = "SimulationBridgeClient"
+	add_child(simulation_client)
+	var connection: Dictionary = await simulation_client.call("start_android_runtime")
+	if not bool(connection.get("ok", false)):
+		var failure_message: String = str(connection.get("error", {}).get("message", "plugin Android non disponibile"))
+		hud.call("set_npc_status", "Kernel offline · " + failure_message)
+		hud.call("set_needs_status", "Bisogni: simulazione non collegata")
+		npc.call("set_offline_status")
+		_show_message("Modalità offline: " + failure_message)
+		return
+	npc.call("set_simulation_client", simulation_client)
+	await npc.call("refresh_kernel_status")
+	_show_message("Kernel CPython Android collegato.")
+	call_deferred("_simulation_clock_loop")
+	print("ANDROID IN-PROCESS SIMULATIONBRIDGE CONNECTED")
+
+
 
 
 func _start_simulation_sidecar() -> void:
@@ -113,12 +132,19 @@ func _restart_simulation_sidecar() -> bool:
 	if simulation_client == null or _closing:
 		return false
 	for attempt in range(3):
-		await simulation_client.call("stop_packaged_sidecar")
+		if OS.has_feature("android"):
+			await simulation_client.call("stop_android_runtime")
+		else:
+			await simulation_client.call("stop_packaged_sidecar")
 		var delay_seconds: float = float(1 << attempt)
 		await get_tree().create_timer(delay_seconds).timeout
 		if _closing:
 			return false
-		var restarted: Dictionary = await simulation_client.call("start_packaged_sidecar")
+		var restarted: Dictionary
+		if OS.has_feature("android"):
+			restarted = await simulation_client.call("start_android_runtime")
+		else:
+			restarted = await simulation_client.call("start_packaged_sidecar")
 		if bool(restarted.get("ok", false)):
 			if npc != null:
 				npc.call("set_simulation_client", simulation_client)
@@ -140,7 +166,10 @@ func _notification(what: int) -> void:
 
 func _close_game() -> void:
 	if simulation_client != null:
-		await simulation_client.call("stop_packaged_sidecar")
+		if OS.has_feature("android"):
+			await simulation_client.call("stop_android_runtime")
+		else:
+			await simulation_client.call("stop_packaged_sidecar")
 	get_tree().quit()
 
 func _register_input_actions() -> void:

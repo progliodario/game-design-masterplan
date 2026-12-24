@@ -100,3 +100,7 @@ Shared dispatcher follow-up: fast targeted #102 initially failed on Linux and Wi
 Latest verified gates: fast targeted #105 and CodeQL #538 both passed on exact SHA `c8168ed868db17d21cee238204df7af6402612a3`. Godot workflow #46 on `41e047b` passed Linux headless two-slot gameplay acceptance and Android arm64 APK export; Windows gameplay/SimulationBridge smoke also passed, but the later packaged Windows sidecar bundle failed because `simulation_host.py` was not copied. The Windows staging workflow now copies it; rerun pending.
 
 Android plugin v2 build: Godot 4.8 Kotlin singleton + JNI CPython 3.13.18 scaffold is in `android/godot-plugin`; Gradle workflow now stages the runtime and exact kernel source, compiles `liblifesim_android.so`, assembles the AAR and checks required contents. Plugin AAR build pending; no Android APK handshake yet.
+
+Latest completed game gate: Godot workflow #48 passed all three jobs on exact SHA `02e9059ea67dfd4a096a608bb89475ecfdb7a8d5`: Linux headless gameplay/two-slot save acceptance, Windows packaged CPython 3.14.11 sidecar lifecycle, and Android arm64 offline APK export. Fast targeted #109 passed on exact SHA `8aa2d7bee59fe743d69d1bb74cc67d754e3b29a5`.
+
+Android plugin AAR #5: CPython 3.13.18 arm64 build and runtime/kernel source staging passed; Gradle Kotlin compilation failed because `getActivity()` is nullable. Safe-call/AssetManager availability fix committed. GDScript client/main now route Android through the plugin singleton with a versioned handshake and explicit offline fallback; rerun pending.
