@@ -1,3 +1,8 @@
+import importlib.util
+import socket
+import tempfile
+import threading
+from pathlib import Path
 import json
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -4935,3 +4940,103 @@ class ReliabilityCalibrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SimulationSidecarProtocolTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        sidecar_path = Path(__file__).resolve().parents[3] / "production" / "godot" / "tools" / "simulation_sidecar.py"
+        spec = importlib.util.spec_from_file_location("life_simulation_sidecar", sidecar_path)
+        cls.sidecar = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.sidecar)
+
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.token = "test-sidecar-token-with-enough-entropy"
+        app = self.sidecar.BridgeApplication(
+            data_dir=self.temp_dir.name,
+            token=self.token,
+        )
+        self.server = self.sidecar.BridgeTCPServer(("127.0.0.1", 0), app)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.port = self.server.server_address[1]
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+        self.temp_dir.cleanup()
+
+    def request(self, method, params=None, token=None):
+        request = {
+            "id": "test-1",
+            "method": method,
+            "params": params or {},
+            "token": self.token if token is None else token,
+        }
+        with socket.create_connection(("127.0.0.1", self.port), timeout=2) as connection:
+            stream = connection.makefile("rwb")
+            stream.write(json.dumps(request).encode("utf-8") + b"\n")
+            stream.flush()
+            return json.loads(stream.readline().decode("utf-8"))
+
+    def test_handshake_reports_contract_and_bounded_methods(self):
+        response = self.request("hello")
+        self.assertTrue(response["ok"])
+        self.assertEqual(response["result"]["protocol_version"], 1)
+        self.assertEqual(response["result"]["contract_version"], 1)
+        self.assertIn("dispatch_command", response["result"]["methods"])
+        self.assertIn("save_slot", response["result"]["methods"])
+
+    def test_requests_require_the_session_token(self):
+        response = self.request("read_clock", token="wrong-token")
+        self.assertFalse(response["ok"])
+        self.assertEqual(response["error"]["code"], "unauthorized")
+
+    def test_clock_advancement_uses_integer_kernel_minutes(self):
+        before = self.request("read_clock")["result"]
+        advanced = self.request("advance_world", {"minutes": 30})
+        after = self.request("read_clock")["result"]
+        self.assertTrue(advanced["ok"])
+        self.assertEqual(advanced["result"]["advanced_minutes"], 30)
+        self.assertNotEqual(before, after)
+        rejected = self.request("advance_world", {"minutes": 1.5})
+        self.assertFalse(rejected["ok"])
+        self.assertEqual(rejected["error"]["code"], "domain_error")
+
+    def test_nearby_reads_are_detached_and_bounded(self):
+        response = self.request("read_nearby", {
+            "actor_id": "resident-ada",
+            "location_id": "node-residence-a",
+            "limit": 1,
+        })
+        self.assertTrue(response["ok"])
+        self.assertEqual(len(response["result"]["entities"]), 1)
+        self.assertIn("next_cursor", response["result"])
+
+    def test_command_receipts_are_idempotent_over_the_transport(self):
+        request = {
+            "command_id": "sidecar-command-1",
+            "actor_id": "resident-ada",
+            "action": "unsupported_action",
+            "target_id": None,
+            "arguments": {},
+        }
+        first = self.request("dispatch_command", request)
+        second = self.request("dispatch_command", request)
+        self.assertTrue(first["ok"])
+        self.assertEqual(first["result"]["status"], "rejected")
+        self.assertFalse(first["result"]["replayed"])
+        self.assertTrue(second["result"]["replayed"])
+
+    def test_save_load_uses_kernel_owned_persistence(self):
+        self.request("advance_world", {"minutes": 45})
+        expected_clock = self.request("read_clock")["result"]
+        saved = self.request("save_slot", {"slot_id": "bridge-smoke"})
+        self.assertTrue(saved["ok"])
+        self.request("advance_world", {"minutes": 60})
+        loaded = self.request("load_slot", {"slot_id": "bridge-smoke"})
+        self.assertTrue(loaded["ok"])
+        self.assertEqual(self.request("read_clock")["result"], expected_clock)
+        self.assertEqual(self.request("list_slots")["result"][0]["slot_id"], "bridge-smoke")
