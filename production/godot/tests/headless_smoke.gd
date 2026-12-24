@@ -1,5 +1,7 @@
 extends SceneTree
 
+const BRIDGE_CLIENT_SCRIPT = preload("res://scripts/simulation_bridge_client.gd")
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -70,10 +72,94 @@ func _run() -> void:
 		return
 	if FileAccess.file_exists("user://life_sim_save_v1.json"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://life_sim_save_v1.json"))
+	var sidecar_smoke_ok: bool = await _run_sidecar_smoke()
+	if not sidecar_smoke_ok:
+		return
 	game.queue_free()
 	await process_frame
-	print("GAMEPLAY SMOKE PASS: scene bootstrap, door interaction, HUD, save/load round-trip.")
+	print("GAMEPLAY SMOKE PASS: scene bootstrap, door/furniture interaction, local save/load and SimulationBridge sidecar round-trip.")
 	quit(0)
+
+
+func _run_sidecar_smoke() -> bool:
+	var token: String = OS.get_environment("LIFE_SIM_SIDECAR_TOKEN")
+	var port_text: String = OS.get_environment("LIFE_SIM_SIDECAR_PORT")
+	if token.is_empty() and port_text.is_empty():
+		print("SIMULATION SIDECAR SMOKE SKIPPED: no sidecar environment configured.")
+		return true
+	if token.is_empty() or port_text.is_empty():
+		_fail("Configurazione sidecar incompleta nell'ambiente.")
+		return false
+	var port: int = int(port_text)
+	var client = BRIDGE_CLIENT_SCRIPT.new()
+	root.add_child(client)
+	var connected: Dictionary = await client.connect_to_sidecar("127.0.0.1", port, token)
+	if not bool(connected.get("ok", false)):
+		_fail("Handshake SimulationBridge non riuscito: " + str(connected.get("error", {})))
+		client.queue_free()
+		return false
+
+	var clock_before: Dictionary = await client.request("read_clock")
+	if not bool(clock_before.get("ok", false)):
+		_fail("Lettura clock SimulationBridge non riuscita.")
+		client.queue_free()
+		return false
+	var advanced: Dictionary = await client.request("advance_world", {"minutes": 5})
+	if not bool(advanced.get("ok", false)) or int(advanced.get("result", {}).get("advanced_minutes", 0)) != 5:
+		_fail("Avanzamento del clock SimulationBridge non riuscito.")
+		client.queue_free()
+		return false
+	var nearby: Dictionary = await client.request("read_nearby", {
+		"actor_id": "resident-ada",
+		"location_id": "node-residence-a",
+		"limit": 2
+	})
+	if not bool(nearby.get("ok", false)) or nearby.get("result", {}).get("entities", []).is_empty():
+		_fail("Read model nearby SimulationBridge non disponibile.")
+		client.queue_free()
+		return false
+
+	var saved_clock: Dictionary = await client.request("read_clock")
+	var saved: Dictionary = await client.request("save_slot", {"slot_id": "godot-sidecar-smoke"})
+	if not bool(saved.get("ok", false)):
+		_fail("SaveStore kernel-owned non riuscito.")
+		client.queue_free()
+		return false
+	await client.request("advance_world", {"minutes": 15})
+	var restored: Dictionary = await client.request("load_slot", {"slot_id": "godot-sidecar-smoke"})
+	if not bool(restored.get("ok", false)):
+		_fail("Ripristino SaveStore kernel-owned non riuscito.")
+		client.queue_free()
+		return false
+	var restored_clock: Dictionary = await client.request("read_clock")
+	if not bool(restored_clock.get("ok", false)) or restored_clock.get("result") != saved_clock.get("result"):
+		_fail("Il ripristino SaveStore non ha riportato il clock al valore salvato.")
+		client.queue_free()
+		return false
+
+	var command: Dictionary = {
+		"command_id": "godot-sidecar-smoke-command",
+		"actor_id": "resident-ada",
+		"action": "unsupported_action",
+		"target_id": null,
+		"arguments": {}
+	}
+	var first_receipt: Dictionary = await client.request("dispatch_command", command)
+	var replay_receipt: Dictionary = await client.request("dispatch_command", command)
+	if not bool(first_receipt.get("ok", false)) or not bool(replay_receipt.get("ok", false)):
+		_fail("Command receipt SimulationBridge non disponibile.")
+		client.queue_free()
+		return false
+	if str(first_receipt.get("result", {}).get("status", "")) != "rejected" or bool(first_receipt.get("result", {}).get("replayed", true)) or not bool(replay_receipt.get("result", {}).get("replayed", false)):
+		_fail("Idempotenza del command receipt SimulationBridge non rispettata.")
+		client.queue_free()
+		return false
+	await client.request("delete_slot", {"slot_id": "godot-sidecar-smoke"})
+	client.disconnect_from_sidecar()
+	client.queue_free()
+	await process_frame
+	print("SIMULATION SIDECAR SMOKE PASS: handshake, clock, nearby, SaveStore round-trip and idempotent command receipt.")
+	return true
 
 func _fail(reason: String) -> void:
 	push_error("GAMEPLAY SMOKE FAIL: " + reason)

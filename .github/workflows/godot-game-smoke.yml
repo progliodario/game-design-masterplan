@@ -36,8 +36,30 @@ jobs:
           echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
       - name: Import project in headless editor
         run: "$GODOT_BIN --headless --editor --path production/godot --quit-after 5"
-      - name: Run gameplay and save/load acceptance smoke
+      - name: Start authenticated SimulationBridge sidecar
+        shell: bash
+        run: |
+          set -euo pipefail
+          data_dir="$RUNNER_TEMP/life-sim-sidecar"
+          mkdir -p "$data_dir"
+          token="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          nohup python production/godot/tools/simulation_sidecar.py --data-dir "$data_dir/saves" --port 47621 --token "$token" > "$data_dir/sidecar.log" 2>&1 &
+          echo "SIDECAR_PID=$!" >> "$GITHUB_ENV"
+          echo "LIFE_SIM_SIDECAR_TOKEN=$token" >> "$GITHUB_ENV"
+          echo "LIFE_SIM_SIDECAR_PORT=47621" >> "$GITHUB_ENV"
+          for attempt in $(seq 1 50); do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1", 47621), timeout=0.2); s.close()' 2>/dev/null; then exit 0; fi
+            sleep 0.1
+          done
+          cat "$data_dir/sidecar.log"
+          exit 1
+      - name: Run gameplay, save/load and SimulationBridge acceptance smoke
         run: "$GODOT_BIN --headless --path production/godot --script res://tests/headless_smoke.gd"
+      - name: Stop SimulationBridge sidecar
+        if: always()
+        shell: bash
+        run: |
+          if [ -n "${SIDECAR_PID:-}" ]; then kill "$SIDECAR_PID" 2>/dev/null || true; fi
 
   windows-development-export:
     name: Godot 4.8 Windows x86_64 development export
@@ -85,12 +107,38 @@ jobs:
           $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--editor", "--path", "production/godot", "--quit-after", "5") -NoNewWindow -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Godot Windows headless editor import failed with exit code $($process.ExitCode)" }
 
-      - name: Run gameplay and save/load acceptance smoke on Windows
+      - name: Start authenticated SimulationBridge sidecar on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dataDirectory = Join-Path $env:RUNNER_TEMP "life-sim-sidecar"
+          New-Item -ItemType Directory -Force -Path $dataDirectory | Out-Null
+          $token = python -c "import secrets; print(secrets.token_urlsafe(32))"
+          $sidecar = Start-Process -FilePath python -ArgumentList @("production/godot/tools/simulation_sidecar.py", "--data-dir", (Join-Path $dataDirectory "saves"), "--port", "47621", "--token", $token) -WindowStyle Hidden -PassThru
+          "SIDECAR_PID=$($sidecar.Id)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "LIFE_SIM_SIDECAR_TOKEN=$token" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "LIFE_SIM_SIDECAR_PORT=47621" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ready = $false
+          for ($attempt = 0; $attempt -lt 50; $attempt++) {
+            $client = [System.Net.Sockets.TcpClient]::new()
+            try { $client.Connect("127.0.0.1", 47621); $ready = $true; break }
+            catch { Start-Sleep -Milliseconds 100 }
+            finally { $client.Dispose() }
+          }
+          if (-not $ready) { Stop-Process -Id $sidecar.Id -Force -ErrorAction SilentlyContinue; throw "SimulationBridge sidecar did not bind to loopback." }
+
+      - name: Run gameplay, save/load and SimulationBridge acceptance smoke on Windows
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", "production/godot", "--script", "res://tests/headless_smoke.gd") -NoNewWindow -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw "Godot Windows gameplay/save-load smoke failed with exit code $($process.ExitCode)" }
+          if ($process.ExitCode -ne 0) { throw "Godot Windows gameplay/save-load/SimulationBridge smoke failed with exit code $($process.ExitCode)" }
+
+      - name: Stop SimulationBridge sidecar on Windows
+        if: always()
+        shell: pwsh
+        run: |
+          if ($env:SIDECAR_PID) { Stop-Process -Id ([int]$env:SIDECAR_PID) -Force -ErrorAction SilentlyContinue }
 
       - name: Export Windows x86_64 debug executable
         shell: pwsh
