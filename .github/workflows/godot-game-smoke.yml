@@ -195,9 +195,11 @@ jobs:
           $stdout = Join-Path $env:RUNNER_TEMP "packaged-game.stdout.log"
           $stderr = Join-Path $env:RUNNER_TEMP "packaged-game.stderr.log"
           $env:LIFE_SIM_SIDECAR_AUTOSTART = "1"
-          $process = Start-Process -FilePath $executable -ArgumentList @("--headless") -NoNewWindow -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          $process = Start-Process -FilePath $executable -ArgumentList @("--headless") -NoNewWindow -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          $finished = $process.WaitForExit(30000)
           Remove-Item Env:LIFE_SIM_SIDECAR_AUTOSTART -ErrorAction SilentlyContinue
-          if ($process.ExitCode -ne 0) { throw "Exported game failed its packaged-sidecar smoke with exit code $($process.ExitCode)" }
+          if (-not $finished) { $process.Kill(); throw "Exported game packaged-sidecar smoke exceeded 30 seconds." }
+          if ($process.ExitCode -ne 0) { $runtimeLog = (Get-Content -LiteralPath $stdout -Raw) + (Get-Content -LiteralPath $stderr -Raw); throw "Exported game failed its packaged-sidecar smoke with exit code $($process.ExitCode). Logs: $runtimeLog" }
           $runtimeLog = (Get-Content -LiteralPath $stdout -Raw) + (Get-Content -LiteralPath $stderr -Raw)
           if ($runtimeLog -notmatch "PACKAGED SIMULATION SIDECAR CONNECTED") { throw "Exported game did not connect to its bundled SimulationBridge sidecar. Logs: $runtimeLog" }
           if ($runtimeLog -notmatch "PACKAGED SIMULATION SIDECAR STOPPED") { throw "Exported game did not gracefully stop its bundled SimulationBridge sidecar. Logs: $runtimeLog" }
