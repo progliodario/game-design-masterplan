@@ -77,12 +77,18 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${ANDROID_HOME:-}"
-          if [[ -n "${JAVA_HOME_17_X64:-}" ]]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
+          sudo apt-get update -qq
+          sudo apt-get install -y openjdk-17-jdk-headless
+          export JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
           test -x "$JAVA_HOME/bin/java"
           java -version
           sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort | tail -n 1)"
           test -n "$sdkmanager"
+          set +e
           yes | "$sdkmanager" --licenses >/dev/null
+          license_status=("${PIPESTATUS[@]}")
+          set -e
+          if [[ "${license_status[1]}" -ne 0 ]]; then exit "${license_status[1]}"; fi
           "$sdkmanager" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
