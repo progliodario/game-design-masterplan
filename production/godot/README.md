@@ -1,6 +1,6 @@
 # LIFE SIMULATION WORLD — Godot production project
 
-**Status / Stato:** first production-game bootstrap and compact playable-prototype implementation. Godot 4.8 gameplay/save-load/SimulationBridge smoke and Windows export are verified on source commit `9733c46f1e31bf22674be999f2b59bb28d304d62`. Linux and Windows CI launched the Python sidecar and the GDScript TCP client passed clock, nearby, kernel SaveStore and idempotent-command round-trips. The unsigned x86_64 debug EXE was exported, launched headlessly and uploaded as a 34,847,797-byte artifact. The artifact does not yet bundle or auto-launch Python. Manual GUI play and Android/device qualification remain open. This is not yet the release vertical slice.
+**Status / Stato:** first production-game bootstrap and compact playable-prototype implementation. Godot 4.8 gameplay/save-load/SimulationBridge smoke and Windows export are verified on source commit `bedc1ad5a2fd498726004b117f0955527f3265d9`. Linux and Windows CI passed the GDScript TCP client clock, nearby, kernel SaveStore and idempotent-command round-trips. The Windows debug EXE bundles official CPython 3.14.11 embeddable runtime, reference package and sidecar; the exported game launches, handshakes and gracefully shuts down its own sidecar. Artifact ZIP: 47,991,110 bytes, ID `17766333255`. Manual GUI play and Android/device qualification remain open. This is not yet the release vertical slice.
 
 ## Toolchain
 
@@ -43,11 +43,11 @@ Approach the door or NPC and use E/USA when the interaction prompt appears. Move
 
 ## Local SimulationBridge sidecar prototype
 
-`tools/simulation_sidecar.py` exposes the existing Python `SimulationBridge` and `SimulationPersistence` through a token-authenticated, loopback-only JSON-lines protocol. It binds only to `127.0.0.1`, caps request/response sizes and exposes a fixed allowlist of detached reads, whole-minute clock advancement, idempotent commands and SaveStore slot operations. Nine protocol regressions have been added; exact-SHA CI verification is pending. The GDScript StreamPeerTCP client passes end-to-end CI smoke against the Python sidecar on Linux and Windows (handshake, clock read/advance, nearby read, SaveStore round-trip and idempotent command receipt). CI launches the sidecar externally; the game does not yet bundle or automatically manage the Python process.
+`tools/simulation_sidecar.py` exposes the existing Python `SimulationBridge` and `SimulationPersistence` through a token-authenticated, loopback-only JSON-lines protocol. It binds only to `127.0.0.1`, caps request/response sizes and exposes a fixed allowlist of detached reads, whole-minute clock advancement, idempotent commands and SaveStore slot operations. Nine protocol transport regressions passed in targeted CI #60; a tenth standalone shutdown test remains to be run as part of the full kernel module. The GDScript StreamPeerTCP client passes end-to-end CI smoke against the Python sidecar on Linux and Windows (handshake, clock read/advance, nearby read, SaveStore round-trip and idempotent command receipt). Windows production build bundles CPython 3.14.11 and starts/stops the sidecar itself. Ongoing health monitoring/restart is not yet implemented.
 
 ## Windows development build
 
-The project includes a committed `export_presets.cfg` with an unsigned Windows Desktop x86_64 debug preset. The GitHub Actions workflow downloads the official Godot 4.8 editor and export templates, installs only the Windows x86_64 templates, runs the gameplay acceptance smoke on Windows, exports `LIFE_SIMULATION_WORLD.exe`, starts it in headless mode, records its SHA-256 and uploads a 14-day ZIP artifact. This validates export and process startup; it does not replace manual Windows UI testing or a signed public release.
+The project includes a committed `export_presets.cfg` with an unsigned Windows Desktop x86_64 debug preset. The GitHub Actions workflow downloads the official Godot 4.8 editor and export templates, installs only the Windows x86_64 templates, runs the gameplay acceptance smoke on Windows, exports `LIFE_SIMULATION_WORLD.exe`, starts it in headless mode, records its SHA-256 and uploads a 14-day ZIP artifact containing the game, embedded CPython runtime, reference package and sidecar. The exported executable's self-managed sidecar startup/handshake/shutdown is verified; this does not replace manual Windows UI testing or a signed public release.
 
 ## Headless checks
 
@@ -60,8 +60,8 @@ The smoke checks scene construction, required gameplay actors, door interaction 
 
 ## Next production increments
 
-1. Integrate the Godot host with SimulationBridge v1.13/SimulationPersistence through a bounded local transport; keep domain rules in the Python kernel.
-2. Replace the NPC waypoint placeholder and local JSON save with kernel-backed person/activity reads, idempotent commands and SaveStore slots.
+1. Bind the NPC waypoint and gameplay loop to kernel-backed person/nearby/activity reads and validated SimulationBridge commands.
+2. Replace the local JSON prototype save with kernel-owned SaveStore slots, autosave and recovery.
 3. Add a reproducible Android debug export pipeline and emulator/device smoke where supported.
 4. Perform manual Windows GUI playtesting when a desktop is available; tune movement, camera, collision, touch input and accessibility.
 5. Expand the district with persistent needs/routines, work/social/economy loops, animation and audio.
