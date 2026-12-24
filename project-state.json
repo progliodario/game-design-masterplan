@@ -333,38 +333,31 @@
       ],
       "latest_attempt": {
         "workflow": "Godot production game smoke",
-        "run_number": 48,
-        "run_id": 51668258357,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51668258357",
-        "evidence_commit": "02e9059ea67dfd4a096a608bb89475ecfdb7a8d5",
-        "conclusion": "success",
+        "run_number": 49,
+        "run_id": 51669227429,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51669227429",
+        "evidence_commit": "cd480f8957314c052427eaf13104e28415a1f91d",
+        "conclusion": "failure",
         "jobs": [
           {
             "name": "Godot 4.8 headless gameplay smoke",
-            "conclusion": "success",
-            "checks": [
-              "two independent local save slots",
-              "player transform/door/NPC waypoint restore",
-              "invalid slot traversal rejection",
-              "NPC/social/kernel/SaveStore acceptance"
-            ]
+            "conclusion": "failure",
+            "failure": "The random URL-safe token began with a hyphen and argparse interpreted it as an option instead of the --token value. Replaced token_urlsafe with hex-only token_hex and pass the token as --token=value."
           },
           {
             "name": "Godot 4.8 Android arm64 debug APK",
             "conclusion": "success",
             "checks": [
-              "Android arm64 debug export and package/signature verification; offline build"
+              "Godot 4.8 Android arm64 APK export and signature verification; offline build"
             ]
           },
           {
             "name": "Godot 4.8 Windows x86_64 development export",
             "conclusion": "success",
             "checks": [
-              "Godot import and gameplay/SimulationBridge smoke",
-              "Windows Desktop x86_64 debug export",
-              "bundled CPython 3.14.11 and shared dispatcher module",
-              "game-owned sidecar start/stop/restart/post-restart clock health/final stop",
-              "artifact upload"
+              "Windows gameplay/SaveStore/SimulationBridge smoke",
+              "packaged CPython 3.14.11 sidecar start/stop/restart/clock health",
+              "Windows debug executable artifact"
             ]
           }
         ]
@@ -438,7 +431,7 @@
     "windows_artifact_size_bytes": 48002450,
     "android_artifact_id": 17793640505,
     "android_artifact_size_bytes": 54796787,
-    "note": "Exact SHA c0146f62128b231857420032e9782e2ce4bc287d: Godot workflow #41 passed Linux/Windows gameplay/SimulationBridge smoke, responsive mobile touch/focus-loss handling, host save cleanup, kernel-backed 3D NPC name/activity labels, Windows x86_64 export with CPython 3.14.11 and packaged sidecar stop/restart/clock-health/stop, plus Android arm64 debug APK export/signing/package/architecture verification. Fast targeted #94 and CodeQL #527 passed. Android APK remains offline; DEC-048 selects embedded CPython 3.13/Godot plugin-v2/GDExtension, but no Android kernel runtime or physical-device smoke is claimed. Artifacts expire 2027-01-07. DEC-048 CPython Android native build spike is now specified: official CPython 3.13.18 Android driver, arm64, NDK 27.3.13750724, API 21, staged libpython/stdlib/JNI assets and checksums. CI workflow is being added; no in-game interpreter proof. Android CPython build workflow #1 failed at the host build-Python prerequisite; switched to the official documented staged sequence. No Android runtime artifact was produced. Android CPython workflow #2 failed before compilation due to a relative script path after cd into CPython source; changed to an absolute GITHUB_WORKSPACE path. No runtime artifact. Extracted shared SimulationBridge dispatcher into simulation_host.py for Android embedded CPython while retaining Windows loopback adapter; unit tests and exact-SHA desktop smoke pending. Fast targeted #99 caught only a test assertion mismatch: read_clock returns an ISO-8601 string, not a dict. Fixed the test to match the established contract; rerun pending. Android embedded CPython build workflow #3 succeeded on exact SHA ce2a8aa65007f414a46d6fceb48a08160db4a11b; artifact 17794011132 (80,461,617 bytes) downloaded and inspected: ELF64 AArch64 libpython, stdlib/modules, NDK dependencies and checksums verified. Fast targeted #100 failed only because the new clock assertion regex was over-escaped; corrected. Removed duplicated BridgeApplication from Windows sidecar; it now imports the shared simulation_host dispatcher. Added class-identity regression; validation pending. Added local two-slot Godot save acceptance: independent host state, bidirectional restore, path traversal rejection and cleanup. CI pending. Fast targeted #102 caught sidecar module import path not being present when loaded by the legacy test harness. Added explicit tools-directory and reference-source sys.path setup; rerun pending. Fast targeted #105 and CodeQL #538 passed on exact SHA c8168ed. Godot workflow #46: Linux headless multi-slot gameplay smoke and Android APK export passed; Windows export failed only because packaged sidecar staging omitted shared simulation_host.py. Fixed staging. Added Android plugin v2 Kotlin/JNI CPython AAR pipeline, compile pending. Godot workflow #48 passed all three jobs on exact SHA 02e9059: Linux headless two-slot gameplay smoke, Windows packaged CPython/SimulationBridge lifecycle, and Android offline APK export. Fast targeted #109 passed on 8aa2d7. Android plugin AAR #5 passed CPython build/staging but failed Kotlin nullable Activity compile; safe-call fix committed. Added GDScript singleton transport path; exact-SHA Godot smoke pending."
+    "note": "Exact SHA c0146f62128b231857420032e9782e2ce4bc287d: Godot workflow #41 passed Linux/Windows gameplay/SimulationBridge smoke, responsive mobile touch/focus-loss handling, host save cleanup, kernel-backed 3D NPC name/activity labels, Windows x86_64 export with CPython 3.14.11 and packaged sidecar stop/restart/clock-health/stop, plus Android arm64 debug APK export/signing/package/architecture verification. Fast targeted #94 and CodeQL #527 passed. Android APK remains offline; DEC-048 selects embedded CPython 3.13/Godot plugin-v2/GDExtension, but no Android kernel runtime or physical-device smoke is claimed. Artifacts expire 2027-01-07. DEC-048 CPython Android native build spike is now specified: official CPython 3.13.18 Android driver, arm64, NDK 27.3.13750724, API 21, staged libpython/stdlib/JNI assets and checksums. CI workflow is being added; no in-game interpreter proof. Android CPython build workflow #1 failed at the host build-Python prerequisite; switched to the official documented staged sequence. No Android runtime artifact was produced. Android CPython workflow #2 failed before compilation due to a relative script path after cd into CPython source; changed to an absolute GITHUB_WORKSPACE path. No runtime artifact. Extracted shared SimulationBridge dispatcher into simulation_host.py for Android embedded CPython while retaining Windows loopback adapter; unit tests and exact-SHA desktop smoke pending. Fast targeted #99 caught only a test assertion mismatch: read_clock returns an ISO-8601 string, not a dict. Fixed the test to match the established contract; rerun pending. Android embedded CPython build workflow #3 succeeded on exact SHA ce2a8aa65007f414a46d6fceb48a08160db4a11b; artifact 17794011132 (80,461,617 bytes) downloaded and inspected: ELF64 AArch64 libpython, stdlib/modules, NDK dependencies and checksums verified. Fast targeted #100 failed only because the new clock assertion regex was over-escaped; corrected. Removed duplicated BridgeApplication from Windows sidecar; it now imports the shared simulation_host dispatcher. Added class-identity regression; validation pending. Added local two-slot Godot save acceptance: independent host state, bidirectional restore, path traversal rejection and cleanup. CI pending. Fast targeted #102 caught sidecar module import path not being present when loaded by the legacy test harness. Added explicit tools-directory and reference-source sys.path setup; rerun pending. Fast targeted #105 and CodeQL #538 passed on exact SHA c8168ed. Godot workflow #46: Linux headless multi-slot gameplay smoke and Android APK export passed; Windows export failed only because packaged sidecar staging omitted shared simulation_host.py. Fixed staging. Added Android plugin v2 Kotlin/JNI CPython AAR pipeline, compile pending. Godot workflow #48 passed all three jobs on exact SHA 02e9059: Linux headless two-slot gameplay smoke, Windows packaged CPython/SimulationBridge lifecycle, and Android offline APK export. Fast targeted #109 passed on 8aa2d7. Android plugin AAR #5 passed CPython build/staging but failed Kotlin nullable Activity compile; safe-call fix committed. Added GDScript singleton transport path; exact-SHA Godot smoke pending. Godot workflow #49: Windows gameplay/packaged sidecar lifecycle and Android offline APK export passed; Linux sidecar startup failed due to a random URL-safe token beginning with '-' being parsed as an argparse option. Changed workflow tokens to hex-only and passed as --token=value."
   },
   "repository_integrity": {
     "numbered_documents": 76,

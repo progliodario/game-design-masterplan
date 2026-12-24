@@ -42,8 +42,8 @@ jobs:
           set -euo pipefail
           data_dir="$RUNNER_TEMP/life-sim-sidecar"
           mkdir -p "$data_dir"
-          token="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-          nohup python production/godot/tools/simulation_sidecar.py --data-dir "$data_dir/saves" --port 47621 --token "$token" > "$data_dir/sidecar.log" 2>&1 &
+          token="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          nohup python production/godot/tools/simulation_sidecar.py --data-dir "$data_dir/saves" --port 47621 "--token=$token" > "$data_dir/sidecar.log" 2>&1 &
           echo "SIDECAR_PID=$!" >> "$GITHUB_ENV"
           echo "LIFE_SIM_SIDECAR_TOKEN=$token" >> "$GITHUB_ENV"
           echo "LIFE_SIM_SIDECAR_PORT=47621" >> "$GITHUB_ENV"
@@ -204,8 +204,8 @@ jobs:
           $ErrorActionPreference = "Stop"
           $dataDirectory = Join-Path $env:RUNNER_TEMP "life-sim-sidecar"
           New-Item -ItemType Directory -Force -Path $dataDirectory | Out-Null
-          $token = python -c "import secrets; print(secrets.token_urlsafe(32))"
-          $sidecar = Start-Process -FilePath python -ArgumentList @("production/godot/tools/simulation_sidecar.py", "--data-dir", (Join-Path $dataDirectory "saves"), "--port", "47621", "--token", $token) -WindowStyle Hidden -PassThru
+          $token = python -c "import secrets; print(secrets.token_hex(32))"
+          $sidecar = Start-Process -FilePath python -ArgumentList @("production/godot/tools/simulation_sidecar.py", "--data-dir", (Join-Path $dataDirectory "saves"), "--port", "47621", "--token=$token") -WindowStyle Hidden -PassThru
           "SIDECAR_PID=$($sidecar.Id)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "LIFE_SIM_SIDECAR_TOKEN=$token" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "LIFE_SIM_SIDECAR_PORT=47621" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
