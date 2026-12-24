@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Extensive design baseline and mature engine-independent reference simulation; Godot 4.8 production project and first district gameplay code exist. Godot 4.8 headless gameplay smoke #3 passed on source commit 0b49f53, covering scene bootstrap, required actors, door interaction and save/load round-trip. Windows/Android packaging, manual play and integrated SimulationBridge remain open.",
+    "design": "Extensive design baseline and mature engine-independent reference simulation; Godot 4.8 production project now has a passing Linux/Windows headless gameplay smoke, interactive home furniture, and a reproducible Windows x86_64 debug export that was launched headlessly and uploaded as a GitHub Actions artifact. Manual desktop UI play, Android package/device qualification, kernel-backed SimulationBridge and final vertical slice remain open.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 standard/GDScript production project exists under production/godot. Headless editor import and gameplay acceptance smoke #3 passed on source commit 0b49f5365cc780d6efe5f82fbc0822161cf406e0, including actor/HUD bootstrap, door state change and versioned local JSON save/load round-trip for player position/yaw, door and NPC waypoint. This proves the headless prototype path only; no packaged Windows/Android build, manual device test, or kernel-backed SimulationBridge adapter is claimed.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript production game under production/godot. On exact source SHA 6fd953ea104ee7aec66191249c6be04d3f5e0c0e, Linux and Windows headless gameplay/save-load smoke passed; Windows export preset produced LIFE_SIMULATION_WORLD.exe, the exported executable passed headless startup, and a 34,842,500-byte ZIP artifact was uploaded. Smoke covers player/NPC/door/HUD bootstrap, door state, interactive sofa/bed/kitchen objects and local JSON save/load round-trip. This proves an unsigned Windows debug build and headless process start, not manual GUI play or physical-device performance.",
     "platforms": [
       "Windows",
       "Android"
@@ -29,7 +29,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 12,
-      "status": "Reference façade v1.13 remains the authoritative domain contract; the Godot 4.8 production host bootstrap exists, while production SimulationBridge adapter and kernel-owned save integration remain open.",
+      "status": "Reference façade v1.13 and SimulationPersistence remain the authoritative domain contract; the Godot production host is bootstrapped and exports to Windows, but the production transport/adapter and kernel-owned save integration remain open.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -51,7 +51,7 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "OPEN — Godot-side bridge/transport and persistence adapter not yet implemented; no domain rules are duplicated or claimed integrated."
+      "production_adapter": "OPEN — no Python sidecar, native bridge, or remote service is currently integrated; do not treat local waypoint NPC or JSON save as authoritative."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
@@ -152,22 +152,22 @@
     "DEC-046 permanent production-first development policy: actual engine project and playable vertical slice outrank further Python reference expansion; batch player-facing features, use focused verification, and measure progress by playable outcomes."
   ],
   "not_yet_complete": [
-    "Godot 4.8 project headless import/gameplay smoke execution and fixes; reproducible Windows development build",
-    "Playable character tuning, animation, input polish and validated third-person camera/collision on real desktop and Android devices",
-    "Production interaction framework, expanded usable objects, polished HUD, pause/settings and accessibility",
+    "Manual Windows GUI playtest and controller/camera/collision/input polish on a real desktop",
+    "Android export preset, debug APK/AAB pipeline, installation and physical-device smoke",
     "Production NPC navigation, schedule/routine and dialogue backed by authoritative SimulationBridge data",
     "Godot production adapter for SimulationBridge and kernel-owned persistence; current local JSON save is prototype-only",
-    "Integrated playable vertical slice with save/load, Windows/Android distributable builds and reproducible packaging",
+    "Integrated playable vertical slice with persistent NPC life, needs, social/work/economy loop, multi-slot SaveStore and polished UX",
+    "Character animation, audio, accessible settings, localization and production asset pipeline",
     "Regional streaming, hierarchical simulation LOD and content pipeline",
     "Physical-device performance, thermal, storage and packaging qualification"
   ],
   "next_priorities": [
-    "Add a Godot Windows Desktop export preset and a reproducible Windows development-build workflow; verify the executable artifact and preserve the headless gameplay smoke.",
-    "Run the Windows build manually and tune player movement, third-person camera, collision, doorway traversal, HUD and pause UX; refine touch controls for Android.",
-    "Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.",
-    "Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.",
-    "Expand the compact district into the integrated vertical slice: persistent NPC life, contextual objects, daily loop, UI, animation/audio and indoor/outdoor traversal.",
-    "Export and test Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices, then complete a comparable engine qualification."
+    "Integrate the authoritative SimulationBridge v1.13 and SimulationPersistence contracts into the Godot host through a documented, bounded transport; do not duplicate kernel domain rules or package a fake bridge.",
+    "Replace the waypoint-only NPC and local JSON save with kernel-backed person/nearby/activity reads, idempotent commands and SaveStore slots; add end-to-end Windows acceptance checks.",
+    "Create an Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and the Android SDK; run an emulator install/start smoke where supported.",
+    "Run a manual Windows playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.",
+    "Expand the compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.",
+    "Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete a comparable engine qualification before release."
   ],
   "resume_protocol": [
     "Read SESSION_START.md, AGENTS.md and project-state.json only for initial orientation.",
@@ -238,13 +238,25 @@
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 45,
-        "run_id": 51504007891,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51504007891",
-        "evidence_commit": "7e76f182010166964961768126a39712020cdc21",
-        "conclusion": "failure",
+        "run_number": 50,
+        "run_id": 51578173585,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51578173585",
+        "evidence_commit": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
+        "conclusion": "success",
         "matrix": "CPython 3.13 × Ubuntu/Windows targeted checks",
-        "status": "failed_document_section_sequence_docs_74"
+        "selected_groups": [
+          "kernel"
+        ],
+        "script_tests": 27,
+        "kernel_tests": 501,
+        "ubuntu": {
+          "passed": 501,
+          "skipped": 0
+        },
+        "windows": {
+          "passed": 501,
+          "skipped": 0
+        }
       }
     },
     "security_analysis": {
@@ -270,23 +282,24 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 465,
-        "run_id": 51497274681,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51497274681",
-        "evidence_commit": "0c27720ae58099f250400fa07a403a51d2bba09b",
+        "run_number": 483,
+        "run_id": 51578173654,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51578173654",
+        "evidence_commit": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
         "conclusion": "success",
         "analyses": [
           "python",
           "actions"
-        ]
+        ],
+        "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       },
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 472,
-        "run_id": 51500886183,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51500886183",
-        "evidence_commit": "0eb3e7adc27e519a713fb8224a8faf907eb5d823",
+        "run_number": 483,
+        "run_id": 51578173654,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51578173654",
+        "evidence_commit": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -301,15 +314,16 @@
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 465,
-        "run_id": 51497274681,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51497274681",
-        "evidence_commit": "0c27720ae58099f250400fa07a403a51d2bba09b",
+        "run_number": 483,
+        "run_id": 51578173654,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51578173654",
+        "evidence_commit": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
         "conclusion": "success",
         "analyses": [
           "python",
           "actions"
-        ]
+        ],
+        "coverage": "Python and GitHub Actions (2 successful analysis jobs)"
       }
     },
     "verification_policy": "A successful run on the exact current main commit is required before claiming that commit is verified. CodeQL workflow success means analysis/upload completed; it does not by itself establish that the alerts view is empty or findings have been triaged.",
@@ -332,33 +346,64 @@
         "local save/load round-trip"
       ],
       "latest_attempt": {
-        "run_id": 51503898575,
-        "run_number": 3,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51503898575",
-        "evidence_commit": "0b49f5365cc780d6efe5f82fbc0822161cf406e0",
+        "run_id": 51578173690,
+        "run_number": 7,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51578173690",
+        "evidence_commit": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
         "conclusion": "success",
-        "job_id": 159168825960,
-        "result": "GAMEPLAY SMOKE PASS: scene bootstrap, door interaction, HUD, save/load round-trip."
+        "jobs": [
+          {
+            "job_id": 159413340224,
+            "name": "Godot 4.8 Windows x86_64 development export",
+            "conclusion": "success",
+            "checks": [
+              "Godot 4.8 Windows editor import",
+              "Windows gameplay/save-load smoke",
+              "Windows Desktop x86_64 debug export",
+              "exported executable headless startup",
+              "34,842,500-byte ZIP artifact upload"
+            ]
+          },
+          {
+            "job_id": 159413340886,
+            "name": "Godot 4.8 headless gameplay smoke",
+            "conclusion": "success",
+            "checks": [
+              "Godot 4.8 Linux editor import",
+              "gameplay bootstrap",
+              "door/furniture interaction",
+              "save/load round-trip"
+            ]
+          }
+        ],
+        "artifact_id": 17763344437,
+        "artifact_name": "LIFE-SIMULATION-WORLD-Windows-x86_64-debug",
+        "artifact_size_bytes": 34842500,
+        "artifact_expires_at": "2027-01-07T11:46:10Z"
       },
       "required_exact_sha": "pending_commit",
-      "next_attempt": "Next run on an updated export/build workflow or gameplay source change."
+      "next_attempt": "Next run on an updated Android export, SimulationBridge transport or gameplay source batch."
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-24T03:52:00Z",
-    "main_head": "7e76f182010166964961768126a39712020cdc21",
+    "checked_at_utc": "2026-12-24T11:50:00Z",
+    "main_head": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "godot_run_id": 51503898575,
+    "godot_run_id": 51578173690,
     "godot_conclusion": "success",
-    "godot_evidence_sha": "0b49f5365cc780d6efe5f82fbc0822161cf406e0",
-    "fast_validation_run_id": 51504007891,
-    "fast_validation_conclusion": "failure",
-    "codeql_run_id": 51504007904,
-    "codeql_status": "in_progress",
-    "note": "Godot gameplay smoke #3 passed on source SHA 0b49f5365cc780d6efe5f82fbc0822161cf406e0 (job 159168825960). Fast targeted #45 on HEAD 7e76f18 passed 27 tests and all earlier consistency gates but stopped because docs/74 numbered sections jumped from 23 to 30. Correct that heading to 24, then rerun the documentation/integrity gate. Changes since 0b49f53 are documentation/state only; production gameplay source remains unchanged."
+    "godot_evidence_sha": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
+    "fast_validation_run_id": 51578173585,
+    "fast_validation_conclusion": "success",
+    "fast_validation_evidence_sha": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
+    "codeql_run_id": 51578173654,
+    "codeql_conclusion": "success",
+    "codeql_evidence_sha": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
+    "windows_artifact_id": 17763344437,
+    "windows_artifact_size_bytes": 34842500,
+    "note": "Exact HEAD 6fd953ea104ee7aec66191249c6be04d3f5e0c0e: Godot workflow #7 passed both Linux headless gameplay smoke and Windows export job. Windows job downloaded official Godot 4.8 editor and export templates, imported project, passed Windows gameplay/save-load smoke, exported Windows Desktop x86_64 debug EXE, launched exported EXE headlessly, packaged BUILD-INFO with SHA-256 and uploaded artifact LIFE-SIMULATION-WORLD-Windows-x86_64-debug (34,842,500 bytes; artifact ID 17763344437; expires 2027-01-07). Fast targeted #50 passed on Ubuntu/Windows (27 script tests and 501 kernel tests per OS). CodeQL #483 passed Python and Actions analyses. Exact-SHA results verified; no manual GUI play, Android package/device, or physical performance/thermal/storage qualification is claimed."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -373,17 +418,17 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "DEC-047 approves Godot 4.8 Standard/GDScript provisionally for the production bootstrap. Godot 4.8 headless import and gameplay/save-load smoke #3 passed on source SHA 0b49f53. The next production gate is a reproducible Windows development export and manual play, followed by kernel-backed SimulationBridge/persistence integration; Android/device qualification and final comparative engine qualification remain open.",
+    "current_stage": "DEC-047 provisionally approves Godot 4.8 Standard/GDScript. Godot headless gameplay/save-load smoke passed on exact SHA 6fd953ea104ee7aec66191249c6be04d3f5e0c0e on Linux and Windows. A Windows Desktop x86_64 debug executable was exported, launched headlessly, packaged and uploaded as a 34,842,500-byte GitHub Actions artifact. The compact house now has reusable sofa/bed/kitchen interactions. Next: design and implement a bounded production transport for SimulationBridge v1.13/SimulationPersistence, then replace placeholder NPC/local JSON save; Android export and manual GUI play remain separate gates.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Create an export preset and reproducible Windows development build for the Godot project; automate the export in GitHub Actions and verify the resulting executable artifact before beginning the next integrated gameplay increment.",
+    "immediate_agent_task": "Specify and implement the first bounded Godot-to-kernel SimulationBridge transport, with stable domain IDs, detached DTOs, command idempotency and kernel-owned SaveStore persistence; begin with a Windows local sidecar prototype and keep domain rules exclusively in the Python kernel.",
     "next_task_sequence": [
-      "Add a Godot Windows Desktop export preset and a reproducible Windows development-build workflow; verify the executable artifact and preserve the headless gameplay smoke.",
-      "Run the Windows build manually and tune player movement, third-person camera, collision, doorway traversal, HUD and pause UX; refine touch controls for Android.",
-      "Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.",
-      "Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.",
-      "Expand the compact district into the integrated vertical slice: persistent NPC life, contextual objects, daily loop, UI, animation/audio and indoor/outdoor traversal.",
-      "Export and test Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices, then complete a comparable engine qualification."
+      "Integrate the authoritative SimulationBridge v1.13 and SimulationPersistence contracts into the Godot host through a documented, bounded transport; do not duplicate kernel domain rules or package a fake bridge.",
+      "Replace the waypoint-only NPC and local JSON save with kernel-backed person/nearby/activity reads, idempotent commands and SaveStore slots; add end-to-end Windows acceptance checks.",
+      "Create an Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and the Android SDK; run an emulator install/start smoke where supported.",
+      "Run a manual Windows playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.",
+      "Expand the compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.",
+      "Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete a comparable engine qualification before release."
     ]
   },
   "delegated_authority": {
@@ -444,31 +489,41 @@
     "project_path": "production/godot/",
     "engine": "Godot 4.8-stable Standard/GDScript",
     "decision": "DEC-047",
-    "implementation_status": "BOOTSTRAP ADDED — VALIDATION PENDING",
+    "implementation_status": "PLAYABLE PROTOTYPE BOOTSTRAP — LINUX/WINDOWS HEADLESS SMOKE VERIFIED; WINDOWS DEBUG EXPORT VERIFIED",
     "features": [
-      "Procedurally generated compact 3D district with street, plaza, park and home interior",
+      "Procedurally generated compact 3D district with street, plaza, park and enterable home interior",
       "CharacterBody3D player with third-person spring-arm camera, movement, sprint, jump and collision",
       "Desktop keyboard/mouse plus basic touch controls and touch camera look",
-      "Interactive hinged door and one waypoint NPC with simple interaction dialogue",
-      "HUD, contextual interaction prompt, pause menu and versioned local save/load prototype",
-      "Headless smoke for scene construction, door state change and save/load round-trip"
+      "Interactive hinged front door",
+      "Waypoint NPC with simple dialogue and interaction prompt",
+      "Shared contextual interaction component on sofa, kitchen counter and bed",
+      "HUD, interaction feedback, pause menu, local prototype save/load",
+      "Headless smoke covering bootstrap, door, furniture interactions and player/door/NPC save-load round-trip",
+      "Windows Desktop x86_64 debug export preset and CI workflow; exported executable headless startup check and uploaded ZIP artifact"
     ],
     "validation": {
-      "godot_headless_import": "SUCCESS — Godot 4.8 headless editor import and script compilation completed on source SHA 0b49f5365cc780d6efe5f82fbc0822161cf406e0.",
-      "gameplay_save_load_smoke": "SUCCESS — workflow run #3 on source SHA 0b49f5365cc780d6efe5f82fbc0822161cf406e0; scene/actor/HUD bootstrap, door state change and save/load round-trip passed.",
-      "windows_packaged_build": "UNMEASURED",
-      "android_package_and_device": "UNMEASURED",
-      "performance_and_thermals": "UNMEASURED",
+      "godot_headless_import": "SUCCESS — Godot 4.8 headless editor import on Linux and Windows for exact source SHA 6fd953ea104ee7aec66191249c6be04d3f5e0c0e.",
+      "gameplay_save_load_smoke": "SUCCESS — workflow run #7 on exact source SHA 6fd953ea104ee7aec66191249c6be04d3f5e0c0e; Linux and Windows gameplay smoke passed, including contextual sofa/bed/kitchen interactions and local save/load round-trip.",
+      "windows_packaged_build": "SUCCESS — unsigned Windows Desktop x86_64 debug executable exported from Godot 4.8, passed headless startup, and was uploaded as artifact LIFE-SIMULATION-WORLD-Windows-x86_64-debug (34,842,500-byte ZIP). This is a development build, not a signed release or manual GUI test.",
+      "android_package_and_device": "UNMEASURED — no Android export preset/package/device run yet.",
+      "performance_and_thermals": "UNMEASURED — no physical desktop/Android profiling.",
       "simulation_bridge_adapter": "OPEN",
       "kernel_owned_persistence": "OPEN",
       "smoke_run_id": 51503898575,
       "smoke_run_url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51503898575",
-      "source_commit": "0b49f5365cc780d6efe5f82fbc0822161cf406e0"
+      "source_commit": "0b49f5365cc780d6efe5f82fbc0822161cf406e0",
+      "windows_build_run_id": 51578173690,
+      "windows_build_run_url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51578173690",
+      "windows_build_source_commit": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
+      "windows_build_artifact_id": 17763344437,
+      "windows_build_artifact_size_bytes": 34842500,
+      "windows_build_artifact_expires_at": "2027-01-07T11:46:10Z"
     },
     "explicit_limitations": [
       "The NPC remains a local waypoint placeholder, not a kernel-backed autonomous inhabitant.",
       "The local JSON save remains a prototype and is not SaveStore/SimulationPersistence; migration/recovery guarantees are not final.",
-      "Godot headless gameplay smoke has passed, but no packaged Windows/Android build, physical-device performance, thermal, storage or manual play result is claimed."
+      "The Windows artifact is an unsigned development build; it has passed a headless process-start smoke but not manual GUI interaction, installation testing or physical-device qualification.",
+      "Android package, Android device smoke, sustained performance, memory, thermal and storage qualification remain unmeasured."
     ],
     "workflow_path": ".github/workflows/godot-game-smoke.yml"
   }

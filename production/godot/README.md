@@ -1,6 +1,6 @@
 # LIFE SIMULATION WORLD — Godot production project
 
-**Status / Stato:** first production-game bootstrap and compact playable-prototype implementation. Godot 4.8 headless gameplay smoke passed on source commit `0b49f5365cc780d6efe5f82fbc0822161cf406e0`. The Windows export preset and automated Windows build/runtime smoke are now included; their result remains pending until this workflow completes on the current commit. This is not yet the release vertical slice.
+**Status / Stato:** first production-game bootstrap and compact playable-prototype implementation. Godot 4.8 headless gameplay smoke passed on source commit `0b49f5365cc780d6efe5f82fbc0822161cf406e0`. The Windows export preset and automated Windows build/runtime smoke are verified on commit `6fd953ea104ee7aec66191249c6be04d3f5e0c0e`; the unsigned x86_64 debug EXE was exported, launched headlessly and uploaded as a 34,842,500-byte artifact. Manual GUI play and Android/device qualification remain open. This is not yet the release vertical slice.
 
 ## Toolchain
 
@@ -22,7 +22,7 @@ The scene builds a small original district from primitive meshes at runtime: str
 - keyboard and mouse controls on desktop, basic on-screen movement/action buttons and right-side drag camera look on Android/iOS;
 - a hinged, usable front door;
 - one NPC with a bounded waypoint routine and short interaction dialogue;
-- interaction prompt, HUD message feedback and pause/save/load menu;
+- shared contextual interaction system for the front door, sofa, kitchen counter, bed and NPC; HUD prompts/feedback and pause/save/load menu;
 - a versioned prototype save file at user://life_sim_save_v1.json, preserving player transform, door state and NPC waypoint index.
 
 The NPC routine is deliberately a small presentation-side placeholder, not the full authoritative simulation. The save file is also a first local prototype and does not yet use the Python SaveStore/SimulationBridge, migration, backup or platform durability guarantees.
@@ -56,7 +56,8 @@ The smoke checks scene construction, required gameplay actors, door interaction 
 
 ## Next production increments
 
-1. Verify the Windows development export workflow and its executable artifact on the exact commit.
-2. Run the exported scene manually on Windows, tune movement/camera/door collision and refine touch/desktop input.
-3. Replace the NPC placeholder routine and local save with a Godot production adapter over the authoritative simulation contract in docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md.
-4. Add proper character animation, sound, interior traversal, contextual object framework and Android export preset/device smoke.
+1. Integrate the Godot host with SimulationBridge v1.13/SimulationPersistence through a bounded local transport; keep domain rules in the Python kernel.
+2. Replace the NPC waypoint placeholder and local JSON save with kernel-backed person/activity reads, idempotent commands and SaveStore slots.
+3. Add a reproducible Android debug export pipeline and emulator/device smoke where supported.
+4. Perform manual Windows GUI playtesting when a desktop is available; tune movement, camera, collision, touch input and accessibility.
+5. Expand the district with persistent needs/routines, work/social/economy loops, animation and audio.

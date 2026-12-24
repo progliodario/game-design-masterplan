@@ -23,7 +23,7 @@
 - Ubuntu: 566 superati; Windows: 565 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
 - CI: [run #635](https://github.com/progliodario/game-design-masterplan/actions/runs/51497274563) — success; SHA verificato `0c27720ae58099f250400fa07a403a51d2bba09b`.
-- CodeQL: [run #465](https://github.com/progliodario/game-design-masterplan/actions/runs/51497274681) — success; SHA `0c27720ae58099f250400fa07a403a51d2bba09b` (analisi completata non significa triage degli alert).
+- CodeQL: [run #483](https://github.com/progliodario/game-design-masterplan/actions/runs/51578173654) — success; SHA `6fd953ea104ee7aec66191249c6be04d3f5e0c0e` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -73,23 +73,23 @@
 
 ## Ancora incompleto
 
-- Godot 4.8 project headless import/gameplay smoke execution and fixes; reproducible Windows development build
-- Playable character tuning, animation, input polish and validated third-person camera/collision on real desktop and Android devices
-- Production interaction framework, expanded usable objects, polished HUD, pause/settings and accessibility
+- Manual Windows GUI playtest and controller/camera/collision/input polish on a real desktop
+- Android export preset, debug APK/AAB pipeline, installation and physical-device smoke
 - Production NPC navigation, schedule/routine and dialogue backed by authoritative SimulationBridge data
 - Godot production adapter for SimulationBridge and kernel-owned persistence; current local JSON save is prototype-only
-- Integrated playable vertical slice with save/load, Windows/Android distributable builds and reproducible packaging
+- Integrated playable vertical slice with persistent NPC life, needs, social/work/economy loop, multi-slot SaveStore and polished UX
+- Character animation, audio, accessible settings, localization and production asset pipeline
 - Regional streaming, hierarchical simulation LOD and content pipeline
 - Physical-device performance, thermal, storage and packaging qualification
 
 ## Prossime priorità
 
-1. Add a Godot Windows Desktop export preset and a reproducible Windows development-build workflow; verify the executable artifact and preserve the headless gameplay smoke.
-2. Run the Windows build manually and tune player movement, third-person camera, collision, doorway traversal, HUD and pause UX; refine touch controls for Android.
-3. Implement the Godot production adapter over SimulationBridge v1.13 without duplicating authoritative domain rules; route world reads, commands and time through the kernel contract.
-4. Replace the prototype NPC routine and local JSON save with real kernel-backed NPC state and SaveStore persistence; add focused round-trip and idempotency acceptance checks.
-5. Expand the compact district into the integrated vertical slice: persistent NPC life, contextual objects, daily loop, UI, animation/audio and indoor/outdoor traversal.
-6. Export and test Android packages; measure performance, thermals, storage durability and lifecycle on the named physical target devices, then complete a comparable engine qualification.
+1. Integrate the authoritative SimulationBridge v1.13 and SimulationPersistence contracts into the Godot host through a documented, bounded transport; do not duplicate kernel domain rules or package a fake bridge.
+2. Replace the waypoint-only NPC and local JSON save with kernel-backed person/nearby/activity reads, idempotent commands and SaveStore slots; add end-to-end Windows acceptance checks.
+3. Create an Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and the Android SDK; run an emulator install/start smoke where supported.
+4. Run a manual Windows playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
+5. Expand the compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
+6. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete a comparable engine qualification before release.
 
 ## Ripresa rapida
 

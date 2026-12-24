@@ -87,13 +87,13 @@ Questa fase deve essere breve e non può trasformarsi in un altro progetto di be
 
 1. **COMPLETATO PROVISIONALMENTE (DEC-047):** Godot 4.8-stable Standard/GDScript selezionato sotto DEC-038 usando release, piattaforme, licenza e costo ufficiali. Unreal Engine 5.9 resta l'alternativa per confronto.
 2. Fissare editor/runtime, SDK/NDK/toolchain e convenzioni; non attendere benchmark fisici per creare il progetto.
-3. **IMPLEMENTATO, VALIDAZIONE PENDENTE:** progetto reale in production/godot/, scena di quartiere procedurale, player/controller/camera, porta interagibile, NPC waypoint, HUD/pausa e prototipo save/load.
+3. **IMPLEMENTATO E VERIFICATO:** progetto reale in production/godot/, distretto procedurale, player/controller/camera, porta e oggetti domestici interagibili, NPC waypoint, HUD/pausa e prototipo save/load; headless gameplay smoke superato su Linux e Windows.
 4. Eseguire import headless e gameplay/save-load smoke via .github/workflows/godot-game-smoke.yml; correggere gli errori prima di estendere.
-5. Costruire e lanciare il target Windows in modo riproducibile; predisporre/exportare Android quando disponibili export templates e SDK; distinguere build host da test su device fisico.
+5. **COMPLETATO PER WINDOWS DEBUG:** preset x86_64 e workflow riproducibile; export, avvio headless e upload artifact verificati sullo SHA `6fd953e`. Manual GUI play, firma e installazione utente restano aperti. Predisporre/exportare Android e distinguere build host da test su device fisico.
 6. Integrare SimulationBridge/SimulationPersistence; sostituire la routine NPC e il salvataggio locale provvisori senza duplicare regole kernel.
 7. Confrontare Godot e Unreal con workload equivalente su build pacchettizzate; lasciare esplicitamente UNMEASURED i gate device non eseguiti.
 
-**Gate parziale:** DEC-047 ha motivato la scelta provvisoria e il progetto engine reale è presente. Il gate tecnico di questa fase resta OPEN fino a import/build riproducibile e smoke sul target disponibile. Non è richiesto un benchmark device completo per iniziare il gameplay.
+**Gate parziale:** scelta provvisoria, progetto engine reale, import/gameplay smoke Linux+Windows e Windows debug export/avvio headless sono VERIFIED. Manual GUI, Android/device, SimulationBridge e benchmark fisici restano OPEN.
 
 ### Fase 3 — Primo gameplay giocabile (priorità massima)
 
@@ -102,7 +102,7 @@ Implementare più componenti compatibili in batch coerenti:
 - Game mode/bootstrap, pawn/player character, input mapping e movimento terza persona.
 - Camera orbit/shoulder, collisioni, gravità, salto e gestione input tastiera/controller/touch secondo target.
 - Piccolo ambiente esterno con collisioni, strada/marciapiede e un edificio accessibile o una stanza.
-- Sistema di interazione contestuale e almeno un oggetto utilizzabile (porta, seduta, letto o distributore).
+- **IMPLEMENTATO:** sistema di interazione contestuale riutilizzabile per porta, divano, piano cucina e letto; estendere a servizi, negozi e oggetti con effetti kernel-backed.
 - HUD essenziale, feedback di interazione e menu pausa.
 - Un NPC visibile con locomozione/nav, identità, routine giornaliera minima e interazione semplice.
 - Collegamento al SimulationBridge soltanto per i comandi e read model già disponibili; non duplicare le regole del kernel.
@@ -184,4 +184,4 @@ Un task passa a VERIFIED soltanto quando:
 
 ### Checkpoint produzione — 2026-12-24
 
-DEC-047 ha effettuato la scelta provvisoria Godot 4.8 e il progetto production/godot/ è stato aggiunto con il primo batch di gameplay. La scena è costruita con primitive originali e contiene un player CharacterBody3D, camera third-person, collisioni, movimento/sprint/salto, porta utilizzabile, NPC a waypoint, HUD/pausa e save/load JSON locale. Il progetto include uno smoke headless automatizzato. **Lo smoke e la build non sono ancora verificati** al momento di questo checkpoint; il prossimo gate è eseguirli e correggere ogni errore.
+DEC-047 ha selezionato provvisoriamente Godot 4.8. Il progetto `production/godot/` include distretto, player/camera/collisioni, porta, NPC waypoint, HUD, pausa, salvataggio locale e oggetti domestici interattivi (divano, cucina, letto). Workflow #7 sullo SHA `6fd953ea104ee7aec66191249c6be04d3f5e0c0e`: smoke gameplay Linux e Windows, export Windows Desktop x86_64, avvio headless dell'eseguibile e upload artifact sono tutti passati. Artifact ZIP 34,842,500 byte, ID `17763344437`, scade 2027-01-07. Fast targeted #50 e CodeQL #483 sono verdi sullo stesso SHA. Restano aperti manual GUI play, Android/device, adapter SimulationBridge/SimulationPersistence e vertical slice completa.
