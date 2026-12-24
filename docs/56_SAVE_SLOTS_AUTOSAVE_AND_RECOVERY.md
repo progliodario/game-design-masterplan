@@ -149,3 +149,18 @@ Recovery now performs a complete preflight pass over all journal entries and all
 
 
 The preflight also rejects non-regular live destination paths (for example, a directory at a reserved autosave filename) before any earlier generation is touched. A second multi-entry regression provides valid staged copies but places a directory at the later target; the first target must remain byte-for-byte unchanged and the journal/stage must remain available.
+
+
+## 14. Repeatable filesystem qualification harness
+
+`scripts/save_store_qualification.py` runs the complete SaveStore regression module on an operator-selected local filesystem. Supply an existing disposable workspace on the target volume and an explicit filesystem label. The harness refuses missing paths, non-directories and symlinks; it creates a private scratch directory there and redirects `TMPDIR`, `TEMP` and `TMP` so Python temporary files used by the tests exercise that volume. Scratch is removed unless `--keep-scratch` is requested.
+
+Example from the repository root:
+
+```bash
+python scripts/save_store_qualification.py --workspace /mnt/disposable/save-qualification --filesystem-label ext4 --device-label linux-desktop-ssd --report qualification-results/linux-ext4.json
+```
+
+On Windows use a disposable directory on the target NTFS volume. On Android, use only a prepared app-private/test volume and an available Python environment; an emulator is not a physical-device result. The privacy-minimized JSON report records UTC times, OS/release/architecture, Python version, operator-supplied filesystem/device-class labels, unittest's observed test count and actual exit/timeout result. It omits hostnames, volume serials and absolute workspace paths.
+
+The suite's subprocess terminations after atomic replacement and during autosave rotation/recovery are **process-crash simulations**, not power-loss tests: the operating system and storage stack remain running and may flush caches after the child exits. A passing run does not qualify physical power loss, controller write-cache behaviour, all ENOSPC states, network filesystems, Android storage providers or production game integration. Any future power-interruption experiment must use disposable media/data and a controlled, separately reported protocol; never use personal or production data.

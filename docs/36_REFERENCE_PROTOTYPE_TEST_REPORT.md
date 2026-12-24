@@ -332,3 +332,8 @@ The preceding 502-test claim/assertion milestone was verified by CI #619 and Cod
 The current source suite contains **541 test functions** (477 kernel/bridge/domain, 42 SaveStore and 22 scenario tests), including 22 DEC-043 regression cases. They cover separate causal-root/observer/information-path results; independent observers of one occurrence; shared relay authors and origins; convergent inference/contestation; explicit account IDs; unknown historical records; incomplete provenance; same-claim enforcement; graph bounds; and read-only snapshot behavior.
 
 The last exact-SHA verified baseline remains CI #623 and CodeQL #432 on `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278` with 519 tests. The 540-test source and DEC-043 implementation are pending their own full matrix and CodeQL on one exact SHA. A separate fast push-time workflow runs targeted modules on Ubuntu and Windows; the full 10-job matrix remains mandatory for core simulation changes, weekly, manually and before release.
+
+
+## SaveStore filesystem harness
+
+A repeatable runner, `scripts/save_store_qualification.py`, executes the existing SaveStore unittest module with Python temporary directories redirected into an operator-selected disposable workspace and emits a privacy-minimized JSON report. It explicitly distinguishes process-level regressions from physical durability claims. Five runner-contract tests are in `scripts/tests/test_save_store_qualification.py`. No physical power-loss, storage-controller or Android device qualification is claimed; those remain OPEN pending real target environments and controlled measurements.
