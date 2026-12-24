@@ -54,7 +54,7 @@ class BridgeApplication:
         "hello", "read_clock", "advance_world", "read_events", "read_snapshot",
         "read_person", "read_nearby", "read_activity_plan", "read_memories",
         "dispatch_command", "save_slot", "load_slot", "list_slots",
-        "delete_slot", "autosave",
+        "delete_slot", "autosave", "shutdown",
     )
 
     def __init__(self, data_dir: str | os.PathLike[str], token: str):
@@ -151,6 +151,8 @@ class BridgeApplication:
             return {"deleted": self._persistence.delete_slot(params["slot_id"])}
         if method == "autosave":
             return self._persistence.autosave(bridge, params.get("keep", 3))
+        if method == "shutdown":
+            return {"stopping": True}
         raise ValueError("unsupported sidecar method")
 
 
@@ -174,6 +176,9 @@ class BridgeRequestHandler(socketserver.StreamRequestHandler):
                 continue
             response = self.server.application.dispatch(request)
             self._write(response)
+            if request.get("method") == "shutdown" and response.get("ok"):
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
+                return
 
     def _write(self, response: dict[str, Any]) -> None:
         try:

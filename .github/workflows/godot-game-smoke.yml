@@ -154,13 +154,53 @@ jobs:
           $file = Get-Item -LiteralPath $executable
           if ($file.Length -lt 1000000) { throw "Windows executable is unexpectedly small ($($file.Length) bytes)." }
 
-      - name: Launch exported executable in headless runtime smoke
+      - name: Bundle isolated CPython 3.14.11 and SimulationBridge sidecar
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $outputDirectory = (Resolve-Path "production/godot/build/windows").Path
+          $sidecarRoot = Join-Path $outputDirectory "sidecar"
+          $pythonDirectory = Join-Path $sidecarRoot "python"
+          New-Item -ItemType Directory -Force -Path $pythonDirectory | Out-Null
+          $pythonArchive = Join-Path $env:RUNNER_TEMP "python-3.14.11-embeddable-amd64.zip"
+          $pythonUrl = "https://www.python.org/ftp/python/3.14.11/python-3.14.11-embeddable-amd64.zip"
+          curl.exe --fail --location --retry 3 $pythonUrl --output $pythonArchive
+          if ($LASTEXITCODE -ne 0) { throw "Official CPython embeddable package download failed." }
+          $expectedHash = "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964"
+          $actualHash = (Get-FileHash -LiteralPath $pythonArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualHash -ne $expectedHash) { throw "CPython embeddable package SHA-256 mismatch: $actualHash" }
+          Expand-Archive -LiteralPath $pythonArchive -DestinationPath $pythonDirectory -Force
+          $pth = Get-ChildItem -LiteralPath $pythonDirectory -Filter "python314._pth" | Select-Object -First 1
+          if ($null -eq $pth) { throw "CPython 3.14.11 isolated module-path file was not found." }
+          @("python314.zip", ".", "DLLs", "Lib\site-packages", "import site") | Set-Content -LiteralPath $pth.FullName -Encoding ascii
+
+          $toolsDirectory = Join-Path $sidecarRoot "production/godot/tools"
+          $sourceDirectory = Join-Path $sidecarRoot "prototype/reference_sim/src"
+          New-Item -ItemType Directory -Force -Path $toolsDirectory,$sourceDirectory | Out-Null
+          Copy-Item -LiteralPath "production/godot/tools/simulation_sidecar.py" -Destination (Join-Path $toolsDirectory "simulation_sidecar.py")
+          Copy-Item -LiteralPath "prototype/reference_sim/src/lifesim" -Destination $sourceDirectory -Recurse
+          $embeddedPython = Join-Path $pythonDirectory "python.exe"
+          $embeddedSidecar = Join-Path $toolsDirectory "simulation_sidecar.py"
+          $versionOutput = & $embeddedPython --version
+          if ($LASTEXITCODE -ne 0 -or $versionOutput -ne "Python 3.14.11") { throw "Embedded Python version check failed: $versionOutput" }
+          & $embeddedPython $embeddedSidecar --help
+          if ($LASTEXITCODE -ne 0) { throw "Embedded Python could not import and start the packaged SimulationBridge sidecar." }
+          "Embedded Python 3.14.11 runtime SHA-256: $actualHash" | Set-Content -LiteralPath (Join-Path $sidecarRoot "RUNTIME-INFO.txt") -Encoding utf8
+
+      - name: Launch exported executable and verify packaged sidecar lifecycle
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           $executable = (Resolve-Path "production/godot/build/windows/LIFE_SIMULATION_WORLD.exe").Path
-          $process = Start-Process -FilePath $executable -ArgumentList @("--headless", "--quit-after", "30") -NoNewWindow -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw "Exported Windows executable failed its headless startup smoke with exit code $($process.ExitCode)" }
+          $stdout = Join-Path $env:RUNNER_TEMP "packaged-game.stdout.log"
+          $stderr = Join-Path $env:RUNNER_TEMP "packaged-game.stderr.log"
+          $env:LIFE_SIM_SIDECAR_AUTOSTART = "1"
+          $process = Start-Process -FilePath $executable -ArgumentList @("--headless") -NoNewWindow -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          Remove-Item Env:LIFE_SIM_SIDECAR_AUTOSTART -ErrorAction SilentlyContinue
+          if ($process.ExitCode -ne 0) { throw "Exported game failed its packaged-sidecar smoke with exit code $($process.ExitCode)" }
+          $runtimeLog = (Get-Content -LiteralPath $stdout -Raw) + (Get-Content -LiteralPath $stderr -Raw)
+          if ($runtimeLog -notmatch "PACKAGED SIMULATION SIDECAR CONNECTED") { throw "Exported game did not connect to its bundled SimulationBridge sidecar. Logs: $runtimeLog" }
+          if ($runtimeLog -notmatch "PACKAGED SIMULATION SIDECAR STOPPED") { throw "Exported game did not gracefully stop its bundled SimulationBridge sidecar. Logs: $runtimeLog" }
 
       - name: Package development build and record checksum
         shell: pwsh
@@ -175,6 +215,7 @@ jobs:
             "Configuration: Windows Desktop x86_64 debug"
             "Source commit: $env:GITHUB_SHA"
             "Executable SHA-256: $hash"
+            "Embedded sidecar: CPython 3.14.11 (official embeddable package, SHA-256 verified)"
             "Signing: unsigned development build"
           ) | Set-Content -LiteralPath (Join-Path $outputDirectory "BUILD-INFO.txt") -Encoding utf8
           $archive = Join-Path $env:RUNNER_TEMP "LIFE_SIMULATION_WORLD-Windows-x86_64-debug.zip"

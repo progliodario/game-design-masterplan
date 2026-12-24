@@ -4,12 +4,15 @@ const NPC_SCRIPT = preload("res://scripts/npc_routine.gd")
 const DOOR_SCRIPT = preload("res://scripts/door.gd")
 const HUD_SCRIPT = preload("res://scripts/game_hud.gd")
 const INTERACTABLE_SCRIPT = preload("res://scripts/world_interactable.gd")
+const SIMULATION_BRIDGE_CLIENT_SCRIPT = preload("res://scripts/simulation_bridge_client.gd")
 const SAVE_PATH: String = "user://life_sim_save_v1.json"
 const SAVE_SCHEMA_VERSION: int = 1
 var player: CharacterBody3D
 var npc: CharacterBody3D
 var door: StaticBody3D
 var hud: Node
+var simulation_client: Node
+var _closing: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -21,8 +24,43 @@ func _ready() -> void:
 	_create_npc()
 	_create_player()
 	_create_hud()
+	if OS.has_feature("windows") and not OS.has_feature("editor") and (not OS.has_feature("headless") or OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1"):
+		get_tree().auto_accept_quit = false
+		call_deferred("_start_simulation_sidecar")
 	if not OS.has_feature("android") and not OS.has_feature("ios"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _start_simulation_sidecar() -> void:
+	simulation_client = SIMULATION_BRIDGE_CLIENT_SCRIPT.new() as Node
+	simulation_client.name = "SimulationBridgeClient"
+	add_child(simulation_client)
+	var connection: Dictionary = await simulation_client.call("start_packaged_sidecar")
+	if not bool(connection.get("ok", false)):
+		_show_message("Simulazione offline: " + str(connection.get("error", {}).get("message", "bridge non disponibile")))
+		return
+	_show_message("Simulazione collegata.")
+	print("PACKAGED SIMULATION SIDECAR CONNECTED: pid=%d" % int(connection.get("result", {}).get("pid", -1)))
+	if OS.has_feature("headless") and OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
+		var shutdown: Dictionary = await simulation_client.call("stop_packaged_sidecar")
+		if not bool(shutdown.get("ok", false)):
+			push_error("PACKAGED SIMULATION SIDECAR SHUTDOWN FAILED: " + str(shutdown.get("error", {})))
+			get_tree().quit(1)
+			return
+		print("PACKAGED SIMULATION SIDECAR STOPPED")
+		get_tree().quit(0)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and not _closing:
+		_closing = true
+		call_deferred("_close_game")
+
+
+func _close_game() -> void:
+	if simulation_client != null:
+		await simulation_client.call("stop_packaged_sidecar")
+	get_tree().quit()
 
 func _register_input_actions() -> void:
 	_bind_key("move_forward", KEY_W)

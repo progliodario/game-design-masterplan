@@ -5076,3 +5076,10 @@ class SimulationSidecarProtocolTests(unittest.TestCase):
             response = json.loads(connection.makefile("rb").readline().decode("utf-8"))
         self.assertFalse(response["ok"])
         self.assertEqual(response["error"]["code"], "request_too_large")
+
+    def test_authenticated_shutdown_stops_the_server_loop(self):
+        response = self.request("shutdown")
+        self.assertTrue(response["ok"])
+        self.assertTrue(response["result"]["stopping"])
+        self.thread.join(timeout=2)
+        self.assertFalse(self.thread.is_alive())

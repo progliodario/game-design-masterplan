@@ -16,6 +16,89 @@ var _methods: Array = []
 var _connected: bool = false
 
 
+var _sidecar_process_id: int = -1
+var _ready_file_path: String = ""
+
+
+func start_packaged_sidecar() -> Dictionary:
+	if is_connected_to_sidecar():
+		return {"ok": true, "result": {"already_connected": true}}
+	var executable_directory: String = OS.get_executable_path().get_base_dir()
+	var python_executable: String = executable_directory.path_join("sidecar/python/python.exe")
+	var sidecar_script: String = executable_directory.path_join("sidecar/production/godot/tools/simulation_sidecar.py")
+	if not FileAccess.file_exists(python_executable) or not FileAccess.file_exists(sidecar_script):
+		return _failure("sidecar_runtime_missing", "The packaged Python sidecar runtime is missing.")
+	var data_directory: String = ProjectSettings.globalize_path("user://simulation_sidecar_data")
+	var directory_error: int = DirAccess.make_dir_recursive_absolute(data_directory)
+	if directory_error != OK:
+		return _failure("sidecar_data_directory_failed", error_string(directory_error))
+	_ready_file_path = ProjectSettings.globalize_path("user://simulation_sidecar_ready.json")
+	if FileAccess.file_exists(_ready_file_path):
+		DirAccess.remove_absolute(_ready_file_path)
+	var crypto := Crypto.new()
+	var generated_token: String = crypto.generate_random_bytes(32).hex_encode()
+	var arguments := PackedStringArray()
+	arguments.append(sidecar_script)
+	arguments.append("--data-dir")
+	arguments.append(data_directory)
+	arguments.append("--port")
+	arguments.append("0")
+	arguments.append("--token")
+	arguments.append(generated_token)
+	arguments.append("--ready-file")
+	arguments.append(_ready_file_path)
+	_sidecar_process_id = OS.create_process(python_executable, arguments, false)
+	if _sidecar_process_id <= 0:
+		_sidecar_process_id = -1
+		return _failure("sidecar_launch_failed", "The embedded Python sidecar could not be started.")
+
+	var deadline: int = Time.get_ticks_msec() + CONNECT_TIMEOUT_MS * 2
+	while not FileAccess.file_exists(_ready_file_path):
+		if Time.get_ticks_msec() >= deadline:
+			OS.kill(_sidecar_process_id)
+			_sidecar_process_id = -1
+			return _failure("sidecar_start_timeout", "The embedded sidecar did not publish its ready file.")
+		await get_tree().process_frame
+
+	var ready_file := FileAccess.open(_ready_file_path, FileAccess.READ)
+	if ready_file == null:
+		OS.kill(_sidecar_process_id)
+		_sidecar_process_id = -1
+		return _failure("sidecar_ready_file_failed", "The sidecar ready file could not be opened.")
+	var ready: Variant = JSON.parse_string(ready_file.get_as_text())
+	ready_file.close()
+	if typeof(ready) != TYPE_DICTIONARY:
+		OS.kill(_sidecar_process_id)
+		_sidecar_process_id = -1
+		return _failure("sidecar_ready_file_invalid", "The sidecar ready file is not valid JSON.")
+	if str(ready.get("host", "")) != "127.0.0.1" or str(ready.get("token", "")) != generated_token:
+		OS.kill(_sidecar_process_id)
+		_sidecar_process_id = -1
+		return _failure("sidecar_ready_file_invalid", "The sidecar ready file did not match the launched session.")
+	var port: int = int(ready.get("port", 0))
+	var connection: Dictionary = await connect_to_sidecar("127.0.0.1", port, generated_token)
+	if not bool(connection.get("ok", false)):
+		OS.kill(_sidecar_process_id)
+		_sidecar_process_id = -1
+		return connection
+	return {"ok": true, "result": {"pid": _sidecar_process_id, "handshake": connection.get("result", {})}}
+
+
+func stop_packaged_sidecar() -> Dictionary:
+	var shutdown_result: Dictionary = _failure("not_running", "No packaged sidecar process is running.")
+	if _sidecar_process_id > 0:
+		if is_connected_to_sidecar():
+			shutdown_result = await request("shutdown")
+		disconnect_from_sidecar()
+		if not bool(shutdown_result.get("ok", false)):
+			OS.kill(_sidecar_process_id)
+		_sidecar_process_id = -1
+	if not _ready_file_path.is_empty() and FileAccess.file_exists(_ready_file_path):
+		DirAccess.remove_absolute(_ready_file_path)
+	_ready_file_path = ""
+	return shutdown_result
+
+
 func connect_to_sidecar(host: String, port: int, token: String) -> Dictionary:
 	disconnect_from_sidecar()
 	if host != "127.0.0.1":
@@ -159,4 +242,7 @@ func _failure(code: String, message: String) -> Dictionary:
 
 
 func _exit_tree() -> void:
+	if _sidecar_process_id > 0:
+		OS.kill(_sidecar_process_id)
+		_sidecar_process_id = -1
 	disconnect_from_sidecar()

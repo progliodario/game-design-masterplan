@@ -155,6 +155,11 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	await client.request("delete_slot", {"slot_id": "godot-sidecar-smoke"})
+	var stopped: Dictionary = await client.request("shutdown")
+	if not bool(stopped.get("ok", false)) or not bool(stopped.get("result", {}).get("stopping", false)):
+		_fail("Arresto graceful del sidecar non riuscito.")
+		client.queue_free()
+		return false
 	client.disconnect_from_sidecar()
 	client.queue_free()
 	await process_frame
