@@ -18,7 +18,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **572** (507 kernel, 43 SaveStore, 22 scenari).
+- Inventario suite attuale: **575** (510 kernel, 43 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **566 test** sul commit `0c27720ae58099f250400fa07a403a51d2bba09b`.
 - Ubuntu: 566 superati; Windows: 565 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.

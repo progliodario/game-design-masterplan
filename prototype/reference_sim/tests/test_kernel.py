@@ -5040,3 +5040,37 @@ class SimulationSidecarProtocolTests(unittest.TestCase):
         self.assertTrue(loaded["ok"])
         self.assertEqual(self.request("read_clock")["result"], expected_clock)
         self.assertEqual(self.request("list_slots")["result"][0]["slot_id"], "bridge-smoke")
+
+    def test_server_refuses_non_loopback_bind(self):
+        app = self.sidecar.BridgeApplication(
+            data_dir=self.temp_dir.name,
+            token=self.token,
+        )
+        with self.assertRaisesRegex(ValueError, "127.0.0.1 only"):
+            self.sidecar.BridgeTCPServer(("0.0.0.0", 0), app)
+
+    def test_invalid_json_is_rejected_and_connection_remains_usable(self):
+        with socket.create_connection(("127.0.0.1", self.port), timeout=2) as connection:
+            stream = connection.makefile("rwb")
+            stream.write(b"{not-json\\n")
+            stream.flush()
+            invalid = json.loads(stream.readline().decode("utf-8"))
+            self.assertFalse(invalid["ok"])
+            self.assertEqual(invalid["error"]["code"], "invalid_json")
+            request = {
+                "id": "test-after-invalid",
+                "method": "read_clock",
+                "params": {},
+                "token": self.token,
+            }
+            stream.write(json.dumps(request).encode("utf-8") + b"\\n")
+            stream.flush()
+            valid = json.loads(stream.readline().decode("utf-8"))
+            self.assertTrue(valid["ok"])
+
+    def test_request_line_limit_is_enforced(self):
+        with socket.create_connection(("127.0.0.1", self.port), timeout=2) as connection:
+            connection.sendall(b"x" * (self.sidecar.MAX_REQUEST_BYTES + 1))
+            response = json.loads(connection.makefile("rb").readline().decode("utf-8"))
+        self.assertFalse(response["ok"])
+        self.assertEqual(response["error"]["code"], "request_too_large")

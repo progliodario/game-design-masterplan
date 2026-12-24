@@ -43,7 +43,7 @@ Approach the door or NPC and use E/USA when the interaction prompt appears. Move
 
 ## Local SimulationBridge sidecar prototype
 
-`tools/simulation_sidecar.py` exposes the existing Python `SimulationBridge` and `SimulationPersistence` through a token-authenticated, loopback-only JSON-lines protocol. It binds only to `127.0.0.1`, caps request/response sizes and exposes a fixed allowlist of detached reads, whole-minute clock advancement, idempotent commands and SaveStore slot operations. Six protocol regressions have been added; exact-SHA CI verification is pending. The Godot TCP client and sidecar process lifecycle are not integrated yet.
+`tools/simulation_sidecar.py` exposes the existing Python `SimulationBridge` and `SimulationPersistence` through a token-authenticated, loopback-only JSON-lines protocol. It binds only to `127.0.0.1`, caps request/response sizes and exposes a fixed allowlist of detached reads, whole-minute clock advancement, idempotent commands and SaveStore slot operations. Nine protocol regressions have been added; exact-SHA CI verification is pending. The Godot TCP client and sidecar process lifecycle are not integrated yet.
 
 ## Windows development build
 

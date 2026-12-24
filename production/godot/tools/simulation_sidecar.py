@@ -242,12 +242,17 @@ def main(argv: list[str] | None = None) -> int:
             Path(temporary).unlink(missing_ok=True)
     else:
         print("SIDECAR_READY " + json.dumps(ready, sort_keys=True), file=sys.stderr, flush=True)
+    def request_shutdown(_signum: int, _frame: Any) -> None:
+        # shutdown() must run off the serve_forever thread.
+        threading.Thread(target=server.shutdown, daemon=True).start()
+
+    previous_int = signal.signal(signal.SIGINT, request_shutdown)
+    previous_term = signal.signal(signal.SIGTERM, request_shutdown)
     try:
         server.serve_forever(poll_interval=0.25)
-    except KeyboardInterrupt:
-        pass
     finally:
-        server.shutdown()
+        signal.signal(signal.SIGINT, previous_int)
+        signal.signal(signal.SIGTERM, previous_term)
         server.server_close()
     return 0
 

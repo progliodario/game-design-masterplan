@@ -29,7 +29,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 12,
-      "status": "Reference façade v1.13 and SimulationPersistence remain authoritative. A loopback-only, token-authenticated JSON-lines Python sidecar prototype now exposes bounded bridge and persistence methods; the Godot client/lifecycle integration and Windows runtime packaging of the sidecar remain open.",
+      "status": "Reference façade v1.13 and SimulationPersistence remain authoritative. A loopback-only, token-authenticated JSON-lines Python sidecar prototype exposes bounded bridge and persistence methods, with nine protocol regressions; Godot client/lifecycle integration and Windows runtime packaging of the sidecar remain open.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -51,15 +51,15 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "PROTOTYPE IMPLEMENTED — Python loopback sidecar and protocol regressions added; no Godot TCP client/sidecar process management is integrated yet, and no domain rules are duplicated."
+      "production_adapter": "PROTOTYPE IMPLEMENTED — Python loopback sidecar, bounded framing, token auth and protocol tests added; no Godot TCP client/sidecar process management is integrated yet, and no domain rules are duplicated."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
   },
   "verified_reference_tests": {
-    "total": 572,
+    "total": 575,
     "modules": {
-      "kernel": 507,
+      "kernel": 510,
       "save-store": 43,
       "scenario": 22
     },
@@ -83,7 +83,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 566
     },
-    "note": "Current and latest exact-SHA verified source inventory: 566 test functions (501 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix CI #635 passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b (Ubuntu 566 passed; Windows 565 passed plus one intentional case-insensitive-filesystem skip). CodeQL #465 completed Python and GitHub Actions analysis on the same SHA. The 24 DEC-045 reliability-calibration regressions are included. Fast targeted validation #32 passed 27 script tests and 501 kernel tests on both operating systems. SaveStore qualification harness ran on ephemeral CI temporary volumes in CI #635 (Ubuntu 43 passed; Windows 42 passed plus one intentional skip). No physical power-loss, target-device Android or network-filesystem qualification is claimed. Six loopback SimulationBridge sidecar protocol regressions have been added to the kernel test module; the updated source inventory is 572 tests (507 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest full-matrix evidence remains the earlier 566-test run until the new tests are executed in CI; the current fast targeted run is pending.",
+    "note": "Current and latest exact-SHA verified source inventory: 566 test functions (501 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix CI #635 passed all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b (Ubuntu 566 passed; Windows 565 passed plus one intentional case-insensitive-filesystem skip). CodeQL #465 completed Python and GitHub Actions analysis on the same SHA. The 24 DEC-045 reliability-calibration regressions are included. Fast targeted validation #32 passed 27 script tests and 501 kernel tests on both operating systems. SaveStore qualification harness ran on ephemeral CI temporary volumes in CI #635 (Ubuntu 43 passed; Windows 42 passed plus one intentional skip). No physical power-loss, target-device Android or network-filesystem qualification is claimed. Six loopback SimulationBridge sidecar protocol regressions have been added to the kernel test module; the updated source inventory is 572 tests (507 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest full-matrix evidence remains the earlier 566-test run until the new tests are executed in CI; the current fast targeted run is pending. Three additional sidecar transport regressions cover loopback-only binding, recoverable invalid-JSON framing and the maximum request-line bound; the source inventory is now 575 tests (510 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The nine new sidecar protocol tests remain pending exact-SHA CI execution; the last complete matrix baseline remains 566 tests.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 32,
@@ -239,18 +239,17 @@
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 53,
-        "run_id": 51579225247,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51579225247",
-        "evidence_commit": "33583601d1b5164dfaa8984146622f6067e94493",
-        "conclusion": "pending",
+        "run_number": 57,
+        "run_id": 51579797637,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51579797637",
+        "evidence_commit": "f376fea892c177b1ebfd4b87a24e431972d810e3",
+        "conclusion": "success",
         "matrix": "CPython 3.13 × Ubuntu/Windows targeted checks",
         "selected_groups": [
-          "kernel"
+          "scripts"
         ],
         "script_tests": 27,
-        "kernel_tests": 507,
-        "status": "queued"
+        "status": "passed docs/integrity and scripts; sidecar tests not selected because the preceding push contained documentation-only changes"
       }
     },
     "security_analysis": {
@@ -390,7 +389,7 @@
     "codeql_evidence_sha": "6fd953ea104ee7aec66191249c6be04d3f5e0c0e",
     "windows_artifact_id": 17763344437,
     "windows_artifact_size_bytes": 34842500,
-    "note": "Exact HEAD 6fd953ea104ee7aec66191249c6be04d3f5e0c0e: Godot workflow #7 passed both Linux headless gameplay smoke and Windows export job. Windows job downloaded official Godot 4.8 editor and export templates, imported project, passed Windows gameplay/save-load smoke, exported Windows Desktop x86_64 debug EXE, launched exported EXE headlessly, packaged BUILD-INFO with SHA-256 and uploaded artifact LIFE-SIMULATION-WORLD-Windows-x86_64-debug (34,842,500 bytes; artifact ID 17763344437; expires 2027-01-07). Fast targeted #50 passed on Ubuntu/Windows (27 script tests and 501 kernel tests per OS). CodeQL #483 passed Python and Actions analyses. Exact-SHA results verified; no manual GUI play, Android package/device, or physical performance/thermal/storage qualification is claimed. The documentation integrity check on commit 88c80ce detected that the immutable full-suite CI baseline (run #635, SHA 0c27720) and CodeQL last_verified_run must remain paired on the same SHA. CodeQL latest_attempt #483 on 6fd953e is separately recorded as successful; it must not overwrite the historical full-matrix baseline. Restored last_verified_run to matching run #465 on 0c27720. Six sidecar protocol tests were added to test_kernel.py, raising source inventory to 572 (507 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Fast targeted #53, Godot #9 and CodeQL #486 are queued on 3358360; do not claim the six new tests pass until the exact-SHA workflow completes."
+    "note": "Exact HEAD 6fd953ea104ee7aec66191249c6be04d3f5e0c0e: Godot workflow #7 passed both Linux headless gameplay smoke and Windows export job. Windows job downloaded official Godot 4.8 editor and export templates, imported project, passed Windows gameplay/save-load smoke, exported Windows Desktop x86_64 debug EXE, launched exported EXE headlessly, packaged BUILD-INFO with SHA-256 and uploaded artifact LIFE-SIMULATION-WORLD-Windows-x86_64-debug (34,842,500 bytes; artifact ID 17763344437; expires 2027-01-07). Fast targeted #50 passed on Ubuntu/Windows (27 script tests and 501 kernel tests per OS). CodeQL #483 passed Python and Actions analyses. Exact-SHA results verified; no manual GUI play, Android package/device, or physical performance/thermal/storage qualification is claimed. The documentation integrity check on commit 88c80ce detected that the immutable full-suite CI baseline (run #635, SHA 0c27720) and CodeQL last_verified_run must remain paired on the same SHA. CodeQL latest_attempt #483 on 6fd953e is separately recorded as successful; it must not overwrite the historical full-matrix baseline. Restored last_verified_run to matching run #465 on 0c27720. Six sidecar protocol tests were added to test_kernel.py, raising source inventory to 572 (507 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Fast targeted #53, Godot #9 and CodeQL #486 are queued on 3358360; do not claim the six new tests pass until the exact-SHA workflow completes. Nine sidecar protocol tests now exist in test_kernel.py; this batch also fixes graceful SIGINT/SIGTERM shutdown and adds loopback bind, invalid-JSON recovery and request-size boundary tests. The next push must include test_kernel.py so targeted validation selects the kernel group and executes all nine tests."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -405,10 +404,10 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "DEC-047 provisionally approves Godot 4.8 Standard/GDScript. Godot headless gameplay/save-load smoke passed on exact SHA 6fd953ea104ee7aec66191249c6be04d3f5e0c0e on Linux and Windows. A Windows Desktop x86_64 debug executable was exported, launched headlessly, packaged and uploaded as a 34,842,500-byte GitHub Actions artifact. The compact house now has reusable sofa/bed/kitchen interactions. Next: design and implement a bounded production transport for SimulationBridge v1.13/SimulationPersistence, then replace placeholder NPC/local JSON save; Android export and manual GUI play remain separate gates. A first Python loopback sidecar protocol prototype has been added with token authentication, bounded JSON-lines messages, a contract handshake, detached bridge read/command methods and kernel-owned slot operations; six focused regressions are pending on the next exact-SHA CI run.",
+    "current_stage": "DEC-047 provisionally approves Godot 4.8 Standard/GDScript. Godot headless gameplay/save-load smoke passed on exact SHA 6fd953ea104ee7aec66191249c6be04d3f5e0c0e on Linux and Windows. A Windows Desktop x86_64 debug executable was exported, launched headlessly, packaged and uploaded as a 34,842,500-byte GitHub Actions artifact. The compact house now has reusable sofa/bed/kitchen interactions. Next: design and implement a bounded production transport for SimulationBridge v1.13/SimulationPersistence, then replace placeholder NPC/local JSON save; Android export and manual GUI play remain separate gates. A first Python loopback sidecar protocol prototype has been added with token authentication, bounded JSON-lines messages, a contract handshake, detached bridge read/command methods and kernel-owned slot operations; six focused regressions are pending on the next exact-SHA CI run. Sidecar protocol now also has loopback-only bind enforcement, invalid-JSON recovery and oversized-request rejection tests; nine focused protocol tests are pending exact-SHA CI.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Verify the new sidecar protocol regressions and integrity checks, then implement the Godot StreamPeerTCP client and sidecar lifecycle/handshake on Windows; preserve bounded messages, token authentication, timeouts and detached DTOs.",
+    "immediate_agent_task": "Verify all nine sidecar protocol regressions on Ubuntu/Windows, then implement the Godot StreamPeerTCP client and sidecar lifecycle/handshake on Windows; preserve bounded messages, token authentication, timeouts and detached DTOs.",
     "next_task_sequence": [
       "Verify the loopback sidecar protocol tests; implement the Godot StreamPeerTCP client, token handshake and bounded request/response transport on Windows.",
       "Package and launch the Python sidecar alongside the Windows game with an explicit lifecycle, graceful shutdown, restart/error UX and a documented Python runtime requirement or zero-cost embeddable runtime.",
