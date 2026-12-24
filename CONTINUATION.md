@@ -42,3 +42,5 @@ Ogni modifica va committata direttamente su main con expected SHA; nessun branch
 
 
 Nuovo batch: F5/F9 ora usa anche SaveStore kernel-owned slot `main` per il mondo simulato; il file locale conserva solo transform player/porta/waypoint host. La smoke chiama le funzioni del gioco e verifica il clock ripristinato. CI pendente.
+
+Android export batch: added arm64 preset, official Godot 4.8 template installer and CI APK export/signature/package verification. The APK is explicitly offline until Android kernel-host transport is implemented; CI result pending.

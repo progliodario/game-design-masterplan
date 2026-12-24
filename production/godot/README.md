@@ -65,3 +65,8 @@ The smoke checks scene construction, required gameplay actors, door interaction 
 3. Add a reproducible Android debug export pipeline and emulator/device smoke where supported.
 4. Perform manual Windows GUI playtesting when a desktop is available; tune movement, camera, collision, touch input and accessibility.
 5. Expand the district with persistent needs/routines, work/social/economy loops, animation and audio.
+
+
+## Android debug export
+
+The `Android` export preset targets arm64 and the Godot 4.8 official templates. CI creates a short-lived debug keystore, exports and signs a debug APK, verifies its package identity/signature, and uploads a 14-day artifact. This is an offline gameplay prototype build only: the Python SimulationBridge host transport is not yet implemented on Android, and no physical-device installation/performance qualification is claimed.

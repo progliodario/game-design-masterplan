@@ -61,6 +61,85 @@ jobs:
         run: |
           if [ -n "${SIDECAR_PID:-}" ]; then kill "$SIDECAR_PID" 2>/dev/null || true; fi
 
+
+  android-debug-apk:
+    name: Godot 4.8 Android arm64 debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify Android SDK and select Java 17
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${ANDROID_HOME:-}"
+          if [[ -n "${JAVA_HOME_17_X64:-}" ]]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
+          test -x "$JAVA_HOME/bin/java"
+          java -version
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort | tail -n 1)"
+          test -n "$sdkmanager"
+          yes | "$sdkmanager" --licenses >/dev/null
+          "$sdkmanager" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+
+      - name: Download official Godot 4.8 standard editor and Android export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.8" --output "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 1 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz" --output "$RUNNER_TEMP/godot/templates.tpz"
+          python production/godot/tools/install_android_templates.py --archive "$RUNNER_TEMP/godot/templates.tpz" --destination "$HOME/.local/share/godot/export_templates/4.8.stable"
+
+      - name: Configure Godot Android SDK paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Import and export Android arm64 debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --editor --path production/godot --quit-after 5
+          mkdir -p production/godot/build/android
+          "$GODOT_BIN" --headless --path production/godot --export-debug "Android" production/godot/build/android/LIFE_SIMULATION_WORLD-unsigned.apk
+          test -s production/godot/build/android/LIFE_SIMULATION_WORLD-unsigned.apk
+          zipalign -f -v 4 production/godot/build/android/LIFE_SIMULATION_WORLD-unsigned.apk "$RUNNER_TEMP/LIFE_SIMULATION_WORLD-aligned.apk"
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/life-sim-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=LIFE SIMULATION WORLD,C=US"
+          apksigner sign --ks "$RUNNER_TEMP/life-sim-debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out production/godot/build/android/LIFE_SIMULATION_WORLD-Android-arm64-debug.apk "$RUNNER_TEMP/LIFE_SIMULATION_WORLD-aligned.apk"
+          apksigner verify --verbose production/godot/build/android/LIFE_SIMULATION_WORLD-Android-arm64-debug.apk
+          aapt dump badging production/godot/build/android/LIFE_SIMULATION_WORLD-Android-arm64-debug.apk | grep -F "package: name='com.proglio.lifesimulationworld' versionCode='1' versionName='0.1.0'"
+          sha256sum production/godot/build/android/LIFE_SIMULATION_WORLD-Android-arm64-debug.apk | tee production/godot/build/android/SHA256SUMS.txt
+          printf '%s\n' "Configuration: Android arm64 debug APK" "Engine: Godot 4.8-stable Standard/GDScript" "Source commit: $GITHUB_SHA" "Signing: ephemeral CI debug keystore; not for store publication" "SimulationBridge: offline prototype; Android kernel-host transport is not yet implemented" > production/godot/build/android/BUILD-INFO.txt
+
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: LIFE-SIMULATION-WORLD-Android-arm64-debug
+          path: production/godot/build/android/
+          if-no-files-found: error
+          retention-days: 14
+
   windows-development-export:
     name: Godot 4.8 Windows x86_64 development export
     runs-on: windows-latest

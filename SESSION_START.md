@@ -73,10 +73,11 @@
 
 ## Ancora incompleto
 
-- Verify three-slot pause-menu SaveStore integration on exact-SHA Linux/Windows CI; add autosave rotation and startup slot listing/recovery feedback.
+- Verify Android arm64 APK export/signature/package metadata in exact-SHA CI; perform installation and gameplay smoke on a physical Android device when available.
+- Design and implement an Android kernel-host transport; current Android APK is explicitly offline and cannot run authoritative SimulationBridge simulation.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
+- Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
 - Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
-- Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport.
 - Manual Windows GUI playtest and controller/camera/collision/input polish on a real desktop.
 - Integrated playable vertical slice with persistent NPC life, needs, social/work/economy loop, multi-slot SaveStore and polished UX.
 - Character animation, audio, accessible settings, localization and production asset pipeline.
@@ -85,13 +86,14 @@
 
 ## Prossime priorità
 
-1. Verify three-slot pause-menu SaveStore integration on exact-SHA Linux/Windows CI; add autosave rotation and startup slot listing/recovery feedback.
-2. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
-3. Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
-4. Create Android export preset and reproducible debug APK pipeline using official Godot 4.8 templates and Android SDK; determine a viable Android kernel-host transport and emulator/device smoke.
-5. Run manual Windows playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
-6. Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
-7. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification before release.
+1. Verify Android arm64 APK export/signature/package metadata in exact-SHA CI; perform installation and gameplay smoke on a physical Android device when available.
+2. Design and implement an Android kernel-host transport; current Android APK is explicitly offline and cannot run authoritative SimulationBridge simulation.
+3. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
+4. Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
+5. Add ongoing sidecar health monitoring/restart and clear recovery UX without duplicating domain state.
+6. Manual Windows GUI playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
+7. Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
+8. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification.
 
 ## Ripresa rapida
 
