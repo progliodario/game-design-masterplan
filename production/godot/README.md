@@ -88,3 +88,5 @@ The Godot headless acceptance smoke now verifies two independent local game slot
 Android integration now has a GDScript client path for the `LifeSimulationAndroidKernel` singleton. It validates protocol/contract/API revisions and uses the same kernel requests as desktop; the game remains explicitly offline if the AAR is not packaged or CPython initialization fails.
 
 The production HUD now displays up to four sorted need values from Luca's authoritative `read_person.needs` projection, with a clear offline state when the kernel is unavailable. Headless gameplay acceptance checks the needs line after the kernel refresh.
+
+Android APK export enables the Godot plugin v2 addon, waits for the CPython/JNI AAR built from the same commit, packages both debug/release plugin variants and asserts the signed APK contains `libpython3.13.so`, `liblifesim_android.so`, the Python standard library and shared SimulationBridge source. APK package presence is not yet a runtime handshake/device proof.

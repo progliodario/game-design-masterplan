@@ -32,8 +32,11 @@ class SimulationBridgePlugin(godot: Godot) : GodotPlugin(godot) {
             val context = getActivity()?.applicationContext ?: return false
             val runtimeHome = File(context.filesDir, "lifesim-python-runtime")
             val sourceHome = File(context.filesDir, "lifesim-python-app")
-            val marker = File(context.filesDir, ".lifesim-python-$RUNTIME_VERSION")
-            if (!marker.isFile) {
+            val marker = File(context.filesDir, ".lifesim-python-${BuildConfig.BUNDLE_VERSION}")
+            val runtimeReady = marker.isFile &&
+                File(runtimeHome, "lib/python3.13/os.py").isFile &&
+                File(sourceHome, "simulation_host.py").isFile
+            if (!runtimeReady) {
                 runtimeHome.deleteRecursively()
                 sourceHome.deleteRecursively()
                 copyAssetTree("python-runtime", runtimeHome)

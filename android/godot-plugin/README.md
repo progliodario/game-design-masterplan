@@ -27,3 +27,5 @@ The plugin is currently a CI AAR build target. APK export integration, in-game i
 The workflow downloads and verifies official CPython 3.13.18, cross-builds arm64 with NDK 27.3.13750724/API 21, stages its headers/assets, and builds this AAR with Gradle/AGP for Godot 4.8.0.stable. A successful AAR proves packaging/linking only, not interpreter initialization inside the exported game.
 
 Kotlin lifecycle note: Godot's plugin activity is nullable during lifecycle transitions. Runtime initialization now returns false when no Activity is available, and asset extraction fails closed with a clear error rather than dereferencing a null Activity.
+
+The runtime bundle marker now includes the exact CI source SHA (or a local bundle version) so app-private Python assets are refreshed when the bundled kernel/dispatcher changes; extraction also verifies the expected stdlib and dispatcher files before reusing a prior copy. The Android runtime workflow builds both debug and release AARs.

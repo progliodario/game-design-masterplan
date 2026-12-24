@@ -5,6 +5,7 @@ plugins {
 
 val pluginName = "LifeSimulationAndroidKernel"
 val pluginPackageName = "com.proglio.lifesimulationworld.android"
+val bundleVersion = System.getenv("LIFE_SIM_BUNDLE_VERSION") ?: System.getenv("GITHUB_SHA") ?: "local"
 
 android {
     namespace = pluginPackageName
@@ -17,6 +18,7 @@ android {
         manifestPlaceholders["godotPluginName"] = pluginName
         manifestPlaceholders["godotPluginPackageName"] = pluginPackageName
         buildConfigField("String", "GODOT_PLUGIN_NAME", "\"\${pluginName}\"")
+        buildConfigField("String", "BUNDLE_VERSION", "\"\${bundleVersion}\"")
         externalNativeBuild {
             cmake { cppFlags("-std=c++17 -fexceptions -frtti") }
         }

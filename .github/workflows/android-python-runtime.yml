@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "android/runtime/**"
+      - "production/godot/**"
       - "android/godot-plugin/**"
       - "production/godot/addons/life_simulation_android_kernel/**"
       - "production/godot/tools/simulation_host.py"
@@ -162,17 +163,22 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/android/godot-plugin"
-          gradle --no-daemon --stacktrace :plugin:assembleDebug
-          aar="$GITHUB_WORKSPACE/android/godot-plugin/plugin/build/outputs/aar/plugin-debug.aar"
-          test -s "$aar"
-          unzip -l "$aar" | grep -F "jni/arm64-v8a/libpython3.13.so"
-          unzip -l "$aar" | grep -F "jni/arm64-v8a/liblifesim_android.so"
-          unzip -l "$aar" | grep -F "assets/python-runtime/lib/python3.13/os.py"
-          unzip -l "$aar" | grep -F "assets/python-app/simulation_host.py"
-          mkdir -p "$RUNNER_TEMP/android-kernel-plugin-artifact"
-          cp "$aar" "$RUNNER_TEMP/android-kernel-plugin-artifact/LifeSimulationAndroidKernel-debug.aar"
-          sha256sum "$RUNNER_TEMP/android-kernel-plugin-artifact/LifeSimulationAndroidKernel-debug.aar" | tee "$RUNNER_TEMP/android-kernel-plugin-artifact/SHA256SUMS.txt"
-          du -h "$RUNNER_TEMP/android-kernel-plugin-artifact/LifeSimulationAndroidKernel-debug.aar"
+          LIFE_SIM_BUNDLE_VERSION="$GITHUB_SHA" gradle --no-daemon --stacktrace :plugin:assembleDebug :plugin:assembleRelease
+          debug_aar="$GITHUB_WORKSPACE/android/godot-plugin/plugin/build/outputs/aar/plugin-debug.aar"
+          release_aar="$GITHUB_WORKSPACE/android/godot-plugin/plugin/build/outputs/aar/plugin-release.aar"
+          test -s "$debug_aar"
+          test -s "$release_aar"
+          for aar in "$debug_aar" "$release_aar"; do
+            unzip -l "$aar" | grep -F "jni/arm64-v8a/libpython3.13.so"
+            unzip -l "$aar" | grep -F "jni/arm64-v8a/liblifesim_android.so"
+            unzip -l "$aar" | grep -F "assets/python-runtime/lib/python3.13/os.py"
+            unzip -l "$aar" | grep -F "assets/python-app/simulation_host.py"
+          done
+          mkdir -p "$RUNNER_TEMP/android-kernel-plugin-artifact/bin/debug" "$RUNNER_TEMP/android-kernel-plugin-artifact/bin/release"
+          cp "$debug_aar" "$RUNNER_TEMP/android-kernel-plugin-artifact/bin/debug/LifeSimulationAndroidKernel-debug.aar"
+          cp "$release_aar" "$RUNNER_TEMP/android-kernel-plugin-artifact/bin/release/LifeSimulationAndroidKernel-release.aar"
+          sha256sum "$RUNNER_TEMP/android-kernel-plugin-artifact/bin/debug/LifeSimulationAndroidKernel-debug.aar" "$RUNNER_TEMP/android-kernel-plugin-artifact/bin/release/LifeSimulationAndroidKernel-release.aar" | tee "$RUNNER_TEMP/android-kernel-plugin-artifact/SHA256SUMS.txt"
+          du -h "$RUNNER_TEMP/android-kernel-plugin-artifact/bin/"*/*.aar
 
       - name: Upload Godot Android kernel plugin AAR
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
