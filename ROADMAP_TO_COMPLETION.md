@@ -15,15 +15,16 @@ A ogni sessione:
 
 **Non ricominciare da zero a ogni chat.** La repository è la memoria durevole; la cronologia della chat è soltanto contesto ausiliario. Non chiedere di nuovo informazioni già registrate. In base a DEC-038 l'agente decide autonomamente le questioni interne al progetto: se una scelta è aperta, confronta le opzioni, sceglie, registra motivazione e conseguenze e procede. Se mancano dispositivi, prove, credenziali o risorse esterne, non inventare risultati: svolgi il lavoro preparatorio possibile e continua con il task indipendente successivo. Non chiedere approvazioni per decisioni interne.
 
-## 2. Stato di partenza
+## 2. Stato di partenza e priorità reale
 
-- Esiste una base di progettazione estesa e un prototipo Python indipendente dal motore.
-- Il prototipo di riferimento contiene 541 test sorgente: 477 kernel/bridge/domain, 42 SaveStore e 22 scenari. La baseline esatta precedente è CI #623 e CodeQL #432 sullo SHA `ab121f3c608c0eecfcb267cfacd81ddd7eb3a278` con 519 test; i 21 test DEC-043 sono in attesa della nuova matrice. È una prova di logica, non il gioco 3D.
-- La CI di riferimento copre CPython 3.11–3.15 su Ubuntu e Windows; CodeQL analizza Python e GitHub Actions. Le prove registrate in `project-state.json` sono baseline: ogni sessione deve verificare lo SHA live.
-- Il motore resta **OPEN**. Unreal Engine 5.9 è **PROPOSED**, non scelto né approvato.
-- Le piattaforme prioritarie sono Windows e Android; single-player first; budget obiettivo €0.
-- Non esistono ancora progetto engine di produzione, mondo 3D giocabile, controller, build distribuibili o vertical slice integrata.
-- Il contratto d'identità dei claim NPC workplace-attendance del documento 76 è **APPROVED/IMPLEMENTED** come modello immutabile e validato; non persiste ancora asserzioni e non modifica schema v28 o comportamento NPC. La proiezione read-only dei metadati di acquisizione è implementata sotto DEC-042; il classificatore claim-relative del documento 75 resta **PROPOSED**.
+- Esistono un design esteso e un reference kernel Python molto testato (566 test); questo non costituisce un videogioco.
+- **Non esiste ancora un progetto engine di produzione, un mondo 3D giocabile, un controller, una build distribuibile o una vertical slice integrata.** Questo è il principale gap.
+- Motore OPEN; Unreal Engine 5.9 è candidato, non selezionato. Piattaforme Windows e Android; single-player first; budget €0.
+- Il reference kernel ha già coperto numerose regole di simulazione, identità, memoria, persistenza e provenienza. Va mantenuto stabile e riutilizzato: ulteriori feature Python non sono una priorità autonoma.
+- I test su filesystem fisici, power-loss, termiche e prestazioni device restano necessari prima della release, ma non bloccano progetto, scena giocabile e sistemi indipendenti.
+- Prima milestone: quartiere compatto realmente avviabile, personaggio controllabile, camera, collisioni, interazione con un oggetto, NPC visibile con routine semplice, HUD essenziale e salvataggio/ricaricamento.
+- La scelta iniziale del motore può essere **PROVISIONAL** e reversibile, motivata con documentazione ufficiale, licenze e supporto piattaforme. I benchmark fisici successivi possono confermare o cambiare la scelta; non sono prerequisito per iniziare.
+- Misurare il progresso in funzionalità visibili e giocabili, non in numero di test, documenti o commit.
 
 ## 3. Sequenza dei lavori
 
@@ -76,49 +77,47 @@ Ordine:
 
 **Gate:** non dichiarare supporto o power-loss safety per una piattaforma/filesystem senza test reali riproducibili. Se un device non è disponibile, lasciare il gate aperto e avanzare con harness e test automatici.
 
-### Fase 2 — Benchmark comparabile e scelta del motore
+### Fase 2 — Scelta pragmatica del motore e bootstrap produzione
 
-Riferimenti normativi: documenti 34 e 73, decision log e requisiti hardware.
+Questa fase deve essere breve e non può trasformarsi in un altro progetto di benchmark senza gioco.
 
-Ordine:
-1. Definire profili Windows minimo e raccomandato generici; il riferimento hardware Windows del proprietario è ancora OPEN e deve essere fornito o approvato.
-2. Usare il dispositivo Android di riferimento già registrato nel decision log soltanto quando fisicamente disponibile e autorizzato per i test.
-3. Selezionare i candidati da confrontare in base alle specifiche e alle licenze effettive; nessuna dipendenza o servizio a pagamento senza consenso.
-4. Costruire workload identici e build comparabili per ciascun candidato, con configurazioni e strumenti registrati.
-5. Misurare frame time/pacing, FPS, CPU/GPU, RAM/VRAM, caricamenti, dimensione build, stabilità e consumi/temperature durante sessioni prolungate.
-6. Pubblicare report ripetibili, dati grezzi, anomalie e limiti; nessuna conclusione da test non comparabili.
-7. Scegliere autonomamente il motore con il miglior rapporto tra capacità, prestazioni, toolchain, licenze e costo totale; registrare trade-off e grado di confidenza. Se i benchmark fisici sono incompleti, distinguere scelta provvisoria da scelta verificata e mantenere aperte le qualificazioni mancanti.
+1. Confrontare Unreal Engine 5.x e Godot 4.x usando requisiti reali, documentazione ufficiale aggiornata, licenze, toolchain Windows/Android, maturità 3D, streaming, animazione, AI/NPC e costo totale.
+2. Registrare una scelta **PROVISIONAL** sotto DEC-038 quando i benchmark fisici non sono disponibili. Esplicitare assunzioni e condizioni che potrebbero cambiarla; non inventare FPS o compatibilità.
+3. Scegliere una versione esatta supportata e fissare editor/runtime, SDK/NDK e toolchain; non aspettare un confronto fisico completo per creare il progetto.
+4. Creare subito il progetto engine reale, layout di codice/content, convenzioni, logging e istruzioni riproducibili.
+5. Aggiungere build/editor smoke per Windows e Android quando la toolchain disponibile lo consente; se un device non è disponibile, lasciare aperta solo la qualifica fisica.
+6. Preparare una scena di quartiere con asset placeholder originali o permissivamente licenziati, senza servizi o asset a pagamento.
 
-**Gate:** la decisione tecnica è dell'agente e non richiede approvazione. La qualifica fisica su Windows/Android resta un requisito probatorio: non può essere simulata o dichiarata senza dispositivi e misure reali.
+**Gate:** decisione tecnica motivata e progetto engine reale presente nel repository, apribile e compilabile almeno sul target disponibile. Non è richiesto un benchmark device completo per iniziare il gameplay.
 
-### Fase 3 — Fondazione del progetto di produzione
+### Fase 3 — Primo gameplay giocabile (priorità massima)
 
-Dopo il gate motore:
-1. Creare un progetto engine pulito, versionato e riproducibile da checkout pulito.
-2. Definire versioni toolchain, layout, convenzioni, import pipeline, gestione asset, logging e debug.
-3. Configurare build automatizzate e smoke test iniziali per Windows e Android.
-4. Definire confini netti fra simulazione autorevole, adapter engine, presentazione e input.
-5. Realizzare adapter reale per il contratto SimulationBridge, senza duplicare le regole del kernel.
-6. Integrare persistenza con UI e lifecycle della piattaforma; mantenere migrazioni e recovery verificabili.
-7. Aggiungere test d'integrazione e telemetria di sviluppo non invasiva.
+Implementare più componenti compatibili in batch coerenti:
 
-**Gate:** il progetto di produzione si apre, compila e produce build minimali ripetibili da un checkout pulito; il bridge non altera determinismo o autorità del kernel.
+- Game mode/bootstrap, pawn/player character, input mapping e movimento terza persona.
+- Camera orbit/shoulder, collisioni, gravità, salto e gestione input tastiera/controller/touch secondo target.
+- Piccolo ambiente esterno con collisioni, strada/marciapiede e un edificio accessibile o una stanza.
+- Sistema di interazione contestuale e almeno un oggetto utilizzabile (porta, seduta, letto o distributore).
+- HUD essenziale, feedback di interazione e menu pausa.
+- Un NPC visibile con locomozione/nav, identità, routine giornaliera minima e interazione semplice.
+- Collegamento al SimulationBridge soltanto per i comandi e read model già disponibili; non duplicare le regole del kernel.
+- Salvataggio e caricamento del minimo stato giocabile, con test di round-trip.
 
-### Fase 4 — Vertical slice giocabile end-to-end
+**Gate:** da un checkout pulito si può avviare il gioco, controllare il personaggio, esplorare la scena, interagire con almeno un oggetto e un NPC, salvare, riavviare e ricaricare. Una demo Python o una scena statica non supera il gate.
 
-Seguire la specifica `docs/13_VERTICAL_SLICE_SPEC.md`. Costruire un solo distretto denso e rappresentativo, non una mappa enorme vuota.
+### Fase 4 — Vertical slice integrata
 
-La slice deve dimostrare, in un ciclo coerente:
-- avvio, creazione/selezione del personaggio, input, movimento, camera e collisioni;
-- spazi esterni e interni, accessi e oggetti interagibili;
-- NPC persistenti con bisogni, routine, attività, memoria e conseguenze non onniscienti;
-- almeno un ciclo di lavoro/retribuzione e interazioni sociali con relazioni persistenti;
-- tempo, giorno/notte, meteo e uno spostamento/servizio di trasporto;
-- UI leggibile, feedback, animazioni/audio essenziali e accessibilità di base;
-- salvataggio, chiusura, riavvio e caricamento con recovery verificata;
-- profiling e budget prestazionali misurati sui dispositivi target.
+Seguire docs/13_VERTICAL_SLICE_SPEC.md, ampliando il primo distretto già giocabile anziché ricostruirlo:
 
-**Gate:** un giocatore esterno può completare il ciclo senza strumenti di sviluppo; i dati persistono; le funzionalità incluse rispettano criteri di accettazione e budget misurati. Il prototipo Python da solo non supera questo gate.
+- Esterni e interni coerenti, accessi e oggetti interagibili.
+- Piccolo cast di NPC persistenti con bisogni, routine, attività, memoria e conseguenze non onniscienti.
+- Un ciclo di lavoro/retribuzione e interazioni sociali con relazioni persistenti.
+- Tempo, giorno/notte, meteo e un mezzo/servizio di trasporto essenziale.
+- Inventario, economia di base, UI leggibile, animazioni/audio essenziali.
+- Salvataggio multi-slot, chiusura, riavvio e caricamento con recovery.
+- Build Windows e Android; profili di qualità distinti e profiling sui dispositivi reali disponibili.
+
+**Gate:** un giocatore può completare un ciclo di vita breve senza strumenti di sviluppo; i sistemi sono integrati, i dati persistono e i limiti di prestazione sono misurati dove esiste hardware.
 
 ### Fase 5 — Espansione dei sistemi e della scala
 
@@ -148,11 +147,11 @@ Solo dopo la vertical slice:
 
 Per ogni nuova sessione scegliere il primo task disponibile secondo questa regola:
 
-1. Gate/attività già pronta nella fase più iniziale non completata.
+1. Attività di produzione che rende il gioco avviabile o più giocabile; non aprire un nuovo filone reference-only se non blocca un requisito del gioco.
 2. Se richiede hardware, credenziali, dati o prove non disponibili, registrare il limite e scegliere il successivo task indipendente; non chiedere approvazioni per decisioni interne.
 3. Preferire attività con risultato end-to-end, criteri di accettazione chiari e test eseguibili.
 4. Non produrre commit cosmetici, non rifare test/documentazione già validi e non aprire attività di fase successiva che dipendono da un gate non superato.
-5. Se rimane soltanto una dipendenza esterna o una prova fisica non disponibile, preparare harness, criteri e documentazione; non simulare la prova e non fermare il lavoro indipendente.
+5. Se rimane soltanto una dipendenza esterna o una prova fisica non disponibile, registrarla e continuare il lavoro engine/gameplay indipendente; non sostituire il gameplay con altri harness o documenti.
 
 ## 5. Definizione universale di task completato
 
@@ -160,7 +159,7 @@ Un task passa a VERIFIED soltanto quando:
 - codice/contenuto è presente e coerente con requisiti e decision log;
 - test di regressione/accettazione coprono casi positivi, negativi e limiti;
 - snapshot e integrità repository passano;
-- suite completa e smoke test passano;
+- la verifica è proporzionata al rischio e comprende un controllo eseguibile della funzionalità modificata; la matrice completa è riservata ai gate reference ad alto rischio e alla release;
 - documentazione, backlog, matrice e report sono aggiornati;
 - diff revisionato, nessun artefatto o segreto non necessario;
 - commit su main e CI + CodeQL completati sullo SHA esatto;

@@ -16,6 +16,12 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 - **Cost policy / Politica dei costi:** €0 spending target. Prefer free tools, original or permissively licensed assets, local builds and no mandatory paid online services.
 - **Owner approval / Approvazione:** creative direction belongs to the project owner. Recommendations are not approvals until explicitly accepted.
 
+## Permanent development priority / Priorità permanente di sviluppo
+
+**Production-first:** the real playable game is the primary deliverable. The Python reference simulation is already a substantial, tested support model; do not expand it unless a concrete gameplay requirement is blocked. Every session should prioritize production-engine code, a running scene/build and visible gameplay. Batch related features into coherent increments. Use focused tests and gameplay smoke builds; reserve the full reference matrix for high-risk reference changes and major gates. Physical device benchmarks qualify the engine and release but do not block a provisional reversible engine choice or independent gameplay implementation.
+
+**Production-first:** il videogioco realmente giocabile è il prodotto principale. Il prototipo Python è già un supporto consistente e testato: non ampliarlo se non blocca un requisito concreto del gameplay. Ogni sessione deve privilegiare codice del motore, scena/build avviabile e funzionalità visibili. Raggruppare funzionalità correlate in incrementi coerenti. Usare test mirati e smoke test di gameplay; la matrice completa resta per modifiche reference ad alto rischio e gate importanti. I benchmark fisici qualificano motore e release, ma non bloccano una scelta provvisoria reversibile né lo sviluppo indipendente.
+
 ## Continue from the repository / Riprendere il progetto
 
 **New chat or contributor?** Start with [SESSION_START.md](SESSION_START.md), the compact generated brief, then read [AGENTS.md](AGENTS.md) and [project-state.json](project-state.json). Copy [NEW_CHAT_PROMPT.md](NEW_CHAT_PROMPT.md) into a new conversation. [ROADMAP_TO_COMPLETION.md](ROADMAP_TO_COMPLETION.md) is the canonical ordered path to release 1.0. [CONTINUATION.md](CONTINUATION.md) is a short handoff and should be opened only when needed. The snapshot is regenerated and checked by CI.

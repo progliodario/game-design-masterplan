@@ -10,13 +10,13 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Extensive design baseline; production implementation not started",
+    "design": "Extensive design baseline and mature engine-independent reference simulation; production game implementation has not started. DEC-046 makes the production engine project and playable vertical slice the permanent top priority.",
     "engine": {
       "status": "OPEN",
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance and bounded claim-relative dependency classification. DEC-045 contextual source-reliability calibration is implemented as a separate read-only module with 24 focused regressions and is VERIFIED by full matrix CI #635 and CodeQL #465 on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b. The 566-test suite passes across CPython 3.11–3.15 × Ubuntu/Windows; physical SaveStore power-loss and target-device qualification remain open.",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance and bounded claim-relative dependency classification. DEC-045 contextual source-reliability calibration is implemented as a separate read-only module with 24 focused regressions and is VERIFIED by full matrix CI #635 and CodeQL #465 on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b. The 566-test suite passes across CPython 3.11–3.15 × Ubuntu/Windows; physical SaveStore power-loss and target-device qualification remain open. Under DEC-046, this reference kernel is maintenance/support only; no further reference-only feature expansion unless a concrete production gameplay requirement is blocked.",
     "platforms": [
       "Windows",
       "Android"
@@ -145,23 +145,28 @@
     "Read-only typed NPC acquisition-provenance projection (DEC-042) over explicit npc.memory_observed, npc.memory_shared, npc.memory_inferred and npc.memory_contested records; separates observer, account author, recipient, channel and source-event IDs, validates stored relay lineage and copied evidence snapshots, preserves unknown/incomplete states, and does not mutate event history, NPC memories or schema-v28 snapshots.",
     "Bounded claim-relative dependency classifier (DEC-043) verified by full 542-test matrix CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 22 regression tests, dimension-specific unknown/fail-closed behavior, no adjudication or behavioural effects.",
     "Repeatable, non-destructive SaveStore filesystem qualification harness with caller-selected disposable workspace, privacy-minimized JSON report, fail-closed crash-regression coverage checks and end-to-end CI exercise on Ubuntu/Windows temporary volumes; no physical power-loss claim.",
-    "DEC-045 contextual source-reliability calibration: typed, domain/channel/time-scoped evidence records, separate honesty/competence/recall/access/communication-fidelity dimensions, Wilson 95% intervals, independent-cluster accounting and fail-closed sample gates; 24 focused regressions VERIFIED by CI #635 and CodeQL #465 on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b."
+    "DEC-045 contextual source-reliability calibration: typed, domain/channel/time-scoped evidence records, separate honesty/competence/recall/access/communication-fidelity dimensions, Wilson 95% intervals, independent-cluster accounting and fail-closed sample gates; 24 focused regressions VERIFIED by CI #635 and CodeQL #465 on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b.",
+    "DEC-046 permanent production-first development policy: actual engine project and playable vertical slice outrank further Python reference expansion; batch player-facing features, use focused verification, and measure progress by playable outcomes."
   ],
   "not_yet_complete": [
-    "Final engine selection and production engine project",
-    "Playable 3D world, player controller, camera, animation, audio and game UI",
-    "Production engine adapter, gameplay command API and integrated engine-to-simulation bridge",
-    "Production region streaming and hierarchical simulation LOD",
+    "Provisional/final production engine selection and actual production engine project",
+    "Runnable production 3D district and reproducible development build",
+    "Playable character, input, camera, movement, collision and animation",
+    "World interaction, HUD, pause/menu and usable objects",
+    "Production NPC actor/navigation/routine connected to SimulationBridge",
+    "Production engine adapter and integrated engine-to-simulation bridge",
+    "Minimal production save/load and full integrated playable vertical slice",
+    "Regional streaming, hierarchical simulation LOD and content pipeline",
     "Windows and Android distributable builds",
-    "Physical-device performance and thermal benchmark evidence",
-    "Integrated playable vertical slice",
-    "Physical SaveStore filesystem and power-loss qualification on real Windows/Android target storage; network-filesystem support decision."
+    "Physical-device performance, thermal, storage and packaging qualification"
   ],
   "next_priorities": [
-    "Evaluate and make a provisional Windows/Android engine selection under docs/73 using current official toolchain/licensing evidence; distinguish measured evidence from assumptions and retain all unmeasured device performance gates as open.",
-    "Qualify SaveStore on real Windows and Android target filesystems when physical environments are available; keep power-loss, storage-controller, Android provider and network-filesystem claims OPEN until measured.",
-    "Decide and document whether network filesystems are explicitly unsupported in v1 or require a separately qualified storage strategy; do not imply advisory-lock guarantees on unqualified providers.",
-    "Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order."
+    "Make a provisional reversible production-engine selection under DEC-038 using current official Windows/Android toolchain, licensing and capability evidence; do not wait for physical benchmarks to begin.",
+    "Create the real production-engine project, pin the available toolchain, add a reproducible bootstrap and a compact 3D district blockout.",
+    "Implement in a coherent gameplay batch a controllable player, input, third-person camera, movement, collision and a runnable scene/build.",
+    "Add contextual interaction, one usable object, essential HUD/pause, one visible NPC with navigation/routine, and minimal save/load in subsequent coherent batches.",
+    "Integrate the existing SimulationBridge and expand the compact district into the first playable vertical slice; keep Python reference changes limited to concrete gameplay blockers.",
+    "Qualify Windows/Android performance, thermals, storage and packaging on real target devices when available; these gates do not block independent gameplay development."
   ],
   "resume_protocol": [
     "Read SESSION_START.md, AGENTS.md and project-state.json only for initial orientation.",
@@ -340,10 +345,18 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "DEC-040–044 and DEC-045 are VERIFIED. Full matrix CI #635 (566 tests, 10/10 jobs) and CodeQL #465 succeeded on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b. The SaveStore qualification harness is exercised on ephemeral CI volumes; physical target-device and power-loss qualification remain OPEN. The next unblocked work is Phase 2 engine feasibility: official toolchain/licensing evidence, generic Windows/Android profiles and a provisional selection, with hardware measurements kept explicitly open.",
+    "current_stage": "DEC-045 reference reliability is VERIFIED (566 tests; CI #635 and CodeQL #465 on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b). DEC-046 APPROVED: permanent production-first development. The game itself has not started. Immediate work is a provisional reversible engine selection, production project bootstrap, runnable district and player controller; do not expand the Python reference kernel absent a concrete gameplay blocker.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Evaluate the engine candidates under docs/34 and docs/73. Gather current official toolchain, Android/Windows deployment and licensing evidence; compare capability, iteration speed, build pipeline and zero-cost constraints. Make a provisional selection with explicit confidence and unresolved hardware gates; do not fabricate target-device benchmark results."
+    "immediate_agent_task": "Make a provisional reversible production-engine selection under DEC-038 using current official Windows/Android toolchain, licensing and capability evidence; do not wait for physical benchmarks to begin.",
+    "next_task_sequence": [
+      "Make a provisional reversible production-engine selection under DEC-038 using current official Windows/Android toolchain, licensing and capability evidence; do not wait for physical benchmarks to begin.",
+      "Create the real production-engine project, pin the available toolchain, add a reproducible bootstrap and a compact 3D district blockout.",
+      "Implement in a coherent gameplay batch a controllable player, input, third-person camera, movement, collision and a runnable scene/build.",
+      "Add contextual interaction, one usable object, essential HUD/pause, one visible NPC with navigation/routine, and minimal save/load in subsequent coherent batches.",
+      "Integrate the existing SimulationBridge and expand the compact district into the first playable vertical slice; keep Python reference changes limited to concrete gameplay blockers.",
+      "Qualify Windows/Android performance, thermals, storage and packaging on real target devices when available; these gates do not block independent gameplay development."
+    ]
   },
   "delegated_authority": {
     "status": "APPROVED",
@@ -379,6 +392,23 @@
       "release milestones",
       "SaveStore qualification harness and its runner contract tests"
     ],
-    "rule": "Do not run the full 10-job matrix for documentation-only or localized changes when targeted checks are sufficient. Unknown Python paths select all test groups. Never claim tests that were not executed."
+    "rule": "Do not run the full 10-job matrix for documentation-only or localized changes when targeted checks are sufficient. Unknown Python paths select all test groups. Never claim tests that were not executed.",
+    "production_engine_changes": "build affected target and run focused gameplay smoke/acceptance checks; do not run Python reference matrix unless shared reference code/contract changes",
+    "reference_kernel_changes": "targeted checks for localized changes; full matrix only for high-risk/cross-cutting reference changes and meaningful milestones",
+    "documentation_changes": "snapshot check and repository integrity only",
+    "effort_priority": "at least 70% production-engine/gameplay effort until first integrated playable vertical slice"
+  },
+  "development_policy": {
+    "id": "DEC-046",
+    "mode": "production-first",
+    "primary_deliverable": "Playable production-engine game for Windows and Android",
+    "effort_target_percent": 70,
+    "target_applies_until": "first integrated playable vertical slice",
+    "reference_simulation_policy": "maintenance_and_support_only; add features only when a concrete production gameplay requirement is blocked",
+    "batching": "implement several compatible player-facing features per coherent work package and keep a runnable build",
+    "engine_selection": "make a provisional reversible choice autonomously using current official documentation, licensing and platform/toolchain evidence; physical benchmarks qualify/refine but do not block project bootstrap",
+    "verification": "focused tests and production build/gameplay smoke for localized and engine changes; full Python reference matrix only for high-risk reference changes, meaningful milestones and release",
+    "progress_measure": "playable, visible, end-to-end features and reproducible builds; never test/document/commit counts",
+    "no_fabrication": "keep hardware, performance, compatibility and physical qualification gates OPEN until measured"
   }
 }

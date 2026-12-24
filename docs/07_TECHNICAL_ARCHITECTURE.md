@@ -1,6 +1,6 @@
 # Technical Architecture Proposal / Proposta di architettura tecnica
 
-**Status:** PROPOSED — to be validated by a vertical-slice benchmark.  
+**Status:** PROPOSED — select a provisional engine autonomously and validate/refine it through the production vertical slice and physical device evidence. Do not block project bootstrap on unavailable hardware.  
 **Leading engine candidate:** Unreal Engine 5.9.  
 **Targets:** Windows and Android.
 
@@ -16,7 +16,7 @@ The engine must support:
 - modular native code and automated test workflows;
 - a zero-upfront-spend toolchain.
 
-Unreal Engine 5.9 is the leading candidate because its official 5.9 documentation covers World Partition, Mass Entity/Mass Gameplay, Android scalability profiles and detailed performance profiling. It is not approved as final until the project demonstrates acceptable performance on both target platforms.
+Unreal Engine 5.9 is the leading candidate because its official 5.9 documentation covers World Partition, Mass Entity/Mass Gameplay, Android scalability profiles and detailed performance profiling. It is not selected by this document. Under DEC-038, make a provisional, reversible selection from current official toolchain, licensing and platform evidence; begin the production project immediately. Physical Windows/Android performance remains an explicit release qualification gate and may revise the choice.
 
 ## 2. Rendering and platform strategy
 

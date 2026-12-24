@@ -12,6 +12,16 @@ https://github.com/progliodario/game-design-masterplan
 3. Leggi `ROADMAP_TO_COMPLETION.md`: individua la prima fase/gate non completata e non bloccata. Questo documento stabilisce l'ordine di esecuzione fino alla release.
 4. Leggi in modo mirato il backlog, il decision log, i requisiti, le specifiche, il codice e i test necessari al task scelto. `README.md` è un indice, non una lettura iniziale obbligatoria. Apri `CONTINUATION.md` soltanto se manca un dettaglio concreto.
 
+## Modalità permanente production-first
+
+- La priorità assoluta è scrivere il videogioco reale nel motore scelto, non ampliare il reference kernel Python. Il prototipo Python è un supporto già maturo: non aggiungere nuovi sistemi lì senza un blocco concreto del gameplay.
+- Chiudere rapidamente una scelta motore provvisoria e reversibile usando documentazione ufficiale, licenze e supporto Windows/Android; i benchmark fisici qualificano successivamente, non bloccano il bootstrap.
+- Creare il progetto engine e costruire in batch un primo quartiere giocabile: personaggio, input, camera, collisioni, interazione, HUD, NPC visibile e salvataggio.
+- Raggruppare più funzionalità correlate per sessione e commit; evitare modifiche minuscole seriali e sessioni composte solo da documentazione/test.
+- Almeno il 70% dello sforzo ingegneristico deve puntare al gioco di produzione finché non esiste la prima vertical slice. Non misurare il progresso dai test o dai documenti.
+- Test mirati per modifiche localizzate; build e smoke gameplay per ogni batch engine; matrice Python completa solo per cambi reference ad alto rischio e gate significativi.
+- Se hardware o toolchain non sono disponibili, avanzare con codice, scene e build indipendenti e registrare soltanto il gate realmente bloccato.
+
 ## Come lavorare
 
 - Non limitarti a riassumere o proporre: implementa davvero il miglior task autorizzato e verificabile.
@@ -20,8 +30,8 @@ https://github.com/progliodario/game-design-masterplan
 - Mantieni distinti OPEN, PROPOSED, APPROVED, IMPLEMENTED e VERIFIED. Il motore è OPEN; Unreal Engine 5.9 è PROPOSED fino alla decisione tecnica autonoma basata sulle evidenze. Piattaforme: Windows e Android; single-player first. Budget: €0; non spendere e non introdurre dipendenze/servizi a pagamento.
 - Il prototipo Python non è il gioco 3D, una build distribuibile o una prova di prestazioni fisiche. Non inventare FPS, benchmark, compatibilità, test o approvazioni.
 - Lavora direttamente su `main`, secondo la politica dei branch. Nessun branch o PR salvo modifica esplicita del proprietario. Proteggi ogni scrittura con expected SHA; non sovrascrivere cambi concorrenti.
-- Leggi codice e test esistenti; fai modifiche circoscritte; aggiungi regressioni e test di accettazione; aggiorna requisiti, backlog, matrice e report coinvolti.
-- Esegui `python scripts/project_snapshot.py --check`, `python scripts/validate_project_integrity.py`, la suite completa in `prototype/reference_sim` e lo smoke test. Se l'ambiente locale manca, usa CI remota e dichiara che cosa non hai eseguito localmente.
+- Leggi il codice esistente; fai batch coerenti di funzionalità giocabili; aggiungi test mirati e acceptance test per i comportamenti rilevanti; aggiorna solo i documenti coinvolti.
+- Verifica in base al rischio: snapshot/integrity per docs, test mirati per codice locale, build + smoke gameplay per batch engine. La suite reference completa non è richiesta per modifiche engine-only. Se l'ambiente locale manca, usa CI remota e dichiara che cosa non hai eseguito localmente.
 - Verifica tutte le 10 combinazioni CI CPython 3.11–3.15 × Ubuntu/Windows e CodeQL Python + GitHub Actions sullo SHA completo del commit finale. Run verde su SHA precedente non verifica il nuovo commit. CodeQL completato non equivale a zero alert né a triage.
 - Aggiorna `project-state.json`, `SESSION_START.md` tramite il generatore e `CONTINUATION.md` quando cambia il prossimo task o un gate. Lascia sempre un prossimo passo preciso e non duplicare cronologie obsolete.
 - Non dichiarare la release pronta senza build Windows/Android, requisiti verificati, prestazioni/persistenza qualificate e prove riproducibili; non serve un'ulteriore approvazione interna del proprietario. Store publication, termini legali e azioni su account esterni restano fuori dall'autorità dell'agente.

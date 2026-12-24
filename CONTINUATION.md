@@ -20,9 +20,9 @@
 
 ## Stato verificato e prossimo task — 2026-12-24
 
-- HEAD main: 0c27720ae58099f250400fa07a403a51d2bba09b; unico branch, nessuna PR aperta.
-- DEC-045 è VERIFIED: CI #635 e CodeQL #465 hanno successo sullo SHA esatto 0c27720ae58099f250400fa07a403a51d2bba09b.
-- Matrice completa: 566 test su 10 job CPython 3.11–3.15 × Ubuntu/Windows; Ubuntu 566 pass, Windows 565 pass + 1 skip intenzionale per filesystem case-insensitive.
-- Fast targeted validation #32: 27 script tests e 501 kernel tests passati su Ubuntu e Windows; snapshot, integrity e demo passati.
-- SaveStore harness eseguito su volumi temporanei CI: Ubuntu 43 pass; Windows 42 pass + 1 skip intenzionale. È evidenza di test di processo su runner, non qualifica power-loss o dispositivi fisici.
-- Prossimo task non bloccato: Phase 2 engine feasibility. Esaminare docs/34 e docs/73, toolchain/licenze ufficiali, profili generici Windows/Android e formulare una selezione provvisoria senza inventare benchmark hardware.
+- HEAD main prima del presente commit: e753223be28ae44cc7761a357db7a7a81bac9169; unico branch main, nessuna PR aperta.
+- Baseline reference verificata: 566 test; CI #635 e CodeQL #465 sullo SHA esatto 0c27720ae58099f250400fa07a403a51d2bba09b. Non serve ripetere la matrice per questa modifica documentale/policy.
+- DEC-046 è APPROVED: production-first permanente, target 70% effort sul gioco reale finché non esiste la vertical slice; reference Python in maintenance/support salvo blocchi gameplay dimostrati.
+- Roadmap e backlog ora mettono prima scelta engine provvisoria, progetto engine reale, quartiere giocabile, controller/camera/interazione/NPC e save/load.
+- Prossimo task: valutare ufficialmente Unreal vs Godot con documentazione/toolchain/licenze Windows+Android, prendere una decisione provvisoria reversibile sotto DEC-038 e iniziare immediatamente il bootstrap del progetto di produzione. Non attendere benchmark fisici per scrivere il primo gameplay.
+- Verifica di questo commit: snapshot freshness + repository integrity; nessuna suite Python runtime completa richiesta perché non sono cambiati codice runtime o test. La CI push-time farà il controllo rapido.

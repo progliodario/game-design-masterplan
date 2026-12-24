@@ -10,9 +10,31 @@
 - Keep engine-specific presentation separate from authoritative simulation data.
 - Prefer local/offline workflows and free tools.
 - Paid dependencies, services, assets and subscriptions are not authorized; use free alternatives and do not request spending approval.
-- A task is complete only when implemented, tested and documented.
+- A task is complete only when implemented, tested proportionally and documented.
+- Production-game work outranks more Python reference features; tests protect gameplay rather than replace it.
+- Batch compatible player-facing features into working vertical increments; maintain a runnable build.
+- Device-dependent performance gates remain open without hardware but do not block engine bootstrap or independent gameplay.
 
-## 2. Epic A — Project foundation
+## 2. Epic P0 — Production game and first playable slice (highest priority)
+
+The production game is the primary deliverable. This epic takes precedence over additional reference-kernel features unless one is a proven blocker for a listed gameplay task.
+
+| ID | Task | Dependency | Completion evidence |
+|---|---|---|---|
+| P0-001 | Select a provisional production engine autonomously; record official toolchain/licensing/platform evidence and unknowns | DEC-038 | Decision record; no invented device benchmark |
+| P0-002 | Create the real engine project, source/content layout, pinned toolchain and clean-checkout setup | P0-001 | Project opens and builds on available host |
+| P0-003 | Create a compact original 3D district blockout with collision and one enterable space | P0-002 | Playable scene launches |
+| P0-004 | Implement player character, input, third-person camera, movement and collision | P0-002 | Character controllable in game |
+| P0-005 | Implement contextual interaction, one usable object, HUD and pause menu | P0-004 | End-to-end interaction works |
+| P0-006 | Implement one visible NPC with navigation, simple daily routine and interaction | P0-003, P0-004 | NPC moves and reacts in game |
+| P0-007 | Connect production adapter to existing SimulationBridge without duplicating authoritative rules | P0-002, P0-005 | Real engine commands/read models round-trip |
+| P0-008 | Implement minimal save/load for player and district state | P0-007 | Restart and reload preserve the slice |
+| P0-009 | Build integrated Windows/Android vertical slice and profile available hardware | P0-003–P0-008 | Reproducible builds; device evidence recorded separately |
+| P0-010 | Expand slice with work, economy, relationships, time/weather, transport and denser NPC cast | P0-009 | One coherent short playable day |
+
+**Batching rule:** combine related tasks where dependencies allow (for example P0-003 + P0-004, then P0-005 + P0-006). Do not split every component into a separate session or commit. Keep a working build after each coherent increment.
+
+## 3. Epic A — Project foundation
 
 | ID | Task | Dependency | Completion evidence |
 |---|---|---|---|
@@ -22,7 +44,7 @@
 | A-004 | Add automated test harness | A-002 | Test suite runs locally |
 | A-005 | Add content/license manifest | A-002 | Validation script passes |
 
-## 3. Epic B — Simulation kernel
+## 4. Epic B — Simulation kernel
 
 | ID | Task | Dependency | Completion evidence |
 |---|---|---|---|
@@ -32,7 +54,7 @@
 | B-004 | Data schema versioning | B-001 | Invalid schema rejected |
 | B-005 | Snapshot save/load | B-004 | Round-trip persistence tests |
 
-## 4. Epic C — Player and world interaction
+## 5. Epic C — Player and world interaction
 
 | ID | Task | Dependency | Completion evidence |
 |---|---|---|---|
@@ -42,7 +64,7 @@
 | C-004 | Building/room graph | B-001 | Interior traversal tests |
 | C-005 | Access and ownership evaluation | C-004, B-003 | Permission scenario tests |
 
-## 5. Epic D — Autonomous inhabitants
+## 6. Epic D — Autonomous inhabitants
 
 | ID | Task | Dependency | Completion evidence |
 |---|---|---|---|
@@ -52,7 +74,7 @@
 | D-004 | Memory and knowledge provenance | B-003, D-001 | No-omniscience test |
 | D-005 | Simulation LOD transfer | D-003 | Promotion/demotion continuity test |
 
-## 6. Epic E — Work, economy and social life
+## 7. Epic E — Work, economy and social life
 
 | ID | Task | Dependency | Completion evidence |
 |---|---|---|---|

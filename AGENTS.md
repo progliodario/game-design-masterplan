@@ -46,11 +46,25 @@ The repository is the durable project memory. Do not rely on chat history being 
 - Do not commit credentials, tokens, private keys, personal data or device-identifying data.
 - Do not invent physical-device benchmark results, FPS, thermal measurements, build artifacts or test outcomes.
 
+## Permanent production-first development mode
+
+The owner requires substantially faster progress in larger coherent batches, with the majority of implementation effort spent on the actual playable game. This policy applies in every session and overrides older wording that prioritizes expanding the Python reference simulation, documentation or tests ahead of production gameplay.
+
+- **Primary deliverable:** a real production-engine project and an increasingly playable Windows/Android game. The Python reference simulation is a supporting specification/test oracle only. Do not add reference-kernel systems or reference-only features unless a concrete production-game task is blocked by a missing rule or demonstrated defect.
+- **Immediate sequence:** (1) make a defensible provisional engine choice autonomously from current official toolchain, licensing, platform and project evidence; physical device benchmarks qualify/refine the choice but do not indefinitely block a reversible prototype; (2) create the real engine project and reproducible development builds; (3) deliver a compact playable district with a controllable character, camera, collision, one interactable, one NPC and save/load; (4) expand into the integrated vertical slice; (5) scale content and simulation only after the slice works.
+- **Batch work:** group several compatible player-facing features per session/commit (for example controller + camera + interaction + HUD, or NPC spawn + schedule + navigation + dialogue). Prefer complete vertical increments over isolated infrastructure changes.
+- **Effort allocation:** target at least 70% of engineering effort at production-engine code, gameplay integration, content and playable builds until the first vertical slice exists. This is a prioritization target, not a fabricated time metric.
+- **No test inflation:** tests are a safety net, not the product. Add focused acceptance/regression tests for meaningful behaviour and bugs. Do not add tests solely to increase counts or build elaborate harnesses without a demonstrated risk. Do not run the full Python reference suite for ordinary game-engine changes.
+- **Verification:** docs/config-only: snapshot/integrity; localized code: compile and focused tests; engine/gameplay batch: build affected target plus relevant smoke/acceptance tests; full reference matrix and CodeQL at meaningful high-risk reference gates or release. Device/performance/thermal claims require real-device evidence.
+- **No false progress:** a Python test, design document, placeholder scene, editor screenshot or successful desktop build is not by itself a playable vertical slice. Report exactly what can be launched, controlled, interacted with, saved and reloaded.
+- **Unavailable toolchain/hardware:** implement independent production-side work that can be built/tested; provide exact setup/build commands and keep only genuinely device-dependent gates open. Do not expand reference-only infrastructure as a substitute.
+- **Session completion:** leave a concrete game-facing artifact or explain the specific external blocker, update the next production task, and continue from that exact point next session. Foreground playable-game progress, not test counts.
+
 ## Engineering rules
 
-- The Python reference simulation is engine-independent design/logic evidence, not the final game, not a 3D build and not proof of platform performance.
+- The Python reference simulation is supporting design/logic evidence only. Keep it stable and use it to support production work; production gameplay has priority over further reference-kernel expansion.
 - Read existing implementation and tests before changing behavior.
-- Add regression tests for bug fixes and acceptance tests for new behavior.
+- Add focused regression tests for bugs and acceptance tests for meaningful player-facing behaviour; avoid test-count growth without corresponding gameplay value.
 - Preserve save compatibility; schema/envelope changes need migration and recovery analysis.
 - Keep simulation state authoritative and presentation/engine adapters separate unless an approved architecture decision says otherwise.
 - Prefer deterministic, reproducible tests and local/offline workflows.
@@ -68,7 +82,7 @@ The owner explicitly prefers more implementation progress without repeating the 
 
 Batch compatible low-risk edits before invoking broad verification. Do not accumulate several unrelated high-risk changes without targeted feedback. A predicted pass is not a test result: always run the verification appropriate to the tier and record precisely what ran.
 
-The push-time **Fast targeted validation** workflow runs on every main push on Ubuntu and Windows, compiling sources, checking the snapshot and repository integrity, and running only affected test groups. The full 10-job reference matrix runs automatically when high-risk simulation/validator paths change, weekly, and by manual dispatch. CodeQL remains push-triggered and scheduled. Documentation-only commits therefore do not need the full runtime matrix; core changes still do.
+The push-time **Fast targeted validation** workflow protects repository and Python-reference changes; it is not a substitute for building and launching the production game. Engine/gameplay commits must run the relevant production build and focused smoke checks. The full 10-job Python reference matrix runs only for relevant high-risk reference changes, meaningful gates, weekly and by manual dispatch. CodeQL remains push-triggered and scheduled.
 
 ## Required verification
 
@@ -82,7 +96,7 @@ For a changed source/test set, run:
 
     python scripts/run_targeted_tests.py --base BASE_SHA --head HEAD_SHA
 
-For a high-risk milestone or release boundary, run the complete reference suite:
+For a high-risk reference-kernel milestone or release boundary, run the complete reference suite:
 
     cd prototype/reference_sim
     PYTHONPATH=src python -m unittest discover -s tests -v

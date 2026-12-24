@@ -1,10 +1,10 @@
 # Validation Matrix / Matrice di validazione
 
-**Status:** PROPOSED — test coverage plan for the first playable slice.
+**Status:** PROPOSED — focused acceptance matrix for production gameplay. The reference-kernel suite is supporting evidence, not the game acceptance target.
 
 ## 1. Test dimensions
 
-Every test report should identify:
+Tests should be proportional to risk and validate a running player-facing feature. Do not grow test counts without corresponding gameplay. Every test report should identify:
 - build identifier and source revision;
 - platform and device/configuration;
 - graphics and simulation settings;
