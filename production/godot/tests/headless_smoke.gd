@@ -61,39 +61,60 @@ func _run() -> void:
 	if not str(kitchen.call("interact", player)).contains("cucina"):
 		_fail("Interazione cucina non disponibile.")
 		return
-	var expected_position := Vector3(3.0, 0.25, 2.0)
-	player.global_position = expected_position
+	var slot_one_position := Vector3(3.0, 0.25, 2.0)
+	player.global_position = slot_one_position
 	player.rotation.y = 0.65
+	door.call("set_open", true, false)
 	npc.call("set_waypoint_index", 2)
-	if not bool(game.call("save_game")):
-		_fail("Save round-trip: scrittura non riuscita.")
+	if not bool(game.call("save_game", "slot-1")):
+		_fail("Save round-trip: scrittura slot 1 non riuscita.")
 		return
-	player.global_position = Vector3(-4.0, 0.25, 7.0)
+
+	var slot_two_position := Vector3(-4.0, 0.25, 7.0)
+	player.global_position = slot_two_position
+	player.rotation.y = -1.15
 	door.call("set_open", false, false)
-	npc.call("set_waypoint_index", 0)
-	if not bool(game.call("load_game")):
+	npc.call("set_waypoint_index", 1)
+	if not bool(game.call("save_game", "slot-2")):
+		_fail("Save round-trip: scrittura slot 2 non riuscita.")
+		return
+
+	player.global_position = Vector3(12.0, 0.25, -3.0)
+	player.rotation.y = 2.4
+	door.call("set_open", true, false)
+	npc.call("set_waypoint_index", 3)
+	if not bool(game.call("load_game", "slot-1")):
 		var message_label := hud.get("_message_label") as Label
 		var diagnostic := message_label.text if message_label != null else "messaggio HUD non disponibile"
-		_fail("Save round-trip: caricamento non riuscito. " + diagnostic)
+		_fail("Save round-trip: caricamento slot 1 non riuscito. " + diagnostic)
 		return
-	if player.global_position.distance_to(expected_position) > 0.001:
-		_fail("Save round-trip: la posizione del giocatore non è stata ripristinata.")
+	if player.global_position.distance_to(slot_one_position) > 0.001 or absf(player.rotation.y - 0.65) > 0.001:
+		_fail("Save round-trip: slot 1 non ha ripristinato posizione e rotazione indipendenti.")
 		return
-	if absf(player.rotation.y - 0.65) > 0.001:
-		_fail("Save round-trip: la rotazione del giocatore non è stata ripristinata.")
+	if not bool(door.get("is_open")) or int(npc.call("get_waypoint_index")) != 2:
+		_fail("Save round-trip: slot 1 non ha ripristinato porta e waypoint NPC.")
 		return
-	if not bool(door.get("is_open")):
-		_fail("Save round-trip: lo stato della porta non è stato ripristinato.")
+
+	if not bool(game.call("load_game", "slot-2")):
+		_fail("Save round-trip: caricamento slot 2 non riuscito.")
 		return
-	if int(npc.call("get_waypoint_index")) != 2:
-		_fail("Save round-trip: il waypoint NPC non è stato ripristinato.")
+	if player.global_position.distance_to(slot_two_position) > 0.001 or absf(player.rotation.y + 1.15) > 0.001:
+		_fail("Save round-trip: slot 2 non ha ripristinato posizione e rotazione indipendenti.")
 		return
-	var host_save_path: String = game.call("_host_save_path", "slot-1")
-	if FileAccess.file_exists(host_save_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(host_save_path))
-	if FileAccess.file_exists(host_save_path):
-		_fail("Il test non ha ripulito il file di salvataggio host.")
+	if bool(door.get("is_open")) or int(npc.call("get_waypoint_index")) != 1:
+		_fail("Save round-trip: slot 2 non ha ripristinato porta e waypoint NPC.")
 		return
+	if bool(game.call("save_game", "../outside")) or not str(game.call("_host_save_path", "../outside")).is_empty():
+		_fail("SaveStore host: un ID slot non consentito è stato accettato.")
+		return
+
+	for slot_id in ["slot-1", "slot-2"]:
+		var host_save_path: String = game.call("_host_save_path", slot_id)
+		if FileAccess.file_exists(host_save_path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(host_save_path))
+		if FileAccess.file_exists(host_save_path):
+			_fail("Il test non ha ripulito il file di salvataggio host " + slot_id + ".")
+			return
 	var sidecar_smoke_ok: bool = await _run_sidecar_smoke()
 	if not sidecar_smoke_ok:
 		return

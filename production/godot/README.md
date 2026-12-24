@@ -82,3 +82,5 @@ NPC presentation: Luca has billboarded 3D name and activity labels; activity tex
 Transport implementation: `simulation_host.py` is the single-source dispatcher shared by the Windows loopback JSON-lines sidecar and Android embedded CPython. Desktop defaults to `loopback-jsonl`; Android will select `in-process` without duplicating domain or persistence logic.
 
 The Windows sidecar is transport-only: it imports `BridgeApplication` and protocol constants from `simulation_host.py` rather than maintaining a second copy of the domain dispatcher. A regression test asserts both desktop and embedded-host entry points use the identical class.
+
+The Godot headless acceptance smoke now verifies two independent local game slots end-to-end (player position/yaw, door state and NPC waypoint), restores each slot in both directions, rejects a path-traversal slot identifier, and cleans both files. The Windows SimulationBridge smoke separately verifies the same slot IDs in the authoritative kernel SaveStore.
