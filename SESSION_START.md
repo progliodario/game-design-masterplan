@@ -65,7 +65,6 @@
 - Read-only typed NPC acquisition-provenance projection (DEC-042) over explicit npc.memory_observed, npc.memory_shared, npc.memory_inferred and npc.memory_contested records; separates observer, account author, recipient, channel and source-event IDs, validates stored relay lineage and copied evidence snapshots, preserves unknown/incomplete states, and does not mutate event history, NPC memories or schema-v28 snapshots.
 - Bounded claim-relative dependency classifier (DEC-043) verified by full 542-test matrix CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 22 regression tests, dimension-specific unknown/fail-closed behavior, no adjudication or behavioural effects.
 - Repeatable, non-destructive SaveStore filesystem qualification harness with caller-selected disposable workspace, privacy-minimized JSON report, fail-closed crash-regression coverage checks and end-to-end CI exercise on Ubuntu/Windows temporary volumes; no physical power-loss claim.
-
 - DEC-045 contextual source-reliability calibration: typed, domain/channel/time-scoped evidence records, separate honesty/competence/recall/access/communication-fidelity dimensions, Wilson 95% intervals, independent-cluster accounting and fail-closed sample gates; 21 focused regressions added, exact-SHA full matrix/CodeQL pending.
 ## Ancora incompleto
 
@@ -81,8 +80,8 @@
 
 ## Prossime priorità
 
-1. Qualify SaveStore on real Windows and Android target filesystems when physical environments are available; keep power-loss, storage-controller, Android provider and network-filesystem claims OPEN until measured.
-2. Implement the approved DEC-045 read-only contextual source-reliability calibration projection under docs/75, preserving separate honesty, competence, recall quality, access and communication-fidelity dimensions.
+1. Complete the 563-test full matrix and CodeQL on the exact DEC-045 implementation SHA; fix any failures before moving the runtime milestone to VERIFIED.
+2. Qualify SaveStore on real Windows and Android target filesystems when physical environments are available; keep power-loss, storage-controller, Android provider and network-filesystem claims OPEN until measured.
 3. Evaluate and make a provisional Windows/Android engine selection under docs/73 using current official toolchain/licensing evidence; retain all unmeasured device performance gates as open.
 4. Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order.
 

@@ -20,9 +20,8 @@
 
 ## Stato verificato e prossimo task — 2026-12-24
 
-- HEAD main al momento della riconciliazione: d1c21587ec7a1c336e81a6f959c94579f761a085; unico branch, nessuna PR aperta.
+- HEAD main: ffe9029fc23a1ea6d49bc15b469d6b2bacd703ed; unico branch, nessuna PR aperta.
 - Ultima baseline runtime verificata: CI #630 e CodeQL #452 sullo SHA esatto 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 542 test su 10 job CPython 3.11–3.15 × Ubuntu/Windows (Ubuntu 542 pass; Windows 541 pass + 1 skip intenzionale per filesystem case-insensitive).
-- SaveStore qualification harness end-to-end su volumi temporanei CI: Ubuntu 43 pass; Windows 42 pass + 1 skip intenzionale. I due test di crash di processo sono stati effettivamente scoperti/eseguiti; nessuna prova di power-loss o qualificazione fisica dei dispositivi.
-- DEC-045 runtime implementato in lifesim.reliability con 21 regressioni aggiunte al modulo kernel. Inventario corrente: 563 test (498 kernel, 43 SaveStore, 22 scenari). Full matrix e CodeQL sul nuovo SHA sono in attesa; non dichiarare il gate superato finché entrambi non terminano sullo stesso commit.
-- Il modello mantiene distinte onestà, competenza, recall, accesso e fedeltà della comunicazione; accesso è solo un gate; stime basate su evidenza esplicita, campioni rappresentativi e indipendenti, intervalli Wilson, nessun punteggio universale o effetto comportamentale.
-- Prossimo task immediato: verificare la matrice completa 563 test su CPython 3.11–3.15 × Ubuntu/Windows e CodeQL sullo SHA esatto, correggendo eventuali regressioni senza modificare schema v28 o comportamento NPC.
+- DEC-045 runtime implementato in lifesim.reliability con 21 regressioni aggiunte al modulo kernel. Inventario corrente: 563 test (498 kernel, 43 SaveStore, 22 scenari).
+- CodeQL #459 ha completato con successo l'analisi Python e GitHub Actions sullo SHA esatto ffe9029fc23a1ea6d49bc15b469d6b2bacd703ed.
+- CI #631 è fallito al controllo di freschezza di SESSION_START.md, prima dell'esecuzione delle suite; non è un esito negativo dei test runtime. Correggere il riepilogo SESSION_START, poi rilanciare la matrice completa 563 test e verificare CI/CodeQL sullo stesso SHA.

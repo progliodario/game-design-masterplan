@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance and bounded claim-relative dependency classification. DEC-045 contextual source-reliability calibration is implemented in a separate read-only module with 21 focused regressions; full 563-test matrix and CodeQL verification on the implementation SHA are pending. The last fully verified runtime baseline is CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 (542 tests). SaveStore qualification harness has been exercised on ephemeral Ubuntu/Windows CI temporary volumes; physical target-device and power-loss qualification remain open.",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance and bounded claim-relative dependency classification. DEC-045 contextual source-reliability calibration is implemented in a separate read-only module with 21 focused regressions; full 563-test matrix and CodeQL verification on the implementation SHA are pending. The last fully verified runtime baseline is CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 (542 tests). SaveStore qualification harness has been exercised on ephemeral Ubuntu/Windows CI temporary volumes; physical target-device and power-loss qualification remain open. CodeQL #459 completed successfully on the exact DEC-045 implementation SHA; the 563-test full matrix remains pending because CI #631 stopped at the stale session-snapshot check before test execution.",
     "platforms": [
       "Windows",
       "Android"
@@ -278,10 +278,10 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 457,
-        "run_id": 51493957197,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51493957197",
-        "evidence_commit": "d68e1a18e003faefae3c0c74d8a1c9d49a80755f",
+        "run_number": 459,
+        "run_id": 51495635439,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51495635439",
+        "evidence_commit": "ffe9029fc23a1ea6d49bc15b469d6b2bacd703ed",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -292,10 +292,10 @@
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 457,
-        "run_id": 51493957197,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51493957197",
-        "evidence_commit": "d68e1a18e003faefae3c0c74d8a1c9d49a80755f",
+        "run_number": 459,
+        "run_id": 51495635439,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51495635439",
+        "evidence_commit": "ffe9029fc23a1ea6d49bc15b469d6b2bacd703ed",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -322,10 +322,10 @@
     "open_pull_requests": 0,
     "ci_run_id": 51493957216,
     "ci_conclusion": "success",
-    "codeql_latest_known_run_id": 51493957197,
+    "codeql_latest_known_run_id": 51495635439,
     "codeql_latest_known_status": "completed_success",
-    "codeql_last_completed_successful_run_id": 51493957197,
-    "note": "Live reconciliation before DEC-045 implementation commit: main HEAD d1c21587ec7a1c336e81a6f959c94579f761a085; only main branch and no open PRs. Fast targeted validation #24 and CodeQL #457 succeeded on the preceding docs/design SHA d68e1a18e003faefae3c0c74d8a1c9d49a80755f. The last fully verified runtime baseline is full CI #630 and matching CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 (542 tests). DEC-045 implementation adds 21 tests; 563-test full matrix and CodeQL are pending."
+    "codeql_last_completed_successful_run_id": 51495635439,
+    "note": "Live reconciliation: main HEAD ffe9029fc23a1ea6d49bc15b469d6b2bacd703ed; only main branch and no open PRs. Full matrix CI #631 failed at the session-snapshot freshness check before executing test suites; the runtime tests have not yet been evaluated on this SHA. CodeQL #459 completed successfully on the exact implementation SHA. The previous fully verified runtime baseline remains CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 (542 tests)."
   },
   "repository_integrity": {
     "numbered_documents": 76,
