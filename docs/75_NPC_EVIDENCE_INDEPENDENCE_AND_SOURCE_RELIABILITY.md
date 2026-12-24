@@ -1,6 +1,6 @@
 # NPC Evidence Independence and Source Reliability / Indipendenza delle prove e attendibilità delle fonti
 
-**Status:** DEC-043 dependency classification is VERIFIED by the 542-test full matrix CI #630 and CodeQL #452 on exact SHA `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`. Contextual source-reliability calibration design is APPROVED under DEC-045; runtime calibration, persistence and behavioural integration remain unimplemented.  
+**Status:** DEC-043 dependency classification is VERIFIED by the 542-test full matrix CI #630 and CodeQL #452 on exact SHA `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`. Contextual source-reliability calibration design is APPROVED under DEC-045; the read-only runtime module and 21 regressions are implemented and await full matrix/CodeQL verification. Persistence and behavioural integration remain unimplemented.  
 **Scope:** conservative epistemic bookkeeping over existing event-backed NPC memory. This document does not implement a truth engine, statistical inference, confidence score or behavioural effect.
 
 
@@ -274,4 +274,4 @@ A future behaviour/confidence policy, persistence schema, sampling-data lifecycl
 8. Keep honesty unavailable without contemporaneous belief and explicit intent evidence; keep access categorical and non-scored.
 9. Add longitudinal and adversarial regressions for shared roots, dependent relay branches, unknown dependencies, repeated reads and selection bias.
 
-The runtime implementation is not yet present. The design is approved; the next task is implementation and verification of this bounded contract.
+The runtime implementation is present in prototype/reference_sim/src/lifesim/reliability.py with 21 focused regressions. Exact-SHA full matrix and CodeQL verification are pending. The implementation is read-only, adds no persistence and leaves schema v28 and NPC behaviour unchanged.

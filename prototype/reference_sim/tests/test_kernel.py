@@ -4613,3 +4613,291 @@ class ClaimEvidenceDependencyTests(unittest.TestCase):
         self.assertEqual(result.left_provenance_status,ProvenanceStatus.INCOMPLETE)
         self.assertEqual(result.causal_root,EvidenceDependencyRelation.UNKNOWN)
         self.assertEqual(result.information_path,EvidenceDependencyRelation.UNKNOWN)
+
+
+from types import SimpleNamespace
+from lifesim.reliability import (
+    ReliabilityDimension, CalibrationOutcome, EvidenceBasis, AccessEligibility,
+    DependencyStatus, SamplingMethod, CalibrationStatus, ReliabilityContext,
+    ReliabilitySamplingFrame, ReliabilitySample, calibrate_source_reliability,
+    wilson_interval,
+)
+
+
+class ReliabilityCalibrationTests(unittest.TestCase):
+    def setUp(self):
+        self.world = World(datetime(2026, 1, 1, 8, 0, tzinfo=timezone.utc))
+        self.world.add_person(Person("source", "Source"))
+
+    def context(self, dimension=ReliabilityDimension.COMPETENCE, domain="workplace"):
+        return ReliabilityContext(
+            "source", dimension, "claim.example/v1", domain, "direct", "observation",
+            datetime(2026, 1, 1, 0, 0, tzinfo=timezone.utc),
+            datetime(2026, 2, 1, 0, 0, tzinfo=timezone.utc),
+        )
+
+    def frame(self, context, count, method=SamplingMethod.CENSUS, population=None,
+              non_response=0, declared_at=None):
+        return ReliabilitySamplingFrame(
+            "frame-1", context, method,
+            declared_at or context.period_start,
+            population if population is not None else count,
+            count, non_response,
+            0.5 if method in (SamplingMethod.RANDOM, SamplingMethod.STRATIFIED_RANDOM,
+                              SamplingMethod.SYSTEMATIC) else None,
+            True,
+        )
+
+    def sample(self, context, index, outcome=CalibrationOutcome.CORRECT, *,
+               cluster=None, dependency=DependencyStatus.INDEPENDENT,
+               access=AccessEligibility.ELIGIBLE, episode=None, observed_at=None,
+               frame_id="frame-1", evidence_ids=None, basis=None):
+        if outcome == CalibrationOutcome.UNKNOWN:
+            evidence_ids = () if evidence_ids is None else evidence_ids
+            basis = EvidenceBasis.UNKNOWN if basis is None else basis
+        elif evidence_ids is None or basis is None:
+            defaults = {
+                ReliabilityDimension.HONESTY: (EvidenceBasis.BELIEF_AND_INTENT_RECORD,
+                                                (f"belief-{index}", f"intent-{index}")),
+                ReliabilityDimension.COMPETENCE: (EvidenceBasis.AUTHORITATIVE_GROUND_TRUTH,
+                                                   (f"truth-{index}",)),
+                ReliabilityDimension.RECALL_QUALITY: (EvidenceBasis.SOURCE_PRIOR_RECORD,
+                                                       (f"prior-{index}",)),
+                ReliabilityDimension.ACCESS: (EvidenceBasis.ACCESS_RECORD,
+                                                (f"access-{index}",)),
+                ReliabilityDimension.COMMUNICATION_FIDELITY: (EvidenceBasis.IMMEDIATE_PARENT_ACCOUNT,
+                                                               (f"parent-{index}",)),
+            }
+            default_basis, default_ids = defaults[context.dimension]
+            basis = default_basis if basis is None else basis
+            evidence_ids = default_ids if evidence_ids is None else evidence_ids
+        return ReliabilitySample(
+            f"sample-{index}", episode or f"episode-{index}", context, frame_id,
+            observed_at or context.period_start + timedelta(minutes=index + 1),
+            outcome, basis, tuple(evidence_ids),
+            cluster if cluster is not None else f"cluster-{index}",
+            dependency,
+            access if context.dimension == ReliabilityDimension.COMPETENCE else None,
+        )
+
+    def add_events(self, samples):
+        ids = {
+            event_id
+            for sample in samples
+            for event_id in sample.evidence_event_ids
+        }
+        self.world.events.extend(SimpleNamespace(event_id=item) for item in sorted(ids))
+
+    def test_wilson_interval_handles_all_successes_and_all_failures(self):
+        lower, upper = wilson_interval(30, 30)
+        self.assertGreater(lower, 0.88)
+        self.assertEqual(upper, 1.0)
+        lower, upper = wilson_interval(0, 30)
+        self.assertEqual(lower, 0.0)
+        self.assertLess(upper, 0.12)
+
+    def test_wilson_interval_rejects_invalid_counts_and_booleans(self):
+        for successes, trials in ((0, 0), (2, 1), (True, 5), (1, False), (-1, 5)):
+            with self.subTest(successes=successes, trials=trials):
+                with self.assertRaises(ValueError):
+                    wilson_interval(successes, trials)
+
+    def test_context_requires_ordered_utc_period_and_stable_identity(self):
+        with self.assertRaisesRegex(ValueError, "period_start < period_end"):
+            ReliabilityContext(
+                "source", ReliabilityDimension.COMPETENCE, "claim/v1", "domain",
+                "channel", "mode", datetime(2026, 1, 2, tzinfo=timezone.utc),
+                datetime(2026, 1, 1, tzinfo=timezone.utc),
+            )
+        with self.assertRaisesRegex(ValueError, "stable ID"):
+            ReliabilityContext(
+                "source", ReliabilityDimension.COMPETENCE, "claim/v1", " ",
+                "channel", "mode", datetime(2026, 1, 1, tzinfo=timezone.utc),
+                datetime(2026, 1, 2, tzinfo=timezone.utc),
+            )
+
+    def test_honesty_requires_explicit_belief_and_intent_evidence(self):
+        context = self.context(ReliabilityDimension.HONESTY)
+        with self.assertRaisesRegex(ValueError, "dimension-specific evidence"):
+            self.sample(
+                context, 1, CalibrationOutcome.DELIBERATE_MISREPRESENTATION,
+                basis=EvidenceBasis.BELIEF_AND_INTENT_RECORD,
+                evidence_ids=("belief-only",),
+            )
+
+    def test_competence_requires_explicit_eligible_access(self):
+        context = self.context()
+        with self.assertRaisesRegex(ValueError, "eligible access"):
+            self.sample(context, 1, access=AccessEligibility.UNKNOWN)
+
+    def test_sample_must_fall_inside_fixed_utc_cohort(self):
+        context = self.context()
+        with self.assertRaisesRegex(ValueError, "inside its context period"):
+            self.sample(context, 1, observed_at=context.period_end)
+
+    def test_sampling_frame_must_be_declared_before_observation(self):
+        context = self.context()
+        sample = self.sample(context, 1)
+        frame = self.frame(context, 1, declared_at=sample.observed_at + timedelta(minutes=1))
+        self.add_events([sample])
+        with self.assertRaisesRegex(ValueError, "declared before observations"):
+            calibrate_source_reliability(self.world, context, frame, [sample])
+
+    def test_thirty_representative_independent_correct_samples_are_calibrated(self):
+        context = self.context()
+        samples = [self.sample(context, i) for i in range(30)]
+        frame = self.frame(context, len(samples))
+        self.add_events(samples)
+        result = calibrate_source_reliability(self.world, context, frame, samples)
+        self.assertEqual(result.status, CalibrationStatus.CALIBRATED)
+        self.assertEqual(result.independent_sample_count, 30)
+        self.assertEqual(result.success_count, 30)
+        self.assertEqual(result.failure_count, 0)
+        self.assertIsNotNone(result.lower_bound)
+        self.assertLessEqual(result.interval_width, 0.20)
+
+    def test_fewer_than_thirty_known_independent_samples_are_insufficient(self):
+        context = self.context()
+        samples = [self.sample(context, i) for i in range(29)]
+        frame = self.frame(context, len(samples))
+        self.add_events(samples)
+        result = calibrate_source_reliability(self.world, context, frame, samples)
+        self.assertEqual(result.status, CalibrationStatus.INSUFFICIENT)
+        self.assertEqual(result.success_count, 29)
+
+    def test_wide_wilson_interval_remains_insufficient_at_thirty_samples(self):
+        context = self.context()
+        samples = [
+            self.sample(context, i, CalibrationOutcome.CORRECT if i < 15 else CalibrationOutcome.INCORRECT)
+            for i in range(30)
+        ]
+        frame = self.frame(context, len(samples))
+        self.add_events(samples)
+        result = calibrate_source_reliability(self.world, context, frame, samples)
+        self.assertEqual(result.status, CalibrationStatus.INSUFFICIENT)
+        self.assertGreater(result.interval_width, 0.20)
+
+    def test_dependent_samples_in_one_cluster_count_once(self):
+        context = self.context()
+        samples = [
+            self.sample(context, 1, cluster="shared-root", dependency=DependencyStatus.DEPENDENT),
+            self.sample(context, 2, cluster="shared-root", dependency=DependencyStatus.DEPENDENT),
+        ]
+        frame = self.frame(context, len(samples))
+        self.add_events(samples)
+        result = calibrate_source_reliability(self.world, context, frame, samples)
+        self.assertEqual(result.independent_sample_count, 1)
+        self.assertEqual(result.success_count, 1)
+        self.assertEqual(result.raw_sample_count, 2)
+
+    def test_conflicting_outcomes_in_one_dependency_cluster_become_unknown(self):
+        context = self.context()
+        samples = [
+            self.sample(context, 1, CalibrationOutcome.CORRECT,
+                        cluster="shared-root", dependency=DependencyStatus.DEPENDENT),
+            self.sample(context, 2, CalibrationOutcome.INCORRECT,
+                        cluster="shared-root", dependency=DependencyStatus.DEPENDENT),
+        ]
+        frame = self.frame(context, len(samples))
+        self.add_events(samples)
+        result = calibrate_source_reliability(self.world, context, frame, samples)
+        self.assertEqual(result.independent_sample_count, 1)
+        self.assertEqual(result.unknown_outcome_count, 1)
+        self.assertEqual(result.status, CalibrationStatus.UNAVAILABLE)
+
+    def test_unknown_dependency_does_not_increase_independent_sample_count(self):
+        context = self.context()
+        sample = self.sample(context, 1, cluster=None, dependency=DependencyStatus.UNKNOWN)
+        frame = self.frame(context, 1)
+        self.add_events([sample])
+        result = calibrate_source_reliability(self.world, context, frame, [sample])
+        self.assertEqual(result.independent_sample_count, 0)
+        self.assertEqual(result.unknown_dependency_cluster_count, 1)
+        self.assertEqual(result.status, CalibrationStatus.UNAVAILABLE)
+
+    def test_biased_sampling_frame_is_descriptive_only(self):
+        context = self.context()
+        samples = [self.sample(context, i) for i in range(30)]
+        frame = self.frame(context, len(samples), SamplingMethod.COMPLAINT_ONLY, population=100)
+        self.add_events(samples)
+        result = calibrate_source_reliability(self.world, context, frame, samples)
+        self.assertEqual(result.status, CalibrationStatus.DESCRIPTIVE_ONLY)
+        self.assertIsNone(result.estimate)
+        self.assertEqual(result.success_count, 30)
+
+    def test_nonresponse_prevents_calibrated_status(self):
+        context = self.context()
+        samples = [self.sample(context, i) for i in range(30)]
+        frame = self.frame(context, len(samples), SamplingMethod.RANDOM,
+                           population=100, non_response=1)
+        self.add_events(samples)
+        result = calibrate_source_reliability(self.world, context, frame, samples)
+        self.assertEqual(result.status, CalibrationStatus.DESCRIPTIVE_ONLY)
+        self.assertIsNone(result.estimate)
+
+    def test_contexts_cannot_be_pooled(self):
+        context = self.context()
+        other = self.context(domain="different-domain")
+        sample = self.sample(other, 1)
+        frame = self.frame(context, 1)
+        self.add_events([sample])
+        with self.assertRaisesRegex(ValueError, "context mismatch"):
+            calibrate_source_reliability(self.world, context, frame, [sample])
+
+    def test_repeated_episode_cannot_inflate_sample_count(self):
+        context = self.context()
+        samples = [
+            self.sample(context, 1, episode="same-episode"),
+            self.sample(context, 2, episode="same-episode"),
+        ]
+        frame = self.frame(context, 2)
+        self.add_events(samples)
+        with self.assertRaisesRegex(ValueError, "repeated source episode"):
+            calibrate_source_reliability(self.world, context, frame, samples)
+
+    def test_honesty_without_belief_and_intent_records_is_unavailable(self):
+        context = self.context(ReliabilityDimension.HONESTY)
+        sample = self.sample(context, 1, CalibrationOutcome.UNKNOWN)
+        frame = self.frame(context, 1)
+        result = calibrate_source_reliability(self.world, context, frame, [sample])
+        self.assertEqual(result.status, CalibrationStatus.UNAVAILABLE)
+        self.assertIsNone(result.estimate)
+
+    def test_access_is_categorical_and_never_scored(self):
+        context = self.context(ReliabilityDimension.ACCESS)
+        samples = [
+            self.sample(context, 1, CalibrationOutcome.ELIGIBLE),
+            self.sample(context, 2, CalibrationOutcome.INELIGIBLE),
+        ]
+        frame = self.frame(context, 2)
+        self.add_events(samples)
+        result = calibrate_source_reliability(self.world, context, frame, samples)
+        self.assertEqual(result.status, CalibrationStatus.CATEGORICAL_ONLY)
+        self.assertIsNone(result.estimate)
+        self.assertIsNone(result.lower_bound)
+        self.assertEqual(result.outcome_counts[CalibrationOutcome.ELIGIBLE.value], 1)
+        self.assertEqual(result.outcome_counts[CalibrationOutcome.INELIGIBLE.value], 1)
+
+    def test_missing_evidence_event_is_rejected(self):
+        context = self.context()
+        sample = self.sample(context, 1)
+        frame = self.frame(context, 1)
+        with self.assertRaisesRegex(ValueError, "missing evidence event IDs"):
+            calibrate_source_reliability(self.world, context, frame, [sample])
+
+    def test_calibration_is_read_only_and_result_serialization_is_detached(self):
+        context = self.context()
+        samples = [self.sample(context, i) for i in range(30)]
+        frame = self.frame(context, len(samples))
+        self.add_events(samples)
+        before = tuple(self.world.events)
+        result = calibrate_source_reliability(self.world, context, frame, samples)
+        self.assertEqual(tuple(self.world.events), before)
+        detached = result.to_dict()
+        detached["outcome_counts"][CalibrationOutcome.CORRECT.value] = 999
+        self.assertEqual(result.outcome_counts[CalibrationOutcome.CORRECT.value], 30)
+        self.assertEqual(result.status, CalibrationStatus.CALIBRATED)
+
+
+if __name__ == "__main__":
+    unittest.main()

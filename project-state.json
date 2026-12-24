@@ -16,7 +16,7 @@
       "leading_candidate": "Unreal Engine 5.9",
       "candidate_status": "PROPOSED only; not selected or approved"
     },
-    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance and bounded claim-relative dependency classification. The full 542-test matrix is verified by CI #630 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 (Ubuntu 542 passed; Windows 541 passed plus one intentional case-insensitive-filesystem skip). CodeQL #452 completed Python and Actions analysis on the same SHA. The SaveStore qualification harness ran end-to-end on ephemeral Ubuntu and Windows CI temporary volumes (43 passed on Ubuntu; 42 passed plus one intentional skip on Windows), and confirmed both required process-crash regressions were discovered. This is process-level CI evidence only; physical power-loss and target-device filesystem qualification remain open. Contextual source-reliability calibration is now designed and approved under DEC-045; runtime implementation remains open.",
+    "executable_prototype": "Engine-independent Python reference simulation with SimulationBridge v1.13, immutable workplace-attendance claim/assertion identity, read-only acquisition provenance and bounded claim-relative dependency classification. DEC-045 contextual source-reliability calibration is implemented in a separate read-only module with 21 focused regressions; full 563-test matrix and CodeQL verification on the implementation SHA are pending. The last fully verified runtime baseline is CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 (542 tests). SaveStore qualification harness has been exercised on ephemeral Ubuntu/Windows CI temporary volumes; physical target-device and power-loss qualification remain open.",
     "platforms": [
       "Windows",
       "Android"
@@ -54,9 +54,9 @@
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
   },
   "verified_reference_tests": {
-    "total": 542,
+    "total": 563,
     "modules": {
-      "kernel": 477,
+      "kernel": 498,
       "save-store": 43,
       "scenario": 22
     },
@@ -80,7 +80,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 542
     },
-    "note": "Current source inventory: 542 test functions (477 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest full cross-platform suite is CI #630 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8: Ubuntu 542 passed; Windows 541 passed and one intentional case-insensitive-filesystem skip; all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs succeeded. Fast targeted validation #19 on the same SHA passed all 27 script tests on both Ubuntu and Windows, plus repository integrity and deterministic demo. The full workflow also exercised the SaveStore qualification harness on ephemeral CI temporary volumes: 43 SaveStore tests passed on Ubuntu; Windows reported 42 passed and one intentional skip. Both required process-crash regressions were observed. These runs do not establish physical power-loss durability, storage-controller cache behaviour, Android device qualification or network-filesystem support. CodeQL #452 completed Python and GitHub Actions analysis on the same SHA; completion does not mean zero alerts or completed alert triage.",
+    "note": "Current source inventory: 563 test functions (498 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest fully verified cross-platform baseline remains CI #630 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 with 542 tests (Ubuntu 542 passed; Windows 541 passed plus one intentional case-insensitive-filesystem skip). The current implementation adds 21 DEC-045 reliability-calibration regressions; the 563-test full matrix and CodeQL on the implementation SHA are pending. Fast targeted validation #24 passed 27 script tests on Ubuntu and Windows, with snapshot and repository-integrity checks. SaveStore qualification harness ran on ephemeral CI temporary volumes in CI #630 (Ubuntu 43 passed; Windows 42 passed plus one intentional skip). No physical power-loss, target-device Android or network-filesystem qualification is claimed.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 24,
@@ -143,7 +143,8 @@
     "Versioned NPC workplace-attendance claim identity (npc.workplace_attendance/v1): strict registered person/building IDs, present_at_workplace predicate, half-open UTC validity interval, canonical SHA-256 claim IDs, separate positive/negative/unknown assertion polarity and stable assertion IDs, optional explicit source-account identity and typed event links; immutable World-validated factories do not mutate event history, NPC memories or schema-v28 snapshots.",
     "Read-only typed NPC acquisition-provenance projection (DEC-042) over explicit npc.memory_observed, npc.memory_shared, npc.memory_inferred and npc.memory_contested records; separates observer, account author, recipient, channel and source-event IDs, validates stored relay lineage and copied evidence snapshots, preserves unknown/incomplete states, and does not mutate event history, NPC memories or schema-v28 snapshots.",
     "Bounded claim-relative dependency classifier (DEC-043) verified by full 542-test matrix CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 22 regression tests, dimension-specific unknown/fail-closed behavior, no adjudication or behavioural effects.",
-    "Repeatable, non-destructive SaveStore filesystem qualification harness with caller-selected disposable workspace, privacy-minimized JSON report, fail-closed crash-regression coverage checks and end-to-end CI exercise on Ubuntu/Windows temporary volumes; no physical power-loss claim."
+    "Repeatable, non-destructive SaveStore filesystem qualification harness with caller-selected disposable workspace, privacy-minimized JSON report, fail-closed crash-regression coverage checks and end-to-end CI exercise on Ubuntu/Windows temporary volumes; no physical power-loss claim.",
+    "DEC-045 contextual source-reliability calibration: typed, domain/channel/time-scoped evidence records, separate honesty/competence/recall/access/communication-fidelity dimensions, Wilson 95% intervals, independent-cluster accounting and fail-closed sample gates; 21 focused regressions added, exact-SHA full matrix/CodeQL pending."
   ],
   "not_yet_complete": [
     "Final engine selection and production engine project",
@@ -154,11 +155,11 @@
     "Physical-device performance and thermal benchmark evidence",
     "Integrated playable vertical slice",
     "Physical SaveStore filesystem and power-loss qualification on real Windows/Android target storage; network-filesystem support decision.",
-    "Contextual source-reliability calibration runtime (DEC-045): approved design, implementation and adversarial verification remain open."
+    "DEC-045 exact-SHA verification: full 563-test cross-platform matrix and CodeQL on the implementation commit are pending."
   ],
   "next_priorities": [
+    "Complete the 563-test full matrix and CodeQL on the exact DEC-045 implementation SHA; fix any failures before moving the runtime milestone to VERIFIED.",
     "Qualify SaveStore on real Windows and Android target filesystems when physical environments are available; keep power-loss, storage-controller, Android provider and network-filesystem claims OPEN until measured.",
-    "Implement the approved DEC-045 read-only contextual source-reliability calibration projection under docs/75, preserving separate honesty, competence, recall quality, access and communication-fidelity dimensions.",
     "Evaluate and make a provisional Windows/Android engine selection under docs/73 using current official toolchain/licensing evidence; retain all unmeasured device performance gates as open.",
     "Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order."
   ],
@@ -314,7 +315,7 @@
   },
   "last_live_reconciliation": {
     "checked_at_utc": "2026-12-24T02:43:43Z",
-    "main_head": "d68e1a18e003faefae3c0c74d8a1c9d49a80755f",
+    "main_head": "d1c21587ec7a1c336e81a6f959c94579f761a085",
     "branches": [
       "main"
     ],
@@ -324,7 +325,7 @@
     "codeql_latest_known_run_id": 51493957197,
     "codeql_latest_known_status": "completed_success",
     "codeql_last_completed_successful_run_id": 51493957197,
-    "note": "Live reconciliation: main HEAD d68e1a18e003faefae3c0c74d8a1c9d49a80755f at the time of this check; only main branch and no open PRs. Fast targeted validation #24 and CodeQL #457 succeeded on that exact docs/design SHA. The full 542-test matrix CI #630 and matching CodeQL #452 succeeded on exact source SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8. SaveStore harness ran on ephemeral Ubuntu/Windows CI volumes; no physical target-device or power-loss qualification is claimed."
+    "note": "Live reconciliation before DEC-045 implementation commit: main HEAD d1c21587ec7a1c336e81a6f959c94579f761a085; only main branch and no open PRs. Fast targeted validation #24 and CodeQL #457 succeeded on the preceding docs/design SHA d68e1a18e003faefae3c0c74d8a1c9d49a80755f. The last fully verified runtime baseline is full CI #630 and matching CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8 (542 tests). DEC-045 implementation adds 21 tests; 563-test full matrix and CodeQL are pending."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -339,10 +340,10 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Playable Windows and Android release 1.0 with the scope defined under delegated authority DEC-038, verified requirements, qualified target-device performance and persistence, and reproducible release evidence; no additional internal owner approval gate.",
-    "current_stage": "DEC-040/041 claim identity, DEC-042 acquisition provenance, DEC-043 claim-relative dependency classification and DEC-044 risk-based verification are VERIFIED. The 542-test full matrix CI #630 and CodeQL #452 both succeeded on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8. The SaveStore qualification harness is implemented, covered by runner tests and exercised on ephemeral Ubuntu/Windows CI volumes; physical target-device and power-loss qualification remain OPEN. DEC-045 has approved a separate domain-scoped source-reliability calibration contract; implement its read-only projection and adversarial tests next.",
+    "current_stage": "DEC-040/041 claim identity, DEC-042 acquisition provenance, DEC-043 claim-relative dependency classification and DEC-044 risk-based verification are VERIFIED. DEC-045 contextual source-reliability calibration is implemented as a read-only module with 21 focused regressions; the source inventory is 563 tests (498 kernel, 43 SaveStore, 22 scenarios). Full matrix CI and CodeQL on the implementation SHA are pending. SaveStore physical target-device and power-loss qualification remain OPEN.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delegates all internal project decisions. Physical hardware, external access and empirical evidence remain real constraints; record missing evidence and continue independent work without fabricating results.",
-    "immediate_agent_task": "Implement the approved DEC-045 source-reliability calibration contract as a bounded, deterministic, detached, read-only projection with typed outcome evidence, per-source/domain/channel/time cohorts, dependency-aware independent sample counting, Wilson 95% intervals, minimum n=30 and interval-width <=0.20 gates. Keep honesty unavailable without explicit belief/intent records and access categorical only. Add adversarial tests; do not alter behaviour or schema v28."
+    "immediate_agent_task": "Run the full 563-test matrix on CPython 3.11–3.15 × Ubuntu/Windows and CodeQL on the exact DEC-045 implementation commit. Fix any failures while preserving unknown/fail-closed semantics; update the verified baseline only after both workflows succeed on the same SHA."
   },
   "delegated_authority": {
     "status": "APPROVED",

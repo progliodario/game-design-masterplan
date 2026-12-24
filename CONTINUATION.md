@@ -20,9 +20,9 @@
 
 ## Stato verificato e prossimo task — 2026-12-24
 
-- HEAD main al momento della riconciliazione: d68e1a18e003faefae3c0c74d8a1c9d49a80755f; unico branch, nessuna PR aperta.
-- Runtime verificato: CI #630 e CodeQL #452 sullo SHA esatto 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 542 test su 10 job CPython 3.11–3.15 × Ubuntu/Windows (Ubuntu 542 pass; Windows 541 pass + 1 skip intenzionale per filesystem case-insensitive).
+- HEAD main al momento della riconciliazione: d1c21587ec7a1c336e81a6f959c94579f761a085; unico branch, nessuna PR aperta.
+- Ultima baseline runtime verificata: CI #630 e CodeQL #452 sullo SHA esatto 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 542 test su 10 job CPython 3.11–3.15 × Ubuntu/Windows (Ubuntu 542 pass; Windows 541 pass + 1 skip intenzionale per filesystem case-insensitive).
 - SaveStore qualification harness end-to-end su volumi temporanei CI: Ubuntu 43 pass; Windows 42 pass + 1 skip intenzionale. I due test di crash di processo sono stati effettivamente scoperti/eseguiti; nessuna prova di power-loss o qualificazione fisica dei dispositivi.
-- Fast targeted validation #24 e CodeQL #457 hanno successo sullo SHA documentale/design d68e1a18e003faefae3c0c74d8a1c9d49a80755f. Fast #24: 27 script tests su entrambi i sistemi, snapshot e integrity pass.
-- DEC-045 approva il modello contestuale di affidabilità: onestà, competenza, recall, accesso e fedeltà della comunicazione restano dimensioni distinte; accesso è un gate; stime solo su evidenza esplicita, campioni rappresentativi e indipendenti, intervalli Wilson, nessun punteggio universale o effetto comportamentale.
-- Prossimo task non bloccato: implementare la proiezione DEC-045 read-only, con test avversariali, senza modificare comportamento NPC o schema v28.
+- DEC-045 runtime implementato in lifesim.reliability con 21 regressioni aggiunte al modulo kernel. Inventario corrente: 563 test (498 kernel, 43 SaveStore, 22 scenari). Full matrix e CodeQL sul nuovo SHA sono in attesa; non dichiarare il gate superato finché entrambi non terminano sullo stesso commit.
+- Il modello mantiene distinte onestà, competenza, recall, accesso e fedeltà della comunicazione; accesso è solo un gate; stime basate su evidenza esplicita, campioni rappresentativi e indipendenti, intervalli Wilson, nessun punteggio universale o effetto comportamentale.
+- Prossimo task immediato: verificare la matrice completa 563 test su CPython 3.11–3.15 × Ubuntu/Windows e CodeQL sullo SHA esatto, correggendo eventuali regressioni senza modificare schema v28 o comportamento NPC.

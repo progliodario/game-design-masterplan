@@ -15,7 +15,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **542** (477 kernel, 43 SaveStore, 22 scenari).
+- Inventario suite attuale: **563** (498 kernel, 43 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **542 test** sul commit `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`.
 - Ubuntu: 542 superati; Windows: 541 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -66,6 +66,7 @@
 - Bounded claim-relative dependency classifier (DEC-043) verified by full 542-test matrix CI #630 and CodeQL #452 on exact SHA 16bd11c3fb7aec704a5505971ddeb8bb41341cc8; 22 regression tests, dimension-specific unknown/fail-closed behavior, no adjudication or behavioural effects.
 - Repeatable, non-destructive SaveStore filesystem qualification harness with caller-selected disposable workspace, privacy-minimized JSON report, fail-closed crash-regression coverage checks and end-to-end CI exercise on Ubuntu/Windows temporary volumes; no physical power-loss claim.
 
+- DEC-045 contextual source-reliability calibration: typed, domain/channel/time-scoped evidence records, separate honesty/competence/recall/access/communication-fidelity dimensions, Wilson 95% intervals, independent-cluster accounting and fail-closed sample gates; 21 focused regressions added, exact-SHA full matrix/CodeQL pending.
 ## Ancora incompleto
 
 - Final engine selection and production engine project
@@ -76,7 +77,7 @@
 - Physical-device performance and thermal benchmark evidence
 - Integrated playable vertical slice
 - Physical SaveStore filesystem and power-loss qualification on real Windows/Android target storage; network-filesystem support decision.
-- Contextual source-reliability calibration runtime (DEC-045): approved design, implementation and adversarial verification remain open.
+- DEC-045 exact-SHA verification: full 563-test cross-platform matrix and CodeQL on the implementation commit are pending.
 
 ## Prossime priorità
 
