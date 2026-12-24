@@ -60,7 +60,7 @@ Ordine obbligatorio:
 
 **Divieti:** niente NLP/fuzzy matching, maggioranza, conteggio delle radici come confidenza, adjudication automatica, effetti comportamentali o migrazione dei salvataggi senza una decisione separata e prove dedicate.
 
-Attendibilità numerica, calibrazione, confidenza e decay sono una fase successiva: richiedono un modello per dominio/canale/periodo, test longitudinali e approvazione. Non sono un'estensione automatica del classificatore.
+Attendibilità contestuale: DEC-045 ha approvato un modello separato, read-only e domain/channel/time-scoped con esiti espliciti, accesso come gate e intervalli Wilson; il runtime deve ancora essere implementato e verificato. Nessun punteggio universale, verità automatica, decay o effetto comportamentale è autorizzato.
 
 #### 1B. Durabilità e portabilità dei salvataggi
 

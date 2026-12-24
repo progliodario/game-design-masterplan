@@ -503,3 +503,26 @@ Autosave rotation uses a durable journal plus preserved staging copies. Recovery
 | Incident/instrument/channel identity is not explicitly modelled | Keep those dimensions unknown | Dimension-unknown test |
 | Duplicate event IDs or oversized evidence graphs exist | Fail closed; do not report independence | Duplicate-ID and graph-limit tests |
 | Classifier is called repeatedly | No mutation to events, memories or schema v28 | Snapshot immutability test |
+
+
+## 31. Contextual source-reliability calibration (DEC-045)
+
+| Condition | Required result | Regression/verification evidence |
+|---|---|---|
+| A false account conflicts with world state but matches the source's contemporaneous belief | Do not label dishonesty | Belief-faithful-but-factually-wrong case |
+| Intentional misrepresentation is alleged without explicit intent and belief records | Keep honesty outcome unknown/unavailable | Missing-intent fail-closed case |
+| Competence outcome has no authoritative domain ground truth | Do not calibrate; report unavailable | Subjective/unknown-ground-truth case |
+| One source error is recorded | Do not generalize to incompetence or dishonesty | Single-error isolation case |
+| Recall is compared with the source's own earlier record | Classify faithful, material omission, material distortion or unknown | Recall lineage cases |
+| A relay is evaluated | Compare it with the immediate parent account, not presumed world truth | Parent-account fidelity case |
+| Access is ineligible or unknown | Exclude from competence calibration; preserve categorical access state | Access-gate cases |
+| Two samples share a dependency cluster | Count at most one independent sample for that dimension/cohort | Shared-root and convergent-relay deduplication |
+| Sample dependency is unknown/incomplete | Do not increase effective independent sample size | Unknown-dependency case |
+| Same source episode is read or relayed repeatedly | Do not multiply the sample count | Repeated-read/recipient regression |
+| Sampling frame is absent, selective or outcome verification is biased | Descriptive-only; never calibrated | Selection-bias and non-response cases |
+| Unknown outcomes are present | Retain them separately; do not impute or include in known-outcome denominator | Unknown-label accounting |
+| Cohort has fewer than 30 independent known outcomes | Status insufficient | Minimum-sample boundary tests |
+| Wilson 95% interval width exceeds 0.20 | Status insufficient even when n >= 30 | Interval-width threshold tests |
+| Cohort context differs by domain, channel, mode or UTC period | Do not pool | Context-key isolation tests |
+| Read or serialization is repeated | No mutation to events, memories, relationships, behaviour or schema v28 | Snapshot/event-history equality regression |
+| Access is evaluated | Never emit a numeric access-reliability score | Categorical-only access contract |

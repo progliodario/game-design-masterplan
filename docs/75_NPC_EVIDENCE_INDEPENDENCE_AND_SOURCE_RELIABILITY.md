@@ -1,6 +1,6 @@
 # NPC Evidence Independence and Source Reliability / Indipendenza delle prove e attendibilità delle fonti
 
-**Status:** VERIFIED under DEC-043 for the bounded claim-relative dependency classifier; runtime implementation is present in `prototype/reference_sim/src/lifesim/dependencies.py` with 22 regression cases, verified by the 542-test full matrix CI #630 and CodeQL #452 on exact SHA `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`. Contextual source reliability, confidence calibration and behavioural integration remain PROPOSED/unimplemented.  
+**Status:** DEC-043 dependency classification is VERIFIED by the 542-test full matrix CI #630 and CodeQL #452 on exact SHA `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`. Contextual source-reliability calibration design is APPROVED under DEC-045; runtime calibration, persistence and behavioural integration remain unimplemented.  
 **Scope:** conservative epistemic bookkeeping over existing event-backed NPC memory. This document does not implement a truth engine, statistical inference, confidence score or behavioural effect.
 
 
@@ -122,7 +122,7 @@ Keep distinct at least:
 
 Do not infer dishonesty from an incorrect claim. Do not infer incompetence from one error. Do not infer reliability from status, wealth, occupation, relationship, personality stereotype or social popularity. A source may be accurate in one domain and poor in another.
 
-No numeric reliability or confidence values are authorized by this document. Calibration data, priors, update rules, minimum sample sizes and uncertainty representation remain open design work.
+The original DEC-043 contract did not authorize numeric reliability or confidence values. DEC-045 now approves only the narrow, context-scoped calibration estimates and uncertainty gates defined in sections 16–17. It does not authorize a universal reputation score, per-claim truth/confidence, cross-domain pooling, priors, automatic decay, adjudication or behavioural effects.
 
 ## 8. Aggregation and unresolved outcomes
 
@@ -172,10 +172,10 @@ Illustrative fields: claim_id, evidence_event_id, root_event_ids, observer_ids, 
 2. Define explicit observer/acquisition metadata without retroactively inventing observations — IMPLEMENTED as a detached read-only projection under DEC-042.
 3. Implement a bounded, read-only dependency classifier with three-valued results — IMPLEMENTED in `lifesim.dependencies`; 21 regression cases added. Verify the 540-test source on the exact commit before promotion to VERIFIED.
 4. Pairwise and graph-level regressions cover shared observers, common roots, relay authors, convergent inference/contestation and incomplete graphs; extend longitudinal coverage only where new semantics require it.
-5. After exact-SHA verification, design domain-scoped contextual source reliability as a separate task; DEC-038 removes the owner-review gate.
-6. Only after calibration tests, consider confidence/retention and explainable NPC planning integration.
+5. DEC-045 has approved the domain-scoped contextual source-reliability design in sections 16–17; implement its read-only, evidence-backed calibration projection and adversarial tests as a separate increment.
+6. Only after calibration tests, consider any separate confidence/retention policy; explainable NPC planning integration remains separately gated.
 
-**Current decision:** DEC-040/041 claim identity, DEC-042 acquisition provenance and DEC-043 claim-relative dependency classification are implemented as bounded read-only projections. DEC-043 remains PENDING VERIFICATION until CI/CodeQL complete on the exact source SHA. Independence remains dimension-specific and fail-closed; source reliability, confidence calibration, automatic adjudication and behavioural integration are separate future decisions.
+**Current decision:** DEC-040/041 claim identity, DEC-042 acquisition provenance and DEC-043 claim-relative dependency classification are implemented as bounded read-only projections and VERIFIED by CI #630 / CodeQL #452 on exact SHA `16bd11c3fb7aec704a5505971ddeb8bb41341cc8`. DEC-045 approves a separate contextual calibration contract; its runtime projection is the next task. Independence remains dimension-specific and fail-closed. No truth adjudication, universal score, per-claim confidence or behavioural integration is authorized.
 
 
 ## 13. Claim and incident identity prerequisite
@@ -201,3 +201,77 @@ A shared explicit root, observer, acquisition event, relay author or source-acco
 Inference authors and relay authors are not silently classified as direct observers. Unknown legacy records do not gain observer identity from participants or actor-like payload keys. Incident and instrument/channel remain unknown because the current event model has no authoritative identifiers for those dimensions. Missing, stale, dangling, cyclic, duplicated or over-limit graphs fail closed; a concrete shared identity may still prove dependency, but disjoint identities never prove independence when the relevant graph is incomplete.
 
 The implementation builds one event-ID index per comparison, bounds traversal to 32 levels, 256 unique event nodes and 64 assertion links, and is read-only. An NPC observing a recorded relay event is not treated as an observer of the underlying occurrence; only explicit observation of a non-acquisition source event contributes to the claim's direct-observer dimension. It does not mutate events, memories or schema v28, and it does not adjudicate truth, calibrate reliability/confidence or change behaviour. Twenty-two deterministic tests cover dimensional differences, shared/distinct roots, observers, relays, source accounts, inference/contestation convergence, unknown history, incomplete provenance, same-claim enforcement, duplicate IDs, graph bounds and non-mutation. The current 542-test source inventory is VERIFIED by full matrix CI #630 and CodeQL #452 on exact SHA `16bd11c3fb7aec704a5505971ddeb8bb41341cc8` (10/10 CI jobs successful). Reliability calibration remains the next separate design task; no numeric score, truth adjudication or behavioural effect is implied.
+
+
+## 16. DEC-045 contextual source-reliability calibration v1
+
+**Decision:** APPROVED under DEC-045. This is a separate, narrow calibration layer over explicit source/evidence records. It does not modify DEC-043 dependency results and does not infer the truth of an individual claim.
+
+The five dimensions must remain distinct:
+
+| Dimension | What is evaluated | Valid positive/negative evidence | What must never be inferred |
+|---|---|---|---|
+| Honesty | Whether an authored account faithfully represents the source's contemporaneous belief | belief_faithful requires an explicit belief snapshot at authorship; deliberate_misrepresentation requires explicit evidence of intent to mislead and a conflicting belief snapshot | A factually false statement, mistake, omission or contradiction alone is not dishonesty |
+| Competence | Accuracy in a named claim domain and acquisition mode | correct / incorrect only when authoritative domain-specific ground truth exists and access is eligible | One error does not establish incompetence; social status, occupation or popularity are not competence evidence |
+| Recall quality | Fidelity when the source later recalls its own recorded experience/account | faithful, material_omission or material_distortion by comparison with the source's own earlier immutable record | A changed recollection does not prove deception or general unreliability |
+| Access | Whether the source had a valid opportunity or permission to know the fact | Categorical eligible, ineligible or unknown, supported by explicit observation, receipt or access records | Access is not a probability or reliability score; absence of evidence is not proof of no access |
+| Communication fidelity | Whether a relay preserves the immediate parent account | preserved, materially_altered or materially_omitted, compared with the immediate parent account using structured claim elements | A faithful relay does not make the original account true; an altered relay does not prove malicious intent |
+
+Honesty estimates are unavailable whenever contemporaneous belief and explicit intent evidence are absent. Competence estimates are unavailable for subjective domains or when no authoritative outcome exists. Recall and communication fidelity require a resolvable prior record/parent account. Access is always a categorical eligibility gate and is never included in the calibrated-rate dimensions.
+
+### Context key and sample unit
+
+Every calibration cohort is keyed by the exact source identity, dimension, versioned claim namespace/domain, acquisition channel and mode, and a fixed UTC observation period. No person-wide or cross-domain reputation is produced. Cohorts for different channels, modalities, claim domains, source types or time windows are not pooled.
+
+A sample is one explicitly identified source episode for one dimension. Repeated reads, repeated retellings of one root, multiple recipients of one account and repeated assertions about the same underlying episode do not create extra independent samples. Use DEC-043 only to identify dimension-specific dependence and avoid double counting: dependent records belong to one sample cluster; unknown dependency never proves independence and cannot increase the effective independent sample count. Independence is a sample-eligibility property, not evidence that the source is accurate or honest.
+
+### Outcome and sampling requirements
+
+- Every included outcome must have a stable sample ID, source identity, dimension, context key, event/claim references, UTC time, explicit outcome label, outcome-method version and a resolvable evidence basis.
+- Competence outcomes require an authoritative simulation fact or deterministic domain rule independent of the source account being evaluated. A vote, repetition count or agreement among NPCs is not ground truth.
+- Honesty outcomes require the contemporaneous source-belief record; intentional misrepresentation additionally requires explicit intent evidence. If either is absent, record unknown.
+- Recall outcomes compare the later recall with the source's own prior record. Communication-fidelity outcomes compare the relay with its immediate parent, not with a presumed true world state.
+- Access eligibility must be evaluated before a competence outcome is admitted. Ineligible excludes that competence sample; unknown remains unknown.
+- The sampling frame and selection method must be declared before evaluation. Record inclusion method/probability, eligible population, non-response and unknown outcomes. Sampling only complaints, disputes or discovered errors is biased and can yield descriptive counts only, never a calibrated estimate.
+- Unknown outcomes are retained in the report but excluded from the known-outcome denominator. They are never imputed as success or failure.
+
+### Calibration and uncertainty
+
+For a binary success/failure view of a dimension, let x be explicitly verified successes and n the independent known outcomes. Use the two-sided 95% Wilson score interval, with z = 1.96, and no prior. For p = x/n, compute the Wilson lower and upper bounds:
+
+```text
+denominator = 1 + z*z/n
+centre = (p + z*z/(2*n)) / denominator
+margin = z * sqrt(p*(1-p)/n + z*z/(4*n*n)) / denominator
+lower = centre - margin
+upper = centre + margin
+```
+
+A cohort is calibrated only when its sampling frame is valid, n >= 30, and the full Wilson interval width is at most 0.20. Otherwise report insufficient with counts and interval. A biased or undocumented sampling frame is descriptive_only; absent ground truth or required provenance is unavailable. Do not pool cohorts to reach the minimum. The interval describes the source's observed performance in that exact context; it is not the probability that a particular claim is true.
+
+No exponential decay or automatic time weighting is applied. Use fixed, versioned UTC periods and retain older cohort results separately so that changes over time remain inspectable rather than silently overwriting history. No Bayesian prior, cross-source borrowing or cross-domain shrinkage is used in v1.
+
+### Output and hard limits
+
+The first runtime implementation must be a deterministic, bounded, detached, read-only calibration projection. It must expose dimension, context key, outcome counts, independent sample count, unknown count, selection/coverage status, interval, calibration status and method version. It must not:
+- collapse dimensions into one scalar or sort/rank NPCs by reliability;
+- update assertion truth, confidence, beliefs, relationships, schedules, plans, dialogue or actions;
+- infer honesty from factual error or competence from a single failure;
+- use dependency as a truth signal or treat dependent retellings as independent samples;
+- add persistence, change snapshot schema v28 or rewrite historical events.
+
+A future behaviour/confidence policy, persistence schema, sampling-data lifecycle or broader perception/intent model requires a separate decision and its own tests.
+
+## 17. DEC-045 implementation acceptance sequence
+
+1. Add immutable typed calibration sample and cohort DTOs with strict IDs, UTC windows, explicit dimension/context keys and detached serialization.
+2. Implement dimension-specific outcome validation; reject unsupported or ungrounded labels without mutating source events.
+3. Implement dependency-cluster deduplication and fail closed on unknown/incomplete sample lineage.
+4. Implement Wilson interval calculations with exact edge-case tests (n=0, x=0, x=n, invalid counts, boundary widths) and the n >= 30 / width gate.
+5. Reject biased/undeclared sampling frames from calibrated status while retaining descriptive counts and unknown outcomes.
+6. Verify that no cross-domain/channel/time pooling or decay occurs.
+7. Prove that read/serialize operations do not mutate world events, memories, relationships, behaviours or schema v28.
+8. Keep honesty unavailable without contemporaneous belief and explicit intent evidence; keep access categorical and non-scored.
+9. Add longitudinal and adversarial regressions for shared roots, dependent relay branches, unknown dependencies, repeated reads and selection bias.
+
+The runtime implementation is not yet present. The design is approved; the next task is implementation and verification of this bounded contract.

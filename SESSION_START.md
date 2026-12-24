@@ -76,11 +76,12 @@
 - Physical-device performance and thermal benchmark evidence
 - Integrated playable vertical slice
 - Physical SaveStore filesystem and power-loss qualification on real Windows/Android target storage; network-filesystem support decision.
+- Contextual source-reliability calibration runtime (DEC-045): approved design, implementation and adversarial verification remain open.
 
 ## Prossime priorità
 
 1. Qualify SaveStore on real Windows and Android target filesystems when physical environments are available; keep power-loss, storage-controller, Android provider and network-filesystem claims OPEN until measured.
-2. Design contextual source-reliability calibration as a separate domain-scoped model; preserve honesty, competence, recall, access and communication-fidelity as distinct dimensions, without inferring truth or intent from dependency or a single error.
+2. Implement the approved DEC-045 read-only contextual source-reliability calibration projection under docs/75, preserving separate honesty, competence, recall quality, access and communication-fidelity dimensions.
 3. Evaluate and make a provisional Windows/Android engine selection under docs/73 using current official toolchain/licensing evidence; retain all unmeasured device performance gates as open.
 4. Execute the production engine project, adapter, integrated vertical slice, regional streaming/LOD, Windows/Android builds and release qualification in roadmap order.
 
