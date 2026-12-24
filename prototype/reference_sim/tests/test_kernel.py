@@ -5048,6 +5048,8 @@ class SimulationSidecarProtocolTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "127.0.0.1 only"):
             self.sidecar.BridgeTCPServer(("0.0.0.0", 0), app)
+        with self.assertRaisesRegex(ValueError, "127.0.0.1 only"):
+            self.sidecar.BridgeTCPServer(("localhost", 0), app)
 
     def test_invalid_json_is_rejected_and_connection_remains_usable(self):
         with socket.create_connection(("127.0.0.1", self.port), timeout=2) as connection:
