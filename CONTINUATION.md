@@ -8,7 +8,7 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 ## Stato al 2026-12-24
 
-> Godot workflow #7: **SUCCESS** sullo SHA `6fd953ea104ee7aec66191249c6be04d3f5e0c0e`. Smoke Linux e Windows, export Windows x86_64, avvio headless dell'eseguibile e upload artifact sono passati. [Run #7](https://github.com/progliodario/game-design-masterplan/actions/runs/51578173690).
+> Godot workflow #12: **SUCCESS** sullo SHA `9733c46f1e31bf22674be999f2b59bb28d304d62`. Smoke Linux e Windows, GDScript TCP client ↔ Python sidecar, SaveStore round-trip, export Windows x86_64, avvio headless e upload artifact sono passati. [Run #12](https://github.com/progliodario/game-design-masterplan/actions/runs/51580876774).
 
 
 

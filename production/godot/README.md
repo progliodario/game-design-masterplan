@@ -43,7 +43,7 @@ Approach the door or NPC and use E/USA when the interaction prompt appears. Move
 
 ## Local SimulationBridge sidecar prototype
 
-`tools/simulation_sidecar.py` exposes the existing Python `SimulationBridge` and `SimulationPersistence` through a token-authenticated, loopback-only JSON-lines protocol. It binds only to `127.0.0.1`, caps request/response sizes and exposes a fixed allowlist of detached reads, whole-minute clock advancement, idempotent commands and SaveStore slot operations. Nine protocol regressions have been added; exact-SHA CI verification is pending. The Godot TCP client and sidecar process lifecycle are not integrated yet.
+`tools/simulation_sidecar.py` exposes the existing Python `SimulationBridge` and `SimulationPersistence` through a token-authenticated, loopback-only JSON-lines protocol. It binds only to `127.0.0.1`, caps request/response sizes and exposes a fixed allowlist of detached reads, whole-minute clock advancement, idempotent commands and SaveStore slot operations. Nine protocol regressions have been added; exact-SHA CI verification is pending. The GDScript StreamPeerTCP client now passes an end-to-end CI smoke against the Python sidecar on Linux and Windows (handshake, clock read/advance, nearby read, SaveStore round-trip and idempotent command receipt). CI launches the sidecar externally; the game does not yet bundle or automatically manage the Python process.
 
 ## Windows development build
 

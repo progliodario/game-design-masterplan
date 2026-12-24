@@ -93,7 +93,7 @@ Questa fase deve essere breve e non può trasformarsi in un altro progetto di be
 6. Integrare SimulationBridge/SimulationPersistence; sostituire la routine NPC e il salvataggio locale provvisori senza duplicare regole kernel.
 7. Confrontare Godot e Unreal con workload equivalente su build pacchettizzate; lasciare esplicitamente UNMEASURED i gate device non eseguiti.
 
-**Gate parziale:** scelta provvisoria, progetto engine reale, import/gameplay smoke Linux+Windows e Windows debug export/avvio headless sono VERIFIED. Un primo sidecar loopback token-authenticated con protocollo JSON-lines e sei regressioni è implementato; client Godot, process lifecycle, packaging runtime Python e Android/device restano OPEN.
+**Gate parziale:** scelta provvisoria, progetto engine reale, import/gameplay smoke Linux+Windows e Windows debug export/avvio headless sono VERIFIED. Il sidecar loopback token-authenticated e il client Godot StreamPeerTCP hanno superato lo smoke end-to-end su Linux e Windows (handshake, clock, nearby, SaveStore e idempotenza). CI avvia il sidecar esternamente; runtime Python bundling e process lifecycle in-game, Android/device restano OPEN.
 
 ### Fase 3 — Primo gameplay giocabile (priorità massima)
 
@@ -184,4 +184,4 @@ Un task passa a VERIFIED soltanto quando:
 
 ### Checkpoint produzione — 2026-12-24
 
-DEC-047 ha selezionato provvisoriamente Godot 4.8. Il progetto `production/godot/` include distretto, player/camera/collisioni, porta, NPC waypoint, HUD, pausa, salvataggio locale e oggetti domestici interattivi (divano, cucina, letto). Workflow #7 sullo SHA `6fd953ea104ee7aec66191249c6be04d3f5e0c0e`: smoke gameplay Linux e Windows, export Windows Desktop x86_64, avvio headless dell'eseguibile e upload artifact sono tutti passati. Artifact ZIP 34,842,500 byte, ID `17763344437`, scade 2027-01-07. Fast targeted #50 e CodeQL #483 sono verdi sullo stesso SHA. Restano aperti manual GUI play, Android/device, adapter SimulationBridge/SimulationPersistence e vertical slice completa.
+DEC-047 ha selezionato provvisoriamente Godot 4.8. Il progetto `production/godot/` include distretto, player/camera/collisioni, porta, NPC waypoint, HUD, pausa, salvataggio locale e oggetti domestici interattivi (divano, cucina, letto). Workflow #7 sullo SHA `6fd953ea104ee7aec66191249c6be04d3f5e0c0e`: smoke gameplay Linux e Windows, export Windows Desktop x86_64, avvio headless dell'eseguibile e upload artifact sono tutti passati. Artifact ZIP 34,847,797 byte, ID `17765514888`, scade 2027-01-07. Fast targeted #61 e CodeQL #494 sono verdi sullo stesso SHA. Restano aperti manual GUI play, Android/device, adapter SimulationBridge/SimulationPersistence e vertical slice completa.
