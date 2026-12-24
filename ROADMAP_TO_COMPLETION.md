@@ -65,6 +65,8 @@ Attendibilità contestuale: DEC-045 ha approvato un modello separato, read-only 
 
 #### 1B. Durabilità e portabilità dei salvataggi
 
+**Non-blocking rule DEC-046:** filesystem fisici, power-loss e decisione sui filesystem di rete sono gate di qualifica pre-release, non prerequisiti per scelta provvisoria del motore, bootstrap engine, controller, NPC o vertical slice. Se mancano dispositivi, mantenerli OPEN e proseguire con gameplay indipendente.
+
 Stato attuale: SaveStore ha test per checksum, backup, sostituzione atomica, fsync POSIX, lock multiprocesso, journal autosave, interruzione di processo ed ENOSPC simulato. Il nuovo harness non distruttivo è implementato e verificato end-to-end su volumi temporanei CI Ubuntu/Windows (43 test Ubuntu; 42 + 1 skip intenzionale Windows) in CI #630. Queste prove **non** dimostrano sicurezza contro perdita fisica di alimentazione né qualificano i filesystem reali dei dispositivi target.
 
 Ordine:

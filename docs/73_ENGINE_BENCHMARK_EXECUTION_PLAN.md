@@ -4,6 +4,10 @@
 **Parent specifications:** docs/07, docs/08, docs/13, docs/15 and docs/34.  
 **Purpose:** ensure that competing engine candidates are compared against the same game workload, target devices and evidence standard.
 
+## Production-first decision rule (DEC-046)
+
+The benchmark plan is a qualification and comparison method, not a reason to postpone the production project indefinitely. Under the owner's standing delegation (DEC-038), the agent may select a **PROVISIONAL, reversible engine** using current official documentation, supported target platforms, toolchain maturity, licensing, implementation risk and zero-cost constraints. Physical Windows/Android measurements remain mandatory evidence for final performance qualification and may cause the engine choice to be revised, but they do not block project bootstrap or a compact gameplay prototype. Record every unmeasured hard gate as OPEN; never convert assumptions into benchmark results.
+
 ## 1. Decision boundary
 
 The current candidates remain:
@@ -13,7 +17,7 @@ The current candidates remain:
 
 Select exact engine versions only when a benchmark is scheduled. At that time, record the exact editor/runtime version, export templates, SDK/NDK/toolchain versions, plugin versions, license terms and the official documentation checked on that date.
 
-A score, marketing demonstration or successful desktop-only build is not sufficient to approve an engine. All mandatory gates in docs/34 must be PASS. Any UNMEASURED hard gate means the decision remains OPEN/PROPOSED.
+A score, marketing demonstration or successful desktop-only build is not sufficient to claim final platform qualification. An UNMEASURED physical gate keeps that qualification OPEN, but does not prevent a provisional, reversible engine decision under DEC-038 or starting the production project.
 
 ## 2. Fair-comparison rules
 
