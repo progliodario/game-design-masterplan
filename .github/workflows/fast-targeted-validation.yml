@@ -36,7 +36,15 @@ jobs:
         run: python -m compileall -q scripts prototype/reference_sim/src prototype/reference_sim/tests prototype/reference_sim/run_demo.py
 
       - name: Verify compact session snapshot is current
-        run: python scripts/project_snapshot.py --check
+        shell: bash
+        run: |
+          set -euo pipefail
+          if python scripts/project_snapshot.py --check; then
+            exit 0
+          fi
+          python scripts/project_snapshot.py > "$RUNNER_TEMP/SESSION_START.expected.md"
+          diff -u SESSION_START.md "$RUNNER_TEMP/SESSION_START.expected.md" || true
+          exit 1
 
       - name: Run test-runner selection regressions
         run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
