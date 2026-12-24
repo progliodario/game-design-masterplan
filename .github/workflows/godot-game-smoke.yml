@@ -81,6 +81,7 @@ jobs:
           sudo apt-get install -y openjdk-17-jdk-headless
           export JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
           test -x "$JAVA_HOME/bin/java"
+          export PATH="$JAVA_HOME/bin:$PATH"
           java -version
           sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort | tail -n 1)"
           test -n "$sdkmanager"
@@ -108,7 +109,7 @@ jobs:
           chmod +x "$GODOT_BIN"
           echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
           curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz" --output "$RUNNER_TEMP/godot/templates.tpz"
-          python production/godot/tools/install_android_templates.py --archive "$RUNNER_TEMP/godot/templates.tpz" --destination "$HOME/.local/share/godot/export_templates/4.8.stable"
+          python3 production/godot/tools/install_android_templates.py --archive "$RUNNER_TEMP/godot/templates.tpz" --destination "$HOME/.local/share/godot/export_templates/4.8.stable"
 
       - name: Configure Godot Android SDK paths
         shell: bash

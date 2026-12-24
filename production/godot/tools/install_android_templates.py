@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path
 from typing import Sequence
 
-REQUIRED_TEMPLATES = ("android_debug.apk", "android_release.apk", "android_source.zip")
+REQUIRED_TEMPLATES = ("android_debug.apk", "android_release.apk")
 
 
 def _find_member(archive: zipfile.ZipFile, filename: str) -> str:
@@ -36,6 +36,7 @@ def install(archive_path: Path, destination: Path) -> None:
         with archive.open(version_member) as source, (destination / "version.txt").open("wb") as target:
             shutil.copyfileobj(source, target)
         for filename in REQUIRED_TEMPLATES:
+            print(f"Installing {filename} from {archive_path.name}")
             member = _find_member(archive, filename)
             output_path = destination / filename
             with archive.open(member) as source, output_path.open("wb") as target:
