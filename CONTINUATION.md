@@ -59,3 +59,5 @@ Godot workflow #33 **SUCCESS** sullo SHA `e3c4f27ba4d43c9d05837b371b4aa22f6a8956
 Prossimo lavoro: architettura e implementazione host kernel Android; poi installazione reale e smoke touch/device. Nel gameplay desktop: NPC location/schedule authoritative, autosave e health/restart sidecar.
 
 Nuovo batch: HUD con etichetta persistente per attività/piano/vicini di Luca e orologio kernel; Android mostra esplicitamente che la build corrente è offline fino al trasporto kernel Android. Smoke CI pendente.
+
+HUD smoke fix: removed the last stale boolean argument from `_load_kernel_slot`'s NPC refresh call. Rerun pending.

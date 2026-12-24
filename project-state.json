@@ -413,7 +413,7 @@
     "windows_artifact_size_bytes": 47997690,
     "android_artifact_id": 17785653154,
     "android_artifact_size_bytes": 54786561,
-    "note": "Exact HEAD e3c4f27ba4d43c9d05837b371b4aa22f6a89562f: Godot workflow #33 passed Linux gameplay/SimulationBridge smoke, Windows x86_64 export with bundled CPython 3.14.11 and game-owned sidecar lifecycle, plus Android arm64 debug APK export, zipalign, v2/v3 signing, apkanalyzer package/version and arm64 library checks. Android APK is offline; no physical-device test or Android kernel-host transport is claimed. Fast targeted #84 and CodeQL #517 passed on the same SHA. Artifacts: Windows 47,997,690 bytes, Android 54,786,561 bytes; both expire 2027-01-07. Added persistent HUD status for kernel-backed NPC activity/plan/nearby and explicit Android offline mode notice; exact-SHA smoke pending."
+    "note": "Exact HEAD e3c4f27ba4d43c9d05837b371b4aa22f6a89562f: Godot workflow #33 passed Linux gameplay/SimulationBridge smoke, Windows x86_64 export with bundled CPython 3.14.11 and game-owned sidecar lifecycle, plus Android arm64 debug APK export, zipalign, v2/v3 signing, apkanalyzer package/version and arm64 library checks. Android APK is offline; no physical-device test or Android kernel-host transport is claimed. Fast targeted #84 and CodeQL #517 passed on the same SHA. Artifacts: Windows 47,997,690 bytes, Android 54,786,561 bytes; both expire 2027-01-07. Added persistent HUD status for kernel-backed NPC activity/plan/nearby and explicit Android offline mode notice; exact-SHA smoke pending. The first persistent NPC HUD smoke caught a stale `_load_kernel_slot` call passing the removed boolean argument to `refresh_kernel_status`; corrected all remaining main.gd call sites to the zero-argument updater."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -545,7 +545,7 @@
       "packaged_sidecar_lifecycle": "SUCCESS — exact-SHA Godot workflow #33 verified game-owned Windows sidecar startup, ready-file/token handshake, protocol and API handshake, clock/nearby reads, NPC social interaction receipt and needs update, three independent SaveStore slots and graceful shutdown.",
       "npc_social_command": "PENDING — the first exact-SHA Godot run exposed an inverted assertion: kernel satisfy_need correctly decreases the social-need value. The assertion has been corrected to verify a decrease; rerun pending.",
       "authoritative_clock": "PENDING — exact-SHA Godot smoke covers kernel clock read/advance; continuous in-game timer/HUD integration requires CI.",
-      "npc_hud_status": "PENDING — exact-SHA Godot smoke asserts the HUD's persistent NPC status is populated from kernel person/activity/nearby read models; Android displays an explicit offline status."
+      "npc_hud_status": "PENDING — the first exact-SHA Godot run caught one remaining call site in `_load_kernel_slot` still passing the removed `show_status` argument. All main.gd refresh calls now use the zero-argument HUD updater; rerun pending."
     },
     "explicit_limitations": [
       "The NPC remains a local waypoint placeholder; the transport and process lifecycle are verified, but NPC state/schedules are not yet bound to kernel-backed person/activity state in the running game.",

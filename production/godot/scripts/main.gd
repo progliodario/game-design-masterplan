@@ -364,7 +364,7 @@ func _load_kernel_slot(slot_id: String = "slot-1") -> bool:
 		_show_message("Caricamento mondo non riuscito: " + str(response.get("error", {}).get("message", "errore sconosciuto")))
 		return false
 	if npc != null:
-		await npc.call("refresh_kernel_status", false)
+		await npc.call("refresh_kernel_status")
 	var recovery: String = str(response.get("result", {}).get("recovery", ""))
 	if recovery == "backup":
 		_show_message("Mondo ripristinato dal backup.")
