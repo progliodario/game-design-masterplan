@@ -34,7 +34,9 @@ func _run() -> void:
 	door.call("set_open", false, false)
 	npc.call("set_waypoint_index", 0)
 	if not bool(game.call("load_game")):
-		_fail("Save round-trip: caricamento non riuscito.")
+		var message_label := hud.get("_message_label") as Label
+		var diagnostic := message_label.text if message_label != null else "messaggio HUD non disponibile"
+		_fail("Save round-trip: caricamento non riuscito. " + diagnostic)
 		return
 	if player.global_position.distance_to(expected_position) > 0.001:
 		_fail("Save round-trip: la posizione del giocatore non è stata ripristinata.")

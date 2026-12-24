@@ -6,6 +6,8 @@
 
 ## Stato al 2026-12-24
 
+> Esito Godot smoke #2: run sullo SHA `34531b3` ha superato import/script compilation e bootstrap/porta; il round-trip è fallito perché `load_game()` ha restituito `false`. Il loader ora tratta schema version e waypoint come valori numerici interi JSON finiti e lo smoke mostrerà il messaggio HUD esatto in caso di ulteriore rifiuto. Il nuovo esito è pendente.
+
 > Esito Godot smoke iniziale: run #1 sullo SHA `bdf922c` ha scaricato Godot 4.8 e completato lo scan editor, ma il gameplay smoke è fallito per `get_viewport_rect()` non disponibile su `CharacterBody3D` e per il passaggio di un `Array` non tipizzato all'API NPC `Array[Vector3]`. Le due correzioni sorgente sono incluse nel batch successivo; il nuovo esito è ancora pendente.
 
 - Repository progliodario/game-design-masterplan, branch unico main; prima del presente batch HEAD 0eb3e7adc27e519a713fb8224a8faf907eb5d823, nessuna PR aperta.

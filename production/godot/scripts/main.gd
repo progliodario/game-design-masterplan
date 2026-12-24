@@ -221,7 +221,8 @@ func load_game() -> bool:
 		_show_message("Salvataggio non valido.")
 		return false
 	var data: Dictionary = parsed
-	if data.get("schema_version") != SAVE_SCHEMA_VERSION:
+	var schema_version: Variant = data.get("schema_version")
+	if not _is_json_integer(schema_version) or int(schema_version) != SAVE_SCHEMA_VERSION:
 		_show_message("Versione del salvataggio non supportata.")
 		return false
 	var saved_position: Variant = data.get("player_position")
@@ -238,15 +239,23 @@ func load_game() -> bool:
 	if typeof(data.get("door_open")) != TYPE_BOOL:
 		_show_message("Stato della porta nel salvataggio non valido.")
 		return false
-	if typeof(data.get("npc_waypoint_index")) != TYPE_INT:
+	var npc_waypoint_index: Variant = data.get("npc_waypoint_index")
+	if not _is_json_integer(npc_waypoint_index):
 		_show_message("Stato dell'NPC nel salvataggio non valido.")
 		return false
 	player.global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
 	player.rotation.y = float(data["player_yaw"])
 	door.call("set_open", bool(data["door_open"]), false)
-	npc.call("set_waypoint_index", int(data["npc_waypoint_index"]))
+	npc.call("set_waypoint_index", int(npc_waypoint_index))
 	_show_message("Partita caricata.")
 	return true
+
+func _is_json_integer(value: Variant) -> bool:
+	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		return false
+	var number: float = float(value)
+	return is_finite(number) and floorf(number) == number
+
 
 func _show_message(value: String) -> void:
 	if hud != null and is_instance_valid(hud):
