@@ -12,21 +12,21 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 
 
-- Repository progliodario/game-design-masterplan, branch unico main; HEAD verificato `6fd953ea104ee7aec66191249c6be04d3f5e0c0e`, nessuna PR aperta.
+- Repository progliodario/game-design-masterplan, branch unico main; HEAD verificato `9733c46f1e31bf22674be999f2b59bb28d304d62`, nessuna PR aperta.
 - DEC-046: produzione-first, batching ampio, Python reference in maintenance/support; non aggiungere sistemi reference-only.
 - DEC-047: Godot 4.8-stable Standard/GDScript PROVISIONALLY SELECTED sotto DEC-038. Decisione reversibile, non una qualification finale né un claim di performance.
 - Progetto reale in production/godot/: distretto procedurale, player/camera/collisioni, porta, NPC waypoint, HUD/pausa, save/load prototipo e oggetti domestici interattivi (divano, cucina, letto).
 - Workflow .github/workflows/godot-game-smoke.yml: import e gameplay smoke Linux/Windows, export Windows Desktop x86_64, avvio headless dell'eseguibile, checksum nel BUILD-INFO e artifact ZIP.
-- Build Windows debug verificata: artifact `LIFE-SIMULATION-WORLD-Windows-x86_64-debug`, 34,842,500 byte, ID `17763344437`, scadenza 2027-01-07. Run #7: https://github.com/progliodario/game-design-masterplan/actions/runs/51578173690.
-- Il salvataggio JSON e la routine NPC sono scaffolding; il sidecar Python loopback esiste come trasporto prototipo ma il client Godot/process lifecycle e il SaveStore kernel-owned restano OPEN.
-- Fast targeted #50 e CodeQL #483 sono entrambi verdi sullo stesso SHA 6fd953e.
+- Build Windows debug verificata: artifact `LIFE-SIMULATION-WORLD-Windows-x86_64-debug`, 34,847,797 byte, ID `17765514888`, scadenza 2027-01-07. Run #12: https://github.com/progliodario/game-design-masterplan/actions/runs/51580876774.
+- Il client Godot StreamPeerTCP e il sidecar Python passano end-to-end su Linux/Windows (clock, nearby, SaveStore, idempotenza); CI avvia il sidecar esternamente. Il gioco non include ancora Python né gestisce il processo sidecar. NPC waypoint e save JSON locale restano scaffolding.
+- Fast targeted #61 e CodeQL #494 sono entrambi verdi sullo stesso SHA 9733c46.
 - Budget €0; Windows e Android; single-player first; nessuna dipendenza a pagamento.
 
 ## Prossimo task non bloccato
 
-1. Specificare e implementare un trasporto locale limitato tra Godot e SimulationBridge v1.13/SimulationPersistence, iniziando da un sidecar Windows; preservare ID dominio stabili, DTO detached e idempotenza comandi.
-2. Sostituire NPC waypoint e save JSON con read model/person/nearby/activity e SaveStore kernel-owned; smoke end-to-end sul Windows build.
-3. Preparare export Android debug APK con template ufficiali e SDK; eseguire install/start smoke su emulator quando supportato.
+1. Bundlare Python embeddable e reference package nel Windows artifact; implementare launch/ready handshake/health/restart/shutdown del sidecar posseduti dal gioco.
+2. Collegare NPC e gameplay ai read model person/nearby/activity e ai comandi kernel-backed; sostituire save JSON con slot SaveStore kernel-owned.
+3. Preparare export Android debug APK con template ufficiali e SDK; definire il trasporto kernel-host per Android e install/start smoke.
 4. Manual playtest Windows quando disponibile un desktop interattivo; rifinire camera, movimento, collisioni e UX.
 5. Espandere la vertical slice con bisogni, routine, social/work/economia, tempo autorevole, animazioni/audio.
 

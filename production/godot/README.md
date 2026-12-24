@@ -1,6 +1,6 @@
 # LIFE SIMULATION WORLD — Godot production project
 
-**Status / Stato:** first production-game bootstrap and compact playable-prototype implementation. Godot 4.8 headless gameplay smoke passed on source commit `0b49f5365cc780d6efe5f82fbc0822161cf406e0`. The Windows export preset and automated Windows build/runtime smoke are verified on commit `6fd953ea104ee7aec66191249c6be04d3f5e0c0e`; the unsigned x86_64 debug EXE was exported, launched headlessly and uploaded as a 34,842,500-byte artifact. Manual GUI play and Android/device qualification remain open. This is not yet the release vertical slice.
+**Status / Stato:** first production-game bootstrap and compact playable-prototype implementation. Godot 4.8 gameplay/save-load/SimulationBridge smoke and Windows export are verified on source commit `9733c46f1e31bf22674be999f2b59bb28d304d62`. Linux and Windows CI launched the Python sidecar and the GDScript TCP client passed clock, nearby, kernel SaveStore and idempotent-command round-trips. The unsigned x86_64 debug EXE was exported, launched headlessly and uploaded as a 34,847,797-byte artifact. The artifact does not yet bundle or auto-launch Python. Manual GUI play and Android/device qualification remain open. This is not yet the release vertical slice.
 
 ## Toolchain
 
@@ -43,7 +43,7 @@ Approach the door or NPC and use E/USA when the interaction prompt appears. Move
 
 ## Local SimulationBridge sidecar prototype
 
-`tools/simulation_sidecar.py` exposes the existing Python `SimulationBridge` and `SimulationPersistence` through a token-authenticated, loopback-only JSON-lines protocol. It binds only to `127.0.0.1`, caps request/response sizes and exposes a fixed allowlist of detached reads, whole-minute clock advancement, idempotent commands and SaveStore slot operations. Nine protocol regressions have been added; exact-SHA CI verification is pending. The GDScript StreamPeerTCP client now passes an end-to-end CI smoke against the Python sidecar on Linux and Windows (handshake, clock read/advance, nearby read, SaveStore round-trip and idempotent command receipt). CI launches the sidecar externally; the game does not yet bundle or automatically manage the Python process.
+`tools/simulation_sidecar.py` exposes the existing Python `SimulationBridge` and `SimulationPersistence` through a token-authenticated, loopback-only JSON-lines protocol. It binds only to `127.0.0.1`, caps request/response sizes and exposes a fixed allowlist of detached reads, whole-minute clock advancement, idempotent commands and SaveStore slot operations. Nine protocol regressions have been added; exact-SHA CI verification is pending. The GDScript StreamPeerTCP client passes end-to-end CI smoke against the Python sidecar on Linux and Windows (handshake, clock read/advance, nearby read, SaveStore round-trip and idempotent command receipt). CI launches the sidecar externally; the game does not yet bundle or automatically manage the Python process.
 
 ## Windows development build
 
