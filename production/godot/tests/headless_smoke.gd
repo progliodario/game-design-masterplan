@@ -187,6 +187,11 @@ func _run() -> void:
 	if str(sofa.call("get_interaction_label")) != "Rilassati sul divano":
 		_fail("Etichetta interazione divano errata.")
 		return
+	var offline_hunger_before: float = float(game.get("player_needs").get("hunger", 0.0))
+	game.call("_process", 2.0)
+	if float(game.get("player_needs").get("hunger", 0.0)) >= offline_hunger_before:
+		_fail("Modalità offline: il clock locale non fa avanzare i bisogni.")
+		return
 	var initial_money: int = int(game.get("player_money"))
 	var initial_hunger: float = float(game.get("player_needs").get("hunger", 0.0))
 	var meal_feedback: String = str(kitchen.call("interact", player))

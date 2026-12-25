@@ -26,20 +26,6 @@ var _offline_needs_accumulator: float = 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-
-func _process(delta: float) -> void:
-	if get_tree().paused:
-		return
-	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
-		return
-	_offline_needs_accumulator += delta
-	while _offline_needs_accumulator >= 2.0:
-		_offline_needs_accumulator -= 2.0
-		_advance_player_needs(1.0)
-		var local_clock: String = Time.get_datetime_string_from_system(false, false)
-		if hud != null:
-			hud.call("set_world_clock", local_clock)
-		set_world_time(local_clock)
 	_register_input_actions()
 	_build_lighting()
 	_build_district()
@@ -55,6 +41,20 @@ func _process(delta: float) -> void:
 		call_deferred("_start_simulation_sidecar")
 	if not OS.has_feature("android") and not OS.has_feature("ios"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
+		return
+	_offline_needs_accumulator += delta
+	while _offline_needs_accumulator >= 2.0:
+		_offline_needs_accumulator -= 2.0
+		_advance_player_needs(1.0)
+		var local_clock: String = Time.get_datetime_string_from_system(false, false)
+		if hud != null:
+			hud.call("set_world_clock", local_clock)
+		set_world_time(local_clock)
 
 
 func _start_android_simulation_host() -> void:
