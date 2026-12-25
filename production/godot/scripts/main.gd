@@ -27,6 +27,7 @@ var completed_shifts: int = 0
 var _offline_needs_accumulator: float = 0.0
 var _player_route_anchors: Dictionary = {}
 var _presence_command_sequence: int = 0
+var _player_need_command_sequence: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -76,6 +77,7 @@ func _start_android_simulation_host() -> void:
 	npc.call("set_simulation_client", simulation_client)
 	if player != null:
 		await sync_player_presence(player.global_position)
+	await refresh_player_status_from_kernel()
 	await npc.call("refresh_kernel_status")
 	_show_message("Kernel CPython Android collegato.")
 	call_deferred("_simulation_clock_loop")
@@ -104,6 +106,7 @@ func _start_simulation_sidecar() -> void:
 		npc.call("set_simulation_client", simulation_client)
 	if player != null:
 		await sync_player_presence(player.global_position)
+	await refresh_player_status_from_kernel()
 	_show_message("Simulazione collegata.")
 	if npc != null:
 		await npc.call("refresh_kernel_status")
@@ -154,7 +157,7 @@ func _simulation_clock_loop() -> void:
 					hud.call("set_npc_status", "Kernel offline · riavvio non riuscito")
 				break
 			continue
-		_advance_player_needs(1.0)
+		await refresh_player_status_from_kernel()
 		if player != null and is_instance_valid(player):
 			await sync_player_presence(player.global_position)
 		if npc != null and is_instance_valid(npc):
@@ -549,7 +552,80 @@ func _create_hud() -> void:
 	hud.connect("pause_requested", Callable(self, "_pause_game"))
 	_refresh_player_status()
 
+func refresh_player_status_from_kernel() -> bool:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return false
+	var response: Dictionary = await simulation_client.call(
+		"request", "read_person", {"person_id": PLAYER_PERSON_ID}
+	)
+	if not bool(response.get("ok", false)):
+		return false
+	var person_model: Dictionary = response.get("result", {})
+	var needs: Dictionary = person_model.get("needs", {})
+	var money_euros: float = float(person_model.get("money_cents", 0)) / 100.0
+	var status: String = "€%.2f  ·  Fame %d  Sete %d  Igiene %d  Energia %d  Stress %d  Sociale %d" % [
+		money_euros,
+		int(needs.get("hunger", 0)),
+		int(needs.get("thirst", 0)),
+		int(needs.get("hygiene", 0)),
+		int(person_model.get("energy", 0)),
+		int(needs.get("stress", 0)),
+		int(needs.get("social", 0))
+	]
+	if hud != null and is_instance_valid(hud):
+		hud.call("set_player_status", status)
+	return true
+
+
+func dispatch_kernel_player_activity(action: String) -> bool:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return false
+	var changes: Dictionary = {}
+	var feedback: String = ""
+	match action:
+		"sleep":
+			changes = {"energy": -48, "hunger": 3, "hygiene": 2}
+			feedback = "Riposo registrato dal kernel."
+		"shower":
+			changes = {"hygiene": -52, "energy": 2}
+			feedback = "Doccia registrata dal kernel."
+		"relax":
+			changes = {"stress": -24, "social": -8}
+			feedback = "Relax registrato dal kernel."
+		_:
+			return false
+
+	_player_need_command_sequence += 1
+	var command: Dictionary = {
+		"command_id": "godot-player-needs-%d-%d" % [Time.get_ticks_usec(), _player_need_command_sequence],
+		"actor_id": PLAYER_PERSON_ID,
+		"action": "adjust_needs",
+		"target_id": null,
+		"arguments": {"changes": changes}
+	}
+	var response: Dictionary = await simulation_client.call("request", "dispatch_command", command)
+	if not bool(response.get("ok", false)):
+		_show_message("Attività non registrata: " + str(response.get("error", {}).get("message", "kernel non disponibile")))
+		return false
+	var receipt: Dictionary = response.get("result", {})
+	if str(receipt.get("status", "")) != "completed" or not bool(receipt.get("success", false)):
+		_show_message("Il kernel ha rifiutato l'attività.")
+		return false
+	await refresh_player_status_from_kernel()
+	_show_message(feedback)
+	return true
+
+
 func apply_world_activity(action: String) -> String:
+	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
+		match action:
+			"sleep", "shower", "relax":
+				call_deferred("dispatch_kernel_player_activity", action)
+				return "Attività inviata alla simulazione autorevole."
+			"meal":
+				return "Pasto sospeso: il wallet e l'acquisto non sono ancora collegati al ledger kernel."
+			"work_shift":
+				return "Turno sospeso: l'impiego e il pagamento non sono ancora collegati a Job/WorkTask kernel."
 	match action:
 		"meal":
 			if player_money < 5:
@@ -765,6 +841,7 @@ func _load_kernel_slot(slot_id: String = "slot-1") -> bool:
 	if npc != null:
 		npc.call("set_simulation_client", simulation_client)
 		await npc.call("refresh_kernel_status")
+	await refresh_player_status_from_kernel()
 	var recovery: String = str(response.get("result", {}).get("recovery", ""))
 	if recovery == "backup":
 		_show_message("Mondo ripristinato dal backup.")

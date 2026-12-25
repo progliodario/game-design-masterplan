@@ -359,6 +359,39 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	kernel_npc.call("set_simulation_client", client)
 	game_scene.set("simulation_client", client)
+	var needs_before: Dictionary = player_model.get("needs", {})
+	var hygiene_before: int = int(needs_before.get("hygiene", 0))
+	var energy_need_before: int = int(needs_before.get("energy", 0))
+	var shower_ok: bool = await game_scene.call("dispatch_kernel_player_activity", "shower")
+	if not shower_ok:
+		_fail("L'attività doccia non ha prodotto una ricevuta kernel completata.")
+		client.queue_free()
+		return false
+	var needs_after_response: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	if not bool(needs_after_response.get("ok", false)):
+		_fail("Lettura dei bisogni del protagonista dopo la doccia non riuscita.")
+		client.queue_free()
+		return false
+	var player_after_shower: Dictionary = needs_after_response.get("result", {})
+	var needs_after: Dictionary = player_after_shower.get("needs", {})
+	if int(needs_after.get("hygiene", -1)) != maxi(0, hygiene_before - 52):
+		_fail("La doccia non ha aggiornato il bisogno hygiene nel kernel.")
+		client.queue_free()
+		return false
+	if int(needs_after.get("energy", -1)) != mini(100, energy_need_before + 2):
+		_fail("Il costo energetico della doccia non è stato registrato nel kernel.")
+		client.queue_free()
+		return false
+	if int(player_after_shower.get("energy", -1)) != 100 - int(needs_after.get("energy", 0)):
+		_fail("Il read model energia residua non corrisponde al bisogno energy.")
+		client.queue_free()
+		return false
+	var status_ok: bool = await game_scene.call("refresh_player_status_from_kernel")
+	var player_status_label: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/StatusPanel/StatusStack/PlayerStatus") as Label
+	if not status_ok or player_status_label == null or not player_status_label.text.contains("Energia"):
+		_fail("L'HUD non mostra il read model del protagonista letto dal kernel.")
+		client.queue_free()
+		return false
 	var player_actor: Node3D = game_scene.get("player") as Node3D
 	if player_actor == null:
 		_fail("Attore del protagonista non disponibile per il test di presenza.")

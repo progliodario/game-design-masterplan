@@ -132,6 +132,25 @@ class KernelTests(unittest.TestCase):
             with self.subTest(need_amount=invalid_amount):
                 with self.assertRaises(ValueError):
                     self.world.satisfy_need("npc-1","hunger",invalid_amount)
+    def test_adjust_needs_is_atomic_bounded_and_projects_energy(self):
+        person=self.world.people["npc-1"]
+        initial_hunger=person.needs["hunger"]
+        initial_energy_need=person.needs["energy"]
+        self.world.adjust_needs("npc-1",{"hunger":4,"energy":-10})
+        self.assertEqual(person.needs["hunger"],min(100,initial_hunger+4))
+        self.assertEqual(person.needs["energy"],max(0,initial_energy_need-10))
+        self.assertEqual(person.energy,100-person.needs["energy"])
+        unchanged_needs=dict(person.needs)
+        unchanged_energy=person.energy
+        event_count=len(self.world.events)
+        for invalid in ({},None,{"hunger":True},{"hunger":1.5},{"hunger":1,"unknown_need":-1}):
+            with self.subTest(changes=invalid):
+                with self.assertRaises(ValueError):
+                    self.world.adjust_needs("npc-1",invalid)
+                self.assertEqual(person.needs,unchanged_needs)
+                self.assertEqual(person.energy,unchanged_energy)
+                self.assertEqual(len(self.world.events),event_count)
+
     def test_directed_relationship(self):
         self.world.set_relationship("npc-1","npc-2","trust",70)
         self.assertEqual(self.world.relationships[("npc-1","npc-2","trust")],70)
@@ -3376,7 +3395,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
     def test_supported_commands_are_explicit_and_versioned(self):
         self.assertEqual(self.bridge.CONTRACT_VERSION,1)
         self.assertEqual(self.bridge.SUPPORTED_COMMANDS,{
-            "interact","travel","register_presence","social_interaction","share_memory","share_memory_many","observe_event","infer_memory","contest_memory","purchase_product","consume_product"
+            "interact","travel","register_presence","adjust_needs","social_interaction","share_memory","share_memory_many","observe_event","infer_memory","contest_memory","purchase_product","consume_product"
         })
 
     def test_register_presence_updates_location_with_a_persisted_idempotent_receipt(self):
@@ -3407,6 +3426,30 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         during_journey=self.bridge.dispatch_command("cmd-presence-journey","player-1","register_presence","destination",{})
         self.assertEqual(during_journey.status,"rejected")
         self.assertIsNone(self.world.people["player-1"].location_id)
+
+    def test_adjust_needs_command_is_persisted_idempotent_and_updates_energy_projection(self):
+        person=self.world.people["player-1"]
+        initial_needs=dict(person.needs)
+        command={
+            "command_id":"cmd-player-needs",
+            "actor_id":"player-1",
+            "action":"adjust_needs",
+            "target_id":None,
+            "arguments":{"changes":{"energy":-8,"hunger":5,"social":-3}}
+        }
+        first=self.bridge.dispatch_command(**command)
+        self.assertEqual(first.status,"completed")
+        self.assertTrue(first.success)
+        self.assertEqual(person.needs["energy"],max(0,initial_needs["energy"]-8))
+        self.assertEqual(person.needs["hunger"],min(100,initial_needs["hunger"]+5))
+        self.assertEqual(person.needs["social"],max(0,initial_needs["social"]-3))
+        self.assertEqual(person.energy,100-person.needs["energy"])
+        event_count=len(self.world.events)
+        replay=self.bridge.dispatch_command(**command)
+        self.assertTrue(replay.replayed)
+        self.assertEqual(replay.result,first.result)
+        self.assertEqual(len(self.world.events),event_count)
+        self.assertEqual(person.energy,100-person.needs["energy"])
 
     def test_interaction_command_executes_and_replay_does_not_duplicate_events(self):
         self.world.interactables["lamp"]=Interactable("lamp","Lamp","fixture")

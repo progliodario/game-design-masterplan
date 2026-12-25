@@ -2228,6 +2228,21 @@ class World:
         old=p.needs[need]; p.needs[need]=value
         if need=="energy": p.energy=100-value
         if old!=value: self.emit("needs.changed",cause,(pid,),{"need":need,"from":old,"to":value})
+    def adjust_needs(self,pid,changes,cause="player_activity"):
+        """Atomically apply signed deltas to one person's existing need model."""
+        person=self._person(pid)
+        if not isinstance(changes,dict) or not changes:
+            raise ValueError("changes must be a non-empty object")
+        for need,delta in changes.items():
+            if need not in NEEDS or not isinstance(delta,int) or isinstance(delta,bool):
+                raise ValueError("each need change must use a known need and integer delta")
+        updated={}
+        for need,delta in changes.items():
+            value=max(0,min(100,person.needs[need]+delta))
+            self.set_need(pid,need,value,cause)
+            updated[need]=value
+        return updated
+
     def satisfy_need(self,pid,need,amount,cause="need_satisfied"):
         if not isinstance(amount,int) or isinstance(amount,bool) or amount<0:
             raise ValueError("amount must be a non-negative integer")
