@@ -13,6 +13,7 @@ import threading
 from typing import Any
 
 from lifesim.persistence import SimulationPersistence
+from lifesim.kernel import Person
 from lifesim.save_store import SaveStore
 from lifesim.scenarios import build_demo_world
 from lifesim.engine_bridge import SimulationBridge
@@ -20,6 +21,7 @@ from lifesim.engine_bridge import SimulationBridge
 PROTOCOL_VERSION = 1
 CONTRACT_VERSION = 1
 API_REVISION = 12
+PLAYER_PERSON_ID = "player-protagonist"
 MAX_REQUEST_BYTES = 256 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 
@@ -32,6 +34,25 @@ def _json_value(value: Any) -> Any:
 
 class BridgeApplication:
     """Serializes transport calls and swaps the active bridge on slot restore."""
+
+    @staticmethod
+    def _ensure_player_person(bridge: SimulationBridge) -> None:
+        """Seed the controlled protagonist once; preserve identity on every restore."""
+        bridge.ensure_person(Person(
+            PLAYER_PERSON_ID,
+            "Protagonista",
+            money_cents=5000,
+            energy=82,
+            needs={
+                "hunger": 24,
+                "thirst": 10,
+                "hygiene": 32,
+                "energy": 18,
+                "stress": 10,
+                "social": 46,
+            },
+            location_id="node-residence-a",
+        ))
 
     METHODS = (
         "hello", "read_clock", "advance_world", "read_events", "read_snapshot",
@@ -51,6 +72,7 @@ class BridgeApplication:
         self._store = SaveStore(data_dir)
         self._persistence = SimulationPersistence(self._store)
         self._bridge = SimulationBridge(build_demo_world())
+        self._ensure_player_person(self._bridge)
 
     def _authorize(self, request: dict[str, Any]) -> None:
         token = request.get("token")
@@ -129,6 +151,7 @@ class BridgeApplication:
             return self._persistence.save_slot(params["slot_id"], bridge)
         if method == "load_slot":
             restored = self._persistence.load_slot(params["slot_id"])
+            self._ensure_player_person(restored)
             self._bridge = restored
             return {"slot_id": params["slot_id"], "world_time": restored.read_clock(), "recovery": self._persistence.last_recovery}
         if method == "list_slots":

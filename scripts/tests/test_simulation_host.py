@@ -11,7 +11,9 @@ sys.path.insert(0, str(ROOT / "prototype" / "reference_sim" / "src"))
 sys.path.insert(0, str(ROOT / "production" / "godot" / "tools"))
 
 import simulation_sidecar
-from simulation_host import API_REVISION, BridgeApplication, PROTOCOL_VERSION
+from lifesim.engine_bridge import SimulationBridge
+from lifesim.scenarios import build_demo_world
+from simulation_host import API_REVISION, BridgeApplication, PLAYER_PERSON_ID, PROTOCOL_VERSION
 
 
 class SimulationHostTests(unittest.TestCase):
@@ -43,6 +45,46 @@ class SimulationHostTests(unittest.TestCase):
         self.assertIs(simulation_sidecar.BridgeApplication, BridgeApplication)
         self.assertEqual(simulation_sidecar.PROTOCOL_VERSION, PROTOCOL_VERSION)
         self.assertEqual(simulation_sidecar.API_REVISION, API_REVISION)
+
+    def test_player_person_is_seeded_and_survives_kernel_slot_round_trip(self) -> None:
+        initial = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
+        self.assertTrue(initial["ok"])
+        person = initial["result"]
+        self.assertEqual(person["person_id"], PLAYER_PERSON_ID)
+        self.assertEqual(person["name"], "Protagonista")
+        self.assertEqual(person["money_cents"], 5000)
+        self.assertEqual(person["location_id"], "node-residence-a")
+        self.assertEqual(person["needs"]["hunger"], 24)
+        self.assertEqual(person["energy"], 82)
+
+        saved = self.request("save_slot", {"slot_id": "slot-player"})
+        self.assertTrue(saved["ok"])
+        advanced = self.request("advance_world", {"minutes": 60})
+        self.assertTrue(advanced["ok"])
+        loaded = self.request("load_slot", {"slot_id": "slot-player"})
+        self.assertTrue(loaded["ok"])
+        restored = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
+        self.assertTrue(restored["ok"])
+        self.assertEqual(restored["result"], person)
+
+    def test_legacy_slot_without_player_is_backfilled_once(self) -> None:
+        legacy_bridge = SimulationBridge(build_demo_world())
+        self.app._persistence.save_slot("slot-legacy", legacy_bridge)
+        loaded = self.request("load_slot", {"slot_id": "slot-legacy"})
+        self.assertTrue(loaded["ok"])
+
+        player = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
+        self.assertTrue(player["ok"])
+        self.assertEqual(player["result"]["person_id"], PLAYER_PERSON_ID)
+        self.assertEqual(player["result"]["money_cents"], 5000)
+
+        self.assertFalse(self.app._bridge.ensure_person(
+            # A second seed with the same stable ID must never reset saved state.
+            __import__("lifesim").Person(PLAYER_PERSON_ID, "Replacement", money_cents=1)
+        ))
+        unchanged = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
+        self.assertEqual(unchanged["result"]["name"], "Protagonista")
+        self.assertEqual(unchanged["result"]["money_cents"], 5000)
 
     def test_desktop_transport_remains_the_default(self) -> None:
         desktop = BridgeApplication(self.temp_dir.name, self.token)

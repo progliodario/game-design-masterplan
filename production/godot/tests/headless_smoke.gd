@@ -339,6 +339,17 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 
+	var player_before: Dictionary = await client.request("read_person", {"person_id": "player-protagonist"})
+	if not bool(player_before.get("ok", false)):
+		_fail("Il protagonista non esiste come Person kernel-authoritative.")
+		client.queue_free()
+		return false
+	var player_model: Dictionary = player_before.get("result", {})
+	if str(player_model.get("person_id", "")) != "player-protagonist" or str(player_model.get("location_id", "")) != "node-residence-a":
+		_fail("Identità o posizione iniziale del protagonista non coerente nel kernel.")
+		client.queue_free()
+		return false
+
 	var game_scene: Node = root.get_child(0)
 	var kernel_npc: Node = game_scene.get_node_or_null("Luca_NPC")
 	if kernel_npc == null:
@@ -442,6 +453,11 @@ func _run_sidecar_smoke() -> bool:
 		return false
 
 	var saved_clock: Dictionary = await client.request("read_clock")
+	var saved_player_one: Dictionary = await client.request("read_person", {"person_id": "player-protagonist"})
+	if not bool(saved_player_one.get("ok", false)):
+		_fail("Impossibile leggere il protagonista prima del salvataggio slot 1.")
+		client.queue_free()
+		return false
 	var saved_slot_one: bool = await game_scene.call("_save_kernel_slot", "slot-1")
 	if not saved_slot_one:
 		_fail("Salvataggio SaveStore slot 1 tramite funzione di gioco non riuscito.")
@@ -449,6 +465,11 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	await client.request("advance_world", {"minutes": 15})
 	var slot_two_clock: Dictionary = await client.request("read_clock")
+	var saved_player_two: Dictionary = await client.request("read_person", {"person_id": "player-protagonist"})
+	if not bool(saved_player_two.get("ok", false)):
+		_fail("Impossibile leggere il protagonista prima del salvataggio slot 2.")
+		client.queue_free()
+		return false
 	var saved_slot_two: bool = await game_scene.call("_save_kernel_slot", "slot-2")
 	if not saved_slot_two:
 		_fail("Salvataggio SaveStore slot 2 tramite funzione di gioco non riuscito.")
@@ -465,6 +486,11 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Lo slot 1 non ha ripristinato il proprio clock indipendente.")
 		client.queue_free()
 		return false
+	var restored_player_one: Dictionary = await client.request("read_person", {"person_id": "player-protagonist"})
+	if not bool(restored_player_one.get("ok", false)) or restored_player_one.get("result") != saved_player_one.get("result"):
+		_fail("Lo slot 1 non ha ripristinato integralmente l'identità/proiezione del protagonista.")
+		client.queue_free()
+		return false
 	var restored_slot_two: bool = await game_scene.call("_load_kernel_slot", "slot-2")
 	if not restored_slot_two:
 		_fail("Caricamento SaveStore slot 2 tramite funzione di gioco non riuscito.")
@@ -473,6 +499,11 @@ func _run_sidecar_smoke() -> bool:
 	var restored_clock_two: Dictionary = await client.request("read_clock")
 	if not bool(restored_clock_two.get("ok", false)) or restored_clock_two.get("result") != slot_two_clock.get("result"):
 		_fail("Lo slot 2 non ha ripristinato il proprio clock indipendente.")
+		client.queue_free()
+		return false
+	var restored_player_two: Dictionary = await client.request("read_person", {"person_id": "player-protagonist"})
+	if not bool(restored_player_two.get("ok", false)) or restored_player_two.get("result") != saved_player_two.get("result"):
+		_fail("Lo slot 2 non ha ripristinato integralmente l'identità/proiezione del protagonista.")
 		client.queue_free()
 		return false
 	var listed_slots: Dictionary = await client.request("list_slots")
@@ -515,7 +546,7 @@ func _run_sidecar_smoke() -> bool:
 	client.disconnect_from_sidecar()
 	client.queue_free()
 	await process_frame
-	print("SIMULATION SIDECAR SMOKE PASS: handshake, kernel-backed NPC person/activity/nearby read models, idempotent social command and social-need update, clock, SaveStore multi-slot round-trip, idempotent command receipt and graceful shutdown.")
+	print("SIMULATION SIDECAR SMOKE PASS: player Person bootstrap and multi-slot identity round-trip, kernel-backed NPC person/activity/nearby read models, idempotent social command, clock and graceful shutdown.")
 	return true
 
 func _fail(reason: String) -> void:

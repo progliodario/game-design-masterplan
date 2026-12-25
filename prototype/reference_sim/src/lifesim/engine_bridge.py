@@ -14,7 +14,7 @@ import re
 from threading import RLock
 from typing import Any
 
-from .kernel import Event, World
+from .kernel import Event, Person, World
 
 
 @dataclass(frozen=True)
@@ -425,6 +425,16 @@ class SimulationBridge:
                 "next_cursor":selected[-1][0] if end<len(entities) and selected else None,
                 "has_more":end<len(entities),
             }
+
+    def ensure_person(self, person: Person) -> bool:
+        """Idempotently add a host-seeded identity without exposing the World."""
+        if not isinstance(person, Person):
+            raise TypeError("person object required")
+        with self.__lock:
+            if person.person_id in self.__world.people:
+                return False
+            self.__world.add_person(person)
+            return True
 
     def read_person(self, person_id: str) -> dict[str, Any]:
         """Return a compact detached host read model for one persistent person."""
