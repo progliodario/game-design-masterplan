@@ -1,7 +1,8 @@
 # Technical Architecture Proposal / Proposta di architettura tecnica
 
-**Status:** PROPOSED — select a provisional engine autonomously and validate/refine it through the production vertical slice and physical device evidence. Do not block project bootstrap on unavailable hardware.  
-**Leading engine candidate:** Unreal Engine 5.9.  
+**Status:** APPROVED PROVISIONAL PRODUCTION ARCHITECTURE under DEC-047 for Godot 4.8; detailed system designs remain proposals and comparative Windows/Android benchmarks plus target-device qualification remain OPEN.  
+**Selected bootstrap engine:** Godot 4.8-stable Standard/GDScript (provisional).  
+**Alternative benchmark candidate:** Unreal Engine 5.9.  
 **Targets:** Windows and Android.
 
 ## 1. Selection criteria
@@ -16,7 +17,7 @@ The engine must support:
 - modular native code and automated test workflows;
 - a zero-upfront-spend toolchain.
 
-Unreal Engine 5.9 is the leading candidate because its official 5.9 documentation covers World Partition, Mass Entity/Mass Gameplay, Android scalability profiles and detailed performance profiling. It is not selected by this document. Under DEC-038, make a provisional, reversible selection from current official toolchain, licensing and platform evidence; begin the production project immediately. Physical Windows/Android performance remains an explicit release qualification gate and may revise the choice.
+Godot 4.8-stable Standard/GDScript was provisionally selected under DEC-047 using the delegated authority in DEC-038, official Windows/Android export support, the MIT licence and a lower-complexity zero-royalty bootstrap. This enables production work immediately; it does not claim that Godot is faster or visually superior to Unreal. Unreal Engine 5.9 remains a viable alternative because of its mature large-world, crowd, animation and authoring tooling. Keep the decision reversible until equivalent packaged workloads and physical Windows/Android measurements cover frame-time, memory, streaming, simulation load, save/load and sustained mobile thermals.
 
 ## 2. Rendering and platform strategy
 
@@ -34,12 +35,12 @@ Unreal Engine 5.9 is the leading candidate because its official 5.9 documentatio
 - Test sustained performance after thermal soak, not only a short benchmark.
 - Do not depend on experimental mobile features for core game quality.
 
-Lumen on mobile is documented by Epic as experimental for high-end Android configurations; therefore the game must not rely on mobile Lumen as a baseline requirement. A baked, hybrid or otherwise scalable lighting plan must be evaluated.
+Engine-specific note for the Unreal comparison only: Epic documents Lumen on mobile as experimental for high-end Android configurations. If Unreal is benchmarked, do not assume mobile Lumen is a viable baseline; compare baked, hybrid and scalable lighting. This is not a claim about Godot renderer capabilities.
 
 ## 3. World architecture
 
-### World Partition and region streaming
-Use a large-world data layout with streamable cells and hierarchical level of detail. Only nearby and relevant regions are fully loaded. Streaming boundaries must be hidden behind geography, travel transitions or other natural moments.
+### Region streaming and large-world cells
+Use the engine's equivalent of streamable world cells and hierarchical level of detail. Only nearby and relevant regions are fully loaded. Streaming boundaries must be hidden behind geography, travel transitions or other natural moments. Unreal's World Partition is one candidate implementation; the production architecture must not depend on that Unreal-specific API.
 
 World data is divided into:
 - static authored geography;
@@ -93,7 +94,7 @@ Use a layered system:
 5. perception and interruption;
 6. memory and outcome update.
 
-A utility-based decision layer or StateTree/behaviour framework can control important actions. Mass Entity is a candidate for high-volume data-oriented crowd and traffic agents. High-fidelity named NPCs can use actor-based logic where needed.
+Use a utility-based or otherwise explainable decision layer for important actions. High-volume crowd and traffic agents need data-oriented simulation, batched updates and promotion/demotion between LOD tiers. If Unreal is reactivated, StateTree/Mass Entity are candidate implementation tools; with Godot, an equivalent engine-independent model and host adapter are required. High-fidelity named NPCs can use full scene actors where needed.
 
 ## 5. Simulation time and causality
 
@@ -173,11 +174,11 @@ Animation coverage should be planned by interaction family: locomotion, object u
 
 The default procurement rule is no paid marketplace assets, plugins, subscriptions or cloud services. Prefer original content and tools with licenses that permit the intended use.
 
-Epic's current Unreal Engine licensing page states standard game royalties are 5% after the first US$1 million in lifetime gross product revenue, with specific exemptions and conditions. The project is not currently optimizing for commercialization, but license terms must be rechecked before any release or commercial distribution. See [Epic licensing](https://www.unrealengine.com/license) and [the December 10, 2026 EULA update](https://www.unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9?lang=en-US).
+Godot is MIT-licensed; preserve the required copyright and licence notices and recheck the exact terms for redistributed components. Unreal Engine remains an alternative comparison candidate; its current game licence has a royalty framework that must be rechecked before any commercial distribution. See [Godot licence](https://godotengine.org/license/), [Epic licensing](https://www.unrealengine.com/license) and [the December 10, 2026 EULA update](https://www.unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9?lang=en-US).
 
 ## 12. Mandatory prototype gates
 
-The engine choice must pass all of these before being locked:
+The provisional engine choice remains reversible; final platform/engine qualification must pass all of these before release:
 1. Package a minimal Windows build.
 2. Package an Android build on the reference device.
 3. Stream a multi-cell outdoor area without visible stalls.
@@ -187,7 +188,7 @@ The engine choice must pass all of these before being locked:
 7. Measure memory, storage, thermal and loading behaviour.
 8. Confirm all required tools and assets fit the zero-spending policy.
 
-If Unreal fails a mandatory gate, benchmark alternatives using the same project scene and workload rather than choosing an engine based on marketing claims.
+If Godot fails a mandatory gate or the equivalent packaged workload shows an unacceptable limitation, benchmark Unreal using the same project scene, settings and workload rather than choosing based on marketing claims.
 
 ## 13. Official technical references
 
@@ -313,6 +314,6 @@ The host memory projection now exposes bounded backward pagination over event-lo
 
 ## 30. Provisional production host — Godot 4.8
 
-DEC-047 provisionally selects Godot 4.8-stable Standard/GDScript under DEC-038 for the first production game increment. The project resides in production/godot/ and keeps presentation/input in the engine while the Python kernel remains the authoritative simulation reference until the production adapter exists. A provisional Mobile renderer is configured as a common Windows/Android starting point; renderer suitability, quality, frame-time and memory are UNMEASURED.
+DEC-047 provisionally selects Godot 4.8-stable Standard/GDScript under DEC-038 for the first production game increment. The project resides in production/godot/; the Godot host owns presentation, rendering, input and actor lifetimes, while the Python kernel owns authoritative simulation rules and persistent domain state. The Mobile renderer is an initial Windows/Android portability baseline; renderer suitability, visual quality, frame-time, memory and thermal behaviour are UNMEASURED.
 
-The first bootstrap deliberately uses procedural primitives, a local controllable CharacterBody3D, third-person spring-arm camera, a hinged door, a simple waypoint NPC, HUD and prototype save/load. These are scaffolding for a runnable compact district, not yet the integrated life simulator. The NPC routine and prototype JSON file must be replaced or driven by the existing SimulationBridge/SimulationPersistence contract before the vertical-slice gate.
+The current bootstrap has a procedural district, a controllable CharacterBody3D, third-person camera, home/interior, contextual interactions, player humanoid, touch HUD and Luca's kernel-backed schedule/route projection. The old player needs/wallet/work-shift loop remains a host-side prototype and the controlled protagonist is not yet a kernel Person. Some local presentation/save state is still separate from kernel SimulationPersistence. The next architectural gate is to unify player identity, needs, wallet/ledger, work, inventory, relationships and persistence behind the SimulationBridge rather than duplicating domain rules. The latest Godot gameplay smoke previously failed on a parse error in main.gd::_build_house() on SHA 697df2c; an indentation fix is present in commit 81cb0ad, awaiting exact-SHA smoke.

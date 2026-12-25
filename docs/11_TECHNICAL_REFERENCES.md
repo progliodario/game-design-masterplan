@@ -1,8 +1,8 @@
 # Technical References / Riferimenti tecnici
 
-Official sources reviewed on 19 December 2026. Re-check versions, requirements and license terms before implementation or release.
+Official engine and platform sources checked during the provisional bootstrap decision on 24 December 2026. Re-check versions, requirements and licence terms before final qualification or release.
 
-## Unreal Engine 5.9
+## Unreal Engine 5.9 — alternative comparison candidate
 
 1. [Unreal Engine 5.9 is now available](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available?lang=en) — release overview and new features.
 2. [World Partition](https://dev.epicgames.com/documentation/unreal-engine/world-partition-in-unreal-engine?lang=en) — streamable world cells and region loading.
@@ -20,12 +20,15 @@ Official sources reviewed on 19 December 2026. Re-check versions, requirements a
 11. [Unreal Engine licensing](https://www.unrealengine.com/license) — current terms and royalty framework.
 12. [Unreal Engine 5.9 EULA changes, 10 December 2026](https://www.unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9?lang=en-US) — current license changes and royalty terms.
 
-## Alternative benchmark candidate
+## Godot 4.8 — selected provisional production baseline
 
-13. [Godot license](https://godotengine.org/license/) — MIT license and redistribution obligations.
-14. [Godot renderer overview](https://docs.godotengine.org/en/latest/tutorials/rendering/renderers.html) — Forward+, Mobile and Compatibility renderers.
-15. [Godot system requirements](https://docs.godotengine.org/en/stable/about/system_requirements.html) — documented hardware and OS requirements.
+13. [Godot license](https://godotengine.org/license/) — MIT licence and redistribution obligations.
+14. [Godot 4.8 Android export](https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_android.html) — official Android export workflow.
+15. [Godot 4.8 Android plugins](https://docs.godotengine.org/en/4.8/tutorials/platform/android/android_plugin.html) — Android plugin v2 and Gradle/AAR integration.
+16. [Godot renderer overview](https://docs.godotengine.org/en/4.8/tutorials/rendering/renderers.html) — Forward+, Mobile and Compatibility renderers.
+17. [Godot system requirements](https://docs.godotengine.org/en/4.8/about/system_requirements.html) — documented hardware and OS requirements.
+18. [Godot 4.8 Windows export](https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_windows.html) — reproducible Windows build pipeline.
 
 ## Decision note
 
-Unreal Engine 5.9 is the leading candidate because high-fidelity 3D and large-world tooling are major priorities. Godot remains a possible fallback or benchmark for cost and platform flexibility. The final choice must be based on a working prototype on actual target hardware, not on feature lists alone.
+Godot 4.8-stable Standard/GDScript is the **provisional** production bootstrap engine under DEC-047 and the standing delegation in DEC-038. The selection is based on official Windows/Android support, the MIT licence, and a lower-complexity zero-royalty path compatible with the €0 spending target. It is not a comparative performance or visual-quality verdict. Unreal Engine 5.9 remains a credible alternative for high-end world streaming, crowd simulation and content authoring; compare it only through the same reproducible packaged workload. Physical Windows/Android performance and target-device qualification remain OPEN and may revise the provisional decision.
