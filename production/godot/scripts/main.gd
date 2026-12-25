@@ -207,6 +207,8 @@ func _register_input_actions() -> void:
 	_bind_key("move_right", KEY_RIGHT)
 	_bind_key("sprint", KEY_SHIFT)
 	_bind_key("jump", KEY_SPACE)
+	_bind_key("camera_zoom_in", KEY_PAGEUP)
+	_bind_key("camera_zoom_out", KEY_PAGEDOWN)
 	_bind_key("interact", KEY_E)
 
 func _bind_key(action: StringName, keycode: int) -> void:

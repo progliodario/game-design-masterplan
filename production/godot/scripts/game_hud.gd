@@ -419,6 +419,8 @@ func _build_touch_controls(root: Control) -> void:
 	var sprint := _touch_button("CORRI", "sprint")
 	sprint.name = "TouchSprint"
 	_touch_actions.add_child(sprint)
+	_touch_actions.add_child(_touch_button("ZOOM +", "camera_zoom_in"))
+	_touch_actions.add_child(_touch_button("ZOOM −", "camera_zoom_out"))
 	_touch_actions.add_child(_touch_button("USA", "interact"))
 	var pause := _menu_button("Ⅱ")
 	pause.name = "TouchPause"

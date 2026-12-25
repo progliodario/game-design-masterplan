@@ -209,6 +209,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
+	if Input.is_action_just_pressed("camera_zoom_in"):
+		_adjust_camera_zoom(-0.55)
+	elif Input.is_action_just_pressed("camera_zoom_out"):
+		_adjust_camera_zoom(0.55)
 	_update_character_animation()
 	if Input.is_action_just_pressed("interact"):
 		_try_interact()
@@ -218,12 +222,22 @@ func _physics_process(delta: float) -> void:
 		_update_interaction_prompt()
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_adjust_camera_zoom(-0.55)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_adjust_camera_zoom(0.55)
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_apply_look(event.relative)
 	elif event is InputEventScreenDrag:
 		var viewport_width: float = get_viewport().get_visible_rect().size.x
 		if event.position.x > viewport_width * 0.42:
 			_apply_look(event.relative)
+
+func _adjust_camera_zoom(amount: float) -> void:
+	if _spring_arm == null:
+		return
+	_spring_arm.spring_length = clampf(_spring_arm.spring_length + amount, 2.2, 7.5)
 
 func _apply_look(relative: Vector2) -> void:
 	rotate_y(-relative.x * LOOK_SENSITIVITY)
