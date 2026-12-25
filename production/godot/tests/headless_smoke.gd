@@ -38,6 +38,21 @@ func _run() -> void:
 	if humanoid.get_node_or_null("Torso") == null or humanoid.get_node_or_null("Head") == null:
 		_fail("Player: silhouette umanoide incompleta.")
 		return
+	var luca_model := npc.get_node_or_null("Humanoid") as Node3D
+	var luca_animation_player := npc.get_node_or_null("Humanoid/CharacterAnimationPlayer") as AnimationPlayer
+	if luca_model == null or luca_animation_player == null:
+		_fail("Luca: modello umanoide o AnimationPlayer mancante.")
+		return
+	for animation_name in ["idle", "walk", "run"]:
+		if not luca_animation_player.get_animation_library("").has_animation(animation_name):
+			_fail("Luca: animazione " + animation_name + " mancante.")
+			return
+		if luca_animation_player.get_animation_library("").get_animation(animation_name).track_get_count() < 4:
+			_fail("Luca: animazione " + animation_name + " senza movimento arti.")
+			return
+	if luca_model.get_node_or_null("Torso") == null or luca_model.get_node_or_null("Head") == null or luca_model.get_node_or_null("WorkBadge") == null:
+		_fail("Luca: silhouette umana o badge identificativo incompleto.")
+		return
 	var facade_windows := game.find_children("FacadeWindowGlass", "MeshInstance3D", true, false)
 	var plaza_landmark := game.get_node_or_null("PlazaLandmarkColumn") as MeshInstance3D
 	var park_sign := game.get_node_or_null("ParkSign") as MeshInstance3D
@@ -276,6 +291,11 @@ func _run_sidecar_smoke() -> bool:
 	await physics_frame
 	if (kernel_npc as CharacterBody3D).velocity.length() < 0.5:
 		_fail("Luca non avvia il movimento visivo durante un viaggio kernel attivo.")
+		client.queue_free()
+		return false
+	var luca_animation_player := kernel_npc.get_node("Humanoid/CharacterAnimationPlayer") as AnimationPlayer
+	if luca_animation_player.current_animation != "walk":
+		_fail("Luca non attiva l'animazione camminata durante il viaggio kernel.")
 		client.queue_free()
 		return false
 	kernel_npc.call("apply_kernel_person_state", {"location_id": "node-residence-a", "active_journey": null})

@@ -15,6 +15,7 @@ var _journey_signature: String = ""
 var _nameplate: Label3D
 var _activity_label: Label3D
 var _social_command_sequence: int = 0
+var _npc_animation_player: AnimationPlayer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -312,6 +313,110 @@ func dispatch_social_interaction(action_id: String) -> bool:
 	return completed
 
 
+func _npc_material(color: Color, roughness: float = 0.82) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	return material
+
+func _add_npc_capsule(parent: Node3D, part_name: String, at: Vector3, dimensions: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = part_name
+	var mesh := CapsuleMesh.new()
+	mesh.radius = dimensions.x * 0.5
+	mesh.height = dimensions.y
+	instance.mesh = mesh
+	instance.position = at
+	instance.material_override = material
+	parent.add_child(instance)
+	return instance
+
+func _add_npc_sphere(parent: Node3D, part_name: String, at: Vector3, dimensions: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = part_name
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.5
+	mesh.height = 1.0
+	instance.mesh = mesh
+	instance.scale = dimensions
+	instance.position = at
+	instance.material_override = material
+	parent.add_child(instance)
+	return instance
+
+func _make_npc_limb(parent: Node3D, pivot_name: String, at: Vector3, length: float, radius: float, upper_material: Material, lower_material: Material) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = pivot_name
+	pivot.position = at
+	parent.add_child(pivot)
+	_add_npc_capsule(pivot, "Upper", Vector3(0.0, -length * 0.25, 0.0), Vector3(radius * 2.0, length * 0.56, radius * 2.0), upper_material)
+	_add_npc_capsule(pivot, "Lower", Vector3(0.0, -length * 0.68, 0.0), Vector3(radius * 1.56, length * 0.48, radius * 1.56), lower_material)
+	return pivot
+
+func _make_npc_animation(duration: float, limbs: Array) -> Animation:
+	var animation := Animation.new()
+	animation.length = duration
+	animation.loop_mode = Animation.LOOP_LINEAR
+	for limb_data in limbs:
+		var limb: Node3D = limb_data[0]
+		var amplitude: float = float(limb_data[1])
+		var track := animation.add_track(Animation.TYPE_VALUE)
+		animation.track_set_path(track, NodePath(str(limb.name) + ":rotation"))
+		animation.track_insert_key(track, 0.0, Vector3(amplitude, 0.0, 0.0))
+		animation.track_insert_key(track, duration * 0.5, Vector3(-amplitude, 0.0, 0.0))
+		animation.track_insert_key(track, duration, Vector3(amplitude, 0.0, 0.0))
+	return animation
+
+func _build_humanoid() -> void:
+	var model := Node3D.new()
+	model.name = "Humanoid"
+	add_child(model)
+	var skin := _npc_material(Color(0.72, 0.49, 0.36))
+	var shirt := _npc_material(Color(0.19, 0.39, 0.31))
+	var trousers := _npc_material(Color(0.16, 0.20, 0.27))
+	var shoes := _npc_material(Color(0.055, 0.065, 0.075), 0.92)
+	var hair := _npc_material(Color(0.10, 0.065, 0.045), 0.94)
+	var accent := _npc_material(Color(0.82, 0.61, 0.29), 0.7)
+	_add_npc_capsule(model, "Torso", Vector3(0.0, 1.12, 0.0), Vector3(0.50, 0.66, 0.31), shirt)
+	_add_npc_sphere(model, "Head", Vector3(0.0, 1.68, 0.0), Vector3(0.43, 0.49, 0.43), skin)
+	_add_npc_sphere(model, "Hair", Vector3(0.0, 1.84, -0.025), Vector3(0.44, 0.25, 0.44), hair)
+	_add_npc_capsule(model, "Neck", Vector3(0.0, 1.43, 0.0), Vector3(0.15, 0.18, 0.15), skin)
+	var left_arm := _make_npc_limb(model, "LeftArmPivot", Vector3(-0.33, 1.37, 0.0), 0.59, 0.105, shirt, skin)
+	var right_arm := _make_npc_limb(model, "RightArmPivot", Vector3(0.33, 1.37, 0.0), 0.59, 0.105, shirt, skin)
+	var left_leg := _make_npc_limb(model, "LeftLegPivot", Vector3(-0.14, 0.83, 0.0), 0.76, 0.13, trousers, shoes)
+	var right_leg := _make_npc_limb(model, "RightLegPivot", Vector3(0.14, 0.83, 0.0), 0.76, 0.13, trousers, shoes)
+	var chest_badge := MeshInstance3D.new()
+	chest_badge.name = "WorkBadge"
+	var badge_mesh := BoxMesh.new()
+	badge_mesh.size = Vector3(0.10, 0.10, 0.025)
+	chest_badge.mesh = badge_mesh
+	chest_badge.position = Vector3(0.14, 1.24, 0.16)
+	chest_badge.material_override = accent
+	model.add_child(chest_badge)
+	_npc_animation_player = AnimationPlayer.new()
+	_npc_animation_player.name = "CharacterAnimationPlayer"
+	model.add_child(_npc_animation_player)
+	var library := AnimationLibrary.new()
+	library.add_animation("idle", _make_npc_animation(2.5, [
+		[left_arm, 0.025], [right_arm, -0.025], [left_leg, 0.01], [right_leg, -0.01]
+	]))
+	library.add_animation("walk", _make_npc_animation(0.86, [
+		[left_arm, 0.44], [right_arm, -0.44], [left_leg, -0.54], [right_leg, 0.54]
+	]))
+	library.add_animation("run", _make_npc_animation(0.56, [
+		[left_arm, 0.76], [right_arm, -0.76], [left_leg, -0.88], [right_leg, 0.88]
+	]))
+	_npc_animation_player.add_animation_library("", library)
+	_npc_animation_player.play("idle")
+
+func _update_npc_animation() -> void:
+	if _npc_animation_player == null:
+		return
+	var horizontal_speed: float = Vector2(velocity.x, velocity.z).length()
+	var desired: String = "run" if horizontal_speed > WALK_SPEED * 1.45 else ("walk" if horizontal_speed > 0.12 else "idle")
+	if _npc_animation_player.current_animation != desired:
+		_npc_animation_player.play(desired, 0.14)
+
 func _build_body() -> void:
 	var shape_node := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
@@ -320,27 +425,7 @@ func _build_body() -> void:
 	shape_node.shape = shape
 	shape_node.position.y = 0.86
 	add_child(shape_node)
-	var visual := MeshInstance3D.new()
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.34
-	capsule.height = 1.72
-	visual.mesh = capsule
-	visual.position.y = 0.86
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.77, 0.47, 0.28)
-	material.roughness = 0.82
-	visual.material_override = material
-	add_child(visual)
-	var head := MeshInstance3D.new()
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.22
-	head_mesh.height = 0.44
-	head.mesh = head_mesh
-	head.position = Vector3(0.0, 1.83, 0.0)
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color(0.76, 0.57, 0.43)
-	head.material_override = skin
-	add_child(head)
+	_build_humanoid()
 
 	_nameplate = Label3D.new()
 	_nameplate.name = "Nameplate"
@@ -391,6 +476,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
+	_update_npc_animation()
 
 func get_interaction_label() -> String:
 	return "Parla con Luca"
