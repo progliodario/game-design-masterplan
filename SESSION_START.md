@@ -75,7 +75,7 @@
 5. DEC-038 elimina gli owner gate interni; se mancano hardware, accesso o prove fisiche, registrare il limite e proseguire con il task indipendente.
 6. Completare un batch di gameplay coerente; verificare con build/smoke e test mirati. Usare la suite reference completa soltanto per gate reference ad alto rischio.
 7. Committare direttamente su main con expected SHA e verificare CI e CodeQL sullo SHA esatto.
-8. Aggiornare `project-state.json` e `CONTINUATION.md` quando cambia lo stato; rigenerare questo file con `python scripts/project_snapshot.py --write`.
+8. Aggiornare `project-state.json` e `CONTINUATION.md` quando cambia il prossimo task; rigenerare questo file con `python scripts/project_snapshot.py --write`.
 9. Lasciare sempre il prossimo task non bloccato, senza ricostruire lo stato dalla cronologia della chat.
 
 ## Mappa delle fonti autorevoli
