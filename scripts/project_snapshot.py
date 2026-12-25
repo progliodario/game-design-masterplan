@@ -143,7 +143,7 @@ def make_snapshot() -> str:
         "## Mappa delle fonti autorevoli",
         "",
         "- Visione, scope e mappa rapida del progetto: `PROJECT_COMPASS.md`.",
-        "- Regole permanenti: `AGENTS.md`."
+        "- Regole permanenti: `AGENTS.md`.",
         "- Stato strutturato, vincoli, prove e priorità: `project-state.json`.",
         "- Decisioni e stato proposta/approvazione: `docs/06_DECISION_LOG.md`.",
         "- Requisiti e baseline proprietario: `docs/05_REQUIREMENTS.md`, `docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md`.",
