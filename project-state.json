@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Visione finale: simulatore di vita 3D open world moderno, ampio e sistemico; la vertical slice è un gate intermedio, non il prodotto finale. Stato di produzione: prototipo Godot con distretto, casa/interior, player umanoide, controlli desktop/touch, HUD, clock/day-night, interazioni e Luca con schedule/route kernel-backed. Il protagonista non è ancora una Person kernel-authoritative: bisogni, wallet iniziale e turno lavoro sono host-side prototipali. Full reference matrix #641: 576 test passano su tutti i 10 job Python 3.11–3.15 × Ubuntu/Windows; CodeQL #588 e Fast targeted #155 sono passati sullo stesso SHA 06467f6c869883b4018d4b8add541b8ae9a9a1e6. Godot workflow #75 sullo SHA 81cb0ad è ancora in corso per smoke Linux e Windows; Android APK job attendeva l'AAR e il workflow CPython #30 è fallito per HTTP 429 Maven Central.",
+    "design": "Visione finale: simulatore di vita 3D open world moderno, ampio e sistemico; la vertical slice è un gate intermedio, non il prodotto finale. Stato di produzione: prototipo Godot con distretto, casa/interior, player umanoide, controlli desktop/touch, HUD, clock/day-night, interazioni e Luca con schedule/route kernel-backed. Il protagonista non è ancora una Person kernel-authoritative: bisogni, wallet iniziale e turno lavoro sono host-side prototipali. Full reference matrix #641: 576 test passano su tutti i 10 job Python 3.11–3.15 × Ubuntu/Windows sullo SHA 06467f6; Fast targeted #159 è passata su Ubuntu e Windows sullo SHA 14bf534; CodeQL #592 è in esecuzione sullo SHA 14bf534. Godot workflow #77 sullo SHA 6dfbd5 è fallito nel job APK Android per mancata risoluzione del plugin Gradle Kotlin 2.1.21; i job desktop sono stati cancellati quando è partito un workflow successivo. Android CPython runtime #32 è invece riuscito sullo SHA 6dfbd5, producendo l'AAR.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Il prototipo comprende movimento, camera, collisioni, umanoide/animazioni base, distretto/casa, oggetti interattivi, NPC Luca kernel-backed per schedule/route, HUD/touch, giorno/notte, bisogni e turno lavoro host-side. Non è ancora vertical slice integrata. Correzione d'indentazione in main.gd inclusa nello SHA 81cb0ad; smoke Godot #75 Linux/Windows in corso. Windows GUI playtest, APK/device acceptance, performance/termiche e save player kernel-authoritative restano aperti.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Il prototipo comprende movimento, camera, collisioni, umanoide/animazioni base, distretto/casa, oggetti interattivi, NPC Luca kernel-backed per schedule/route, HUD/touch, giorno/notte, bisogni e turno lavoro host-side. Le tre chiamate _add_interactable_box in _build_house() sono state indentate correttamente. Import editor Linux/Windows era passato nel workflow #77, ma i gameplay smoke sono stati cancellati; APK export Android è fallito su risoluzione plugin Gradle Kotlin. Nessun smoke gameplay end-to-end è quindi certificato sullo SHA #77.",
     "platforms": [
       "Windows",
       "Android"
@@ -29,7 +29,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 12,
-      "status": "Reference SimulationBridge façade API v1.13/revision 12 e SimulationPersistence implementati in Python; client Godot/sidecar Windows e plugin Android Kotlin/JNI CPython 3.13 hanno build/integrazioni incrementali. Il player Godot non è ancora una Person kernel-authoritative. Le needs, wallet e work shift del protagonista sono host-side; la persistenza host del player è separata dalla persistence kernel. Android AAR/APK packaging è distinto da runtime acceptance su device.",
+      "status": "Reference SimulationBridge façade API v1.13/revision 12 e SimulationPersistence implementati in Python; client Godot/sidecar Windows e plugin Android Kotlin/JNI CPython 3.13 hanno build/integrazioni incrementali. Player Godot non ancora Person kernel-authoritative. Needs, wallet e work shift del protagonista sono host-side; la persistenza host del player è separata dalla persistence kernel. Android CPython runtime/AAR build #32 riuscita su SHA 6dfbd5; APK export Godot #77 fallito nella risoluzione del plugin Gradle Kotlin 2.1.21; device runtime acceptance resta aperta.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -51,7 +51,7 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "Windows sidecar lifecycle, bridge clock/nearby/SaveStore/idempotent commands sono stati verificati su SHA precedenti. Il personaggio Luca usa schedule/route/active_journey kernel read model; subset social commands in bridge. Android CPython/JNI AAR e APK packaging CI sono stati verificati su SHA 697df2c, ma device handshake/play lifecycle non è certificato da questi job. Ultimo Godot smoke #57 fallito su SHA 697df2c per parse error in main.gd:425; fix indentazione presente nel batch corrente, exact-SHA CI ancora necessario."
+      "production_adapter": "Windows sidecar lifecycle, bridge clock/nearby/SaveStore/idempotent commands sono stati verificati su SHA precedenti. Il personaggio Luca usa schedule/route/active_journey kernel read model; subset social commands in bridge. Godot workflow #77: editor import completato su Linux e Windows, gameplay smoke desktop cancellati; APK export Android fallito per plugin Gradle Kotlin 2.1.21 non risolto. CPython runtime/AAR #32 è riuscito sullo SHA 6dfbd5; nessuna acceptance Android su device."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
@@ -124,17 +124,17 @@
   "not_yet_complete": [
     "Player Godot non ancora rappresentato da una Person kernel-authoritative: serve identità stabile e read/command path per posizione, needs, wallet/ledger, lavoro, inventario, relazioni e persistenza.",
     "Needs, wallet iniziale e shift da 30 minuti/40 euro sono prototipi host-side; rimuovere duplicazioni dopo l'integrazione kernel e migrare save locali v1.",
-    "Il codice GDScript ha ricevuto la correzione delle tre chiamate _add_interactable_box in _build_house(). Godot workflow #75 sullo SHA 81cb0ad è ancora in corso per Linux gameplay smoke e Windows export; l'Android APK job non ha ottenuto l'AAR perché il workflow CPython #30 è fallito su Maven Central HTTP 429. Non dichiarare parse/smoke pass finché i job Linux/Windows non completano.",
+    "Godot workflow #77 sullo SHA 6dfbd5: editor import completato su Linux e Windows; i due gameplay smoke sono stati cancellati dal meccanismo concurrency quando un push successivo ha sostituito il run. L'export APK Android è fallito perché Gradle non ha risolto il marker plugin org.jetbrains.kotlin.android:2.1.21. CPython Android runtime/AAR workflow #32 è riuscito sullo stesso SHA. Il successivo Fast #159 è passato sullo SHA 14bf534; CodeQL #592 è in corso. Non dichiarare gameplay smoke, APK export o device acceptance pass.",
     "Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.",
-    "Android: CPython runtime workflow #30 è fallito durante il download Gradle da Maven Central (HTTP 429 su jsr305 3.0.2); workflow #75 Android APK job è fallito attendendo l'AAR. È un limite di risoluzione dipendenze/rate limit; runtime app e acceptance fisica restano OPEN.",
+    "Android: CPython runtime/plugin AAR build #32 è riuscita sullo SHA 6dfbd5. Godot APK export #77 è fallito durante la risoluzione Gradle del plugin org.jetbrains.kotlin.android:2.1.21, pur avendo scaricato l'AAR; il log non prova un difetto del codice Kotlin/JNI. Occorre isolare la causa di risoluzione Gradle e ottenere un APK sullo stesso SHA; runtime init/handshake e acceptance fisica restano OPEN.",
     "Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.",
     "GUI playtest Windows, install/upgrade acceptance, profiler Windows/Android e test termici/memoria su hardware nominato ancora aperti.",
     "Qualità finale: creatore protagonista esteso, animazioni/audio/UI/accessibilità/localizzazione, asset con licenza, streaming regionale e simulation LOD.",
     "Scope contenuti release 1.0, matrice requisiti completa, migrazioni/recovery finali e release qualification ancora aperti."
   ],
   "next_priorities": [
-    "Verificare il risultato del Godot workflow #76 sullo SHA corrente: headless import/gameplay smoke Linux, export Windows e APK Android; correggere eventuali regressioni dai log.",
-    "Controllare che il retry CPython runtime workflow #31 completi la compilazione AAR; se fallisce ancora, diagnosticare la dipendenza Maven con alternative gratuite e senza introdurre dipendenze a pagamento.",
+    "Risolvere la riproducibilità dell'export Android: confrontare il Gradle project generato da Godot con il build Android plugin che passa; identificare perché il marker org.jetbrains.kotlin.android:2.1.21 non viene risolto, correggere template/repository/versione in modo supportato e ripetere APK export.",
+    "Ottenere gameplay smoke Godot headless su Linux e Windows e Windows export sullo stesso SHA, senza cancellazioni da concurrency; poi verificare APK Android packaging sullo stesso commit.",
     "Integrare una vera Person kernel-authoritative per il protagonista: stable ID, location, needs, wallet/ledger, lavoro e save/load via SimulationPersistence.",
     "Collegare acquisti, prodotti, inventario, consumo e negozi al player kernel; eliminare il corrispondente stato host duplicato con migrazione compatibile.",
     "Collegare attività lavorative/task e social gameplay del protagonista a comandi kernel e relazioni persistenti.",
@@ -214,12 +214,13 @@
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 156,
-        "run_id": 51720875341,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720875341",
-        "evidence_commit": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
-        "conclusion": "failure",
-        "failure_note": "Both Ubuntu and Windows jobs rejected SESSION_START.md as stale because the manually generated snapshot did not exactly match the `resume_protocol` and `source_of_truth_order` arrays. Those arrays are aligned in this follow-up and SESSION_START.md is regenerated from the same state."
+        "run_number": 159,
+        "run_id": 51762753953,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51762753953",
+        "evidence_commit": "14bf5341d7181c257b017eae0f13c81cb9d2170e",
+        "conclusion": "success",
+        "matrix": "CPython 3.13 × ubuntu-latest/windows-latest",
+        "note": "Snapshot generator check, test-runner selection, repository integrity/test counts, affected tests and deterministic sample-district smoke passed on both OSes."
       }
     },
     "security_analysis": {
@@ -258,13 +259,13 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 589,
-        "run_id": 51720875384,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720875384",
-        "evidence_commit": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
+        "run_number": 592,
+        "run_id": 51762753932,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51762753932",
+        "evidence_commit": "14bf5341d7181c257b017eae0f13c81cb9d2170e",
         "status": "in_progress",
         "conclusion": null,
-        "note": "Queued/running on current HEAD; last successful paired CodeQL evidence is #588 on SHA 06467f6."
+        "note": "Running on current HEAD; latest completed run #591 passed on prior SHA e387b471."
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
@@ -494,7 +495,7 @@
     "project_path": "production/godot/",
     "engine": "Godot 4.8-stable Standard/GDScript",
     "decision": "DEC-047 provisional",
-    "implementation_status": "Real 3D gameplay prototype; not yet integrated vertical slice. Latest prior exact-SHA gameplay smoke failed on 697df2c due to unindented _add_interactable_box calls in _build_house(). Current batch contains indentation correction pending exact-SHA verification.",
+    "implementation_status": "Real 3D gameplay prototype; not yet integrated vertical slice. The _build_house() indentation fix is in the code. Godot workflow #77 imported the project on Linux and Windows but desktop gameplay smoke jobs were cancelled by concurrency; Android APK export failed resolving org.jetbrains.kotlin.android:2.1.21. CPython Android plugin AAR workflow #32 passed on the same SHA 6dfbd5.",
     "features": [
       "Procedural district, plaza, park, residential exterior and playable home interior",
       "Third-person CharacterBody3D movement/camera/collision and keyboard/touch controls",
@@ -504,19 +505,19 @@
       "Host-side prototype player needs/wallet/home actions and a 30-minute shift paying €40"
     ],
     "validation": {
-      "last_godot_workflow": 76,
-      "last_godot_sha": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
-      "last_godot_conclusion": "pending",
-      "last_failure": "GDScript parse error in main.gd:425: unexpected _add_interactable_box at class scope; same error on Linux and Windows.",
-      "fix_in_current_batch": "Indent three calls for LivingRoomSofa, KitchenCounter and BedroomBed inside _build_house(); exact-SHA Godot CI pending.",
-      "android_apk_job": "success on same SHA 697df2c; packaging only, no device runtime proof.",
-      "android_cpython_runtime_job": "success #29 on same SHA 697df2c; native runtime/plugin build only.",
+      "last_godot_workflow": 77,
+      "last_godot_sha": "6dfbd5b382d59624b9166a2284a30583eff10b21",
+      "last_godot_conclusion": "failure",
+      "last_failure": "Android APK export failed because Gradle could not resolve plugin marker org.jetbrains.kotlin.android:2.1.21; Linux/Windows gameplay smoke jobs were cancelled by workflow concurrency after editor import succeeded.",
+      "fix_in_current_batch": "main.gd indentation fix present; Android Gradle plugin marker resolution remains unresolved. Fast targeted validation #159 passed on HEAD 14bf534.",
+      "android_apk_job": "failure on workflow #77 / SHA 6dfbd5: Gradle could not resolve org.jetbrains.kotlin.android:2.1.21; not yet a signed APK artifact.",
+      "android_cpython_runtime_job": "success #32 on SHA 6dfbd5; CPython 3.13 Android arm64 runtime and Godot plugin v2 AAR built and uploaded. This is packaging evidence, not device runtime acceptance.",
       "android_device_acceptance": "open; owner screenshot indicated one session with kernel-connected HUD but no reproducible artifact SHA/full acceptance.",
-      "latest_godot_note": "Godot workflow #76 is queued on current HEAD 007e61b. It will verify editor import/headless gameplay smoke, Windows export and Android APK. The previous #75 on SHA 81cb0ad had Linux and Windows jobs in progress; Android APK job failed waiting for the same-commit CPython AAR after runtime workflow #30 hit Maven Central HTTP 429.",
-      "android_runtime_workflow": 31,
-      "android_runtime_sha": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
-      "android_runtime_conclusion": "in_progress",
-      "android_runtime_failure": "Previous workflow #30 on SHA 81cb0ad failed Maven Central dependency resolution with HTTP 429 for com.google.code.findbugs:jsr305:3.0.2; workflow #31 retry on current HEAD is in progress."
+      "latest_godot_note": "Workflow #77 on SHA 6dfbd5 completed with Android APK export failure; Linux/Windows editor imports succeeded but gameplay smoke steps were cancelled by concurrency. The APK log reports plugin marker org.jetbrains.kotlin.android:2.1.21 unresolved from Google, MavenRepo and Gradle Plugin Portal. CPython runtime/AAR workflow #32 succeeded on that SHA.",
+      "android_runtime_workflow": 32,
+      "android_runtime_sha": "6dfbd5b382d59624b9166a2284a30583eff10b21",
+      "android_runtime_conclusion": "success",
+      "android_runtime_failure": null
     },
     "explicit_limitations": [
       "Controlled player is not yet a kernel Person; needs/wallet/work state remains host-side prototype data.",
