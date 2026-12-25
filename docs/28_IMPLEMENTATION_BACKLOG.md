@@ -32,6 +32,8 @@ The production game is the primary deliverable. This epic takes precedence over 
 | P0-009 | Build integrated Windows/Android vertical slice and profile available hardware | P0-003–P0-008 | Reproducible builds; device evidence recorded separately |
 | P0-010 | Expand slice with work, economy, relationships, time/weather, transport and denser NPC cast | P0-009 | One coherent short playable day |
 
+**Partial production progress:** the Godot prototype now has five host-side player needs, home activities, a starter wallet, a 30-minute paid district shift and optional multi-slot persistence. This does not close P0-010: connect the player to kernel-authoritative identity/transactions, then add purchases/inventory and persistent relationships. Exact-SHA gameplay smoke is pending.
+
 **Batching rule:** combine related tasks where dependencies allow (for example P0-003 + P0-004, then P0-005 + P0-006). Do not split every component into a separate session or commit. Keep a working build after each coherent increment.
 
 ## 3. Epic A — Project foundation

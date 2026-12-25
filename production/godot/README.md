@@ -16,16 +16,18 @@ Open project.godot in the editor and press F6/F5 to run the current scene/projec
 
 ## Current gameplay bootstrap
 
-The scene builds a small original district from primitive meshes at runtime: street, plaza, park, enterable home interior, simple furniture and ambient lighting. It includes:
+The scene builds a small original district from primitive meshes at runtime: street, plaza, park, enterable home interior, simple furniture, park planting and clock-driven day/night lighting. It includes:
 
 - a CharacterBody3D player with third-person spring-arm camera, collision, walking, sprint and jump;
 - keyboard and mouse controls on desktop, basic on-screen movement/action buttons and right-side drag camera look on Android/iOS;
 - a hinged, usable front door;
 - one NPC with a bounded waypoint routine and short interaction dialogue;
-- shared contextual interaction system for the front door, sofa, kitchen counter, bed and NPC; HUD prompts/feedback and pause/save/load menu;
+- shared contextual interaction system for the front door, sofa, kitchen counter, shower, bed, district job board and NPC; HUD prompts/feedback and pause/save/load menu;
+- player-owned prototype needs (hunger, energy, hygiene, fun and social), a €50 starter wallet, meal/sleep/shower/relax activities, a 30-minute job shift paying €40, and offline fallback time progression;
+- optional v1 host-save fields for player needs, wallet and active/completed work shifts; old v1 files without these fields retain safe defaults;
 - a versioned prototype save file at user://life_sim_save_v1.json, preserving player transform, door state and NPC waypoint index.
 
-The NPC routine is deliberately a small presentation-side placeholder, not the full authoritative simulation. The save file is also a first local prototype and does not yet use the Python SaveStore/SimulationBridge, migration, backup or platform durability guarantees.
+The NPC routine is deliberately a small presentation-side placeholder, not the full authoritative simulation. The save file is also a first local prototype and does not yet use the Python SaveStore/SimulationBridge, migration, backup or platform durability guarantees. Player needs, wallet and work-shift progress are host-side prototype state, not yet authoritative kernel person/ledger state.
 
 ## Controls
 
@@ -56,7 +58,7 @@ With the Godot 4.8 standard executable and the project root as the working direc
     godot --headless --editor --path production/godot --quit-after 5
     godot --headless --path production/godot --script res://tests/headless_smoke.gd
 
-The smoke checks scene construction, required gameplay actors, door interaction and a save/load round-trip. It does not replace manual Windows/Android interaction, packaging, sustained-performance or persistence qualification.
+The smoke checks scene construction, player/NPC humanoids, district lighting/vegetation, mobile controls, contextual home activities, needs decay, the 30-minute paid work shift, independent save-slot restoration and SimulationBridge round-trips. The current gameplay batch awaits exact-SHA CI. It does not replace manual Windows/Android interaction, packaging, sustained-performance or persistence qualification.
 
 ## Next production increments
 

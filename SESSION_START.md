@@ -86,23 +86,25 @@
 - Pipeline asset, localizzazione, accessibilità, streaming regionale e simulation LOD.
 - Il modello umanoide e le animazioni idle/walk/run di Luca sono implementati; la verifica esatta di import, smoke e transizione idle→walk su viaggio kernel è pending.
 - Il modello umanoide e le animazioni idle/walk/run di Luca, oltre alla proiezione giorno/notte del clock kernel, sono implementati; la verifica Godot exact-SHA è pending.
+- I bisogni e il portafoglio del giocatore, le attività domestiche e il turno di lavoro retribuito sono un primo prototipo host-side. Restano da collegare a identità e comandi kernel autorevoli prima della vertical slice integrata; smoke Godot exact-SHA pending.
 
 ## Prossime priorità
 
-1. Verificare su SHA esatto il batch HUD/movimento mobile, umanoide animato di Luca e illuminazione giorno/notte con Godot 4.8 Linux/Windows smoke; correggere eventuali regressioni.
-2. Completare il restante art pass del distretto: dettagli a livello strada, identità visiva della casa giocabile e vegetazione coerente, preservando percorsi e collisioni mobile-friendly.
-3. Riprodurre e diagnosticare le bande orizzontali frammentate nello scenario Android con build/device/logcat e confronto renderer; non attribuire la causa senza evidenza.
-4. Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
-5. Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
-6. Verificare recovery/backoff sidecar con fault injection e playtest GUI Windows quando l'ambiente è disponibile.
-7. Completare la vertical slice con interni esplorabili, lavoro, economia, bisogni, relazioni, audio e animazioni.
+1. Verificare il batch player needs/casa/lavoro e i precedenti batch HUD, NPC e giorno/notte con Godot 4.8 exact-SHA Linux/Windows smoke; correggere eventuali regressioni.
+2. Collegare il giocatore a una vera identità/command path autorevole per lavoro, transazioni e bisogni, evitando di confondere il prototipo host-side con lo stato kernel.
+3. Completare un ciclo di acquisto/inventario e una seconda attività lavorativa con prerequisiti e ricompense persistenti.
+4. Ampliare le interazioni sociali del giocatore e la persistenza delle relazioni.
+5. Completare il restante art pass strada/casa e diagnosticare le bande Android soltanto su device con build/logcat/renderer comparativi.
+6. Chiudere APK Android integrato e acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo su dispositivo/emulatore.
+7. Completare autosave rotation, feedback slot e recovery; verificare fault injection sidecar e playtest GUI Windows.
+8. Profilare la vertical slice su hardware reale e completare i requisiti residui della release 1.0.
 
 ## Ripresa rapida
 
 1. Leggere questo file, `AGENTS.md` e `project-state.json`.
 2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
 3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo task non completato.
-4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.
+4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, codice e test soltanto per il task scelto.
 5. DEC-038 elimina gli owner gate interni; se mancano hardware, accesso o prove fisiche, registrare il limite e proseguire con il task indipendente.
 6. Completare un batch di gameplay coerente; verificare con build/smoke e test mirati. Usare la suite reference completa soltanto per gate reference ad alto rischio.
 7. Committare direttamente su main con expected SHA e verificare CI e CodeQL sullo SHA esatto.

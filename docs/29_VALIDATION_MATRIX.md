@@ -28,7 +28,7 @@ Tests should be proportional to risk and validate a running player-facing featur
 | Relationships | Start conversation | Memory + asymmetric bond | Evolving relationship graph |
 | Weather | Change state | Weather + travel + schedule | Seasonal/regional transitions |
 | Transport | Walk route | Mode + schedule + fare | Disruption and replanning |
-| Save/load | Save and reload | Multi-system transaction | Crash/low-storage recovery |
+| Save/load | Save and reload | Multi-system transaction including player needs, wallet and work-shift state | Crash/low-storage recovery and migration from earlier v1 files |
 | Engine bridge | Read compact person/nearby-entity state and dispatch validated player/NPC actions | Idempotent command retry, stable nearby cursors, access-aware options and event tracing | Save/load/list/delete/autosave through SimulationPersistence, restored command idempotency and production engine executor |
 
 ## 3. Platform matrix

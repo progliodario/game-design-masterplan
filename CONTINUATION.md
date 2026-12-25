@@ -22,7 +22,9 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 **Ultimo batch visuale:** il clock autorevole del kernel ora controlla illuminazione diurna/notturna, intensità/colore del sole, luce ambientale e quattro lampioni caldi che si accendono al tramonto. Il parco include arbusti low-poly, aiuole fiorite e dissuasori pedonali, tutti visual-only per non alterare collisioni. Smoke esatto ancora pending.
 
-**Prossimo task di produzione:** chiudere smoke Godot exact-SHA su HUD, movimento, Luca e ciclo giorno/notte; poi completare dettagli strada/casa e passare alle interazioni di lavoro ed economia. La verifica fisica Android e la diagnosi delle bande frammentate restano aperte.
+**Ultimo batch gameplay:** divano, cucina, letto e nuova doccia ora modificano cinque bisogni del giocatore; il pasto costa 5 €, il riposo recupera energia, la doccia igiene e il divano svago/socialità. Il clock locale di fallback continua il decadimento quando il kernel non è disponibile; quando collegato, i bisogni avanzano con i minuti autorevoli. Una bacheca nel parco avvia un turno di 30 minuti che paga 40 €, con fatica e fame aggiuntive. HUD mostra portafoglio, bisogni e turni. Salvataggi host v1 conservano bisogni, denaro e stato del turno in campi opzionali, mantenendo i default per i vecchi file. Questi sistemi sono ancora host-side prototipali, non transazioni del kernel. Smoke Godot exact-SHA pending.
+
+**Prossimo task di produzione:** verificare con Godot 4.8 il nuovo ciclo casa/lavoro insieme a HUD, movimento, Luca e giorno/notte; poi collegare lavoro e transazioni a un'identità/comando kernel autorevole, senza duplicare le regole del kernel. Restano aperte acceptance fisica Android e diagnosi delle bande frammentate.
 
 ## Stato autorevole — aggiornamento 2026-12-25
 

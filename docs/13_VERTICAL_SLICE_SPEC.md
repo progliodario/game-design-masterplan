@@ -60,6 +60,8 @@ The layout is an original fictional place. Real-world city geography may inform 
 
 No mandatory quest chain is required. The prototype should expose opportunities through the world and its systems rather than a single prescribed storyline.
 
+**Current production increment / Incremento di produzione corrente:** the home prototype now exposes meal, sleep, shower and relaxation activities that change player-owned hunger, energy, hygiene, fun and social needs; meals deduct €5 from a starter wallet. A district job board starts a 30-minute shift and awards €40 on completion. Needs decay with world time, including an offline fallback. This is a local host-side gameplay prototype only: player identity, wallet ledger and needs still require an authoritative SimulationBridge command/read-model contract before the vertical-slice integration gate.
+
 ## 5. Minimum content quantities / Quantità minime indicative
 
 These are prototype targets, not final-world promises:
