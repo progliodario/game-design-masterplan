@@ -16,10 +16,6 @@
 - Non ampliare il reference kernel salvo blocchi gameplay concreti; batch di feature giocabili, test mirati e build smoke.
 - La scelta motore può essere PROVISIONAL e reversibile; benchmark fisici qualificano ma non bloccano il bootstrap.
 
-## Regola operativa permanente — DEC-051
-
-Una ricognizione in batch, poi implementare subito un incremento concreto del gioco. Vietati polling ripetuti, attese CI, letture duplicate e commit solo documentali quando il gameplay può avanzare. Test proporzionati al rischio; aggiornare i documenti solo se lo stato cambia. Ogni sessione deve riportare feature/file/commit/test reali e prossimo task.
-
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **576** (511 kernel, 43 SaveStore, 22 scenari).
@@ -77,35 +73,27 @@ Una ricognizione in batch, poi implementare subito un incremento concreto del gi
 
 ## Ancora incompleto
 
-- Pass the Android template installer regression tests (including preservation of existing Jetifier ignore patterns), then complete a same-commit Godot Android Gradle export and verify signed APK native libraries/Python assets.
-- Only after integrated APK packaging passes, install it on a physical Android device and verify embedded CPython startup, plugin singleton/SimulationBridge handshake, clock/person/social/SaveStore round-trip, touch controls and lifecycle.
-- Implement/finalize Android kernel-host initialization and failure diagnostics; current APK runtime handshake and in-process Python execution are not yet proven.
-- Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
-- Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
-- Add fault-injection acceptance for Windows sidecar automatic retry/backoff; current CI verifies manual stop/restart/clock health/stop.
-- Run manual Windows GUI playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
-- Expand the compact district into a full vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
-- Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification.
-- Character animation, audio, accessible settings, localization and production asset pipeline.
-- Regional streaming, hierarchical simulation LOD and content pipeline.
+- Sostituire la capsula blu con un personaggio umanoide originale; aggiungere almeno idle/walk/run/jump coerenti con input e camera.
+- Elevare il distretto blockout in una vertical slice coerente con edifici modulari, facciate, arredi, illuminazione, vegetazione e landmark leggibili.
+- Riprodurre e diagnosticare le bande orizzontali su Android con device/build/logcat e confronto renderer; non attribuire la causa senza evidenza e non bloccare gli interventi indipendenti.
+- Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
+- Collegare movimento, posizione e attività NPC alle schedule e ai route nodes autorevoli; eliminare il waypoint placeholder.
+- Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
+- Verificare recovery/backoff sidecar con fault injection e playtest GUI Windows quando l'ambiente è disponibile.
+- Completare la vertical slice con interni esplorabili, lavoro, economia, bisogni, relazioni, audio e animazioni.
+- Profilazione prestazioni/termiche su dispositivi fisici nominati e qualifica target Windows/Android.
+- Pipeline asset, localizzazione, accessibilità, streaming regionale e simulation LOD.
 
 ## Prossime priorità
 
-1. Sostituire la capsula blu con un umanoide originale animato (idle/walk/run/jump).
-2. Elevare il distretto blockout in una vertical slice coerente e leggibile.
-3. Elevare il distretto blockout in una vertical slice coerente e leggibile.
-4. Riprodurre le bande orizzontali su Android e diagnosticare solo con evidenza su device/logcat.
-5. Chiudere APK integrato e acceptance Android sullo SHA esatto.
-
-1. Pass the Android template installer regression tests (including preservation of existing Jetifier ignore patterns), then complete a same-commit Godot Android Gradle export and verify signed APK native libraries/Python assets.
-2. Only after integrated APK packaging passes, install it on a physical Android device and verify embedded CPython startup, plugin singleton/SimulationBridge handshake, clock/person/social/SaveStore round-trip, touch controls and lifecycle.
-3. Implement/finalize Android kernel-host initialization and failure diagnostics; current APK runtime handshake and in-process Python execution are not yet proven.
-4. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
-5. Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
-6. Add fault-injection acceptance for Windows sidecar automatic retry/backoff; current CI verifies manual stop/restart/clock health/stop.
-7. Run manual Windows GUI playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
-8. Expand the compact district into a full vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
-9. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification.
+1. Sostituire la capsula blu con un personaggio umanoide originale; aggiungere almeno idle/walk/run/jump coerenti con input e camera.
+2. Elevare il distretto blockout in una vertical slice coerente con edifici modulari, facciate, arredi, illuminazione, vegetazione e landmark leggibili.
+3. Riprodurre e diagnosticare le bande orizzontali su Android con device/build/logcat e confronto renderer; non attribuire la causa senza evidenza e non bloccare gli interventi indipendenti.
+4. Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
+5. Collegare movimento, posizione e attività NPC alle schedule e ai route nodes autorevoli; eliminare il waypoint placeholder.
+6. Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
+7. Verificare recovery/backoff sidecar con fault injection e playtest GUI Windows quando l'ambiente è disponibile.
+8. Completare la vertical slice con interni esplorabili, lavoro, economia, bisogni, relazioni, audio e animazioni.
 
 ## Ripresa rapida
 
