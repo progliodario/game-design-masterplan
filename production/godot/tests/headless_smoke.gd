@@ -1,6 +1,7 @@
 extends SceneTree
 
 const BRIDGE_CLIENT_SCRIPT = preload("res://scripts/simulation_bridge_client.gd")
+const PLAYER_PERSON_ID: String = "player-protagonist"
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -339,7 +340,7 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 
-	var player_before: Dictionary = await client.request("read_person", {"person_id": "player-protagonist"})
+	var player_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	if not bool(player_before.get("ok", false)):
 		_fail("Il protagonista non esiste come Person kernel-authoritative.")
 		client.queue_free()
@@ -409,7 +410,7 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 
-	var social_before: Dictionary = await client.request("read_person", {"person_id": "resident-ada"})
+	var social_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	if not bool(social_before.get("ok", false)):
 		_fail("Lettura iniziale dello stato di Ada non riuscita.")
 		client.queue_free()
@@ -421,7 +422,7 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Interazione sociale giocabile non ha prodotto una ricevuta completata.")
 		client.queue_free()
 		return false
-	var social_after: Dictionary = await client.request("read_person", {"person_id": "resident-ada"})
+	var social_after: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	if not bool(social_after.get("ok", false)):
 		_fail("Lettura dello stato di Ada dopo l'interazione non riuscita.")
 		client.queue_free()
@@ -443,7 +444,7 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	var nearby: Dictionary = await client.request("read_nearby", {
-		"actor_id": "resident-ada",
+		"actor_id": PLAYER_PERSON_ID,
 		"location_id": "node-residence-a",
 		"limit": 2
 	})
@@ -453,7 +454,7 @@ func _run_sidecar_smoke() -> bool:
 		return false
 
 	var saved_clock: Dictionary = await client.request("read_clock")
-	var saved_player_one: Dictionary = await client.request("read_person", {"person_id": "player-protagonist"})
+	var saved_player_one: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	if not bool(saved_player_one.get("ok", false)):
 		_fail("Impossibile leggere il protagonista prima del salvataggio slot 1.")
 		client.queue_free()
@@ -465,7 +466,7 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	await client.request("advance_world", {"minutes": 15})
 	var slot_two_clock: Dictionary = await client.request("read_clock")
-	var saved_player_two: Dictionary = await client.request("read_person", {"person_id": "player-protagonist"})
+	var saved_player_two: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	if not bool(saved_player_two.get("ok", false)):
 		_fail("Impossibile leggere il protagonista prima del salvataggio slot 2.")
 		client.queue_free()
@@ -486,7 +487,7 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Lo slot 1 non ha ripristinato il proprio clock indipendente.")
 		client.queue_free()
 		return false
-	var restored_player_one: Dictionary = await client.request("read_person", {"person_id": "player-protagonist"})
+	var restored_player_one: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	if not bool(restored_player_one.get("ok", false)) or restored_player_one.get("result") != saved_player_one.get("result"):
 		_fail("Lo slot 1 non ha ripristinato integralmente l'identità/proiezione del protagonista.")
 		client.queue_free()
@@ -501,7 +502,7 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Lo slot 2 non ha ripristinato il proprio clock indipendente.")
 		client.queue_free()
 		return false
-	var restored_player_two: Dictionary = await client.request("read_person", {"person_id": "player-protagonist"})
+	var restored_player_two: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	if not bool(restored_player_two.get("ok", false)) or restored_player_two.get("result") != saved_player_two.get("result"):
 		_fail("Lo slot 2 non ha ripristinato integralmente l'identità/proiezione del protagonista.")
 		client.queue_free()
@@ -521,7 +522,7 @@ func _run_sidecar_smoke() -> bool:
 
 	var command: Dictionary = {
 		"command_id": "godot-sidecar-smoke-command",
-		"actor_id": "resident-ada",
+		"actor_id": PLAYER_PERSON_ID,
 		"action": "unsupported_action",
 		"target_id": null,
 		"arguments": {}
@@ -546,7 +547,7 @@ func _run_sidecar_smoke() -> bool:
 	client.disconnect_from_sidecar()
 	client.queue_free()
 	await process_frame
-	print("SIMULATION SIDECAR SMOKE PASS: player Person bootstrap and multi-slot identity round-trip, kernel-backed NPC person/activity/nearby read models, idempotent social command, clock and graceful shutdown.")
+	print("SIMULATION SIDECAR SMOKE PASS: player-authored Luca social interaction, player Person bootstrap and multi-slot identity round-trip, NPC read models, clock and graceful shutdown.")
 	return true
 
 func _fail(reason: String) -> void:

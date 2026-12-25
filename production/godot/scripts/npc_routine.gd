@@ -1,4 +1,6 @@
 extends CharacterBody3D
+
+const PLAYER_PERSON_ID: String = "player-protagonist"
 const WALK_SPEED: float = 1.65
 const ARRIVAL_DISTANCE: float = 0.42
 var _dialogue_index: int = 0
@@ -291,10 +293,10 @@ func dispatch_social_interaction(action_id: String) -> bool:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
 		return false
 	_social_command_sequence += 1
-	var command_id: String = "godot-luca-social-%d-%d" % [Time.get_ticks_usec(), _social_command_sequence]
+	var command_id: String = "godot-player-luca-social-%d-%d" % [Time.get_ticks_usec(), _social_command_sequence]
 	var command: Dictionary = {
 		"command_id": command_id,
-		"actor_id": "resident-ada",
+		"actor_id": PLAYER_PERSON_ID,
 		"action": "social_interaction",
 		"target_id": "resident-luca",
 		"arguments": {"action_id": action_id, "channel": "in_person"}
