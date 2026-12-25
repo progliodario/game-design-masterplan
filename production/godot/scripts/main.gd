@@ -501,7 +501,7 @@ func _create_hud() -> void:
 	hud.connect("pause_requested", Callable(self, "_pause_game"))
 	_refresh_player_status()
 
-func apply_home_activity(action: String) -> String:
+func apply_world_activity(action: String) -> String:
 	match action:
 		"meal":
 			if player_money < 5:

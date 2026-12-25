@@ -10,6 +10,6 @@ func get_interaction_label() -> String:
 func interact(actor: Node) -> String:
 	if not interaction_action.is_empty():
 		var scene: Node = actor.get_parent() if actor != null else null
-		if scene != null and scene.has_method("apply_home_activity"):
-			return str(scene.call("apply_home_activity", interaction_action))
+		if scene != null and scene.has_method("apply_world_activity"):
+			return str(scene.call("apply_world_activity", interaction_action))
 	return interaction_feedback

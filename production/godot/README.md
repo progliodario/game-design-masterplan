@@ -1,6 +1,6 @@
 # LIFE SIMULATION WORLD — Godot production project
 
-**Status / Stato:** first production-game bootstrap and compact playable-prototype implementation. Godot 4.8 gameplay/save-load/SimulationBridge smoke and Windows export are verified on source commit `bedc1ad5a2fd498726004b117f0955527f3265d9`. Linux and Windows CI passed the GDScript TCP client clock, nearby, kernel SaveStore and idempotent-command round-trips. The Windows debug EXE bundles official CPython 3.14.11 embeddable runtime, reference package and sidecar; the exported game launches, handshakes and gracefully shuts down its own sidecar. Artifact ZIP: 47,991,110 bytes, ID `17766333255`. Manual GUI play and Android/device qualification remain open. This is not yet the release vertical slice.
+**Status / Stato:** production gameplay prototype with kernel-backed NPC schedule/routes, player humanoid, district/home visual passes, clock-driven day/night, local needs and a timed paid work shift. Previous Godot 4.8 gameplay/save-load/SimulationBridge smoke and Windows export were verified on earlier source commits; the latest gameplay batch (source `4657499f27b488c8d568b0102254e8465237aa70`) is awaiting exact-SHA Godot import/gameplay smoke. Do not treat pending CI as a passed build. Linux and Windows CI passed the GDScript TCP client clock, nearby, kernel SaveStore and idempotent-command round-trips. The Windows debug EXE bundles official CPython 3.14.11 embeddable runtime, reference package and sidecar; the exported game launches, handshakes and gracefully shuts down its own sidecar. Artifact ZIP: 47,991,110 bytes, ID `17766333255`. Manual GUI play and Android/device qualification remain open. This is not yet the release vertical slice.
 
 ## Toolchain
 
@@ -21,11 +21,11 @@ The scene builds a small original district from primitive meshes at runtime: str
 - a CharacterBody3D player with third-person spring-arm camera, collision, walking, sprint and jump;
 - keyboard and mouse controls on desktop, basic on-screen movement/action buttons and right-side drag camera look on Android/iOS;
 - a hinged, usable front door;
-- one NPC with a bounded waypoint routine and short interaction dialogue;
+- Luca with kernel-backed schedule/route-node projection, active-journey movement, humanoid presentation and social interaction; offline presentation remains explicitly limited;
 - shared contextual interaction system for the front door, sofa, kitchen counter, shower, bed, district job board and NPC; HUD prompts/feedback and pause/save/load menu;
 - player-owned prototype needs (hunger, energy, hygiene, fun and social), a €50 starter wallet, meal/sleep/shower/relax activities, a 30-minute job shift paying €40, and offline fallback time progression;
 - optional v1 host-save fields for player needs, wallet and active/completed work shifts; old v1 files without these fields retain safe defaults;
-- a versioned prototype save file at user://life_sim_save_v1.json, preserving player transform, door state and NPC waypoint index.
+- a versioned local host save preserving player transform, door state, player needs, wallet and work-shift progress; legacy v1 files without the optional player fields load with defaults. NPC route/waypoint state is not stored in the host save.
 
 The NPC routine is deliberately a small presentation-side placeholder, not the full authoritative simulation. The save file is also a first local prototype and does not yet use the Python SaveStore/SimulationBridge, migration, backup or platform durability guarantees. Player needs, wallet and work-shift progress are host-side prototype state, not yet authoritative kernel person/ledger state.
 
