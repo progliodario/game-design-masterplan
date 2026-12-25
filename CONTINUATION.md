@@ -18,7 +18,9 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 **Output obbligatorio per ogni sessione:** file di produzione modificati, feature visibile, commit SHA, test effettivamente eseguiti, stato CI noto senza polling e task successivo. Se nessun codice di gioco è stato modificato, spiegare il blocco concreto.
 
-**Prossimo task di produzione:** prima verificare il fix mobile con Godot exact-SHA e dispositivo Android; poi dare a Luca un modello umanoide e animazioni idle/walk/run collegate al viaggio kernel.
+**Ultimo batch gameplay:** Luca ha ora un modello umanoide originale con abiti, volto, capelli e badge da lavoro; AnimationPlayer gestisce idle/walk/run con tracce per braccia e gambe. La camminata si attiva dalla velocità reale prodotta dal viaggio autorevole del kernel. Collisione e routing restano invariati. Smoke Godot exact-SHA pending.
+
+**Prossimo task di produzione:** completare l'art pass del quartiere con vegetazione, dettagli strada e illuminazione giorno/sera; in parallelo chiudere l'acceptance Godot del nuovo HUD e di Luca. La verifica fisica Android e la diagnosi delle bande frammentate restano aperte.
 
 ## Stato autorevole — aggiornamento 2026-12-25
 
