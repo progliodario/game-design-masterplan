@@ -73,7 +73,7 @@
 
 ## Ancora incompleto
 
-- Run exact-commit targeted tests for Android template installer, then same-commit Godot Android Gradle export; verify signed APK contains libpython3.13.so, liblifesim_android.so, CPython stdlib and SimulationBridge source.
+- Pass the Android template installer regression tests (including preservation of existing Jetifier ignore patterns), then complete a same-commit Godot Android Gradle export and verify signed APK native libraries/Python assets.
 - Only after integrated APK packaging passes, install it on a physical Android device and verify embedded CPython startup, plugin singleton/SimulationBridge handshake, clock/person/social/SaveStore round-trip, touch controls and lifecycle.
 - Implement/finalize Android kernel-host initialization and failure diagnostics; current APK runtime handshake and in-process Python execution are not yet proven.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
@@ -87,7 +87,7 @@
 
 ## Prossime priorità
 
-1. Run exact-commit targeted tests for Android template installer, then same-commit Godot Android Gradle export; verify signed APK contains libpython3.13.so, liblifesim_android.so, CPython stdlib and SimulationBridge source.
+1. Pass the Android template installer regression tests (including preservation of existing Jetifier ignore patterns), then complete a same-commit Godot Android Gradle export and verify signed APK native libraries/Python assets.
 2. Only after integrated APK packaging passes, install it on a physical Android device and verify embedded CPython startup, plugin singleton/SimulationBridge handshake, clock/person/social/SaveStore round-trip, touch controls and lifecycle.
 3. Implement/finalize Android kernel-host initialization and failure diagnostics; current APK runtime handshake and in-process Python execution are not yet proven.
 4. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
