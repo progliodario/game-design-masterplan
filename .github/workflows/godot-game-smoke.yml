@@ -11,7 +11,7 @@ permissions:
   actions: read
 concurrency:
   group: godot-game-smoke-main
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   headless-gameplay-smoke:
     name: Godot 4.8 headless gameplay smoke
@@ -159,6 +159,15 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
+
+      - name: Preflight Kotlin Gradle plugin repositories
+        shell: bash
+        run: |
+          set -euo pipefail
+          marker="https://plugins.gradle.org/m2/org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/2.1.21/org.jetbrains.kotlin.android.gradle.plugin-2.1.21.pom"
+          implementation="https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.1.21/kotlin-gradle-plugin-2.1.21.pom"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 3 --output /dev/null --write-out 'Kotlin plugin marker HTTP %{http_code}\\n' "$marker"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 3 --output /dev/null --write-out 'Kotlin Gradle implementation HTTP %{http_code}\\n' "$implementation"
 
       - name: Import and export Android arm64 debug APK
         shell: bash
