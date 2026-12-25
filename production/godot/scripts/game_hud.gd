@@ -260,7 +260,9 @@ func _layout_interface() -> void:
 		_touch_pad.add_theme_constant_override("h_separation", roundi(6.0 * _touch_scale))
 		_touch_pad.add_theme_constant_override("v_separation", roundi(6.0 * _touch_scale))
 		_touch_actions.add_theme_constant_override("separation", roundi(8.0 * _touch_scale))
-		_controls_bottom_offset = 234.0 * _touch_scale + _safe_insets.w + 8.0
+		var action_stack_height: float = float(_touch_actions.get_child_count()) * action_size.y
+			action_stack_height += float(maxi(0, _touch_actions.get_child_count() - 1)) * 8.0 * _touch_scale
+		_controls_bottom_offset = maxf(234.0 * _touch_scale, action_stack_height) + _safe_insets.w + 8.0
 		_touch_pad.position = Vector2(18.0 + _safe_insets.x, -_controls_bottom_offset)
 		_touch_actions.position = Vector2(-action_size.x - 18.0 - _safe_insets.z, -_controls_bottom_offset)
 	else:
