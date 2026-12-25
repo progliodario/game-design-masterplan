@@ -34,3 +34,10 @@ L'anchor mapping è una suddivisione coarse del distretto starter, non simulazio
 ## Regole di sessione
 
 Lavorare in batch coerenti, privilegiare il gioco di produzione secondo DEC-046, usare test mirati per modifiche circoscritte e matrice completa per cambi kernel ad alto rischio. Tutte le modifiche si committano direttamente su main con expected SHA, senza dipendere da conversazioni precedenti o da PR. Non dichiarare successi senza job conclusi. Aggiornare `project-state.json`, `CONTINUATION.md` e rigenerare `SESSION_START.md` tramite `python scripts/project_snapshot.py --write`.
+
+## Migrazione bisogni player
+
+- `adjust_needs` valida l'intero delta map prima di mutare, limita a 0–100 e aggiorna la proiezione `Person.energy`; il bridge lo espone come comando con receipt idempotente.
+- Godot legge `read_person` per aggiornare il PlayerStatus HUD e usa i comandi kernel per sleep/shower/relax; il clock connesso non applica più il decadimento needs host-side una seconda volta.
+- Pasti e turni lavoro sono rifiutati in modalità connessa finché wallet/ledger e Job/WorkTask/payroll non sono integrati. Il vecchio sistema resta solo per fallback offline.
+- L'inventario attuale è 580 test functions (515 kernel, 43 SaveStore, 22 scenari); l'ultima full matrix superata resta #642 con 576 test, non ancora una verifica completa dei quattro nuovi test player.

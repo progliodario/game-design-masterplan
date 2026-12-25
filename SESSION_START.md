@@ -19,12 +19,12 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **578** (513 kernel, 43 SaveStore, 22 scenari).
+- Inventario suite attuale: **580** (515 kernel, 43 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **576 test** sul commit `25a7ee99b3c02c8f0332252ba21a69410cf21cc9`.
 - Ubuntu: 576 superati; Windows: 575 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
 - CI: [run #642](https://github.com/progliodario/game-design-masterplan/actions/runs/51777613638) — success; SHA verificato `25a7ee99b3c02c8f0332252ba21a69410cf21cc9`.
-- CodeQL: [run #604](https://github.com/progliodario/game-design-masterplan/actions/runs/51778625648) — success; SHA `f928f375cf4cedc18ec73f78f8f48a4dc27fe02c` (analisi completata non significa triage degli alert).
+- CodeQL: [run #602](https://github.com/progliodario/game-design-masterplan/actions/runs/51777613600) — success; SHA `25a7ee99b3c02c8f0332252ba21a69410cf21cc9` (baseline abbinata alla CI #642; analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -42,12 +42,13 @@
 - NPC memory provenance, communication, observation, inference, contestation, lineage, root reconciliation and contextual source reliability.
 - Content provenance/license manifest validator; catalogue intentionally empty pending real assets.
 - Distinct protagonist Person bootstrap (player-protagonist) with legacy-slot backfill, persistent SaveStore identity and coarse presence registration through validated route-node IDs; player-originated Luca social command (source implementation landed, current exact-SHA smoke pending).
+- Kernel-authoritative player need updates (`adjust_needs`) with atomic validation, clamping, energy projection, command replay protection and a Godot HUD read from `read_person`; connected sleep/shower/relax actions use it. Paid meals and work shifts are intentionally gated pending ledger and Job/WorkTask integration.
 
 ## Ancora incompleto
 
-- Player kernel-authority is partial: stable Person identity, legacy-slot backfill, detached person read model and coarse route-node presence are implemented in source. Kernel needs/energy, wallet/ledger, work tasks, inventory, persistent relationship gameplay, and complete Godot transform/appearance save integration remain incomplete.
-- Godot still maintains host-side needs/decay, wallet and work-shift counters; these must be replaced with kernel commands/read models and migrated without duplicating authoritative state.
-- Godot workflow #83 on SHA f928f375cf4cedc18ec73f78f8f48a4dc27fe02c is pending. Android embedded CPython #38 is in progress. Full reference matrix #643 and Fast #171 on that SHA stopped at SESSION_START freshness before running tests because project-state still declared 576 instead of 578; regenerate snapshot, then rerun.
+- Player kernel authority is partial: stable Person identity, legacy-slot backfill, coarse presence, needs/energy read model and sleep/shower/relax commands are implemented. Wallet/ledger, meals/purchases, Job/WorkTask payroll, inventory, complete relationships and transform/appearance persistence remain incomplete.
+- Paid meals and work shifts are deliberately disabled while the sidecar is connected until authoritative purchases/wallet/ledger and Job/WorkTask flows are implemented. Host-side needs/work state remains only as an offline fallback; migrate legacy saved data without duplicating authoritative state.
+- The source inventory is now 580 (515 kernel, 43 SaveStore, 22 scenarios). Fast #177 and full matrix #644 on SHA 38b4e2d stopped before test execution because project-state and SESSION_START still declared 578; reconcile snapshot then rerun. CodeQL #610 passed on the same SHA. Godot smoke #85 is pending and Android embedded CPython #40 is in progress.
 - Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.
 - Android: CPython runtime/plugin AAR build #33 succeeded on SHA c788ffa. Godot APK export #77 failed resolving Gradle marker org.jetbrains.kotlin.android:2.1.21; this does not prove a Kotlin/JNI source defect. Current CPython Android build #38 is in progress; runtime init/handshake and physical device acceptance remain OPEN.
 - Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.
@@ -57,14 +58,14 @@
 
 ## Prossime priorità
 
-1. Validare sullo SHA corrente il player-presence command: Fast, full reference matrix, CodeQL e Godot Windows/Linux smoke; verificare anche gli esiti di Android CPython #38 senza confondere AAR e APK/device acceptance.
-2. Integrare needs/energy kernel-authoritative, far leggere al HUD il read model della Person e rimuovere il decay duplicato da main.gd.
-3. Collegare wallet/ledger e pagamenti del protagonista alle transazioni kernel; integrare pasti/acquisti/spese e read-back saldo con retry idempotenti e fondi insufficienti.
-4. Collegare lavoro del protagonista a Job/WorkTask, progressione, interruzioni e pagamento exactly-once; eliminare il turno host-side.
-5. Unificare save/load: trasformazione/appearance Godot referenziano la Person kernel e gli slot SimulationPersistence diventano l'unica fonte di simulazione.
-6. Collegare inventario/consumo, negozi, relazioni e social gameplay al player kernel e completare una giornata giocabile integrata.
+1. Riallineare project-state/SESSION_START/README e test report all'inventario 580, poi completare Fast, full reference matrix e Godot smoke sullo stesso sorgente; verificare Android CPython #40 senza confondere AAR e APK/device acceptance.
+2. Collegare wallet/ledger del protagonista ad acquisti, pasti, spese e transazioni idempotenti; riabilitare il pasto solo dopo la lettura saldo kernel e i test insufficient-funds/retry.
+3. Collegare il player a Job/WorkTask, turni, presenza sul posto di lavoro, interruzioni, progressione e payroll exactly-once; riabilitare il turno solo dopo questa integrazione.
+4. Unificare save/load: trasformazione/appearance Godot referenziano la Person kernel e gli slot SimulationPersistence diventano l'unica fonte di simulazione.
+5. Collegare inventario/consumo, negozi, relazioni complete e social gameplay al player kernel e completare una giornata giocabile integrata.
+6. Ampliare il modello di presence oltre i quattro route-node starter, modellando quartieri, interni, siti e passaggi senza affidarsi a mapping approssimativi.
 7. Chiudere la vertical slice coerente secondo docs/13 e PROJECT_COMPASS, senza ridurre la visione open-world o lo scope intenzionale della release 1.0.
-8. Completare acceptance Android su device/emulatore e diagnosticare le bande grafiche solo con evidenza riproducibile.
+8. Completare acceptance Android su device/emulatore e diagnosticare artefatti grafici solo con riproduzione, APK e logcat verificati.
 9. Espandere qualità/content/streaming/LOD, accessibilità e audio; profilare Windows/Android su hardware reale.
 10. Definire e qualificare lo scope della release 1.0 senza ridurre la visione.
 
