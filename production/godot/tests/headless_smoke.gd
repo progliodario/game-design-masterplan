@@ -346,7 +346,7 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	var player_model: Dictionary = player_before.get("result", {})
-	if str(player_model.get("person_id", "")) != "player-protagonist" or str(player_model.get("location_id", "")) != "node-residence-a":
+	if str(player_model.get("person_id", "")) != PLAYER_PERSON_ID or str(player_model.get("location_id", "")) != "node-residence-a":
 		_fail("Identità o posizione iniziale del protagonista non coerente nel kernel.")
 		client.queue_free()
 		return false
@@ -359,6 +359,22 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	kernel_npc.call("set_simulation_client", client)
 	game_scene.set("simulation_client", client)
+	var player_actor: Node3D = game_scene.get("player") as Node3D
+	if player_actor == null:
+		_fail("Attore del protagonista non disponibile per il test di presenza.")
+		client.queue_free()
+		return false
+	var moved_to_market: bool = await game_scene.call("sync_player_presence", Vector3(-17.0, 0.25, -8.0))
+	var market_presence: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	if not moved_to_market or str(market_presence.get("result", {}).get("location_id", "")) != "node-market":
+		_fail("La presenza del protagonista non segue il nodo di quartiere più vicino.")
+		client.queue_free()
+		return false
+	var returned_home: bool = await game_scene.call("sync_player_presence", Vector3(0.0, 0.25, 0.5))
+	if not returned_home:
+		_fail("Il protagonista non riesce a registrare il rientro alla residenza.")
+		client.queue_free()
+		return false
 	var npc_kernel_ok: bool = await kernel_npc.call("refresh_kernel_status")
 	if not npc_kernel_ok:
 		_fail("Luca non ha letto person/activity/nearby dal kernel.")
@@ -410,6 +426,13 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 
+	player_actor.global_position = Vector3(-17.0, 0.25, -8.0)
+	var remote_social_ok: bool = await kernel_npc.call("dispatch_social_interaction", "greet", player_actor)
+	if remote_social_ok:
+		_fail("Il protagonista non può interagire socialmente con Luca da una zona diversa.")
+		client.queue_free()
+		return false
+	player_actor.global_position = Vector3(0.0, 0.25, 0.5)
 	var social_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	if not bool(social_before.get("ok", false)):
 		_fail("Lettura iniziale dello stato di Ada non riuscita.")
@@ -417,7 +440,7 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	var social_before_needs: Dictionary = social_before.get("result", {}).get("needs", {})
 	var social_before_value: int = int(social_before_needs.get("social", 0))
-	var social_ok: bool = await kernel_npc.call("dispatch_social_interaction", "greet")
+	var social_ok: bool = await kernel_npc.call("dispatch_social_interaction", "greet", player_actor)
 	if not social_ok:
 		_fail("Interazione sociale giocabile non ha prodotto una ricevuta completata.")
 		client.queue_free()

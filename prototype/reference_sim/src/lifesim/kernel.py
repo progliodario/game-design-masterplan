@@ -1083,6 +1083,23 @@ class World:
              "source_cause":source.cause,"source_participants":list(source.participants),
              "source_payload":payload,"observation_mode":"co_located_same_tick"},
         )
+    def register_presence(self,person_id,location_id):
+        """Record an engine-reported coarse presence at a known route node."""
+        person=self._person(person_id)
+        if not isinstance(location_id,str) or location_id not in self.route_nodes:
+            raise ValueError("presence location must reference a known route node")
+        if person.active_journey is not None:
+            raise ValueError("cannot register manual presence during an active journey")
+        previous=person.location_id
+        if previous==location_id:
+            return {"person_id":person_id,"previous_location_id":previous,
+                    "location_id":location_id,"changed":False}
+        person.location_id=location_id
+        self.emit("person.location_changed","engine_presence_report",(person_id,),
+                  {"from_location_id":previous,"to_location_id":location_id})
+        return {"person_id":person_id,"previous_location_id":previous,
+                "location_id":location_id,"changed":True}
+
     def add_person(self,p):
         if not isinstance(p,Person): raise ValueError("person object required")
         _validate_person_schedule(p.schedule)

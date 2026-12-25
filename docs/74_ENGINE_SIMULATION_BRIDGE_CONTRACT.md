@@ -294,3 +294,10 @@ The production NPC Luca is attached to a kernel person/read model and follows th
 The latest previous Godot workflow (#57, source SHA `697df2c100f499829cbf6a15fa2368329a18162c`) had Linux and Windows gameplay smoke failures caused by an incorrectly unindented call in `main.gd::_build_house()`; the same workflow's Android APK job passed and CPython runtime workflow #29 passed. The indentation correction is in the subsequent repository batch, but the result is not VERIFIED until a new exact-SHA import/smoke/export run passes.
 
 The owner-provided Android screenshot showing `Kernel CPython Android collegato.` is session-specific partial runtime evidence without an APK SHA or full acceptance record. Physical device tests must still cover singleton registration, CPython startup, handshake, clock/person/social/SaveStore, touch, pause/resume and process recreation. No FPS/thermal claim is made.
+
+
+## 28. Player identity and coarse presence registration
+
+The production SimulationBridge host seeds a separate stable protagonist identity (`player-protagonist`) and backfills it once when loading legacy world slots that predate the player Person. Existing saved protagonist data is never replaced. The Godot host maps the player transform to the nearest known route-node anchor in the starter district and dispatches the idempotent `register_presence` command only when the coarse location changes.
+
+`register_presence` requires an existing person, a known route-node ID and no active kernel journey. It updates `Person.location_id` through a World domain method and emits `person.location_changed`; repeated reports for the same location are no-ops, while the bridge command receipt remains idempotent across retries and restored snapshots. The player-to-NPC in-person social command first synchronizes the actual player actor position, then relies on the kernel's existing same-location precondition. This is a coarse district-zone mapping, not continuous world-coordinate simulation, pathfinding or proof of sensory perception. The anchor map/range remains an engine presentation adapter and must evolve with the district's navigable regions.

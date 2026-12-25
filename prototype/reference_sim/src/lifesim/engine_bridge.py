@@ -81,7 +81,7 @@ class SimulationBridge:
     MAX_EVENT_PAGE_SIZE = 4096
     _EVENT_ID = re.compile(r"^evt-(\d+)$")
     _COMMAND_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "social_interaction", "share_memory", "share_memory_many", "observe_event", "infer_memory", "contest_memory", "purchase_product", "consume_product"})
+    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "register_presence", "social_interaction", "share_memory", "share_memory_many", "observe_event", "infer_memory", "contest_memory", "purchase_product", "consume_product"})
 
     def __init__(self, world: World):
         if not isinstance(world, World):
@@ -205,6 +205,11 @@ class SimulationBridge:
             self._required_text(mode, "mode")
             route = self.__world.travel(actor_id, target_id, mode)
             return {"destination_id": target_id, "mode": mode, "route": route}, True
+
+        if action == "register_presence":
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, set())
+            return self.__world.register_presence(actor_id, target_id), True
 
         if action == "social_interaction":
             self._required_text(target_id, "target_id")

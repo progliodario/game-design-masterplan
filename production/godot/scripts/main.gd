@@ -8,6 +8,8 @@ const SIMULATION_BRIDGE_CLIENT_SCRIPT = preload("res://scripts/simulation_bridge
 const SAVE_PATH_PREFIX: String = "user://life_sim_save_"
 const SAVE_SCHEMA_VERSION: int = 1
 const KERNEL_SAVE_SLOT: String = "main"
+const PLAYER_PERSON_ID: String = "player-protagonist"
+const MAX_PRESENCE_ANCHOR_DISTANCE: float = 26.0
 var player: CharacterBody3D
 var npc: CharacterBody3D
 var door: StaticBody3D
@@ -23,6 +25,8 @@ var work_shift_active: bool = false
 var work_shift_minutes: int = 0
 var completed_shifts: int = 0
 var _offline_needs_accumulator: float = 0.0
+var _player_route_anchors: Dictionary = {}
+var _presence_command_sequence: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -70,6 +74,8 @@ func _start_android_simulation_host() -> void:
 		_show_message("Modalità offline: " + failure_message)
 		return
 	npc.call("set_simulation_client", simulation_client)
+	if player != null:
+		await sync_player_presence(player.global_position)
 	await npc.call("refresh_kernel_status")
 	_show_message("Kernel CPython Android collegato.")
 	call_deferred("_simulation_clock_loop")
@@ -96,6 +102,8 @@ func _start_simulation_sidecar() -> void:
 		return
 	if npc != null:
 		npc.call("set_simulation_client", simulation_client)
+	if player != null:
+		await sync_player_presence(player.global_position)
 	_show_message("Simulazione collegata.")
 	if npc != null:
 		await npc.call("refresh_kernel_status")
@@ -147,6 +155,8 @@ func _simulation_clock_loop() -> void:
 				break
 			continue
 		_advance_player_needs(1.0)
+		if player != null and is_instance_valid(player):
+			await sync_player_presence(player.global_position)
 		if npc != null and is_instance_valid(npc):
 			await npc.call("refresh_kernel_status")
 
@@ -477,12 +487,48 @@ func _create_npc() -> void:
 	npc.collision_layer = 1
 	npc.collision_mask = 1
 	add_child(npc)
-	npc.call("configure_route_anchors", {
+	_player_route_anchors = {
 		"node-residence-a": Vector3(0.0, 0.0, -1.8),
 		"node-residence-b": Vector3(-21.0, 0.0, 22.0),
 		"node-market": Vector3(-17.0, 0.0, -8.0),
 		"node-workshop": Vector3(22.0, 0.0, -13.0)
-	})
+	}
+	npc.call("configure_route_anchors", _player_route_anchors)
+
+func sync_player_presence(world_position: Vector3) -> bool:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return false
+	var nearest_location_id: String = ""
+	var nearest_distance_squared: float = INF
+	for location_value in _player_route_anchors.keys():
+		var location_id: String = str(location_value)
+		var anchor: Vector3 = _player_route_anchors[location_value]
+		var distance_squared: float = Vector2(world_position.x - anchor.x, world_position.z - anchor.z).length_squared()
+		if distance_squared < nearest_distance_squared:
+			nearest_distance_squared = distance_squared
+			nearest_location_id = location_id
+	if nearest_location_id.is_empty() or nearest_distance_squared > MAX_PRESENCE_ANCHOR_DISTANCE * MAX_PRESENCE_ANCHOR_DISTANCE:
+		return false
+	var current_response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
+	if not bool(current_response.get("ok", false)):
+		return false
+	var current_model: Dictionary = current_response.get("result", {})
+	if str(current_model.get("location_id", "")) == nearest_location_id:
+		return true
+	_presence_command_sequence += 1
+	var command: Dictionary = {
+		"command_id": "godot-player-presence-%d-%d" % [Time.get_ticks_usec(), _presence_command_sequence],
+		"actor_id": PLAYER_PERSON_ID,
+		"action": "register_presence",
+		"target_id": nearest_location_id,
+		"arguments": {}
+	}
+	var response: Dictionary = await simulation_client.call("request", "dispatch_command", command)
+	if not bool(response.get("ok", false)):
+		return false
+	var receipt: Dictionary = response.get("result", {})
+	return str(receipt.get("status", "")) == "completed" and bool(receipt.get("success", false))
+
 
 func _create_player() -> void:
 	player = PLAYER_SCRIPT.new() as CharacterBody3D

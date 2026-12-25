@@ -289,8 +289,16 @@ func set_offline_status() -> void:
 		hud.call("set_needs_status", "Bisogni di Luca: kernel offline")
 
 
-func dispatch_social_interaction(action_id: String) -> bool:
+func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
+		return false
+	if not actor is Node3D:
+		return false
+	var scene_for_presence: Node = get_tree().current_scene
+	if scene_for_presence == null or not scene_for_presence.has_method("sync_player_presence"):
+		return false
+	var presence_synced: bool = await scene_for_presence.call("sync_player_presence", (actor as Node3D).global_position)
+	if not presence_synced:
 		return false
 	_social_command_sequence += 1
 	var command_id: String = "godot-player-luca-social-%d-%d" % [Time.get_ticks_usec(), _social_command_sequence]
@@ -486,7 +494,7 @@ func _physics_process(delta: float) -> void:
 func get_interaction_label() -> String:
 	return "Parla con Luca"
 
-func interact(_actor: Node) -> String:
+func interact(actor: Node) -> String:
 	var lines: Array[String] = [
 		"Ciao! Sto facendo un giro nel quartiere.",
 		"Qui la giornata scorre tranquilla. Tu che programmi hai?",
@@ -497,6 +505,6 @@ func interact(_actor: Node) -> String:
 	var result := lines[_dialogue_index % lines.size()]
 	_dialogue_index += 1
 	if _simulation_client != null:
-		call_deferred("dispatch_social_interaction", action_id)
+		call_deferred("dispatch_social_interaction", action_id, actor)
 	return result
 

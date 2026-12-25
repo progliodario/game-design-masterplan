@@ -3376,8 +3376,37 @@ class SimulationBridgeCommandTests(unittest.TestCase):
     def test_supported_commands_are_explicit_and_versioned(self):
         self.assertEqual(self.bridge.CONTRACT_VERSION,1)
         self.assertEqual(self.bridge.SUPPORTED_COMMANDS,{
-            "interact","travel","social_interaction","share_memory","share_memory_many","observe_event","infer_memory","contest_memory","purchase_product","consume_product"
+            "interact","travel","register_presence","social_interaction","share_memory","share_memory_many","observe_event","infer_memory","contest_memory","purchase_product","consume_product"
         })
+
+    def test_register_presence_updates_location_with_a_persisted_idempotent_receipt(self):
+        self.world.add_route_node(RouteNode("plaza","Neighbourhood plaza"))
+        first=self.bridge.dispatch_command("cmd-presence","player-1","register_presence","plaza",{})
+        self.assertEqual(first.status,"completed")
+        self.assertTrue(first.success)
+        self.assertTrue(first.result["changed"])
+        self.assertEqual(self.world.people["player-1"].location_id,"plaza")
+        self.assertEqual(self.world.events[first.first_event_sequence-1].kind,"person.location_changed")
+        event_count=len(self.world.events)
+        replay=self.bridge.dispatch_command("cmd-presence","player-1","register_presence","plaza",{})
+        self.assertTrue(replay.replayed)
+        self.assertEqual(len(self.world.events),event_count)
+        self.assertEqual(replay.result,first.result)
+
+    def test_register_presence_rejects_unknown_locations_and_active_journeys(self):
+        unknown=self.bridge.dispatch_command("cmd-presence-unknown","player-1","register_presence","missing",{})
+        self.assertEqual(unknown.status,"rejected")
+        self.assertFalse(unknown.success)
+        self.assertIsNone(self.world.people["player-1"].location_id)
+        self.world.add_route_node(RouteNode("origin","Origin"))
+        self.world.add_route_node(RouteNode("destination","Destination"))
+        self.world.people["player-1"].active_journey={
+            "origin_id":"origin","destination_id":"destination","mode":"walk",
+            "total_minutes":5,"remaining_minutes":3
+        }
+        during_journey=self.bridge.dispatch_command("cmd-presence-journey","player-1","register_presence","destination",{})
+        self.assertEqual(during_journey.status,"rejected")
+        self.assertIsNone(self.world.people["player-1"].location_id)
 
     def test_interaction_command_executes_and_replay_does_not_duplicate_events(self):
         self.world.interactables["lamp"]=Interactable("lamp","Lamp","fixture")
