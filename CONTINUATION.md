@@ -13,15 +13,15 @@ Costruire il grande simulatore di vita 3D open world descritto in `PROJECT_COMPA
 - Motore provvisorio: Godot 4.8 Standard/GDScript (DEC-047); target Windows + Android; single-player/offline first; €0.
 - Prototipo 3D esistente: distretto/casa/interazioni, player umanoide e animazioni di base, camera/movement/touch, HUD, clock/day-night, Luca con schedule/route kernel-backed, ciclo bisogni/casa/lavoro ancora host-side.
 - Limite architetturale maggiore: il protagonista Godot non è ancora una Persona autorevole del kernel. Identità, needs, wallet/ledger, work task, inventory, relazioni e save del player devono essere unificati senza duplicare la simulazione.
-- Correzione d'indentazione delle tre chiamate `_add_interactable_box` applicata in `main.gd::_build_house()` nello SHA `81cb0ad2abd48512afd247ce0c763e0d8c72e7fa`. Godot workflow #76 è queued sul current HEAD `007e61b6e6f5535bc59a3b229a67ab6ff7b8d391`; import/gameplay smoke Linux, export Windows e APK Android devono ancora concludere. CPython runtime retry #31 è in corso sullo stesso SHA. Il precedente #30 era fallito durante download Maven Central di `jsr305:3.0.2` per HTTP 429 (rate limit). Non dichiarare smoke o runtime pass finché i job non concludono.
+- Correzione d'indentazione delle tre chiamate `_add_interactable_box` applicata in `main.gd::_build_house()`. Godot workflow #77 sullo SHA `6dfbd5b382d59624b9166a2284a30583eff10b21`: editor import Linux e Windows completato; i gameplay smoke desktop sono stati cancellati dal meccanismo concurrency dopo un push successivo; APK export Android fallito perché Gradle non ha risolto `org.jetbrains.kotlin.android:2.1.21`. CPython runtime/plugin AAR #32 è invece riuscito sullo stesso SHA. Fast targeted #159 è passato su Ubuntu e Windows sullo SHA corrente `14bf5341d7181c257b017eae0f13c81cb9d2170e`; CodeQL #592 è in esecuzione. Non dichiarare gameplay smoke, APK export o device acceptance pass.
 - Full reference matrix #641 ha superato tutti i 576 test (10/10 job, Ubuntu 576 pass; Windows 575 pass + 1 skip intenzionale) e CodeQL #588 ha completato Python + Actions sullo stesso SHA `06467f6c869883b4018d4b8add541b8ae9a9a1e6`. Fast targeted validation #155 è passata su entrambi gli OS sullo stesso SHA.
 - Il player needs/wallet/turno locale non è kernel-authoritative. Non costruire sopra questa duplicazione.
 
 ## Prossimo task
 
-1. Verificare su nuovo SHA: Godot 4.8 editor import e gameplay smoke Linux/Windows, Windows export e Android APK job. Correggere eventuali regressioni dai log.
-2. Integrare un'identità Person per il protagonista e read/command path autorevole per posizione, clock/needs, soldi e lavoro.
-3. Collegare acquisti/inventario e social gameplay al player; save/load tramite SimulationPersistence senza doppio stato host/kernel.
+1. Risolvere la risoluzione Gradle del plugin Kotlin 2.1.21 nell'export Godot Android; il CPython AAR build #32 passa, ma l'APK #77 no. Confrontare il Gradle project generato da Godot con `android/godot-plugin` e adottare una soluzione riproducibile, gratuita e supportata.
+2. Ottenere gameplay smoke Godot headless Linux/Windows e Windows export sullo stesso SHA, evitando cancellazioni da concurrency; poi ripetere APK export.
+3. Integrare un'identità Person kernel-authoritative per il protagonista, con read/command path per posizione, needs, wallet/ledger, lavoro e save/load via SimulationPersistence.
 
 ## Limiti aperti
 
