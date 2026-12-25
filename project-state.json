@@ -76,10 +76,10 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 641,
-      "run_id": 51720313874,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720313874",
-      "evidence_commit": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
+      "run_number": 642,
+      "run_id": 51777613638,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51777613638",
+      "evidence_commit": "25a7ee99b3c02c8f0332252ba21a69410cf21cc9",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 576

@@ -12,16 +12,22 @@
 - Interazioni: porta, sofa, kitchen, shower, bed, job board e Luca.
 - Ambiente: clock kernel proiettato su daylight/night, sole e lampioni; parco con vegetazione/landmark.
 - HUD: clock/NPC/needs status, prompt, feedback, pausa e menu multi-slot; controlli touch responsive.
-- Player needs, €50 iniziali e turno da 30 minuti con paga di €40: **prototipo host-side non autorevole**, da sostituire/integrare con player Person, ledger e attività kernel.
+- Player needs/energy, €50 iniziali e turno da 30 minuti con paga di €40: **prototipo host-side non autorevole**; la Person kernel del protagonista esiste e la posizione segue i nodi del distretto, ma bisogni, wallet/ledger e lavoro devono ancora diventare kernel-authoritative.
 - Save: il mondo kernel usa SimulationPersistence/SaveStore; transform/door e alcuni dati player restano in file host locale. Non è ancora un unico save autorevole del player.
 
 ## Architettura e limiti
 
 `simulation_bridge_client.gd` parla con il sidecar Windows o con il singleton Android `LifeSimulationAndroidKernel`. `simulation_host.py` è il dispatcher condiviso; `SimulationBridge`/ `SimulationPersistence` mantengono le regole e i dati kernel. Non aggiungere logica di dominio in GDScript se esiste già nel kernel.
 
-Il mondo demo di Python contiene Ada, Luca e Marta; il player Godot non è ancora un'entità Person con identità persistente. Le needs, il wallet e il job shift locali non vanno trattati come finiti o duplicati nel kernel senza un piano di migrazione.
+Il mondo demo contiene Ada, Luca e Marta; il sidecar aggiunge una Person distinta `player-protagonist`, preservata da SaveStore e reintegrata nei vecchi slot. Il client Godot mappa la posizione alla route anchor più vicina e invia `register_presence`; prima del comando sociale a Luca aggiorna la presenza del vero attore. Needs, wallet, job shift e transform visuale restano separati: devono essere collegati con una migrazione esplicita, senza duplicare la simulazione.
 
-## Stato verifica preciso al checkpoint 2026-12-25
+## Checkpoint exact-SHA corrente — 2026-12-25
+
+- CodeQL #604 è passato sullo SHA `f928f375cf4cedc18ec73f78f8f48a4dc27fe02c` (Python + GitHub Actions).
+- Fast #171 e reference matrix #643 sullo stesso SHA si sono fermati al controllo `SESSION_START.md`: inventario sorgente 578, mentre `project-state.json` dichiarava 576. Nessuna suite è stata eseguita da quei due run; inventario e snapshot sono ora riallineati.
+- Godot smoke #83 è pending e Android embedded CPython #38 è in progress sullo SHA f928f375. Non dichiarare APK Android o device acceptance pass.
+
+## Stato delle verifiche storiche — checkpoint 2026-12-25
 
 - Godot workflow #57 sullo SHA `697df2c100f499829cbf6a15fa2368329a18162c`: import editor è arrivato al gameplay smoke; il smoke Linux e Windows sono falliti perché tre chiamate `_add_interactable_box` erano finite a livello di class invece che indentate in `_build_house()`. Il job Android APK dello stesso workflow è riuscito; il workflow CPython embedded #29 sullo stesso SHA è riuscito. Questi successi provano i rispettivi packaging/build, non che il gioco avvii o funzioni sul telefono.
 - La correzione di indentazione è inclusa nel batch repository che segue; è **in attesa di un nuovo workflow exact-SHA**. Non dichiarare il parser risolto/verificato prima del job.

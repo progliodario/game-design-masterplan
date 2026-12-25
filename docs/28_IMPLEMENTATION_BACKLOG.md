@@ -23,8 +23,8 @@
 
 | ID | Task | Risultato giocabile | Prova |
 |---|---|---|---|
-| P1-001 | Creare un'identità Person per il player e conservarne lo stable ID | Il protagonista è un abitante del mondo, non solo un CharacterBody3D | Identità invariata dopo save/load e ricostruzione dell'attore. |
-| P1-002 | Definire il player command/read-model path minimo per needs, location, money e activity | HUD legge lo stato autorevole; le azioni passano dal bridge | Precondizioni, outcome, errori, idempotenza e no side effects duplicati. |
+| P1-001 | Creare un'identità Person stabile per il player e conservarne lo stable ID | **Implementata in parte:** bootstrap `player-protagonist`, backfill legacy-slot e presenza coarse via route-node sono nel sorgente; l'acceptance Godot exact-SHA è pending | Test host round-trip/backfill già esistenti; smoke Godot #83 deve verificare identità, presenza, attore e save/load. Transform/appearance restano nel task P1-006. |
+| P1-002 | Completare il player command/read-model path per needs, location, money e activity | **Parziale:** read Person e comando `register_presence` sono integrati; bisogni, HUD, wallet e activity player attendono i rispettivi comandi/read model | Precondizioni, outcome, errori, idempotenza e nessun side effect duplicato; HUD deve leggere la Person kernel. |
 | P1-003 | Collegare wallet e pagamenti al ledger kernel | Pasti, acquisti, salari e spese aggiornano lo stesso saldo/ledger | Riconciliazione, fondi insufficienti, retry e reload. |
 | P1-004 | Sostituire needs/decay locale con needs kernel | Il tempo di gioco avanza un solo sistema di bisogni | Tick, pausa, tempo offline/load e nessun doppio decremento. |
 | P1-005 | Collegare lavoro player a Job/WorkTask | Turni, task, prerequisiti, progressi, interruzioni e pagamento reali | Pagamento esattamente una volta; save/load durante lavoro. |
