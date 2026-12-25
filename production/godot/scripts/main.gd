@@ -14,6 +14,9 @@ var door: StaticBody3D
 var hud: Node
 var simulation_client: Node
 var _closing: bool = false
+var _world_environment: WorldEnvironment
+var _sun_light: DirectionalLight3D
+var _street_lights: Array[OmniLight3D] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -207,7 +210,8 @@ func _input(event: InputEvent) -> void:
 			load_game()
 
 func _build_lighting() -> void:
-	var world := WorldEnvironment.new()
+	_world_environment = WorldEnvironment.new()
+	_world_environment.name = "WorldEnvironment"
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color(0.54, 0.72, 0.84)
@@ -215,13 +219,40 @@ func _build_lighting() -> void:
 	environment.ambient_light_color = Color(0.78, 0.84, 0.92)
 	environment.ambient_light_energy = 0.72
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	world.environment = environment
-	add_child(world)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	sun.light_energy = 1.25
-	sun.shadow_enabled = true
-	add_child(sun)
+	_world_environment.environment = environment
+	add_child(_world_environment)
+	_sun_light = DirectionalLight3D.new()
+	_sun_light.name = "DaylightSun"
+	_sun_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	_sun_light.light_energy = 1.25
+	_sun_light.shadow_enabled = true
+	add_child(_sun_light)
+	set_world_time("2026-05-04T12:00:00+00:00")
+
+func set_world_time(clock_text: String) -> void:
+	if clock_text.length() < 16 or clock_text.substr(10, 1) != "T":
+		return
+	var time_text: String = clock_text.substr(11, 5)
+	if time_text.substr(2, 1) != ":":
+		return
+	var hour: float = float(int(time_text.substr(0, 2))) + float(int(time_text.substr(3, 2))) / 60.0
+	var morning: float = clampf((hour - 5.0) / 2.0, 0.0, 1.0)
+	var evening: float = clampf((21.0 - hour) / 2.0, 0.0, 1.0)
+	var daylight: float = minf(morning, evening)
+	var night_factor: float = 1.0 - daylight
+	if _world_environment != null and _world_environment.environment != null:
+		var environment: Environment = _world_environment.environment
+		environment.background_color = Color(0.025, 0.045, 0.085).lerp(Color(0.54, 0.72, 0.84), daylight)
+		environment.ambient_light_color = Color(0.30, 0.36, 0.49).lerp(Color(0.78, 0.84, 0.92), daylight)
+		environment.ambient_light_energy = lerpf(0.34, 0.78, daylight)
+	if _sun_light != null:
+		_sun_light.light_energy = lerpf(0.025, 1.25, daylight)
+		_sun_light.light_color = Color(1.0, 0.72, 0.48).lerp(Color(1.0, 0.97, 0.9), daylight)
+		_sun_light.rotation_degrees.x = lerpf(8.0, -48.0, daylight)
+	for street_light in _street_lights:
+		if is_instance_valid(street_light):
+			street_light.light_energy = night_factor * 1.8
+			street_light.visible = night_factor > 0.03
 
 func _build_district() -> void:
 	_add_static_box(self, "DistrictGround", Vector3(0.0, -0.3, 0.0), Vector3(90.0, 0.6, 90.0), Color(0.31, 0.42, 0.34))
@@ -236,6 +267,15 @@ func _build_district() -> void:
 	_add_static_box(self, "ParkGrass", Vector3(13.0, 0.01, 4.0), Vector3(10.0, 0.03, 14.0), Color(0.27, 0.46, 0.32))
 	_add_static_box(self, "ParkPlanterWest", Vector3(8.0, 0.22, 4.0), Vector3(0.48, 0.42, 11.5), Color(0.42, 0.32, 0.23))
 	_add_static_box(self, "ParkPlanterEast", Vector3(18.0, 0.22, 4.0), Vector3(0.48, 0.42, 11.5), Color(0.42, 0.32, 0.23))
+	_add_shrub_cluster(Vector3(8.9, 0.0, -3.2), Color(0.24, 0.43, 0.28))
+	_add_shrub_cluster(Vector3(17.0, 0.0, -3.0), Color(0.29, 0.48, 0.31))
+	_add_shrub_cluster(Vector3(8.9, 0.0, 8.0), Color(0.22, 0.39, 0.25))
+	_add_shrub_cluster(Vector3(17.0, 0.0, 8.0), Color(0.28, 0.45, 0.29))
+	_add_flower_bed(Vector3(10.0, 0.0, 10.1))
+	_add_flower_bed(Vector3(15.0, 0.0, -2.0))
+	for bollard_x in [-4.8, -3.8, 3.8, 4.8]:
+		_add_visual_box(self, "SidewalkBollard", Vector3(bollard_x, 0.43, 12.1), Vector3(0.18, 0.78, 0.18), Color(0.24, 0.29, 0.31))
+		_add_visual_box(self, "SidewalkBollardCap", Vector3(bollard_x, 0.84, 12.1), Vector3(0.22, 0.08, 0.22), Color(0.84, 0.68, 0.43))
 
 	var buildings := [
 		{"name": "DistantBuildingA", "center": Vector3(-18.0, 3.0, -8.0), "size": Vector3(9.0, 6.0, 13.0), "wall": Color(0.63, 0.59, 0.51), "trim": Color(0.34, 0.29, 0.24), "accent": Color(0.72, 0.43, 0.24)},
@@ -296,6 +336,37 @@ func _add_visual_box(parent: Node3D, node_name: String, at: Vector3, dimensions:
 	visual.material_override = material
 	parent.add_child(visual)
 	return visual
+
+func _add_visual_sphere(parent: Node3D, node_name: String, at: Vector3, dimensions: Vector3, color: Color) -> MeshInstance3D:
+	var visual := MeshInstance3D.new()
+	visual.name = node_name
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.5
+	mesh.height = 1.0
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	visual.mesh = mesh
+	visual.position = at
+	visual.scale = dimensions
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.94
+	visual.material_override = material
+	parent.add_child(visual)
+	return visual
+
+func _add_shrub_cluster(center: Vector3, leaf_color: Color) -> void:
+	_add_visual_sphere(self, "ParkShrubLeaf", center + Vector3(-0.34, 0.48, 0.0), Vector3(0.9, 0.72, 0.82), leaf_color)
+	_add_visual_sphere(self, "ParkShrubLeaf", center + Vector3(0.32, 0.44, -0.08), Vector3(0.82, 0.68, 0.76), leaf_color.lightened(0.08))
+	_add_visual_sphere(self, "ParkShrubLeaf", center + Vector3(0.0, 0.72, 0.2), Vector3(0.78, 0.72, 0.74), leaf_color.darkened(0.06))
+
+func _add_flower_bed(center: Vector3) -> void:
+	_add_visual_box(self, "FlowerBedSoil", center + Vector3(0.0, 0.12, 0.0), Vector3(1.8, 0.2, 0.72), Color(0.31, 0.23, 0.17))
+	for flower_index in range(5):
+		var x_offset: float = -0.64 + float(flower_index) * 0.32
+		_add_visual_sphere(self, "FlowerBedFoliage", center + Vector3(x_offset, 0.42, 0.0), Vector3(0.32, 0.42, 0.3), Color(0.28, 0.49, 0.29))
+		var bloom_color: Color = [Color(0.88, 0.58, 0.46), Color(0.91, 0.78, 0.43), Color(0.73, 0.65, 0.82)][flower_index % 3]
+		_add_visual_sphere(self, "FlowerBloom", center + Vector3(x_offset, 0.68, 0.0), Vector3(0.22, 0.2, 0.22), bloom_color)
 
 func _build_house() -> void:
 	var wall := Color(0.76, 0.72, 0.64)
@@ -591,3 +662,13 @@ func _add_bench(bench_position: Vector3) -> void:
 func _add_lamp(lamp_position: Vector3) -> void:
 	_add_static_box(self, "StreetLampPost", lamp_position + Vector3(0.0, 2.2, 0.0), Vector3(0.12, 4.4, 0.12), Color(0.18, 0.2, 0.22))
 	_add_static_box(self, "StreetLampHead", lamp_position + Vector3(0.0, 4.45, 0.0), Vector3(0.65, 0.18, 0.35), Color(0.85, 0.78, 0.56))
+	var lamp_light := OmniLight3D.new()
+	lamp_light.name = "StreetLampGlow"
+	lamp_light.position = lamp_position + Vector3(0.0, 4.15, 0.0)
+	lamp_light.light_color = Color(1.0, 0.76, 0.48)
+	lamp_light.light_energy = 0.0
+	lamp_light.omni_range = 9.0
+	lamp_light.shadow_enabled = false
+	lamp_light.visible = false
+	add_child(lamp_light)
+	_street_lights.append(lamp_light)

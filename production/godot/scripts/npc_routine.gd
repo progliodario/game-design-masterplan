@@ -220,9 +220,12 @@ func refresh_kernel_status() -> bool:
 	var clock_text: String = str(clock_response.get("result", "")) if clock_response.get("ok", false) else ""
 	if clock_response.get("ok", false):
 		var scene_for_clock: Node = get_tree().current_scene
-		var clock_hud: Node = scene_for_clock.get_node_or_null("GameHUD") if scene_for_clock != null else null
-		if clock_hud != null:
-			clock_hud.call("set_world_clock", clock_text)
+		if scene_for_clock != null:
+			var clock_hud: Node = scene_for_clock.get_node_or_null("GameHUD")
+			if clock_hud != null:
+				clock_hud.call("set_world_clock", clock_text)
+			if scene_for_clock.has_method("set_world_time"):
+				scene_for_clock.call("set_world_time", clock_text)
 	if not _kernel_world_loaded:
 		await _refresh_kernel_world_model()
 	apply_kernel_person_state(person_data)

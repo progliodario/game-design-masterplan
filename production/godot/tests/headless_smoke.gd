@@ -59,6 +59,25 @@ func _run() -> void:
 	if facade_windows.size() < 20 or plaza_landmark == null or park_sign == null:
 		_fail("Distretto: facciate modulari, landmark o segnaletica mancanti.")
 		return
+	if game.find_children("ParkShrubLeaf", "MeshInstance3D", true, false).size() < 9:
+		_fail("Distretto: vegetazione bassa e arbusti del parco mancanti.")
+		return
+	if game.find_children("FlowerBloom", "MeshInstance3D", true, false).size() < 10:
+		_fail("Distretto: aiuole fiorite non presenti.")
+		return
+	if game.find_children("StreetLampGlow", "OmniLight3D", true, false).size() != 4:
+		_fail("Illuminazione distretto: le quattro luci stradali non sono state create.")
+		return
+	game.call("set_world_time", "2026-05-04T22:00:00+00:00")
+	var sun_light := game.get("_sun_light") as DirectionalLight3D
+	var street_lights: Array = game.get("_street_lights")
+	if sun_light == null or sun_light.light_energy > 0.1 or street_lights.is_empty() or (street_lights[0] as OmniLight3D).light_energy < 1.0:
+		_fail("Illuminazione notte: il sole non cala o i lampioni non si accendono.")
+		return
+	game.call("set_world_time", "2026-05-04T12:00:00+00:00")
+	if sun_light.light_energy < 1.0 or (street_lights[0] as OmniLight3D).light_energy > 0.1:
+		_fail("Illuminazione giorno: il sole non si riattiva o i lampioni restano accesi.")
+		return
 	var home_roof := game.get_node_or_null("HomeRoof") as StaticBody3D
 	var home_window := game.get_node_or_null("HomeWindowGlass") as MeshInstance3D
 	var home_porch := game.get_node_or_null("HomePorchCanopy") as MeshInstance3D
