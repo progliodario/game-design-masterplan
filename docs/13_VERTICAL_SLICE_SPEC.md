@@ -1,13 +1,13 @@
 # Vertical Slice Specification / Specifica della vertical slice
 
-**Status:** PROPOSED — scope baseline for the first playable proof.  
+**Status:** APPROVED INTERMEDIATE MILESTONE — scope baseline for the first integrated playable proof; not the final game or a reduction of the 1.0 vision.  
 **Purpose:** prove that the game's core promise works as one coherent simulation before expanding the world.
 
 ## 1. Product question / Domanda da dimostrare
 
 Can a player enter a compact modern district, live through a meaningful portion of an ordinary day, interact with persistent people and places, make consequential choices, save, leave, reload, and find the world in a coherent updated state?
 
-La vertical slice non deve simulare tutto il mondo. Deve dimostrare che movimento, luoghi, persone, lavoro, relazioni, tempo, ambiente e persistenza funzionano insieme senza sembrare sistemi separati.
+La vertical slice non deve simulare tutto il mondo. Deve dimostrare che movimento, luoghi, persone, lavoro, relazioni, tempo, ambiente e persistenza funzionano insieme senza sembrare sistemi separati. Le esclusioni della slice sono temporanee e non significano che le feature siano state rimosse dalla visione finale. Il rilascio 1.0 avrà una propria matrice di scope e acceptance, più ampia della slice.
 
 ## 2. Slice boundaries / Confini
 

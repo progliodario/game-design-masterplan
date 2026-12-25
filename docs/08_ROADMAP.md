@@ -1,120 +1,29 @@
-# Roadmap / Piano di sviluppo
+# Roadmap / Piano di sviluppo generale
 
-The roadmap is phase-gated. Dates are intentionally omitted until the hardware, available development capacity and content scope are known.
+**Status:** high-level map. The binding execution order and gate evidence live in [ROADMAP_TO_COMPLETION.md](../ROADMAP_TO_COMPLETION.md). This document summarizes the product phases; it must not override the accepted scope in [PROJECT_COMPASS.md](../PROJECT_COMPASS.md).
 
-## Phase 0 — Discovery and project definition
-**Status:** IN PROGRESS
+## 1. Phase 0 — Product definition
 
-Deliverables:
-- initial vision and owner preferences recorded;
-- question inventory and open decisions;
-- requirements register;
-- decision log;
-- content principles;
-- initial technical recommendation.
+Visione, risposte Q01–Q40, requisiti, decision log e principi di simulazione sono registrati. I dettagli approvati non vanno richiesti nuovamente; lo stato dell'implementazione resta distinto.
 
-Exit criteria:
-- enough answers to scope a technical prototype;
-- all foundational unknowns marked OPEN or assigned a default proposal;
-- owner agrees that the first vertical slice is a proof of feasibility, not the final world.
+## 2. Phase 1 — Production foundation and gameplay prototype
 
-## Phase 1 — Technical spike
-**Status:** PROPOSED
+Godot 4.8 Standard/GDScript è selezionato provvisoriamente con DEC-047. È presente un progetto 3D reale con distretto, controller, camera, interazioni, HUD, NPC e un primo percorso SimulationBridge. Il prototype deve superare import, gameplay smoke e packaging sullo SHA corrente prima di essere esteso.
 
-Tasks:
-- install and configure the candidate engine;
-- validate Windows and Android build pipelines;
-- create a small outdoor environment and several interiors;
-- measure graphics quality and frame time;
-- implement save/load of a small persistent state;
-- test NPC simulation tiers;
-- measure thermal performance on Android.
+## 3. Phase 2 — Integrated vertical slice
 
-Exit criteria:
-- benchmark report following docs/73, with exact engine/toolchain versions, device specifications, frame-time percentiles, memory, streaming, simulation, persistence, thermal results, build artifacts and known limitations;
-- engine decision APPROVED or alternative benchmark selected.
+Integrare in un unico mondo il player autorevole, NPC autonomi, luoghi/interiori, lavoro, acquisti, inventario, bisogni, relazioni, tempo/meteo, trasporto e salvataggi. La slice prova il loop del simulatore, non rappresenta il contenuto finale.
 
-## Phase 2 — Core prototype
-**Status:** PROPOSED
+## 4. Phase 3 — System and content expansion
 
-Features:
-- character controller and camera switching;
-- interaction framework;
-- time/calendar;
-- day/night and weather;
-- a small number of autonomous NPCs;
-- needs, routine and simple relationships;
-- basic property access;
-- save/load;
-- input on Windows and Android.
+Aumentare gradualmente professioni, servizi, famiglie, relazioni, proprietà, veicoli, trasporti, salute, istituzioni, attività, quartieri e regioni. La profondità è distribuita secondo uso e budget prestazionale; non tutto richiede un agente ad alta fedeltà sempre attivo.
 
-Exit criteria:
-- a player can live through a short in-game day, interact with NPCs and the environment, and return after save/load without state loss.
+## 5. Phase 4 — World scale and simulation scalability
 
-## Phase 3 — Vertical slice
-**Status:** PROPOSED
+Implementare streaming regionale, procedural content validato, population LOD, persistenza degli stati scaricati e strumenti di authoring/diagnostica. Le regioni devono mantenere identità e continuità dopo unload/reload.
 
-Build one dense, coherent district with:
-- public and private buildings;
-- several indoor locations;
-- homes, services and workplaces;
-- persistent named NPCs and background population;
-- work/income and basic expenses;
-- relationships and reputation;
-- at least two transport options;
-- weather, lighting and audio;
-- meaningful legal and social consequences;
-- robust autosave and multiple manual slots.
+## 6. Phase 5 — Release 1.0 qualification
 
-Exit criteria:
-- the slice demonstrates the intended design pillars and runs on both target platforms at agreed quality profiles.
+Chiudere scope e matrice requisiti, build Windows/Android, acceptance fisica, prestazioni, stabilità, accessibilità, localizzazione, licenze, migrazioni e recovery. Prestazioni e compatibilità vengono dichiarate solo per hardware effettivamente misurato.
 
-## Phase 4 — Simulation expansion
-**Status:** PROPOSED
-
-Add system families incrementally:
-- education and skills;
-- more professions and businesses;
-- advanced economy and property;
-- richer relationships, family and life stages;
-- health and care;
-- broader transport;
-- legal institutions and investigations;
-- broader leisure activities;
-- advanced environment and seasons.
-
-Each system must have requirements, acceptance criteria, automated tests where appropriate and performance budgets.
-
-## Phase 5 — World expansion
-**Status:** PROPOSED
-
-Add regions and environment types through authored and procedural workflows. Expand interiors, population, transport networks and local economies only after regional streaming and simulation persistence are proven.
-
-## Phase 6 — Alpha
-**Status:** PROPOSED
-
-All core systems integrated. Content may still be incomplete. Focus on feature completeness, cross-system causality, save migration and performance budgets.
-
-## Phase 7 — Beta
-**Status:** PROPOSED
-
-Feature freeze. Focus on stability, regression, accessibility, localization, device compatibility and balance.
-
-## Phase 8 — Release candidate
-**Status:** PROPOSED
-
-Release gates:
-- no known critical save corruption or progression blockers;
-- target-device performance validated;
-- privacy, security and platform checks completed;
-- all included content licensed and documented;
-- Italian and English documentation synchronized;
-- backup and recovery process verified.
-
-## Scope protection
-
-- Do not build the entire world before the core systems work.
-- Do not implement multiplayer before the single-player simulation is reliable.
-- Do not add a system only because it sounds realistic; it must improve the experience and fit the performance budget.
-- Do not treat generated content as finished content until it passes quality tests.
-- Do not promise dates or frame rates without measured evidence.
+**Nota:** la vertical slice non sostituisce la visione finale e le sue esclusioni non diventano automaticamente esclusioni permanenti della release 1.0.

@@ -1,6 +1,6 @@
 # Masterplan — English
 
-**Status:** the initial direction is accepted at principle level; many detailed decisions remain open.  
+**Status:** the vision and accepted Q01–Q40 baseline are established; implementation status and verification evidence are tracked separately.  
 **Last updated:** 19 December 2026.  
 **Title:** provisional; not selected.
 
@@ -107,7 +107,7 @@ The game needs periodic autosaves, multiple manual save slots, robust persistenc
 
 ## 13. Initial technology proposal
 
-**Unreal Engine 5.9** is the leading candidate because of visual fidelity, large-world streaming and crowd simulation tooling. It is not final until a vertical slice demonstrates real Windows and Android performance.
+**Godot 4.8-stable Standard/GDScript** was provisionally selected under DEC-047 for the Windows/Android production bootstrap. Unreal Engine 5.9 remains a comparison candidate. This is not final performance qualification: comparative benchmarks, target-device evidence and large-world scalability remain open. See `PROJECT_COMPASS.md` and `ROADMAP_TO_COMPLETION.md`.
 
 Simulation must be separated from rendering. Distant NPCs cannot all run full animation and high-fidelity AI. Systems should be modular and data-driven, supported by profiling and automated tests.
 

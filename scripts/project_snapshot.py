@@ -101,6 +101,7 @@ def make_snapshot() -> str:
         "- Modalità permanente DEC-046: production-first; almeno il 70% dello sforzo al gioco reale finché esiste la vertical slice.",
         "- Non ampliare il reference kernel salvo blocchi gameplay concreti; batch di feature giocabili, test mirati e build smoke.",
         "- La scelta motore può essere PROVISIONAL e reversibile; benchmark fisici qualificano ma non bloccano il bootstrap.",
+        "- Visione finale, confini vertical slice/release 1.0 e mappa repository: `PROJECT_COMPASS.md`; non rileggere i 76 documenti a ogni chat.",
         "",
         "## Ultima baseline tecnica verificata",
         "",
@@ -141,7 +142,8 @@ def make_snapshot() -> str:
         "",
         "## Mappa delle fonti autorevoli",
         "",
-        "- Regole permanenti: `AGENTS.md`.",
+        "- Visione, scope e mappa rapida del progetto: `PROJECT_COMPASS.md`.",
+        "- Regole permanenti: `AGENTS.md`."
         "- Stato strutturato, vincoli, prove e priorità: `project-state.json`.",
         "- Decisioni e stato proposta/approvazione: `docs/06_DECISION_LOG.md`.",
         "- Requisiti e baseline proprietario: `docs/05_REQUIREMENTS.md`, `docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md`.",

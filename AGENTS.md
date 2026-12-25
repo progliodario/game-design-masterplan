@@ -5,17 +5,25 @@ These instructions apply to every automated assistant, coding agent and human co
 ## Mandatory fast start
 
 Before planning or editing, read only:
-1. SESSION_START.md — compact operational snapshot and source map
-2. This AGENTS.md — permanent rules
-3. project-state.json — structured status and evidence
+1. SESSION_START.md — generated compact state and next task
+2. PROJECT_COMPASS.md — product vision, scope boundaries and repository map
+3. This AGENTS.md — permanent execution, safety and verification rules
+4. project-state.json — concise machine-readable status and evidence
 
-Do not read the entire handoff or README by default. After the live GitHub checks, read ROADMAP_TO_COMPLETION.md and start at its earliest unfinished, unblocked gate. Open CONTINUATION.md only when the compact snapshot and roadmap leave a concrete handoff gap; open decision, requirement, architecture, backlog, specification, implementation and test files only after choosing the task. This staged read path reduces repeated context loading without weakening verification.
+Do not read every numbered document, the full README or the historical handoff. After one live GitHub reconciliation, follow ROADMAP_TO_COMPLETION.md and the first unfinished, unblocked task. Open CONTINUATION.md only for a concrete task-specific handoff gap. Read a decision, requirement, architecture, specification, implementation or test file only when the selected task depends on it. PROJECT_COMPASS.md is the orientation layer; it does not replace code/tests as implementation evidence.
 
 The repository is the durable project memory. Do not rely on chat history being available.
 
+## Product context and repository navigation
+
+- The approved end-state is the large, modern, realistic 3D open-world life simulator described in `PROJECT_COMPASS.md`, `docs/01_MASTERPLAN_IT.md` and the accepted Q01–Q40 baseline. Do not let the current compact prototype redefine that vision.
+- `PROJECT_COMPASS.md` distinguishes final vision, vertical slice and release 1.0 and maps every major source. It is the only broad orientation document needed in a new chat; the 76 numbered documents are task-specific references, not a mandatory reading list.
+- `SESSION_START.md` is generated from `project-state.json`. Never hand-edit it without updating `scripts/project_snapshot.py` or structured state; use the generator and its `--check` mode.
+- The current exact blocker/next task belongs in `project-state.json` and the short top section of `CONTINUATION.md`. Do not append another chronological dump.
+
 ## Execution order through release
 
-- `ROADMAP_TO_COMPLETION.md` is the canonical ordered path from the current prototype to release 1.0. Follow its phases, dependencies and exit criteria; apply DEC-038 to every internal decision.
+- `PROJECT_COMPASS.md` is the product/scope compass; `ROADMAP_TO_COMPLETION.md` is the canonical ordered path from the current prototype to release 1.0. A vertical slice is an intermediate proof, never the final product. Follow phase dependencies and exit criteria; apply DEC-038 to every internal decision.
 - At each session, choose the earliest unfinished task. When a design, semantic or technical choice is open, decide autonomously, document the rationale and proceed; do not wait for owner approval.
 - If a physical device, external evidence, credentials or other real-world resource is missing, record the limitation and continue the highest-priority independent task instead of stopping or inventing an answer.
 - Treat every new chat as a continuation of the same project. Do not ask the owner to repeat information already in the repository. Do not leave a session with only suggestions when an authorized, testable implementation task is available.

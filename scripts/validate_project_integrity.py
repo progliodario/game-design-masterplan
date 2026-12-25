@@ -260,6 +260,7 @@ def main() -> None:
     local_links_checked = validate_local_markdown_links(
         [
             "README.md",
+            "PROJECT_COMPASS.md",
             "CONTINUATION.md",
             "NEW_CHAT_PROMPT.md",
             "SESSION_START.md",

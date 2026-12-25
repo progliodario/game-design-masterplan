@@ -1,6 +1,6 @@
 # Masterplan — Italiano
 
-**Stato:** visione iniziale approvata nei suoi principi; numerosi dettagli ancora aperti.  
+**Stato:** visione e baseline Q01–Q40 accettate; le implementazioni sono tracciate separatamente da requisiti e prove.  
 **Ultimo aggiornamento:** 19 dicembre 2026.  
 **Titolo:** provvisorio, non deciso.
 
@@ -161,7 +161,7 @@ Zero euro di spesa non significa zero risorse: servono hardware già disponibile
 
 ## 13. Tecnologia: proposta iniziale
 
-**Unreal Engine 5.9** è la scelta candidata per la qualità visiva, lo streaming di mondi estesi e la simulazione di folle. Non è ancora una decisione definitiva: la vertical slice deve dimostrare prestazioni reali su Windows e Android.
+**Godot 4.8-stable Standard/GDScript** è stato selezionato provvisoriamente con DEC-047 per avviare la produzione Windows/Android. Unreal Engine 5.9 resta alternativa di confronto. La selezione non è qualifica prestazionale finale: benchmark comparativi, device e sostenibilità del grande mondo restano da misurare. Vedere `PROJECT_COMPASS.md` e `ROADMAP_TO_COMPLETION.md`.
 
 La simulazione sarà separata dal rendering. Gli NPC lontani non verranno simulati tutti con animazioni e AI ad alta fedeltà; useranno modelli di stato a basso costo. I sistemi saranno data-driven e modulari, con strumenti di profiling e test automatici.
 
