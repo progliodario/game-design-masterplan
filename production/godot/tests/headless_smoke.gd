@@ -28,6 +28,34 @@ func _run() -> void:
 	if sprint_button == null or movement_pad == null or movement_pad.columns != 3:
 		_fail("Layout mobile: pad direzionale o pulsante corsa mancante.")
 		return
+	var status_panel := hud.get_node_or_null("HUDRoot/StatusPanel") as PanelContainer
+	var status_style := status_panel.get_theme_stylebox("panel") as StyleBoxFlat if status_panel != null else null
+	if status_style == null or status_style.bg_color.a < 0.8:
+		_fail("HUD: pannello informativo ad alto contrasto mancante o troppo trasparente.")
+		return
+	var sprint_style := sprint_button.get_theme_stylebox("normal") as StyleBoxFlat
+	if sprint_style == null or sprint_style.bg_color.a < 0.8:
+		_fail("HUD: pulsante touch privo di fondo ad alto contrasto.")
+		return
+	var prompt_panel := hud.get_node_or_null("HUDRoot/InteractionPromptPanel") as PanelContainer
+	if prompt_panel == null or prompt_panel.anchor_bottom < 0.99:
+		_fail("HUD: prompt di interazione non ancorato alla fascia inferiore.")
+		return
+	hud.call("set_prompt", "E · Parla con Luca")
+	if not prompt_panel.visible:
+		_fail("HUD: prompt di interazione non si mostra quando valorizzato.")
+		return
+	hud.call("set_prompt", "")
+	var safe_insets: Vector4 = hud.call(
+		"_map_safe_area_to_viewport",
+		Rect2i(30, 48, 1020, 2256),
+		Vector2i(1080, 2400),
+		Vector2(360.0, 800.0)
+	)
+	if absf(safe_insets.x - 10.0) > 0.01 or absf(safe_insets.y - 16.0) > 0.01 or absf(safe_insets.z - 10.0) > 0.01 or absf(safe_insets.w - 32.0) > 0.01:
+		_fail("HUD: conversione dei margini safe-area non corretta.")
+		return
+	hud.call("_layout_interface")
 	hud.call("_press_action", &"sprint")
 	if not Input.is_action_pressed("sprint"):
 		_fail("Layout mobile: il pulsante CORRI non attiva l'azione sprint.")
@@ -160,7 +188,7 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	var needs_hud: Node = game_scene.get_node_or_null("GameHUD")
-	var needs_label: Label = needs_hud.get_node_or_null("HUDRoot/NeedsStatus") as Label if needs_hud != null else null
+	var needs_label: Label = needs_hud.get_node_or_null("HUDRoot/StatusPanel/StatusStack/NeedsStatus") as Label if needs_hud != null else null
 	if needs_label == null or not needs_label.text.begins_with("Bisogni di Luca:"):
 		_fail("L'HUD non mostra i bisogni letti dal modello persona del kernel.")
 		client.queue_free()

@@ -91,8 +91,8 @@ Una ricognizione in batch, poi implementare subito un incremento concreto del gi
 
 ## Prossime priorità
 
-1. Implementare un batch HUD mobile: pannello ad alto contrasto, gerarchia tipografica, safe-area e layout responsive.
-2. Sostituire la capsula blu con un umanoide originale animato (idle/walk/run/jump).
+1. Sostituire la capsula blu con un umanoide originale animato (idle/walk/run/jump).
+2. Elevare il distretto blockout in una vertical slice coerente e leggibile.
 3. Elevare il distretto blockout in una vertical slice coerente e leggibile.
 4. Riprodurre le bande orizzontali su Android e diagnosticare solo con evidenza su device/logcat.
 5. Chiudere APK integrato e acceptance Android sullo SHA esatto.

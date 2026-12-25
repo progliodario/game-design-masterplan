@@ -2,145 +2,352 @@ extends CanvasLayer
 signal resume_requested
 signal save_requested(slot_id: String)
 signal load_requested(slot_id: String)
-var _slot_selector: OptionButton
 signal pause_requested
+
+var _slot_selector: OptionButton
+var _hud_root: Control
+var _hud_panel: PanelContainer
+var _prompt_panel: PanelContainer
+var _message_panel: PanelContainer
+var _title_label: Label
+var _help_label: Label
 var _prompt_label: Label
 var _message_label: Label
 var _clock_label: Label
 var _npc_status_label: Label
 var _needs_label: Label
 var _pause_overlay: ColorRect
+var _touch_pad: GridContainer
+var _touch_actions: VBoxContainer
+var _mobile_ui: bool = false
+var _touch_scale: float = 1.0
+var _controls_bottom_offset: float = 24.0
+var _safe_insets: Vector4 = Vector4.ZERO
 var _held_touch_actions: Array[StringName] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_mobile_ui = OS.has_feature("android") or OS.has_feature("ios")
 	_build_interface()
 
 func _build_interface() -> void:
-	var root := Control.new()
-	root.name = "HUDRoot"
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(root)
-	var title := Label.new()
-	title.text = "LIFE SIMULATION WORLD  ·  DISTRETTO 01"
-	title.position = Vector2(22.0, 18.0)
-	title.size = Vector2(520.0, 28.0)
-	title.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
-	title.add_theme_font_size_override("font_size", 17)
-	root.add_child(title)
-	var help := Label.new()
-	var mobile_ui: bool = OS.has_feature("android") or OS.has_feature("ios")
-	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
-	if mobile_ui:
-		help.text = "Trascina sul lato destro per guardarti intorno · usa i comandi touch"
+	_hud_root = Control.new()
+	_hud_root.name = "HUDRoot"
+	_hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hud_root)
+
+	_hud_panel = PanelContainer.new()
+	_hud_panel.name = "StatusPanel"
+	_hud_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_panel.add_theme_stylebox_override(
+		"panel",
+		_make_panel_style(Color(0.018, 0.035, 0.052, 0.92), Color(0.22, 0.72, 0.78, 0.82), 15, 13)
+	)
+	_hud_root.add_child(_hud_panel)
+
+	var status_stack := VBoxContainer.new()
+	status_stack.name = "StatusStack"
+	status_stack.add_theme_constant_override("separation", 4)
+	_hud_panel.add_child(status_stack)
+
+	_title_label = Label.new()
+	_title_label.name = "GameTitle"
+	_title_label.text = "LIFE SIMULATION WORLD"
+	_title_label.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
+	_title_label.add_theme_font_size_override("font_size", 16)
+	status_stack.add_child(_title_label)
+
+	_help_label = Label.new()
+	_help_label.name = "ControlsHint"
+	if _mobile_ui:
+		_help_label.text = "Trascina a destra per guardarti intorno · Pad a sinistra · Azioni a destra"
 	else:
-		help.text = "WASD: muovi   SHIFT: corri   SPAZIO: salta   E: interagisci   ESC: pausa   F5/F9: salva/carica"
-	help.position = Vector2(22.0, 48.0)
-	help.size = Vector2(maxf(280.0, viewport_size.x - 44.0), 48.0 if mobile_ui else 28.0)
-	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.add_theme_color_override("font_color", Color(0.9, 0.94, 0.97, 0.88))
-	help.add_theme_font_size_override("font_size", 13)
-	root.add_child(help)
+		_help_label.text = "WASD: muovi   SHIFT: corri   SPAZIO: salta   E: interagisci   ESC: pausa   F5/F9: salva/carica"
+	_help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_help_label.add_theme_color_override("font_color", Color(0.76, 0.86, 0.91))
+	_help_label.add_theme_font_size_override("font_size", 12)
+	status_stack.add_child(_help_label)
+
+	var separator := HSeparator.new()
+	separator.add_theme_color_override("separator", Color(0.35, 0.59, 0.64, 0.65))
+	status_stack.add_child(separator)
+
+	_clock_label = Label.new()
+	_clock_label.name = "ClockStatus"
+	_clock_label.text = "ORA DEL MONDO  ·  --:--"
+	_clock_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.62))
+	_clock_label.add_theme_font_size_override("font_size", 13)
+	status_stack.add_child(_clock_label)
+
+	_npc_status_label = Label.new()
+	_npc_status_label.name = "NPCStatus"
+	_npc_status_label.text = "Luca · kernel non collegato"
+	_npc_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_npc_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_npc_status_label.add_theme_color_override("font_color", Color(0.91, 0.96, 1.0))
+	_npc_status_label.add_theme_font_size_override("font_size", 13)
+	status_stack.add_child(_npc_status_label)
+
+	_needs_label = Label.new()
+	_needs_label.name = "NeedsStatus"
+	_needs_label.text = "Bisogni di Luca: in attesa del kernel"
+	_needs_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_needs_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_needs_label.add_theme_color_override("font_color", Color(0.76, 0.91, 0.82))
+	_needs_label.add_theme_font_size_override("font_size", 12)
+	status_stack.add_child(_needs_label)
+
 	var crosshair := Label.new()
+	crosshair.name = "Crosshair"
 	crosshair.text = "·"
 	crosshair.set_anchors_preset(Control.PRESET_CENTER)
 	crosshair.position = Vector2(-9.0, -22.0)
 	crosshair.size = Vector2(18.0, 32.0)
 	crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	crosshair.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.9))
+	crosshair.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.95))
 	crosshair.add_theme_font_size_override("font_size", 30)
-	root.add_child(crosshair)
-	_clock_label = Label.new()
-	_clock_label.position = Vector2(22.0, 76.0)
-	_clock_label.size = Vector2(300.0, 24.0)
-	_clock_label.add_theme_color_override("font_color", Color(0.94, 0.96, 0.86))
-	_clock_label.add_theme_font_size_override("font_size", 14)
-	_clock_label.text = "Ora del mondo: --:--"
-	root.add_child(_clock_label)
-	_npc_status_label = Label.new()
-	_npc_status_label.position = Vector2(22.0, 100.0)
-	_npc_status_label.size = Vector2(maxf(280.0, viewport_size.x - 44.0), 42.0 if mobile_ui else 24.0)
-	_npc_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_npc_status_label.add_theme_color_override("font_color", Color(0.82, 0.9, 0.96))
-	_npc_status_label.add_theme_font_size_override("font_size", 13)
-	_npc_status_label.text = "Luca · kernel non collegato"
-	root.add_child(_npc_status_label)
-	_needs_label = Label.new()
-	_needs_label.name = "NeedsStatus"
-	_needs_label.position = Vector2(22.0, 100.0 + (42.0 if mobile_ui else 24.0))
-	_needs_label.size = Vector2(maxf(280.0, viewport_size.x - 44.0), 24.0)
-	_needs_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_needs_label.add_theme_color_override("font_color", Color(0.94, 0.84, 0.67))
-	_needs_label.add_theme_font_size_override("font_size", 12)
-	_needs_label.text = "Bisogni di Luca: in attesa del kernel"
-	root.add_child(_needs_label)
+	_hud_root.add_child(crosshair)
+
+	_prompt_panel = PanelContainer.new()
+	_prompt_panel.name = "InteractionPromptPanel"
+	_prompt_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt_panel.visible = false
+	_prompt_panel.add_theme_stylebox_override(
+		"panel",
+		_make_panel_style(Color(0.018, 0.035, 0.052, 0.94), Color(0.93, 0.72, 0.36, 0.9), 13, 10)
+	)
+	_hud_root.add_child(_prompt_panel)
 	_prompt_label = Label.new()
-	_prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_prompt_label.position = Vector2(-230.0, -270.0 if mobile_ui else -90.0)
-	_prompt_label.size = Vector2(460.0, 42.0)
+	_prompt_label.name = "InteractionPrompt"
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_prompt_label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
-	_prompt_label.add_theme_font_size_override("font_size", 19)
-	root.add_child(_prompt_label)
+	_prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_prompt_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.76))
+	_prompt_label.add_theme_font_size_override("font_size", 16)
+	_prompt_panel.add_child(_prompt_label)
+
+	_message_panel = PanelContainer.new()
+	_message_panel.name = "FeedbackPanel"
+	_message_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_message_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_message_panel.visible = false
+	_message_panel.add_theme_stylebox_override(
+		"panel",
+		_make_panel_style(Color(0.018, 0.035, 0.052, 0.9), Color(0.3, 0.64, 0.71, 0.7), 12, 9)
+	)
+	_hud_root.add_child(_message_panel)
 	_message_label = Label.new()
-	_message_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_message_label.position = Vector2(-340.0, -310.0 if mobile_ui else -142.0)
-	_message_label.size = Vector2(680.0, 36.0)
+	_message_label.name = "FeedbackMessage"
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message_label.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
-	_message_label.add_theme_font_size_override("font_size", 16)
-	root.add_child(_message_label)
-	_build_pause_menu(root)
-	if OS.has_feature("android") or OS.has_feature("ios"):
-		_build_touch_controls(root)
+	_message_label.add_theme_font_size_override("font_size", 14)
+	_message_panel.add_child(_message_label)
+
+	_build_pause_menu(_hud_root)
+	if _mobile_ui:
+		_build_touch_controls(_hud_root)
+
+	_hud_root.resized.connect(_layout_interface)
+	_layout_interface()
+
+func _make_panel_style(background: Color, outline: Color, radius: int, margin: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = background
+	style.border_color = outline
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(radius)
+	style.content_margin_left = margin
+	style.content_margin_top = margin
+	style.content_margin_right = margin
+	style.content_margin_bottom = margin
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.28)
+	style.shadow_size = 8
+	style.shadow_offset = Vector2(0.0, 3.0)
+	return style
+
+func _make_button_style(background: Color, outline: Color, radius: int = 10) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = background
+	style.border_color = outline
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(radius)
+	style.content_margin_left = 12.0
+	style.content_margin_top = 8.0
+	style.content_margin_right = 12.0
+	style.content_margin_bottom = 8.0
+	return style
+
+func _style_button(button: Button, touch_target: bool = false) -> void:
+	var radius: int = 14 if touch_target else 9
+	var normal := _make_button_style(Color(0.045, 0.085, 0.11, 0.96), Color(0.29, 0.59, 0.65, 0.92), radius)
+	var hover := _make_button_style(Color(0.08, 0.17, 0.2, 0.99), Color(0.48, 0.83, 0.84, 1.0), radius)
+	var pressed := _make_button_style(Color(0.12, 0.25, 0.27, 1.0), Color(0.96, 0.75, 0.38, 1.0), radius)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", hover)
+	button.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
+	button.add_theme_color_override("font_pressed_color", Color(1.0, 0.91, 0.69))
+	button.add_theme_color_override("font_disabled_color", Color(0.62, 0.69, 0.72))
+	button.add_theme_font_size_override("font_size", 13 if touch_target else 14)
+
+func _layout_interface() -> void:
+	if _hud_root == null:
+		return
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		viewport_size = _hud_root.size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+
+	_safe_insets = _safe_area_insets(viewport_size)
+	var compact_mobile: bool = _mobile_ui and viewport_size.y < 520.0
+	var usable_width: float = viewport_size.x - _safe_insets.x - _safe_insets.z
+	var panel_width: float = minf(620.0, maxf(220.0, usable_width - 32.0))
+	_hud_panel.position = Vector2(_safe_insets.x + 16.0, _safe_insets.y + 14.0)
+	_hud_panel.size = Vector2(panel_width, 132.0 if compact_mobile else (180.0 if _mobile_ui else 150.0))
+	_title_label.add_theme_font_size_override("font_size", 14 if compact_mobile else (16 if not _mobile_ui else 15))
+	_help_label.visible = not compact_mobile
+	_help_label.add_theme_font_size_override("font_size", 11 if _mobile_ui else 12)
+	_clock_label.add_theme_font_size_override("font_size", 12 if compact_mobile else 13)
+	_npc_status_label.add_theme_font_size_override("font_size", 12 if compact_mobile else 13)
+	_needs_label.add_theme_font_size_override("font_size", 11 if compact_mobile else 12)
+	_npc_status_label.custom_minimum_size = Vector2(0.0, 24.0 if compact_mobile else 34.0)
+	_needs_label.custom_minimum_size = Vector2(0.0, 22.0 if compact_mobile else 26.0)
+
+	if _touch_pad != null and _touch_actions != null:
+		var usable_height: float = viewport_size.y - _safe_insets.y - _safe_insets.w
+		_touch_scale = clampf(minf(usable_width / 390.0, usable_height / 720.0), 0.78, 1.12)
+		var direction_size := Vector2(62.0, 62.0) * _touch_scale
+		var action_size := Vector2(88.0, 48.0) * _touch_scale
+		for child in _touch_pad.get_children():
+			var control := child as Control
+			if control != null:
+				control.custom_minimum_size = direction_size
+		for child in _touch_actions.get_children():
+			var button := child as Button
+			if button != null:
+				button.custom_minimum_size = action_size
+		_touch_pad.add_theme_constant_override("h_separation", roundi(6.0 * _touch_scale))
+		_touch_pad.add_theme_constant_override("v_separation", roundi(6.0 * _touch_scale))
+		_touch_actions.add_theme_constant_override("separation", roundi(8.0 * _touch_scale))
+		_controls_bottom_offset = 234.0 * _touch_scale + _safe_insets.w + 8.0
+		_touch_pad.position = Vector2(18.0 + _safe_insets.x, -_controls_bottom_offset)
+		_touch_actions.position = Vector2(-action_size.x - 18.0 - _safe_insets.z, -_controls_bottom_offset)
+	else:
+		_controls_bottom_offset = 24.0 + _safe_insets.w
+
+	if _prompt_panel != null:
+		var prompt_width: float = minf(560.0, maxf(220.0, usable_width - 32.0))
+		var prompt_height: float = 46.0
+		_prompt_panel.size = Vector2(prompt_width, prompt_height)
+		_prompt_panel.position = Vector2(
+			-prompt_width * 0.5,
+			-_controls_bottom_offset - 14.0 - prompt_height
+		)
+	if _message_panel != null:
+		var message_width: float = minf(700.0, maxf(220.0, usable_width - 32.0))
+		var message_height: float = 40.0
+		_message_panel.size = Vector2(message_width, message_height)
+		_message_panel.position = Vector2(
+			-message_width * 0.5,
+			-_controls_bottom_offset - 14.0 - 46.0 - 8.0 - message_height
+		)
+
+func _safe_area_insets(viewport_size: Vector2) -> Vector4:
+	if not _mobile_ui:
+		return Vector4.ZERO
+	return _map_safe_area_to_viewport(
+		DisplayServer.get_display_safe_area(),
+		DisplayServer.screen_get_size(),
+		viewport_size
+	)
+
+func _map_safe_area_to_viewport(safe_rect: Rect2i, screen_size: Vector2i, viewport_size: Vector2) -> Vector4:
+	if screen_size.x <= 0 or screen_size.y <= 0 or safe_rect.size.x <= 0 or safe_rect.size.y <= 0:
+		return Vector4.ZERO
+	var scale_x: float = viewport_size.x / float(screen_size.x)
+	var scale_y: float = viewport_size.y / float(screen_size.y)
+	var left: float = float(safe_rect.position.x) * scale_x
+	var top: float = float(safe_rect.position.y) * scale_y
+	var right: float = float(screen_size.x - safe_rect.position.x - safe_rect.size.x) * scale_x
+	var bottom: float = float(screen_size.y - safe_rect.position.y - safe_rect.size.y) * scale_y
+	return Vector4(
+		clampf(left, 0.0, viewport_size.x * 0.2),
+		clampf(top, 0.0, viewport_size.y * 0.2),
+		clampf(right, 0.0, viewport_size.x * 0.2),
+		clampf(bottom, 0.0, viewport_size.y * 0.2)
+	)
 
 func _build_pause_menu(root: Control) -> void:
 	_pause_overlay = ColorRect.new()
 	_pause_overlay.name = "PauseOverlay"
-	_pause_overlay.color = Color(0.025, 0.04, 0.07, 0.76)
+	_pause_overlay.color = Color(0.012, 0.025, 0.038, 0.84)
 	_pause_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pause_overlay.visible = false
 	_pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(_pause_overlay)
+
 	var panel := PanelContainer.new()
+	panel.name = "PausePanel"
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.position = Vector2(-185.0, -190.0)
 	panel.custom_minimum_size = Vector2(370.0, 380.0)
+	panel.add_theme_stylebox_override(
+		"panel",
+		_make_panel_style(Color(0.025, 0.05, 0.07, 0.98), Color(0.29, 0.62, 0.67, 0.95), 18, 18)
+	)
 	_pause_overlay.add_child(panel)
+
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 13)
 	panel.add_child(stack)
+
 	var heading := Label.new()
 	heading.text = "PAUSA"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
 	heading.add_theme_font_size_override("font_size", 26)
 	stack.add_child(heading)
+
 	var resume := _menu_button("Riprendi")
 	resume.pressed.connect(func() -> void: resume_requested.emit())
 	stack.add_child(resume)
+
 	var slot_label := Label.new()
 	slot_label.text = "Slot di salvataggio"
+	slot_label.add_theme_color_override("font_color", Color(0.82, 0.91, 0.94))
 	stack.add_child(slot_label)
+
 	_slot_selector = OptionButton.new()
 	_slot_selector.custom_minimum_size = Vector2(300.0, 38.0)
+	_slot_selector.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
 	for slot_index in range(1, 4):
 		_slot_selector.add_item("Slot %d" % slot_index)
 		_slot_selector.set_item_metadata(slot_index - 1, "slot-%d" % slot_index)
 	stack.add_child(_slot_selector)
+
 	var save := _menu_button("Salva partita")
 	save.pressed.connect(func() -> void: save_requested.emit(_selected_slot_id()))
 	stack.add_child(save)
+
 	var load := _menu_button("Carica partita")
 	load.pressed.connect(func() -> void: load_requested.emit(_selected_slot_id()))
 	stack.add_child(load)
+
 	var quit := _menu_button("Torna al desktop")
 	quit.pressed.connect(func() -> void: quit_requested())
 	stack.add_child(quit)
+
 	var hint := Label.new()
 	hint.text = "Il salvataggio del prototipo conserva posizione, porta e giro dell'NPC."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_color_override("font_color", Color(0.72, 0.82, 0.86))
 	hint.add_theme_font_size_override("font_size", 12)
 	stack.add_child(hint)
 
@@ -152,129 +359,110 @@ func _menu_button(caption: String) -> Button:
 	button.text = caption
 	button.custom_minimum_size = Vector2(300.0, 42.0)
 	button.focus_mode = Control.FOCUS_NONE
+	_style_button(button)
 	return button
 
 func _build_touch_controls(root: Control) -> void:
-	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
-	var touch_scale: float = clampf(minf(viewport_size.x / 390.0, viewport_size.y / 720.0), 0.85, 1.15)
-	var direction_size: Vector2 = Vector2(62.0, 62.0) * touch_scale
-	var action_size: Vector2 = Vector2(88.0, 48.0) * touch_scale
-	var controls_bottom_offset: float = 234.0 * touch_scale
-	var pad := GridContainer.new()
-	pad.name = "TouchMovementPad"
-	pad.columns = 3
-	pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	pad.position = Vector2(20.0 * touch_scale, -controls_bottom_offset)
-	pad.add_theme_constant_override("h_separation", int(6.0 * touch_scale))
-	pad.add_theme_constant_override("v_separation", int(6.0 * touch_scale))
-	root.add_child(pad)
-	pad.add_child(_touch_spacer(direction_size))
-	var forward := _touch_button("↑", "move_forward", direction_size)
+	_touch_pad = GridContainer.new()
+	_touch_pad.name = "TouchMovementPad"
+	_touch_pad.columns = 3
+	_touch_pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	root.add_child(_touch_pad)
+	_touch_pad.add_child(_touch_spacer())
+	var forward := _touch_button("↑", "move_forward")
 	forward.name = "TouchMoveForward"
-	pad.add_child(forward)
-	pad.add_child(_touch_spacer(direction_size))
-	var left := _touch_button("←", "move_left", direction_size)
+	_touch_pad.add_child(forward)
+	_touch_pad.add_child(_touch_spacer())
+	var left := _touch_button("←", "move_left")
 	left.name = "TouchMoveLeft"
-	pad.add_child(left)
-	var back := _touch_button("↓", "move_back", direction_size)
+	_touch_pad.add_child(left)
+	var back := _touch_button("↓", "move_back")
 	back.name = "TouchMoveBack"
-	pad.add_child(back)
-	var right := _touch_button("→", "move_right", direction_size)
+	_touch_pad.add_child(back)
+	var right := _touch_button("→", "move_right")
 	right.name = "TouchMoveRight"
-	pad.add_child(right)
-	var actions := VBoxContainer.new()
-	actions.name = "TouchActions"
-	actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	actions.position = Vector2(-action_size.x - 20.0 * touch_scale, -controls_bottom_offset)
-	actions.add_theme_constant_override("separation", int(8.0 * touch_scale))
-	root.add_child(actions)
-	actions.add_child(_touch_button("SALTA", "jump", action_size))
-	var sprint := _touch_button("CORRI", "sprint", action_size)
+	_touch_pad.add_child(right)
+
+	_touch_actions = VBoxContainer.new()
+	_touch_actions.name = "TouchActions"
+	_touch_actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	root.add_child(_touch_actions)
+	_touch_actions.add_child(_touch_button("SALTA", "jump"))
+	var sprint := _touch_button("CORRI", "sprint")
 	sprint.name = "TouchSprint"
-	actions.add_child(sprint)
-	actions.add_child(_touch_button("USA", "interact", action_size))
+	_touch_actions.add_child(sprint)
+	_touch_actions.add_child(_touch_button("USA", "interact"))
 	var pause := _menu_button("Ⅱ")
 	pause.name = "TouchPause"
-	pause.custom_minimum_size = action_size
 	pause.pressed.connect(func() -> void: pause_requested.emit())
-	actions.add_child(pause)
+	_touch_actions.add_child(pause)
 
-
-func _touch_spacer(size: Vector2 = Vector2(62.0, 62.0)) -> Control:
+func _touch_spacer() -> Control:
 	var spacer := Control.new()
-	spacer.custom_minimum_size = size
+	spacer.custom_minimum_size = Vector2(62.0, 62.0)
 	return spacer
 
-
-func _touch_button(caption: String, action: StringName, size: Vector2 = Vector2(62.0, 62.0)) -> Button:
+func _touch_button(caption: String, action: StringName) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = size
+	button.custom_minimum_size = Vector2(88.0, 48.0) if action not in [&"move_forward", &"move_back", &"move_left", &"move_right"] else Vector2(62.0, 62.0)
 	button.focus_mode = Control.FOCUS_NONE
+	_style_button(button, true)
 	button.button_down.connect(_press_action.bind(action))
 	button.button_up.connect(_release_action.bind(action))
 	return button
-
 
 func _press_action(action: StringName) -> void:
 	if not _held_touch_actions.has(action):
 		_held_touch_actions.append(action)
 	Input.action_press(action)
 
-
 func _release_action(action: StringName) -> void:
 	_held_touch_actions.erase(action)
 	Input.action_release(action)
-
 
 func _release_all_touch_actions() -> void:
 	for action in _held_touch_actions:
 		Input.action_release(action)
 	_held_touch_actions.clear()
 
-
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_release_all_touch_actions()
 
-
 func set_prompt(value: String) -> void:
 	if _prompt_label != null:
 		_prompt_label.text = value
+		_prompt_panel.visible = not value.is_empty()
 
 func show_message(value: String) -> void:
 	if _message_label != null:
 		_message_label.text = value
+		_message_panel.visible = not value.is_empty()
 
 func set_paused(value: bool) -> void:
 	if _pause_overlay != null:
 		_pause_overlay.visible = value
 
-
 func set_world_clock(value: String) -> void:
 	if _clock_label != null:
-		_clock_label.text = "Ora del mondo: " + value
-
+		_clock_label.text = "ORA DEL MONDO  ·  " + value
 
 func _selected_slot_id() -> String:
 	if _slot_selector == null or _slot_selector.item_count == 0:
 		return "slot-1"
 	return str(_slot_selector.get_item_metadata(_slot_selector.selected))
 
-
 func set_npc_status(value: String) -> void:
 	if _npc_status_label != null:
 		_npc_status_label.text = value
 
-
 func get_npc_status() -> String:
 	return _npc_status_label.text if _npc_status_label != null else ""
-
 
 func set_needs_status(value: String) -> void:
 	if _needs_label != null:
 		_needs_label.text = value
-
 
 func get_needs_status() -> String:
 	return _needs_label.text if _needs_label != null else ""

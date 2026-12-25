@@ -10,7 +10,7 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 **Regola:** non ripetere ore di analisi, polling o documentazione. Nella stessa sessione scegliere il task gameplay non bloccato e modificare codice/scene/asset. Un solo batch di ricognizione, un batch di implementazione, test mirati, commit; un solo controllo CI quando ha finito. Se CI è ancora queued/running, annotare e continuare, non fare polling. Niente commit solo documentali se il gioco può avanzare. Niente affermazioni di lavoro in background.
 
-**Task di produzione immediato:** migliorare la leggibilità e gerarchia della HUD mobile con pannello ad alto contrasto, layout responsive e safe-area, preservando clock, stato NPC/bisogni, prompt e controlli touch. Dopo questo batch sostituire la capsula blu con un personaggio animato e iniziare a elevare il distretto blockout. La corruzione a bande dello screenshot va riprodotta sul device prima di attribuirne la causa; se il device non è accessibile, non bloccare il lavoro UI/character/world.
+**Task di produzione immediato:** sostituire la capsula blu con un umanoide originale e animato (idle/walk/run/jump), collegato all'input del player e alla camera senza alterare collisioni o controller. Il batch HUD mobile ad alto contrasto, con safe-area, clock/NPC/bisogni, prompt e touch responsive, è implementato; attendere solo la verifica Godot sullo SHA esatto. Poi elevare il distretto blockout. La corruzione a bande va riprodotta sul device prima di attribuirne la causa; non bloccare il lavoro indipendente su character/world.
 
 **Evidenza proprietario:** screenshot Android 2026-12-25 con messaggio «Kernel CPython Android collegato.»; prova parziale di avvio e handshake nella sessione mostrata. APK SHA/provenienza, device, save/load, lifecycle, stabilità e input fisico non sono ancora dimostrati.
 
@@ -32,7 +32,7 @@ Non sono noti modello/versione del device, SHA sorgente dell'APK, provenienza de
 - Distretto composto da primitive: trasformarlo in una vertical slice coerente e riconoscibile, con architettura modulare, arredi, vegetazione, illuminazione e wayfinding.
 - Verificare orientamento, aspect ratio, touch target e sovrapposizioni su telefoni comuni.
 
-**Prossima priorità:** implementare subito il batch HUD mobile; poi personaggio animato e distretto. Diagnosi delle bande solo con riproduzione su device. La release 1.0 richiede un salto qualitativo sostanziale.
+**Prossima priorità:** personaggio umanoide animato; poi distretto art-directed. Il batch HUD mobile è ora implementato e attende smoke exact-SHA. Diagnosi delle bande solo con riproduzione su device. La release 1.0 richiede un salto qualitativo sostanziale.
 
 
 **Sezione storica superata:** non usare il vecchio task Jetifier come priorità corrente senza ricontrollare il HEAD live. La priorità è lo sviluppo visuale/gameplay descritto nell'handoff operativo sopra. Il task APK/device resta un gate di qualifica, non un motivo per fermare lo sviluppo. Il proprietario vuole che ogni nuova sessione continui autonomamente fino alla release 1.0, aggiorni i documenti qui indicati e non chieda nuovamente istruzioni già registrate.
