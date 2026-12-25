@@ -20,7 +20,9 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 **Ultimo batch gameplay:** Luca ha ora un modello umanoide originale con abiti, volto, capelli e badge da lavoro; AnimationPlayer gestisce idle/walk/run con tracce per braccia e gambe. La camminata si attiva dalla velocità reale prodotta dal viaggio autorevole del kernel. Collisione e routing restano invariati. Smoke Godot exact-SHA pending.
 
-**Prossimo task di produzione:** completare l'art pass del quartiere con vegetazione, dettagli strada e illuminazione giorno/sera; in parallelo chiudere l'acceptance Godot del nuovo HUD e di Luca. La verifica fisica Android e la diagnosi delle bande frammentate restano aperte.
+**Ultimo batch visuale:** il clock autorevole del kernel ora controlla illuminazione diurna/notturna, intensità/colore del sole, luce ambientale e quattro lampioni caldi che si accendono al tramonto. Il parco include arbusti low-poly, aiuole fiorite e dissuasori pedonali, tutti visual-only per non alterare collisioni. Smoke esatto ancora pending.
+
+**Prossimo task di produzione:** chiudere smoke Godot exact-SHA su HUD, movimento, Luca e ciclo giorno/notte; poi completare dettagli strada/casa e passare alle interazioni di lavoro ed economia. La verifica fisica Android e la diagnosi delle bande frammentate restano aperte.
 
 ## Stato autorevole — aggiornamento 2026-12-25
 

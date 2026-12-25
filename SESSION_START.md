@@ -85,11 +85,12 @@
 - Profilazione prestazioni/termiche su dispositivi fisici nominati e qualifica target Windows/Android.
 - Pipeline asset, localizzazione, accessibilità, streaming regionale e simulation LOD.
 - Il modello umanoide e le animazioni idle/walk/run di Luca sono implementati; la verifica esatta di import, smoke e transizione idle→walk su viaggio kernel è pending.
+- Il modello umanoide e le animazioni idle/walk/run di Luca, oltre alla proiezione giorno/notte del clock kernel, sono implementati; la verifica Godot exact-SHA è pending.
 
 ## Prossime priorità
 
-1. Verificare il fix HUD/mobile movement e il nuovo umanoide di Luca con Godot 4.8 exact-SHA smoke; correggere eventuali regressioni rilevate.
-2. Completare l'art pass del distretto: dettagli a livello strada, identità visiva della casa giocabile, illuminazione giorno/sera e vegetazione coerente; mantenere percorsi e collisioni mobile-friendly.
+1. Verificare su SHA esatto il batch HUD/movimento mobile, umanoide animato di Luca e illuminazione giorno/notte con Godot 4.8 Linux/Windows smoke; correggere eventuali regressioni.
+2. Completare il restante art pass del distretto: dettagli a livello strada, identità visiva della casa giocabile e vegetazione coerente, preservando percorsi e collisioni mobile-friendly.
 3. Riprodurre e diagnosticare le bande orizzontali frammentate nello scenario Android con build/device/logcat e confronto renderer; non attribuire la causa senza evidenza.
 4. Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
 5. Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
