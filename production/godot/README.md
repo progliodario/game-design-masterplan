@@ -107,3 +107,12 @@ Do not distribute or ask testers to install an older offline APK as the integrat
 After packaging passes, follow [Android device test checklist](../../docs/ANDROID_DEVICE_TEST_CHECKLIST.md). Physical installation, CPython startup, plugin singleton, SimulationBridge handshake, SaveStore round-trip, touch and lifecycle must be explicitly tested; CI export alone cannot claim these results.
 
 The Gradle template installer excludes only \`LifeSimulationAndroidKernel\` from Jetifier because this AAR uses Android platform/Godot APIs and has no legacy Support dependency. Keep Jetifier enabled for any other dependencies, use actual newline characters in \`gradle.properties\`, and run the installer regression tests before the Android export.
+
+
+## Owner-observed Android session and visual production gap
+
+A screenshot supplied by the owner on 2026-12-25 shows the Android game HUD displaying **"Kernel CPython Android collegato."** The current code emits this only after \`start_android_runtime()\` succeeds and the NPC status refresh completes. This is partial evidence of an Android in-app kernel startup/initial handshake in that session. The screenshot does not identify the APK source SHA/artifact, device model/OS, or prove save/load, touch feel, lifecycle, repeatability or sustained stability. Do not mark the complete Android device acceptance as passed.
+
+The same screenshot identifies major visual debt: low-contrast HUD over a bright sky, a blue capsule placeholder player, a primitive blockout district, and horizontal fragmented bands across the scene/HUD. The cause of the bands is **unknown**; reproduce on-device, capture logcat/device/GPU metadata and compare Mobile vs Compatibility renderer before attributing it to the renderer or compositor.
+
+Production visual priorities: (1) diagnose rendering corruption; (2) add a high-contrast translucent responsive mobile HUD and safe-area handling; (3) replace the capsule with a rigged, animated original humanoid; (4) evolve the district blockout into a cohesive, detailed art-directed vertical slice. This is still a prototype, not a release-ready visual build.

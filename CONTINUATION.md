@@ -8,6 +8,23 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 ## Stato autorevole — aggiornamento 2026-12-25
 
+## Nuova evidenza del proprietario — screenshot Android (2026-12-25)
+
+Il proprietario ha fornito uno screenshot del gioco in esecuzione su un viewport Android landscape. La HUD mostra letteralmente **«Kernel CPython Android collegato.»** In \`production/godot/scripts/main.gd\` questo messaggio viene emesso soltanto dopo che \`start_android_runtime()\` restituisce \`ok\`, il NPC viene collegato al SimulationBridge e \`refresh_kernel_status()\` termina. Registrare quindi **evidenza parziale di avvio del kernel e handshake iniziale in una sessione Android reale osservata dal proprietario**.
+
+Non sono noti modello/versione del device, SHA sorgente dell'APK, provenienza dell'artefatto, contenuto firmato, ripetibilità, comandi gameplay, salvataggi, lifecycle o stabilità prolungata. Non dichiarare superata l'intera acceptance Android né confondere screenshot con prova di un particolare commit/artefatto CI.
+
+### Debito visivo rilevato nello screenshot
+
+- Fasce orizzontali frammentate attraversano scena e HUD: riprodurre e diagnosticare con logcat e metadata device/GPU/Android/build; confrontare renderer Mobile e Compatibility. Non attribuire la causa senza evidenza.
+- HUD quasi illeggibile sul cielo chiaro: introdurre pannello informativo semitrasparente ad alto contrasto, tipografia gerarchica e safe-area responsive.
+- Personaggio blu a capsula: placeholder da sostituire con umanoide originale riggato e animato.
+- Distretto composto da primitive: trasformarlo in una vertical slice coerente e riconoscibile, con architettura modulare, arredi, vegetazione, illuminazione e wayfinding.
+- Verificare orientamento, aspect ratio, touch target e sovrapposizioni su telefoni comuni.
+
+**Prossima priorità:** riprodurre la corruzione grafica e migliorare HUD mobile; in parallelo proseguire con personaggio animato e quartiere. La release 1.0 richiede un salto qualitativo sostanziale: non dichiarare il prototipo vicino al completamento.
+
+
 **Riprendere da questo blocco, non dalle cronologie più vecchie sottostanti.** La priorità è chiudere l'APK Android integrato e poi ottenere una prova su dispositivo reale. Il proprietario vuole che ogni nuova sessione continui autonomamente fino alla release 1.0, aggiorni i documenti qui indicati e non chieda nuovamente istruzioni già registrate.
 
 - HEAD di partenza verificato: \`d77bde87a97f16a2acf69887dc859ef9fb3daf62\`; workflow Godot #57: [run](https://github.com/progliodario/game-design-masterplan/actions/runs/51682587280).
