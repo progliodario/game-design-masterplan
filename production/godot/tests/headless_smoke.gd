@@ -58,10 +58,29 @@ func _run() -> void:
 	if sprint_button == null or movement_pad == null or movement_pad.columns != 3:
 		_fail("Layout mobile: pad direzionale o pulsante corsa mancante.")
 		return
+	var move_forward_button := hud.get_node_or_null("HUDRoot/TouchMovementPad/TouchMoveForward") as Button
+	var move_left_button := hud.get_node_or_null("HUDRoot/TouchMovementPad/TouchMoveLeft") as Button
+	var move_back_button := hud.get_node_or_null("HUDRoot/TouchMovementPad/TouchMoveBack") as Button
+	var move_right_button := hud.get_node_or_null("HUDRoot/TouchMovementPad/TouchMoveRight") as Button
+	if move_forward_button == null or move_left_button == null or move_back_button == null or move_right_button == null:
+		_fail("Layout mobile: uno o più comandi direzionali non sono stati creati.")
+		return
+	if movement_pad.mouse_filter != Control.MOUSE_FILTER_STOP or sprint_button.mouse_filter != Control.MOUSE_FILTER_STOP:
+		_fail("Layout mobile: i controlli touch non ricevono gli eventi di input.")
+		return
 	var status_panel := hud.get_node_or_null("HUDRoot/StatusPanel") as PanelContainer
-	var status_style := status_panel.get_theme_stylebox("panel") as StyleBoxFlat if status_panel != null else null
+	if status_panel == null:
+		_fail("HUD: pannello stato assente.")
+		return
+	var status_style := status_panel.get_theme_stylebox("panel") as StyleBoxFlat
 	if status_style == null or status_style.bg_color.a < 0.8:
 		_fail("HUD: pannello informativo ad alto contrasto mancante o troppo trasparente.")
+		return
+	if status_panel.anchor_left != 0.0 or status_panel.anchor_top != 0.0 or status_panel.anchor_right != 0.0 or status_panel.anchor_bottom != 0.0:
+		_fail("HUD: il pannello stato deve avere ancoraggi top-left espliciti.")
+		return
+	if status_panel.size.y > 200.0:
+		_fail("HUD: il pannello stato supera l'altezza prevista e copre la visuale.")
 		return
 	var sprint_style := sprint_button.get_theme_stylebox("normal") as StyleBoxFlat
 	if sprint_style == null or sprint_style.bg_color.a < 0.8:
@@ -86,6 +105,28 @@ func _run() -> void:
 		_fail("HUD: conversione dei margini safe-area non corretta.")
 		return
 	hud.call("_layout_interface")
+	await process_frame
+	var viewport_size: Vector2 = hud.get_viewport().get_visible_rect().size
+	if movement_pad.global_position.y < 0.0 or movement_pad.global_position.y + movement_pad.size.y > viewport_size.y + 1.0:
+		_fail("Layout mobile: il pad movimento è fuori dall'area visibile.")
+		return
+	if status_panel.global_position.y + status_panel.size.y >= viewport_size.y * 0.45:
+		_fail("HUD: il pannello informativo invade la zona di gioco.")
+		return
+	hud.call("_press_action", &"move_forward")
+	if not Input.is_action_pressed("move_forward"):
+		_fail("Layout mobile: il pad non attiva il movimento in avanti.")
+		return
+	var movement_origin: Vector3 = player.global_position
+	for frame_index in range(8):
+		await physics_frame
+	if player.global_position.distance_to(movement_origin) < 0.08:
+		_fail("Gameplay mobile: il comando direzionale non sposta il personaggio.")
+		return
+	hud.call("_release_all_touch_actions")
+	if Input.is_action_pressed("move_forward"):
+		_fail("Layout mobile: il rilascio del pad non interrompe il movimento.")
+		return
 	hud.call("_press_action", &"sprint")
 	if not Input.is_action_pressed("sprint"):
 		_fail("Layout mobile: il pulsante CORRI non attiva l'azione sprint.")

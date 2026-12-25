@@ -39,7 +39,9 @@ func _build_interface() -> void:
 
 	_hud_panel = PanelContainer.new()
 	_hud_panel.name = "StatusPanel"
+	_hud_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_hud_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_hud_panel.add_theme_stylebox_override(
 		"panel",
 		_make_panel_style(Color(0.018, 0.035, 0.052, 0.92), Color(0.22, 0.72, 0.78, 0.82), 15, 13)
@@ -48,6 +50,7 @@ func _build_interface() -> void:
 
 	var status_stack := VBoxContainer.new()
 	status_stack.name = "StatusStack"
+	status_stack.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	status_stack.add_theme_constant_override("separation", 4)
 	_hud_panel.add_child(status_stack)
 
@@ -209,8 +212,11 @@ func _layout_interface() -> void:
 	var compact_mobile: bool = _mobile_ui and viewport_size.y < 520.0
 	var usable_width: float = viewport_size.x - _safe_insets.x - _safe_insets.z
 	var panel_width: float = minf(620.0, maxf(220.0, usable_width - 32.0))
+	var panel_height: float = 126.0 if compact_mobile else (154.0 if _mobile_ui else 150.0)
+	_hud_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_hud_panel.position = Vector2(_safe_insets.x + 16.0, _safe_insets.y + 14.0)
-	_hud_panel.size = Vector2(panel_width, 132.0 if compact_mobile else (180.0 if _mobile_ui else 150.0))
+	_hud_panel.custom_minimum_size = Vector2.ZERO
+	_hud_panel.size = Vector2(panel_width, panel_height)
 	_title_label.add_theme_font_size_override("font_size", 14 if compact_mobile else (16 if not _mobile_ui else 15))
 	_help_label.visible = not compact_mobile
 	_help_label.add_theme_font_size_override("font_size", 11 if _mobile_ui else 12)
@@ -221,6 +227,12 @@ func _layout_interface() -> void:
 	_needs_label.custom_minimum_size = Vector2(0.0, 22.0 if compact_mobile else 26.0)
 
 	if _touch_pad != null and _touch_actions != null:
+		_touch_pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		_touch_actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		_touch_pad.mouse_filter = Control.MOUSE_FILTER_STOP
+		_touch_actions.mouse_filter = Control.MOUSE_FILTER_STOP
+		_touch_pad.z_index = 20
+		_touch_actions.z_index = 20
 		var usable_height: float = viewport_size.y - _safe_insets.y - _safe_insets.w
 		_touch_scale = clampf(minf(usable_width / 390.0, usable_height / 720.0), 0.78, 1.12)
 		var direction_size := Vector2(62.0, 62.0) * _touch_scale
@@ -367,6 +379,8 @@ func _build_touch_controls(root: Control) -> void:
 	_touch_pad.name = "TouchMovementPad"
 	_touch_pad.columns = 3
 	_touch_pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_touch_pad.mouse_filter = Control.MOUSE_FILTER_STOP
+	_touch_pad.z_index = 20
 	root.add_child(_touch_pad)
 	_touch_pad.add_child(_touch_spacer())
 	var forward := _touch_button("↑", "move_forward")
@@ -386,6 +400,8 @@ func _build_touch_controls(root: Control) -> void:
 	_touch_actions = VBoxContainer.new()
 	_touch_actions.name = "TouchActions"
 	_touch_actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_touch_actions.mouse_filter = Control.MOUSE_FILTER_STOP
+	_touch_actions.z_index = 20
 	root.add_child(_touch_actions)
 	_touch_actions.add_child(_touch_button("SALTA", "jump"))
 	var sprint := _touch_button("CORRI", "sprint")
@@ -399,6 +415,7 @@ func _build_touch_controls(root: Control) -> void:
 
 func _touch_spacer() -> Control:
 	var spacer := Control.new()
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spacer.custom_minimum_size = Vector2(62.0, 62.0)
 	return spacer
 
@@ -407,6 +424,8 @@ func _touch_button(caption: String, action: StringName) -> Button:
 	button.text = caption
 	button.custom_minimum_size = Vector2(88.0, 48.0) if action not in [&"move_forward", &"move_back", &"move_left", &"move_right"] else Vector2(62.0, 62.0)
 	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.z_index = 21
 	_style_button(button, true)
 	button.button_down.connect(_press_action.bind(action))
 	button.button_up.connect(_release_action.bind(action))
