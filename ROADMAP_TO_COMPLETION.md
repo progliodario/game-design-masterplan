@@ -17,6 +17,16 @@ A ogni sessione:
 
 ## 2. Stato di partenza e priorità reale
 
+## Stato operativo corrente — 2026-12-25
+
+La fase attiva è l'integrazione Android, non la pubblicazione né il playtest finale. Godot workflow #57 sullo SHA \`d77bde87a97f16a2acf69887dc859ef9fb3daf62\` ha Linux gameplay e Windows export/lifecycle **SUCCESS**; l'Android Gradle export **FAILURE** durante JetifierTransform. Il CPython 3.13.18 arm64 e il plugin Godot v2 AAR debug/release sono stati compilati in workflow separati; non confondere questi artefatti con un APK integrato.
+
+Root cause individuata: l'installer di \`android_source.zip\` inseriva sequenze backslash letterali invece di vere newline nella proprietà Jetifier ignore-list. Fix e regressioni sono nel commit successivo: verificare che il file \`gradle.properties\` estratto contenga una riga autonoma \`android.jetifier.ignorelist=LifeSimulationAndroidKernel\`, preservando Jetifier per le altre librerie. Prima test mirati, poi nuova build Android sullo SHA esatto. L'APK va considerato pronto solo se firma e controlli contenuto dimostrano la presenza di \`libpython3.13.so\`, \`liblifesim_android.so\`, CPython stdlib e sorgenti kernel/SimulationBridge.
+
+Dopo il packaging, eseguire il checklist \`docs/ANDROID_DEVICE_TEST_CHECKLIST.md\` su emulatore/dispositivo: plugin singleton, inizializzazione CPython, handshake, clock/person/social, SaveStore multi-slot, touch e lifecycle. Non esiste ancora prova fisica. Non distribuire vecchi APK offline come build integrata. Ogni nuova sessione deve riprendere da \`SESSION_START.md\`, \`AGENTS.md\`, \`project-state.json\` e questo stato live; nessuna richiesta di ripetere obiettivo/delega.
+
+
+
 - Esistono un design esteso e un reference kernel Python molto testato (566 test); questo non costituisce un videogioco.
 - Esiste ora il primo progetto engine di produzione in production/godot/: distretto procedurale, player/controller/camera, porta, NPC placeholder, HUD e salvataggio prototipo. Il bootstrap non equivale ancora a una build o vertical slice verificata.
 - Motore: Godot 4.8-stable Standard/GDScript PROVISIONALLY SELECTED under DEC-047; Unreal Engine 5.9 remains the comparative alternative. Windows/Android physical qualification is still OPEN; single-player first; budget €0.

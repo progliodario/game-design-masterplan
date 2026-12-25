@@ -96,3 +96,14 @@ Same-commit packaging: the Android export job waits for the CPython runtime/plug
 Android export uses Godot's Gradle build path because Android v2 AAR plugins are only merged by `_get_android_libraries()` when `gradle_build/use_gradle_build` is enabled. CI installs the matching `android_source.zip` alongside debug/release APK templates and exports an APK with minimum SDK 24 to match the plugin AAR.
 
 The CI-installed Android Gradle template keeps Jetifier enabled for legacy third-party libraries but adds `android.jetifier.ignorelist=LifeSimulationAndroidKernel` for this plugin's Kotlin AAR. The AAR uses Android platform and Godot APIs only, not legacy Support libraries; excluding it avoids a Jetifier parser failure on Kotlin metadata while preserving transforms for any other dependencies.
+
+
+## Android test status and install gate
+
+The Android native build, Godot plugin AAR build, signed integrated APK export and physical-device runtime are **four different evidence levels**. A successful AAR job does not mean an installable integrated game exists. The current integrated APK is still blocked until the same-commit Godot Gradle export passes.
+
+Do not distribute or ask testers to install an older offline APK as the integrated build. Only use the artifact from a Godot workflow whose full source SHA matches the repository commit under test and whose Android job verifies the signed APK contains \`lib/arm64-v8a/libpython3.13.so\`, \`lib/arm64-v8a/liblifesim_android.so\`, \`assets/python-runtime/lib/python3.13/os.py\` and \`assets/python-app/simulation_host.py\`.
+
+After packaging passes, follow [Android device test checklist](../../docs/ANDROID_DEVICE_TEST_CHECKLIST.md). Physical installation, CPython startup, plugin singleton, SimulationBridge handshake, SaveStore round-trip, touch and lifecycle must be explicitly tested; CI export alone cannot claim these results.
+
+The Gradle template installer excludes only \`LifeSimulationAndroidKernel\` from Jetifier because this AAR uses Android platform/Godot APIs and has no legacy Support dependency. Keep Jetifier enabled for any other dependencies, use actual newline characters in \`gradle.properties\`, and run the installer regression tests before the Android export.

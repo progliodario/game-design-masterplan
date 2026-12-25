@@ -121,3 +121,13 @@ At the end of each substantial work session:
 - verify there is still only main and no unintended open PR;
 - leave exact test/CI evidence and unresolved limitations in repository files;
 - do not make the next assistant reconstruct state from commit archaeology or chat history.
+
+
+## Android APK and new-session handoff — mandatory
+
+- The owner expects every new session to continue autonomously toward release 1.0. Repository files are the only durable memory: read \`SESSION_START.md\`, this file and \`project-state.json\`, then live-check HEAD and exact-SHA workflow jobs. Do not ask the owner to repeat the project goal or the already delegated autonomy.
+- For Android, distinguish three separate gates: (1) CPython/JNI AAR build, (2) signed integrated APK containing the AAR's native libraries and Python/kernel assets, and (3) interpreter/plugin runtime on a real device. Never describe gate 1 as gate 2 or gate 2 as gate 3.
+- Do not tell the owner to install an older offline APK as the integrated game. Give an installable artifact only after the current same-commit Android workflow succeeds and verify its artifact belongs to that exact SHA.
+- The current Android export uses Godot 4.8 Gradle templates. The template installer patches only \`android.jetifier.ignorelist=LifeSimulationAndroidKernel\`; preserve Jetifier for other dependencies. Python strings must contain actual CR/LF characters, not literal backslash sequences. Tests must cover insertion, existing patterns, idempotency, duplicate-property rejection and ZIP preservation.
+- After APK packaging passes, prioritize emulator/device acceptance for plugin singleton registration, CPython initialization, protocol handshake, clock/person/social and SaveStore round-trips, touch controls and Android lifecycle. No physical-device result may be inferred from CI.
+- Update \`project-state.json\`, \`CONTINUATION.md\`, \`SESSION_START.md\`, \`NEW_CHAT_PROMPT.md\`, this file and the Godot README when Android gates or next actions change. Keep the latest state at the top of CONTINUATION and keep older chronology clearly historical.

@@ -14,7 +14,7 @@ Un simulatore di vita open world moderno, realistico e di enormi dimensioni. Il 
 - **Primary platforms / Piattaforme principali:** Windows and Android.
 - **Mode / Modalità:** single-player first; multiplayer is a future possibility, not part of the initial release scope.
 - **Cost policy / Politica dei costi:** €0 spending target. Prefer free tools, original or permissively licensed assets, local builds and no mandatory paid online services.
-- **Owner approval / Approvazione:** creative direction belongs to the project owner. Recommendations are not approvals until explicitly accepted.
+- **Autonomy / Autonomia:** DEC-038 delegates internal technical and production decisions to the agent. New sessions must continue from repository state without asking the owner to repeat the goal or approve internal choices.
 
 ## Permanent development priority / Priorità permanente di sviluppo
 
@@ -171,3 +171,8 @@ The reference kernel exposes a read-only, detached acquisition-provenance projec
 ## Production game bootstrap / Bootstrap del videogioco reale
 
 The production project is at production/godot/. It uses Godot 4.8 Standard/GDScript, a procedural starter district, a controllable third-person character, contextual home interactions, one waypoint NPC, HUD/pause and a prototype save/load flow. The dedicated Godot workflow verifies Linux/Windows gameplay, SimulationBridge transport, Windows export, bundled CPython 3.14.11 and game-owned sidecar launch/handshake/shutdown. The Windows ZIP is a verified unsigned development build, not a finished vertical slice or a signed public release; manual GUI and Android/device qualification remain open.
+
+
+## Android build and device testing
+
+Android packaging, plugin AAR compilation and actual device runtime are separate gates. The current integrated Gradle APK still requires a successful exact-commit build; do not install an older offline artifact as the integrated game. See [Android device test checklist](docs/ANDROID_DEVICE_TEST_CHECKLIST.md) and the authoritative current handoff at the top of [CONTINUATION.md](CONTINUATION.md). New sessions must start with [SESSION_START.md](SESSION_START.md), [AGENTS.md](AGENTS.md) and [project-state.json](project-state.json), then verify live GitHub CI on the exact HEAD.

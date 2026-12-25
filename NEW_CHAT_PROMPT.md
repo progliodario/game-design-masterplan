@@ -39,3 +39,13 @@ https://github.com/progliodario/game-design-masterplan
 ## Consegna
 
 Riporta implementazione effettiva, file, commit/SHA, test realmente eseguiti, link e stato CI/CodeQL sullo SHA esatto, branch/PR verificati, limiti e prossimo task non bloccato. Se il lavoro è ancora aperto, continua dal punto corretto nella sessione successiva: non ricominciare dalla progettazione né ricostruire il contesto dalla cronologia della chat.
+
+
+## Mandatory Android handoff (read current repository state)
+
+- Always distinguish CPython/plugin AAR compilation, integrated signed APK packaging, and actual Android runtime/device acceptance. They are separate gates; never claim one proves another.
+- Current immediate task is recorded at the top of \`CONTINUATION.md\` and in \`project-state.json\`. Read it and check live GitHub runs/HEAD before acting.
+- The latest recorded Android blocker was the Jetifier ignore-list patcher writing literal backslash escapes rather than real line endings. The corrected installer and regression tests must be validated on the exact new SHA by the Godot Android Gradle APK job.
+- Do not direct the owner to install stale/offline artifacts. Only provide the same-commit signed APK after verifying that it includes \`libpython3.13.so\`, \`liblifesim_android.so\`, CPython stdlib and shared SimulationBridge/kernel source.
+- Then pursue actual device acceptance: plugin singleton, embedded CPython initialization, SimulationBridge handshake, clock/person/social, SaveStore round-trip, touch and lifecycle. If no device is available, mark it blocked and continue independent production gameplay.
+- At each material gate update \`project-state.json\`, \`CONTINUATION.md\`, regenerate \`SESSION_START.md\`, and keep this prompt, \`AGENTS.md\`, roadmap and Godot README consistent. Continue autonomously under DEC-038/046; zero budget; no invented evidence.

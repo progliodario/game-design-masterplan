@@ -6,6 +6,20 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 > Nuova chat: partire da `SESSION_START.md`, `AGENTS.md` e `project-state.json`; usare `NEW_CHAT_PROMPT.md` come prompt evergreen per il contesto completo.
 
+## Stato autorevole — aggiornamento 2026-12-25
+
+**Riprendere da questo blocco, non dalle cronologie più vecchie sottostanti.** La priorità è chiudere l'APK Android integrato e poi ottenere una prova su dispositivo reale. Il proprietario vuole che ogni nuova sessione continui autonomamente fino alla release 1.0, aggiorni i documenti qui indicati e non chieda nuovamente istruzioni già registrate.
+
+- HEAD di partenza verificato: \`d77bde87a97f16a2acf69887dc859ef9fb3daf62\`; workflow Godot #57: [run](https://github.com/progliodario/game-design-masterplan/actions/runs/51682587280).
+- Nel run #57 Linux gameplay smoke e Windows x86_64 export/lifecycle sono **SUCCESS**; Android Gradle APK export è **FAILURE**.
+- Diagnosi: il patcher di \`android_source.zip\` scriveva sequenze backslash letterali invece di vere newline nella proprietà \`android.jetifier.ignorelist\`. Jetifier continuava quindi a trasformare l'AAR Kotlin e falliva con \`IllegalArgumentException: malformed input off 14, length 1\`.
+- Fix: usare \`rstrip("\\r\\n") + "\\nandroid.jetifier.ignorelist=LifeSimulationAndroidKernel\\n"\` come stringa Python con veri caratteri CR/LF; regression test per aggiunta, preservazione dei pattern esistenti, idempotenza, rifiuto delle proprietà duplicate e integrità degli altri file nello ZIP. Non disabilitare Jetifier globalmente: escludere soltanto l'AAR nativo che non usa Android Support legacy.
+- CPython 3.13.18 arm64 e plugin Godot v2 Kotlin/JNI producono AAR debug/release; gli AAR precedenti sono stati ispezionati e contengono le librerie AArch64 e il runtime/kernel. Questo **non** dimostra che l'APK integrato compili o che CPython si inizializzi sul telefono.
+- Non fornire o far installare vecchi APK offline come se fossero il build integrato. Attendere una nuova run Godot sul commit esatto che esporti, firmi e controlli nell'APK \`libpython3.13.so\`, \`liblifesim_android.so\`, CPython stdlib e sorgenti \`simulation_host.py\`/kernel.
+- Dopo il packaging: prova su emulator/device, singleton plugin, init CPython, handshake protocollo, clock/person/social, SaveStore round-trip, touch, pausa/ripresa e riavvio processo. Se hardware non è disponibile, preparare harness e registrare il blocco, senza inventare esiti.
+- Aggiornare sempre \`project-state.json\`, \`CONTINUATION.md\`, \`SESSION_START.md\` (via \`python scripts/project_snapshot.py --write\`), \`NEW_CHAT_PROMPT.md\`, \`AGENTS.md\`, README e roadmap quando cambia lo stato. Il repository è la memoria durevole per le nuove sessioni.
+- La suite reference Python resta maintenance/support: production-first, almeno 70% dello sforzo al gioco reale; batch coerenti, test mirati, build + smoke. Nessuna approvazione interna da chiedere; budget €0; niente prove inventate.
+
 ## Stato al 2026-12-24
 
 > Godot workflow #18: **SUCCESS** sullo SHA `bedc1ad5a2fd498726004b117f0955527f3265d9`. Smoke Linux e Windows, GDScript TCP client ↔ Python sidecar, SaveStore round-trip, export Windows x86_64, CPython 3.14.11 bundled e lifecycle sidecar posseduto dal gioco (launch/ready handshake/graceful shutdown) sono passati. Artifact ZIP 47,991,110 byte, ID `17766333255`, scadenza 2027-01-07. [Run #18](https://github.com/progliodario/game-design-masterplan/actions/runs/51583248438).

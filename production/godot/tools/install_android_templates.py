@@ -53,7 +53,7 @@ def _ignore_jetifier_for_plugin(source_template_path: Path) -> None:
             replacement = "android.jetifier.ignorelist=" + ",".join(patterns)
             properties = properties.replace(ignore_lines[0], replacement, 1)
         else:
-            properties = properties.rstrip("\\r\\n") + "\\nandroid.jetifier.ignorelist=LifeSimulationAndroidKernel\\n"
+            properties = properties.rstrip("\r\n") + "\nandroid.jetifier.ignorelist=LifeSimulationAndroidKernel\n"
         with tempfile.NamedTemporaryFile(
             prefix="android-source-", suffix=".zip", dir=source_template_path.parent, delete=False
         ) as temporary:
