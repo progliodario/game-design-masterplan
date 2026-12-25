@@ -2,7 +2,7 @@
 
 > Handoff breve e sostituibile, non cronologia. La repository è la memoria durevole; non affidarti alla sola cronologia della chat.
 
-**Avvio nuova chat:** `SESSION_START.md` → `PROJECT_COMPASS.md` → `AGENTS.md` → `project-state.json`; controlla poi GitHub live.
+**Avvio nuova chat:** `SESSION_START.md` → `PROJECT_COMPASS.md` → `AGENTS.md` → `project-state.json`; controlla poi GitHub live. Il prompt evergreen per le nuove sessioni è `NEW_CHAT_PROMPT.md`.
 
 ## Direzione invariabile
 
