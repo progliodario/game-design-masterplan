@@ -16,22 +16,14 @@ func _ready() -> void:
 func _build_player() -> void:
 	var collision := CollisionShape3D.new()
 	var capsule_shape := CapsuleShape3D.new()
-	capsule_shape.radius = 0.38
+	capsule_shape.radius = 0.34
 	capsule_shape.height = 1.8
 	collision.shape = capsule_shape
 	collision.position.y = 0.9
 	add_child(collision)
-	var visual := MeshInstance3D.new()
-	var capsule_mesh := CapsuleMesh.new()
-	capsule_mesh.radius = 0.38
-	capsule_mesh.height = 1.8
-	visual.mesh = capsule_mesh
-	visual.position.y = 0.9
-	var clothing := StandardMaterial3D.new()
-	clothing.albedo_color = Color(0.17, 0.35, 0.62)
-	clothing.roughness = 0.78
-	visual.material_override = clothing
-	add_child(visual)
+
+	_build_humanoid()
+
 	var camera_pivot := Node3D.new()
 	camera_pivot.name = "CameraPivot"
 	camera_pivot.position = Vector3(0.0, 1.55, 0.0)
@@ -47,6 +39,156 @@ func _build_player() -> void:
 	_camera.current = true
 	_camera.fov = 72.0
 	_spring_arm.add_child(_camera)
+
+func _build_humanoid() -> void:
+	var model := Node3D.new()
+	model.name = "Humanoid"
+	add_child(model)
+
+	var skin := _make_material(Color(0.72, 0.48, 0.34), 0.82)
+	var shirt := _make_material(Color(0.12, 0.34, 0.43), 0.76)
+	var trousers := _make_material(Color(0.12, 0.16, 0.23), 0.84)
+	var shoes := _make_material(Color(0.055, 0.07, 0.085), 0.9)
+	var hair := _make_material(Color(0.12, 0.075, 0.045), 0.92)
+	var accent := _make_material(Color(0.82, 0.57, 0.25), 0.7)
+
+	_add_capsule_part(model, "Torso", Vector3(0.0, 1.12, 0.0), Vector3(0.48, 0.62, 0.28), shirt)
+	_add_sphere_part(model, "Head", Vector3(0.0, 1.67, 0.0), Vector3(0.22, 0.25, 0.22), skin)
+	_add_sphere_part(model, "Hair", Vector3(0.0, 1.83, -0.015), Vector3(0.225, 0.13, 0.225), hair)
+	_add_capsule_part(model, "Neck", Vector3(0.0, 1.43, 0.0), Vector3(0.13, 0.16, 0.13), skin)
+	_add_box_part(model, "Belt", Vector3(0.0, 0.82, 0.0), Vector3(0.43, 0.09, 0.27), accent)
+
+	var left_arm := _make_limb(model, "LeftArmPivot", Vector3(-0.31, 1.37, 0.0), 0.59, 0.105, shirt, skin)
+	var right_arm := _make_limb(model, "RightArmPivot", Vector3(0.31, 1.37, 0.0), 0.59, 0.105, shirt, skin)
+	var left_leg := _make_limb(model, "LeftLegPivot", Vector3(-0.14, 0.83, 0.0), 0.76, 0.13, trousers, shoes)
+	var right_leg := _make_limb(model, "RightLegPivot", Vector3(0.14, 0.83, 0.0), 0.76, 0.13, trousers, shoes)
+
+	var badge := MeshInstance3D.new()
+	badge.name = "ChestBadge"
+	var badge_mesh := BoxMesh.new()
+	badge_mesh.size = Vector3(0.105, 0.105, 0.025)
+	badge.mesh = badge_mesh
+	badge.position = Vector3(0.13, 1.24, 0.145)
+	badge.material_override = accent
+	model.add_child(badge)
+
+	var animation_player := AnimationPlayer.new()
+	animation_player.name = "CharacterAnimationPlayer"
+	model.add_child(animation_player)
+	var library := AnimationLibrary.new()
+	library.add_animation("idle", _make_character_animation(2.4, [
+		[left_arm, 0.025, 0.0], [right_arm, -0.025, 0.0],
+		[left_leg, 0.012, 0.0], [right_leg, -0.012, 0.0]
+	]))
+	library.add_animation("walk", _make_character_animation(0.82, [
+		[left_arm, 0.48, 0.0], [right_arm, -0.48, 0.0],
+		[left_leg, -0.58, 0.0], [right_leg, 0.58, 0.0]
+	]))
+	library.add_animation("run", _make_character_animation(0.52, [
+		[left_arm, 0.78, 0.0], [right_arm, -0.78, 0.0],
+		[left_leg, -0.92, 0.0], [right_leg, 0.92, 0.0]
+	]))
+	library.add_animation("jump", _make_character_animation(0.42, [
+		[left_arm, -0.82, 0.0], [right_arm, -0.82, 0.0],
+		[left_leg, 0.35, 0.0], [right_leg, 0.35, 0.0]
+	], false))
+	animation_player.add_animation_library("", library)
+	animation_player.play("idle")
+
+func _make_material(color: Color, roughness: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	return material
+
+func _add_capsule_part(parent: Node3D, part_name: String, at: Vector3, dimensions: Vector3, material: Material) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = part_name
+	var mesh := CapsuleMesh.new()
+	mesh.radius = dimensions.x * 0.5
+	mesh.height = dimensions.y
+	instance.mesh = mesh
+	instance.position = at
+	instance.material_override = material
+	parent.add_child(instance)
+
+func _add_sphere_part(parent: Node3D, part_name: String, at: Vector3, dimensions: Vector3, material: Material) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = part_name
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.5
+	mesh.height = 1.0
+	instance.mesh = mesh
+	instance.scale = dimensions
+	instance.position = at
+	instance.material_override = material
+	parent.add_child(instance)
+
+func _add_box_part(parent: Node3D, part_name: String, at: Vector3, dimensions: Vector3, material: Material) -> void:
+	var instance := MeshInstance3D.new()
+	instance.name = part_name
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	instance.mesh = mesh
+	instance.position = at
+	instance.material_override = material
+	parent.add_child(instance)
+
+func _make_limb(parent: Node3D, pivot_name: String, at: Vector3, length: float, radius: float, upper_material: Material, lower_material: Material) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = pivot_name
+	pivot.position = at
+	parent.add_child(pivot)
+	var upper := MeshInstance3D.new()
+	upper.name = "Upper"
+	var upper_mesh := CapsuleMesh.new()
+	upper_mesh.radius = radius
+	upper_mesh.height = length * 0.56
+	upper.mesh = upper_mesh
+	upper.position.y = -length * 0.25
+	upper.material_override = upper_material
+	pivot.add_child(upper)
+	var lower := MeshInstance3D.new()
+	lower.name = "Lower"
+	var lower_mesh := CapsuleMesh.new()
+	lower_mesh.radius = radius * 0.78
+	lower_mesh.height = length * 0.48
+	lower.mesh = lower_mesh
+	lower.position.y = -length * 0.68
+	lower.material_override = lower_material
+	pivot.add_child(lower)
+	return pivot
+
+func _make_character_animation(duration: float, limbs: Array, loop: bool = true) -> Animation:
+	var animation := Animation.new()
+	animation.length = duration
+	animation.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	for limb_data in limbs:
+		var limb: Node3D = limb_data[0]
+		var amplitude: float = float(limb_data[1])
+		var offset: float = float(limb_data[2])
+		var track := animation.add_track(Animation.TYPE_VALUE)
+		animation.track_set_path(track, NodePath(str(limb.name) + ":rotation"))
+		animation.track_insert_key(track, 0.0, Vector3(amplitude + offset, 0.0, 0.0))
+		animation.track_insert_key(track, duration * 0.5, Vector3(-amplitude + offset, 0.0, 0.0))
+		animation.track_insert_key(track, duration, Vector3(amplitude + offset, 0.0, 0.0))
+	return animation
+
+func _update_character_animation() -> void:
+	var animation_player := get_node_or_null("Humanoid/CharacterAnimationPlayer") as AnimationPlayer
+	if animation_player == null:
+		return
+	var desired: String
+	if not is_on_floor():
+		desired = "jump"
+	elif Vector2(velocity.x, velocity.z).length() > SPRINT_SPEED * 0.72:
+		desired = "run"
+	elif Vector2(velocity.x, velocity.z).length() > 0.35:
+		desired = "walk"
+	else:
+		desired = "idle"
+	if animation_player.current_animation != desired:
+		animation_player.play(desired, 0.12)
 
 func _physics_process(delta: float) -> void:
 	var input_axis := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -67,6 +209,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
+	_update_character_animation()
 	if Input.is_action_just_pressed("interact"):
 		_try_interact()
 	_prompt_refresh -= delta

@@ -21,6 +21,23 @@ func _run() -> void:
 	if player == null or npc == null or door == null or hud == null:
 		_fail("Bootstrap gameplay incompleto: player, NPC, porta o HUD assente.")
 		return
+	var humanoid := player.get_node_or_null("Humanoid") as Node3D
+	var animation_player := player.get_node_or_null("Humanoid/CharacterAnimationPlayer") as AnimationPlayer
+	if humanoid == null or animation_player == null:
+		_fail("Player: personaggio umanoide o AnimationPlayer mancante.")
+		return
+	var character_animations := animation_player.get_animation_library("")
+	for animation_name in ["idle", "walk", "run", "jump"]:
+		if not character_animations.has_animation(animation_name):
+			_fail("Player: animazione " + animation_name + " mancante.")
+			return
+		var character_animation := character_animations.get_animation(animation_name)
+		if character_animation.track_get_count() < 4:
+			_fail("Player: animazione " + animation_name + " senza movimento arti.")
+			return
+	if humanoid.get_node_or_null("Torso") == null or humanoid.get_node_or_null("Head") == null:
+		_fail("Player: silhouette umanoide incompleta.")
+		return
 	var hud_root: Control = hud.get_node("HUDRoot") as Control
 	hud.call("_build_touch_controls", hud_root)
 	var sprint_button: Button = hud.get_node_or_null("HUDRoot/TouchActions/TouchSprint") as Button

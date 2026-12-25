@@ -118,3 +118,8 @@ The same screenshot identifies major visual debt: low-contrast HUD over a bright
 The mobile HUD now groups the world clock, NPC state and needs inside a high-contrast translucent status panel, uses separate readable feedback/interaction cards, maps Android/iOS display safe-area insets into viewport coordinates, and reflows touch targets and prompts when the viewport changes. The headless smoke checks panel/button contrast and safe-area conversion; physical cutout/orientation usability still requires device acceptance.
 
 Production visual priorities: (1) replace the capsule with an original animated humanoid (idle/walk/run/jump); (2) evolve the district blockout into a cohesive, detailed art-directed vertical slice; (3) reproduce the horizontal corruption on-device and diagnose with logcat/device/GPU metadata plus Mobile vs Compatibility renderer comparison. The bands remain unexplained; do not attribute their cause without device evidence. This is still a prototype, not a release-ready visual build.
+
+
+### Player character increment
+
+The placeholder capsule visual has been replaced by a lightweight procedural humanoid assembled from primitive meshes and original materials (skin, hair, shirt, trousers, shoes and a chest accent). An AnimationPlayer provides idle, walk, run and jump limb cycles selected from the existing CharacterBody3D movement, sprint and grounded state. The original capsule collision shape and third-person camera remain independent of the visual rig. Exact-SHA Godot headless import/gameplay smoke checks the humanoid hierarchy and all four animation clips; physical visual inspection remains open.
