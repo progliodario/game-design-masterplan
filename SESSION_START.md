@@ -74,7 +74,8 @@
 
 ## Ancora incompleto
 
-- Elevare il distretto blockout in una vertical slice coerente con edifici modulari, facciate, arredi, illuminazione, vegetazione e landmark leggibili.
+- Il fix del pannello HUD mobile, aspect expand e controlli direzionali è implementato ma in attesa di smoke Godot exact-SHA e verifica fisica Android; il difetto screenshot precedente non è ancora dichiarato risolto sul dispositivo.
+- Riprodurre e diagnosticare le bande orizzontali frammentate nello scenario Android con build/device/logcat e confronto renderer; non attribuire la causa senza evidenza.
 - Riprodurre e diagnosticare le bande orizzontali su Android con device/build/logcat e confronto renderer; non attribuire la causa senza evidenza e non bloccare gli interventi indipendenti.
 - Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
 - Il binding NPC a schedule e route nodes è implementato ma in attesa di smoke exact-SHA; il demo schedule non definisce una destinazione per l'impegno work, quindi il gioco non inventa un viaggio.
@@ -87,13 +88,14 @@
 
 ## Prossime priorità
 
-1. Completare l'art pass del distretto: dettagli a livello strada, identità visiva della casa giocabile, illuminazione giorno/sera e vegetazione coerente; mantenere percorsi e collisioni mobile-friendly.
-2. Riprodurre e diagnosticare le bande orizzontali su Android con device/build/logcat e confronto renderer; non attribuire la causa senza evidenza e non bloccare gli interventi indipendenti.
-3. Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
-4. Completare l'identità visiva di Luca con modello umanoide e animazioni idle/walk/run collegate al viaggio kernel, senza duplicare stato o routine.
-5. Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
-6. Verificare recovery/backoff sidecar con fault injection e playtest GUI Windows quando l'ambiente è disponibile.
-7. Completare la vertical slice con interni esplorabili, lavoro, economia, bisogni, relazioni, audio e animazioni.
+1. Verificare il fix HUD/mobile movement con Godot 4.8 exact-SHA smoke e Android device acceptance; correggere eventuali regressioni rilevate.
+2. Completare il modello umanoide e le animazioni idle/walk/run di Luca, collegate ai viaggi kernel.
+3. Completare l'art pass del distretto: dettagli a livello strada, identità visiva della casa giocabile, illuminazione giorno/sera e vegetazione coerente; mantenere percorsi e collisioni mobile-friendly.
+4. Riprodurre e diagnosticare le bande orizzontali frammentate nello scenario Android con build/device/logcat e confronto renderer; non attribuire la causa senza evidenza.
+5. Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
+6. Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
+7. Verificare recovery/backoff sidecar con fault injection e playtest GUI Windows quando l'ambiente è disponibile.
+8. Completare la vertical slice con interni esplorabili, lavoro, economia, bisogni, relazioni, audio e animazioni.
 
 ## Ripresa rapida
 

@@ -12,11 +12,13 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 **Ultimo batch di produzione implementato:** Luca ora legge schedule e rete route-node/edge dal `read_snapshot` autorevole (una volta per connessione), risolve percorsi shortest-path per modalità consentita, si ancora ai nodi del distretto e segue soltanto `active_journey` del kernel. HUD/cartellino mostrano il prossimo impegno; il salvataggio host non contiene più waypoint fittizi e continua ad accettare i vecchi campi v1 ignorandoli. Smoke Godot exact-SHA in attesa. Il demo schedule `work` non contiene destinazione/arrivo, quindi non viene inventato un tragitto.
 
+**Fix richiesto dallo screenshot Android (commit 0969844):** il pannello status ora ha ancoraggi top-left espliciti e altezza limitata; pad direzionale e azioni sono riportati sopra l'HUD, con hit testing attivo e ancoraggio bottom esplicito; `project.godot` usa stretch aspect `expand` per eliminare le bande laterali da letterbox in landscape ultrawide. Smoke Godot aggiunge controlli su dimensioni pannello, posizione pad, press/release e spostamento reale del CharacterBody3D. CI exact-SHA pending; artefatti orizzontali frammentati nello scenario restano da diagnosticare sul device.
+
 **Evidenza proprietario:** screenshot Android 2026-12-25 con messaggio «Kernel CPython Android collegato.»; prova parziale di avvio e handshake nella sessione mostrata. APK SHA/provenienza, device, save/load, lifecycle, stabilità e input fisico non sono ancora dimostrati.
 
 **Output obbligatorio per ogni sessione:** file di produzione modificati, feature visibile, commit SHA, test effettivamente eseguiti, stato CI noto senza polling e task successivo. Se nessun codice di gioco è stato modificato, spiegare il blocco concreto.
 
-**Prossimo task di produzione:** dare a Luca un modello umanoide e animazioni idle/walk/run collegate al viaggio kernel; poi proseguire l'art pass strada e illuminazione del distretto.
+**Prossimo task di produzione:** prima verificare il fix mobile con Godot exact-SHA e dispositivo Android; poi dare a Luca un modello umanoide e animazioni idle/walk/run collegate al viaggio kernel.
 
 ## Stato autorevole — aggiornamento 2026-12-25
 
