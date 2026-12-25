@@ -61,3 +61,10 @@ La pipeline di release prototipale è `.github/workflows/godot-game-smoke.yml`. 
 6. Eseguire acceptance Android sullo stesso APK integrato e su device; profilare fisicamente i target.
 
 Le bande orizzontali frammentate viste in uno screenshot Android restano un difetto non diagnosticato: raccogliere modello/GPU/OS, SHA APK, logcat e confrontare renderer Mobile/Compatibility prima di attribuirne la causa.
+
+
+## Latest exact-SHA workflow checkpoint — 2026-12-25
+
+- Godot workflow [#75](https://github.com/progliodario/game-design-masterplan/actions/runs/51719771536) on source SHA `81cb0ad2abd48512afd247ce0c763e0d8c72e7fa`: Linux gameplay smoke and Windows export are still in progress. Android APK job failed while waiting for the same-commit CPython AAR.
+- Android embedded CPython workflow [#30](https://github.com/progliodario/game-design-masterplan/actions/runs/51719771544) failed dependency resolution: Maven Central returned HTTP 429 for `com.google.code.findbugs:jsr305:3.0.2`. This is a repository rate limit during download, not proof of a source compile defect or runtime failure. Retry when the dependency repository is responsive; device acceptance remains open.
+- Reference CI [#641](https://github.com/progliodario/game-design-masterplan/actions/runs/51720313874), Fast validation [#155](https://github.com/progliodario/game-design-masterplan/actions/runs/51720313914) and CodeQL [#588](https://github.com/progliodario/game-design-masterplan/actions/runs/51720313845) passed on exact SHA `06467f6c869883b4018d4b8add541b8ae9a9a1e6`; the reference matrix ran 576 tests.

@@ -67,28 +67,23 @@
 
 ## Ripresa rapida
 
-1. Leggere questo file, `PROJECT_COMPASS.md`, `AGENTS.md` e `project-state.json`.
-2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
-3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo task non completato.
-4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.
-5. DEC-038 elimina gli owner gate interni; se mancano hardware, accesso o prove fisiche, registrare il limite e proseguire con il task indipendente.
-6. Completare un batch di gameplay coerente; verificare con build/smoke e test mirati. Usare la suite reference completa soltanto per gate reference ad alto rischio.
-7. Committare direttamente su main con expected SHA e verificare CI e CodeQL sullo SHA esatto.
-8. Aggiornare `project-state.json` e `CONTINUATION.md` quando cambia il prossimo task; rigenerare questo file con `python scripts/project_snapshot.py --write`.
-9. Lasciare sempre il prossimo task non bloccato, senza ricostruire lo stato dalla cronologia della chat.
+1. Leggi SESSION_START.md, PROJECT_COMPASS.md, AGENTS.md e project-state.json.
+2. Verifica una volta live HEAD, branch, PR aperte e workflow/CodeQL recenti; confronta gli SHA completi e i singoli job rilevanti.
+3. Segui ROADMAP_TO_COMPLETION.md e docs/28_IMPLEMENTATION_BACKLOG.md; scegli il primo task produzione non completato e non bloccato.
+4. Apri soltanto la decisione, requisito, specifica, codice e test pertinenti; non leggere tutti i 76 documenti numerati.
+5. DEC-038 delega le decisioni interne: procedi senza approvazione. Se manca un device, lascia aperta solo quella prova e continua il lavoro indipendente.
+6. Implementa un batch coerente nel gioco reale; test mirati e build/smoke Godot proporzionati al rischio. Full reference matrix solo per gate ad alto rischio e release.
+7. Aggiorna project-state.json e CONTINUATION.md quando cambia lo stato; rigenera SESSION_START.md con scripts/project_snapshot.py --write e verifica --check.
+8. Committa direttamente su main con expected SHA; controlla i job CI/CodeQL sullo SHA finale. Non dichiarare prove non eseguite.
 
 ## Mappa delle fonti autorevoli
 
-- Visione, scope e mappa rapida del progetto: `PROJECT_COMPASS.md`.
-- Regole permanenti: `AGENTS.md`.
-- Stato strutturato, vincoli, prove e priorità: `project-state.json`.
-- Decisioni e stato proposta/approvazione: `docs/06_DECISION_LOG.md`.
-- Requisiti e baseline proprietario: `docs/05_REQUIREMENTS.md`, `docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md`.
-- Architettura e prove motore: `docs/07_TECHNICAL_ARCHITECTURE.md`, `docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md`, `docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md`, `docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md`.
-- Task e validazione: `docs/28_IMPLEMENTATION_BACKLOG.md`, `docs/29_VALIDATION_MATRIX.md`.
-- Codice/test prototipo: `prototype/reference_sim/`; report: `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
-- Ordine vincolante delle fasi e gate fino alla release 1.0: `ROADMAP_TO_COMPLETION.md`.
-- Handoff breve: `CONTINUATION.md`; archivio storico non operativo: `CONTINUATION_HISTORY.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.
+- PROJECT_COMPASS.md — visione finale, confini tra visione/slice/release 1.0, architettura e mappa della repository.
+- SESSION_START.md, AGENTS.md e project-state.json — avvio breve, regole permanenti, stato ed evidenze.
+- ROADMAP_TO_COMPLETION.md e docs/28_IMPLEMENTATION_BACKLOG.md — ordine vincolante e task immediati.
+- docs/06_DECISION_LOG.md, docs/05_REQUIREMENTS.md e docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md — decisioni e preferenze approvate.
+- Specifiche di dettaglio docs/13, docs/29, docs/74 e i documenti numerati pertinenti al task; codice e test sono prova dell'implementazione.
+- README.md — indice; CONTINUATION.md — handoff breve; NEW_CHAT_PROMPT.md — prompt evergreen; CONTINUATION_HISTORY.md — archivio storico non operativo.
 
 ## Verifica in base al rischio
 

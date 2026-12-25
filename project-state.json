@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Visione finale: simulatore di vita 3D open world moderno, ampio e sistemico; la vertical slice è un gate intermedio, non il prodotto finale. Stato di produzione: prototipo Godot con distretto, casa/interior, player umanoide, controlli desktop/touch, HUD, clock/day-night, interazioni e Luca con schedule/route kernel-backed. Il protagonista non è ancora una Person kernel-authoritative: bisogni, wallet iniziale e turno lavoro sono host-side prototipali. L'ultimo gameplay smoke Godot #57 sullo SHA 697df2c100f499829cbf6a15fa2368329a18162c è fallito su Linux/Windows per tre chiamate di interazione non indentate in main.gd::_build_house(); la correzione è inclusa nel batch corrente ma richiede exact-SHA CI. Android APK packaging e CPython embedded build sullo stesso SHA sono passati; device acceptance resta aperta.",
+    "design": "Visione finale: simulatore di vita 3D open world moderno, ampio e sistemico; la vertical slice è un gate intermedio, non il prodotto finale. Stato di produzione: prototipo Godot con distretto, casa/interior, player umanoide, controlli desktop/touch, HUD, clock/day-night, interazioni e Luca con schedule/route kernel-backed. Il protagonista non è ancora una Person kernel-authoritative: bisogni, wallet iniziale e turno lavoro sono host-side prototipali. Full reference matrix #641: 576 test passano su tutti i 10 job Python 3.11–3.15 × Ubuntu/Windows; CodeQL #588 e Fast targeted #155 sono passati sullo stesso SHA 06467f6c869883b4018d4b8add541b8ae9a9a1e6. Godot workflow #75 sullo SHA 81cb0ad è ancora in corso per smoke Linux e Windows; Android APK job attendeva l'AAR e il workflow CPython #30 è fallito per HTTP 429 Maven Central.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Il prototipo comprende movimento, camera, collisioni, umanoide/animazioni base, distretto/casa, oggetti interattivi, NPC Luca kernel-backed per schedule/route, HUD/touch, giorno/notte, bisogni e turno lavoro host-side. Non è ancora vertical slice integrata. Windows GUI playtest, APK/device acceptance, performance/termiche e save player kernel-authoritative restano aperti.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Il prototipo comprende movimento, camera, collisioni, umanoide/animazioni base, distretto/casa, oggetti interattivi, NPC Luca kernel-backed per schedule/route, HUD/touch, giorno/notte, bisogni e turno lavoro host-side. Non è ancora vertical slice integrata. Correzione d'indentazione in main.gd inclusa nello SHA 81cb0ad; smoke Godot #75 Linux/Windows in corso. Windows GUI playtest, APK/device acceptance, performance/termiche e save player kernel-authoritative restano aperti.",
     "platforms": [
       "Windows",
       "Android"
@@ -64,26 +64,26 @@
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 566,
+      "passed": 576,
       "skipped": 0
     },
     "windows": {
-      "passed": 565,
+      "passed": 575,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 635,
-      "run_id": 51497274563,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51497274563",
-      "evidence_commit": "0c27720ae58099f250400fa07a403a51d2bba09b",
+      "run_number": 641,
+      "run_id": 51720313874,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720313874",
+      "evidence_commit": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 566
+      "test_total": 576
     },
-    "note": "Source inventory: 576 test functions (511 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest complete full-matrix evidence remains CI #635 on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b: 566 passed Ubuntu, 565 passed + one intentional Windows filesystem case-insensitive skip. Ten later source test functions are present in inventory but must not be described as full-matrix verified until a later full run. SaveStore qualification was exercised on disposable CI temporary volumes, not a physical power-loss or target-device test.",
+    "note": "Source inventory: 576 test functions (511 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full reference matrix CI #641 passed all 576 tests on all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 06467f6c869883b4018d4b8add541b8ae9a9a1e6: Ubuntu 576 passed; Windows 575 passed plus one intentional case-insensitive-filesystem skip. CodeQL #588 completed Python and GitHub Actions analysis successfully on the same SHA. Fast targeted validation #155 also passed on both OSes on the same SHA. These are repository/kernel checks, not Godot gameplay smoke or Android device acceptance.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 32,
@@ -124,16 +124,16 @@
   "not_yet_complete": [
     "Player Godot non ancora rappresentato da una Person kernel-authoritative: serve identità stabile e read/command path per posizione, needs, wallet/ledger, lavoro, inventario, relazioni e persistenza.",
     "Needs, wallet iniziale e shift da 30 minuti/40 euro sono prototipi host-side; rimuovere duplicazioni dopo l'integrazione kernel e migrare save locali v1.",
-    "Il batch Godot più recente necessita exact-SHA smoke: workflow #57 sullo SHA 697df2c ha fallito su Linux/Windows per parse error GDScript in main.gd::_build_house(); correzione indentazione inclusa nel batch corrente, non ancora verificata.",
+    "Il codice GDScript ha ricevuto la correzione delle tre chiamate _add_interactable_box in _build_house(). Godot workflow #75 sullo SHA 81cb0ad è ancora in corso per Linux gameplay smoke e Windows export; l'Android APK job non ha ottenuto l'AAR perché il workflow CPython #30 è fallito su Maven Central HTTP 429. Non dichiarare parse/smoke pass finché i job Linux/Windows non completano.",
     "Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.",
-    "Android: build CPython/AAR e APK packaging CI distinti dal runtime acceptance; ancora da verificare su device/emulatore clock/person/social/SaveStore/touch/pause/resume/process restart.",
+    "Android: CPython runtime workflow #30 è fallito durante il download Gradle da Maven Central (HTTP 429 su jsr305 3.0.2); workflow #75 Android APK job è fallito attendendo l'AAR. È un limite di risoluzione dipendenze/rate limit; runtime app e acceptance fisica restano OPEN.",
     "Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.",
     "GUI playtest Windows, install/upgrade acceptance, profiler Windows/Android e test termici/memoria su hardware nominato ancora aperti.",
     "Qualità finale: creatore protagonista esteso, animazioni/audio/UI/accessibilità/localizzazione, asset con licenza, streaming regionale e simulation LOD.",
     "Scope contenuti release 1.0, matrice requisiti completa, migrazioni/recovery finali e release qualification ancora aperti."
   ],
   "next_priorities": [
-    "Verificare il batch corrente con Godot 4.8 exact-SHA: editor import, gameplay smoke Linux/Windows, Windows export e Android APK job; correggere i difetti dai log prima di estendere.",
+    "Verificare il risultato del Godot workflow #75 sullo SHA 81cb0ad: smoke Linux e Windows export; correggere eventuali regressioni dal log. L'APK Android è bloccato dall'AAR CPython non generato per HTTP 429, da riprovare quando il repository Maven risponde.",
     "Integrare una vera Person kernel-authoritative per il protagonista: stable ID, location, needs, wallet/ledger, lavoro e save/load via SimulationPersistence.",
     "Collegare acquisti, prodotti, inventario, consumo e negozi al player kernel; eliminare il corrispondente stato host duplicato con migrazione compatibile.",
     "Collegare attività lavorative/task e social gameplay del protagonista a comandi kernel e relazioni persistenti.",
@@ -211,10 +211,10 @@
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 150,
-        "run_id": 51717318410,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51717318410",
-        "evidence_commit": "264b4a1acbc619eaddc9d8472a3b106731c699f6",
+        "run_number": 155,
+        "run_id": 51720313914,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720313914",
+        "evidence_commit": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
         "conclusion": "success",
         "matrix": "Ubuntu + Windows; exact session snapshot, compileall, docs/integrity and affected test selector"
       }
@@ -242,10 +242,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 465,
-        "run_id": 51497274681,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51497274681",
-        "evidence_commit": "0c27720ae58099f250400fa07a403a51d2bba09b",
+        "run_number": 588,
+        "run_id": 51720313845,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720313845",
+        "evidence_commit": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -255,16 +255,12 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 583,
-        "run_id": 51717318408,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51717318408",
-        "evidence_commit": "264b4a1acbc619eaddc9d8472a3b106731c699f6",
+        "run_number": 588,
+        "run_id": 51720313845,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720313845",
+        "evidence_commit": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
         "conclusion": "success",
-        "analyses": [
-          "python",
-          "actions"
-        ],
-        "status": "completed_success"
+        "note": "Both Python and GitHub Actions analyses completed; successful completion does not mean zero alerts or completed alert triage."
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
@@ -300,36 +296,38 @@
       ],
       "latest_attempt": {
         "workflow": "Godot production game smoke",
-        "run_number": 57,
-        "run_id": 51717278552,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51717278552",
-        "evidence_commit": "697df2c100f499829cbf6a15fa2368329a18162c",
-        "conclusion": "failure",
+        "run_number": 75,
+        "run_id": 51719771536,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51719771536",
+        "evidence_commit": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
+        "status": "in_progress",
+        "conclusion": null,
         "jobs": [
           {
             "name": "Godot 4.8 headless gameplay smoke",
-            "conclusion": "failure",
-            "failure": "GDScript parse error: Unexpected identifier _add_interactable_box in class body at production/godot/scripts/main.gd:425."
+            "status": "in_progress",
+            "conclusion": null
           },
           {
             "name": "Godot 4.8 Windows x86_64 development export",
-            "conclusion": "failure",
-            "failure": "Windows gameplay/save-load/SimulationBridge smoke failed at the same GDScript parse error."
+            "status": "in_progress",
+            "conclusion": null
           },
           {
             "name": "Godot 4.8 Android arm64 debug APK",
-            "conclusion": "success",
-            "note": "APK packaging passed on this SHA; does not prove gameplay or runtime on device."
+            "status": "failure",
+            "conclusion": "failure",
+            "note": "The job failed while waiting for the same-commit CPython AAR; its prerequisite runtime workflow #30 failed with Maven Central HTTP 429. This is not a Godot parse/runtime result."
           }
         ],
-        "failure_note": "Three interactable calls in _build_house() were not indented as function statements. Correction is included in the repository alignment batch and awaits a new exact-SHA Godot workflow."
+        "note": "The three _add_interactable_box calls in main.gd::_build_house() were re-indented in SHA 81cb0ad after prior Godot smoke #57 failed on syntax. Linux/Windows gameplay smoke jobs are still in progress; no pass is claimed."
       },
       "required_exact_sha": "pending_commit",
       "next_attempt": "Next run on kernel-backed NPC/gameplay, SaveStore migration/autosave, sidecar health/restart or Android export source changes."
     },
     "android_python_runtime": {
       "workflow": "Android embedded CPython runtime build",
-      "status": "Godot Android plugin v2 Kotlin/JNI CPython 3.13.18 debug+release AAR build passed in workflow #9 on exact SHA 030c31c; same-commit Android APK integration retry pending after correcting workflow run selection to inspect only the latest run for that SHA.",
+      "status": "Runtime AAR build is reproducible in prior runs, but latest run #30 on SHA 81cb0ad failed during Maven Central dependency resolution with HTTP 429. APK integration and device runtime acceptance remain open.",
       "python_version": "3.13.18",
       "target": "aarch64-linux-android",
       "abi": "arm64-v8a",
@@ -364,35 +362,44 @@
       },
       "latest_attempt": {
         "workflow": "Android embedded CPython runtime build",
-        "run_number": 29,
-        "run_id": 51717278526,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51717278526",
-        "evidence_commit": "697df2c100f499829cbf6a15fa2368329a18162c",
-        "conclusion": "success",
-        "note": "Android CPython 3.13.18/plugin runtime build job passed. This is native runtime/plugin build evidence only, not full in-app/device acceptance."
+        "run_number": 30,
+        "run_id": 51719771544,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51719771544",
+        "evidence_commit": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
+        "conclusion": "failure",
+        "failure_note": "Gradle could not download com.google.code.findbugs:jsr305:3.0.2 from Maven Central; HTTP 429 Too Many Requests. The failure occurred during dependency resolution, before successful plugin AAR compilation. Do not treat this as proof of a Kotlin/JNI source defect or Android runtime acceptance."
       }
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-25T03:35:44Z",
-    "main_head": "264b4a1acbc619eaddc9d8472a3b106731c699f6",
+    "checked_at_utc": "2026-12-25T03:56:15Z",
+    "main_head": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "godot_run_id": 51717278552,
-    "godot_conclusion": "failure",
-    "godot_evidence_sha": "697df2c100f499829cbf6a15fa2368329a18162c",
-    "fast_validation_run_id": 51717318410,
+    "fast_validation_run_id": 51720313914,
+    "fast_validation_run_number": 155,
     "fast_validation_conclusion": "success",
-    "fast_validation_evidence_sha": "264b4a1acbc619eaddc9d8472a3b106731c699f6",
-    "codeql_run_id": 51717318408,
+    "fast_validation_evidence_sha": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
+    "full_reference_run_id": 51720313874,
+    "full_reference_run_number": 641,
+    "full_reference_conclusion": "success",
+    "full_reference_test_total": 576,
+    "full_reference_evidence_sha": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
+    "codeql_run_id": 51720313845,
+    "codeql_run_number": 588,
     "codeql_conclusion": "success",
-    "codeql_evidence_sha": "264b4a1acbc619eaddc9d8472a3b106731c699f6",
-    "android_runtime_run_id": 51717278526,
-    "android_runtime_conclusion": "success",
-    "android_runtime_evidence_sha": "697df2c100f499829cbf6a15fa2368329a18162c",
-    "note": "Ultima riconciliazione precedente al batch repository: main-only, zero PR. Fast targeted #150 e CodeQL #583 pass su SHA 264b4a1. Godot #57 su SHA 697df2c ha fallito parse/smoke Linux+Windows, mentre Android APK job pass; Android CPython runtime #29 pass sullo stesso SHA. Il nuovo commit richiede nuovi controlli exact-SHA. Lo screenshot Android del proprietario è evidenza parziale di una sessione, senza APK SHA/full device acceptance."
+    "codeql_evidence_sha": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
+    "godot_run_id": 51719771536,
+    "godot_run_number": 75,
+    "godot_conclusion": "in_progress",
+    "godot_evidence_sha": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
+    "android_runtime_run_id": 51719771544,
+    "android_runtime_run_number": 30,
+    "android_runtime_conclusion": "failure",
+    "android_runtime_evidence_sha": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
+    "note": "main-only, zero PR. Fast targeted #155, full reference matrix #641 (576 tests, 10/10 jobs) and CodeQL #588 all succeeded on exact SHA 06467f6c869883b4018d4b8add541b8ae9a9a1e6. Godot smoke #75 on 81cb0ad still has Linux/Windows jobs running; Android APK job failed waiting for its same-commit AAR. Android CPython runtime #30 failed dependency download from Maven Central (HTTP 429), an infrastructure rate limit. The earlier GDScript indentation correction is included in #75 but remains unverified until Linux/Windows jobs complete."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -400,9 +407,9 @@
     "local_markdown_links_verified": 139,
     "content_manifest_tests": 13,
     "content_schema_validator_parity": true,
-    "verified_commit": "264b4a1acbc619eaddc9d8472a3b106731c699f6",
-    "ci_run_id": 51717318410,
-    "note": "Ultima integrity/snapshot evidence sul commit prima del batch corrente, Fast targeted #150. Il nuovo batch modifica indice, roadmap, handoff, specifiche e generator-facing snapshot; richiede nuova validate_project_integrity e snapshot check sullo SHA del commit risultante."
+    "verified_commit": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
+    "ci_run_id": 51720313874,
+    "note": "Repository integrity, session snapshot freshness, script tests, and full 576-test reference matrix passed in CI #641 on exact SHA 06467f6c869883b4018d4b8add541b8ae9a9a1e6. Fast targeted validation #155 passed both Ubuntu and Windows on the same SHA. CodeQL #588 also succeeded on the same SHA."
   },
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
@@ -489,14 +496,19 @@
       "Host-side prototype player needs/wallet/home actions and a 30-minute shift paying €40"
     ],
     "validation": {
-      "last_godot_workflow": 57,
-      "last_godot_sha": "697df2c100f499829cbf6a15fa2368329a18162c",
-      "last_godot_conclusion": "failure",
+      "last_godot_workflow": 75,
+      "last_godot_sha": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
+      "last_godot_conclusion": "in_progress",
       "last_failure": "GDScript parse error in main.gd:425: unexpected _add_interactable_box at class scope; same error on Linux and Windows.",
       "fix_in_current_batch": "Indent three calls for LivingRoomSofa, KitchenCounter and BedroomBed inside _build_house(); exact-SHA Godot CI pending.",
       "android_apk_job": "success on same SHA 697df2c; packaging only, no device runtime proof.",
       "android_cpython_runtime_job": "success #29 on same SHA 697df2c; native runtime/plugin build only.",
-      "android_device_acceptance": "open; owner screenshot indicated one session with kernel-connected HUD but no reproducible artifact SHA/full acceptance."
+      "android_device_acceptance": "open; owner screenshot indicated one session with kernel-connected HUD but no reproducible artifact SHA/full acceptance.",
+      "latest_godot_note": "Workflow #75: Linux headless smoke and Windows export jobs are still running. Android APK job failed waiting for the same-commit CPython AAR; Android runtime workflow #30 failed dependency resolution with Maven Central HTTP 429. The indentation correction is included in SHA 81cb0ad but has not yet been verified by the running smoke jobs.",
+      "android_runtime_workflow": 30,
+      "android_runtime_sha": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
+      "android_runtime_conclusion": "failure",
+      "android_runtime_failure": "Gradle dependency download from Maven Central failed with HTTP 429 for com.google.code.findbugs:jsr305:3.0.2."
     },
     "explicit_limitations": [
       "Controlled player is not yet a kernel Person; needs/wallet/work state remains host-side prototype data.",
