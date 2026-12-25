@@ -415,7 +415,8 @@ def main() -> None:
     )
     if not readme_match or not prototype_match:
         fail("README or prototype README is missing the machine-checkable cross-platform test summary")
-    expected_platform_counts = (total, total, total - 1)
+    # `total` is the current source inventory; platform pass counts belong to the exact latest full-matrix run.
+    expected_platform_counts = (total, verified_total, verified_total - 1)
     if tuple(map(int, readme_match.groups())) != expected_platform_counts:
         fail(f"README test summary must be {expected_platform_counts}")
     if tuple(map(int, prototype_match.groups())) != expected_platform_counts:
