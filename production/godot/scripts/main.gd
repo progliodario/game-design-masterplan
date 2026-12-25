@@ -17,9 +17,26 @@ var _closing: bool = false
 var _world_environment: WorldEnvironment
 var _sun_light: DirectionalLight3D
 var _street_lights: Array[OmniLight3D] = []
+var player_needs: Dictionary = {"hunger": 76.0, "energy": 82.0, "hygiene": 68.0, "fun": 62.0, "social": 54.0}
+var player_money: int = 50
+var _offline_needs_accumulator: float = 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
+		return
+	_offline_needs_accumulator += delta
+	while _offline_needs_accumulator >= 2.0:
+		_offline_needs_accumulator -= 2.0
+		_advance_player_needs(1.0)
+		var local_clock: String = Time.get_datetime_string_from_system(false, false)
+		if hud != null:
+			hud.call("set_world_clock", local_clock)
+		set_world_time(local_clock)
 	_register_input_actions()
 	_build_lighting()
 	_build_district()
@@ -126,6 +143,7 @@ func _simulation_clock_loop() -> void:
 					hud.call("set_npc_status", "Kernel offline · riavvio non riuscito")
 				break
 			continue
+		_advance_player_needs(1.0)
 		if npc != null and is_instance_valid(npc):
 			await npc.call("refresh_kernel_status")
 
@@ -398,18 +416,22 @@ func _build_house() -> void:
 	_add_visual_box(self, "HomeGardenPlanterRight", Vector3(2.8, 0.28, -3.95), Vector3(1.3, 0.48, 0.75), Color(0.43, 0.29, 0.21))
 	_add_visual_box(self, "HomeGardenPlantLeft", Vector3(-2.8, 0.78, -3.95), Vector3(0.82, 0.64, 0.48), Color(0.27, 0.48, 0.3))
 	_add_visual_box(self, "HomeGardenPlantRight", Vector3(2.8, 0.78, -3.95), Vector3(0.82, 0.64, 0.48), Color(0.3, 0.52, 0.32))
-	_add_interactable_box("LivingRoomSofa", Vector3(-3.4, 0.7, -8.0), Vector3(2.6, 0.85, 1.0), Color(0.32, 0.38, 0.43), "Riposa sul divano", "Ti siedi sul divano. È bello fermarsi un momento.")
+_add_interactable_box("LivingRoomSofa", Vector3(-3.4, 0.7, -8.0), Vector3(2.6, 0.85, 1.0), Color(0.32, 0.38, 0.43), "Rilassati sul divano", "Ti concedi una pausa.", "relax")
 	_add_visual_box(self, "SofaBackCushion", Vector3(-3.4, 1.13, -8.42), Vector3(2.45, 0.66, 0.28), Color(0.4, 0.47, 0.5))
 	_add_visual_box(self, "SofaSeatCushion", Vector3(-3.4, 1.15, -7.86), Vector3(2.3, 0.16, 0.68), Color(0.52, 0.57, 0.58))
 	_add_static_box(self, "LivingRoomTable", Vector3(-1.3, 0.55, -9.0), Vector3(1.5, 0.16, 0.9), Color(0.34, 0.22, 0.14))
 	for leg_x in [-1.88, -0.72]:
 		for leg_z in [-9.34, -8.66]:
 			_add_visual_box(self, "CoffeeTableLeg", Vector3(leg_x, 0.3, leg_z), Vector3(0.09, 0.5, 0.09), Color(0.22, 0.16, 0.12))
-	_add_interactable_box("KitchenCounter", Vector3(3.8, 0.65, -14.6), Vector3(3.0, 0.8, 0.8), Color(0.49, 0.48, 0.43), "Usa il piano cucina", "Dai un’occhiata alla cucina. Per ora non c’è niente da preparare.")
+_add_interactable_box("KitchenCounter", Vector3(3.8, 0.65, -14.6), Vector3(3.0, 0.8, 0.8), Color(0.49, 0.48, 0.43), "Prepara un pasto · 5 €", "La cucina è pronta.", "meal")
+	_add_visual_box(self, "BathroomTileFloor", Vector3(-3.9, 0.27, -14.7), Vector3(3.1, 0.12, 3.4), Color(0.66, 0.71, 0.69))
+	_add_interactable_box("BathroomShower", Vector3(-4.55, 0.85, -14.55), Vector3(1.25, 1.65, 1.25), Color(0.52, 0.66, 0.69), "Fai una doccia", "Il bagno è pronto.", "shower")
+	_add_visual_box(self, "ShowerGlassPanel", Vector3(-3.82, 1.35, -14.55), Vector3(0.08, 1.35, 1.25), Color(0.62, 0.78, 0.81))
+	_add_visual_box(self, "ShowerHead", Vector3(-4.55, 1.72, -14.0), Vector3(0.32, 0.08, 0.24), Color(0.72, 0.76, 0.77))
 	_add_visual_box(self, "KitchenUpperCabinet", Vector3(3.8, 2.25, -15.0), Vector3(3.1, 1.0, 0.34), Color(0.57, 0.51, 0.42))
 	_add_visual_box(self, "KitchenSink", Vector3(3.8, 1.1, -14.15), Vector3(0.85, 0.08, 0.52), Color(0.68, 0.72, 0.72))
 	_add_visual_box(self, "KitchenBacksplash", Vector3(3.8, 1.68, -15.03), Vector3(3.0, 0.42, 0.06), Color(0.63, 0.69, 0.66))
-	_add_interactable_box("BedroomBed", Vector3(3.4, 0.4, -8.4), Vector3(2.2, 0.45, 3.0), Color(0.68, 0.68, 0.65), "Riposa sul letto", "Ti siedi sul bordo del letto. Il riposo completo arriverà con il sistema dei bisogni.")
+_add_interactable_box("BedroomBed", Vector3(3.4, 0.4, -8.4), Vector3(2.2, 0.45, 3.0), Color(0.68, 0.68, 0.65), "Dormi e recupera energie", "Ti prepari a riposare.", "sleep")
 	_add_visual_box(self, "BedroomHeadboard", Vector3(3.4, 0.95, -9.9), Vector3(2.2, 1.1, 0.18), trim)
 	_add_visual_box(self, "BedroomPillow", Vector3(3.4, 0.72, -9.55), Vector3(1.3, 0.22, 0.7), Color(0.86, 0.83, 0.73))
 	_add_visual_box(self, "BedroomBlanket", Vector3(3.4, 0.73, -8.0), Vector3(2.0, 0.16, 1.45), Color(0.3, 0.43, 0.51))
@@ -471,6 +493,67 @@ func _create_hud() -> void:
 	hud.connect("save_requested", Callable(self, "_save_selected_slot"))
 	hud.connect("load_requested", Callable(self, "_load_selected_slot"))
 	hud.connect("pause_requested", Callable(self, "_pause_game"))
+	_refresh_player_status()
+
+func apply_home_activity(action: String) -> String:
+	match action:
+		"meal":
+			if player_money < 5:
+				return "Non hai abbastanza denaro per preparare un pasto (5 €)."
+			player_money -= 5
+			player_needs["hunger"] = minf(100.0, float(player_needs["hunger"]) + 38.0)
+			_refresh_player_status()
+			return "Hai preparato un pasto. Fame ridotta · −5 €."
+		"sleep":
+			player_needs["energy"] = minf(100.0, float(player_needs["energy"]) + 48.0)
+			player_needs["hunger"] = maxf(0.0, float(player_needs["hunger"]) - 3.0)
+			player_needs["hygiene"] = maxf(0.0, float(player_needs["hygiene"]) - 2.0)
+			_refresh_player_status()
+			return "Hai dormito. Energia recuperata."
+		"shower":
+			player_needs["hygiene"] = minf(100.0, float(player_needs["hygiene"]) + 52.0)
+			player_needs["energy"] = maxf(0.0, float(player_needs["energy"]) - 2.0)
+			_refresh_player_status()
+			return "Doccia completata. Igiene ripristinata."
+		"relax":
+			player_needs["fun"] = minf(100.0, float(player_needs["fun"]) + 24.0)
+			player_needs["social"] = minf(100.0, float(player_needs["social"]) + 8.0)
+			_refresh_player_status()
+			return "Ti sei rilassato. Divertimento e umore migliorati."
+		_:
+			return "Non puoi svolgere questa attività."
+
+func _advance_player_needs(minutes: float) -> void:
+	var elapsed: float = maxf(0.0, minutes)
+	player_needs["hunger"] = maxf(0.0, float(player_needs["hunger"]) - elapsed * 0.035)
+	player_needs["energy"] = maxf(0.0, float(player_needs["energy"]) - elapsed * 0.022)
+	player_needs["hygiene"] = maxf(0.0, float(player_needs["hygiene"]) - elapsed * 0.009)
+	player_needs["fun"] = maxf(0.0, float(player_needs["fun"]) - elapsed * 0.006)
+	player_needs["social"] = maxf(0.0, float(player_needs["social"]) - elapsed * 0.004)
+	_refresh_player_status()
+
+func _refresh_player_status() -> void:
+	if hud == null or not is_instance_valid(hud):
+		return
+	var status := "€%d  ·  F %d  E %d  I %d  Sv %d  Soc %d" % [
+		player_money,
+		roundi(float(player_needs["hunger"])),
+		roundi(float(player_needs["energy"])),
+		roundi(float(player_needs["hygiene"])),
+		roundi(float(player_needs["fun"])),
+		roundi(float(player_needs["social"]))
+	]
+	hud.call("set_player_status", status)
+
+func _restore_player_needs(saved_needs: Variant, saved_money: Variant) -> void:
+	if typeof(saved_needs) == TYPE_DICTIONARY:
+		for need_name in ["hunger", "energy", "hygiene", "fun", "social"]:
+			var value: Variant = saved_needs.get(need_name, player_needs[need_name])
+			if (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and is_finite(float(value)):
+				player_needs[need_name] = clampf(float(value), 0.0, 100.0)
+	if (typeof(saved_money) == TYPE_INT or typeof(saved_money) == TYPE_FLOAT) and is_finite(float(saved_money)) and floorf(float(saved_money)) == float(saved_money):
+		player_money = clampi(int(saved_money), 0, 999999)
+	_refresh_player_status()
 
 func _pause_game() -> void:
 	get_tree().paused = true
@@ -494,7 +577,9 @@ func save_game(slot_id: String = "slot-1") -> bool:
 		"schema_version": SAVE_SCHEMA_VERSION,
 		"player_position": [position.x, position.y, position.z],
 		"player_yaw": player.rotation.y,
-		"door_open": bool(door.get("is_open"))
+		"door_open": bool(door.get("is_open")),
+		"player_needs": player_needs.duplicate(true),
+		"player_money": player_money
 	}
 	var file := FileAccess.open(_host_save_path(slot_id), FileAccess.WRITE)
 	if file == null:
@@ -544,6 +629,7 @@ func load_game(slot_id: String = "slot-1") -> bool:
 	player.global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
 	player.rotation.y = float(data["player_yaw"])
 	door.call("set_open", bool(data["door_open"]), false)
+	_restore_player_needs(data.get("player_needs", {}), data.get("player_money", 50))
 	_show_message("Partita caricata.")
 	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
 		call_deferred("_load_kernel_slot", slot_id)
@@ -628,11 +714,12 @@ func _add_static_box(parent: Node, label: String, world_position: Vector3, box_s
 	parent.add_child(body)
 	return body
 
-func _add_interactable_box(label: String, world_position: Vector3, box_size: Vector3, color: Color, action_label: String, feedback: String) -> StaticBody3D:
+func _add_interactable_box(label: String, world_position: Vector3, box_size: Vector3, color: Color, action_label: String, feedback: String, action: String = "") -> StaticBody3D:
 	var body := _add_static_box(self, label, world_position, box_size, color)
 	body.set_script(INTERACTABLE_SCRIPT)
 	body.set("interaction_label", action_label)
 	body.set("interaction_feedback", feedback)
+	body.set("interaction_action", action)
 	return body
 
 

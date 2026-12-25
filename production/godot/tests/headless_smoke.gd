@@ -179,24 +179,48 @@ func _run() -> void:
 	var sofa := game.get_node_or_null("LivingRoomSofa") as StaticBody3D
 	var bed := game.get_node_or_null("BedroomBed") as StaticBody3D
 	var kitchen := game.get_node_or_null("KitchenCounter") as StaticBody3D
-	if sofa == null or bed == null or kitchen == null:
+	var shower := game.get_node_or_null("BathroomShower") as StaticBody3D
+	if sofa == null or bed == null or kitchen == null or shower == null:
 		_fail("Oggetti domestici interattivi mancanti.")
 		return
-	if str(sofa.call("get_interaction_label")) != "Riposa sul divano":
+	if str(sofa.call("get_interaction_label")) != "Rilassati sul divano":
 		_fail("Etichetta interazione divano errata.")
 		return
-	if not str(sofa.call("interact", player)).contains("divano"):
-		_fail("Interazione divano non disponibile.")
+	var initial_money: int = int(game.get("player_money"))
+	var initial_hunger: float = float(game.get("player_needs").get("hunger", 0.0))
+	var meal_feedback: String = str(kitchen.call("interact", player))
+	if not meal_feedback.contains("pasto") or int(game.get("player_money")) != initial_money - 5 or float(game.get("player_needs").get("hunger", 0.0)) <= initial_hunger:
+		_fail("Cucina: il pasto non aggiorna fame e denaro.")
 		return
-	if not str(bed.call("interact", player)).contains("letto"):
-		_fail("Interazione letto non disponibile.")
+	var initial_energy: float = float(game.get("player_needs").get("energy", 0.0))
+	bed.call("interact", player)
+	if float(game.get("player_needs").get("energy", 0.0)) <= initial_energy:
+		_fail("Letto: il riposo non recupera energia.")
 		return
-	if not str(kitchen.call("interact", player)).contains("cucina"):
-		_fail("Interazione cucina non disponibile.")
+	var initial_hygiene: float = float(game.get("player_needs").get("hygiene", 0.0))
+	shower.call("interact", player)
+	if float(game.get("player_needs").get("hygiene", 0.0)) <= initial_hygiene:
+		_fail("Doccia: l'igiene non viene ripristinata.")
+		return
+	var initial_fun: float = float(game.get("player_needs").get("fun", 0.0))
+	sofa.call("interact", player)
+	if float(game.get("player_needs").get("fun", 0.0)) <= initial_fun:
+		_fail("Divano: il relax non migliora il divertimento.")
+		return
+	var before_tick: float = float(game.get("player_needs").get("hunger", 0.0))
+	game.call("_advance_player_needs", 30.0)
+	if float(game.get("player_needs").get("hunger", 0.0)) >= before_tick:
+		_fail("Bisogni: il trascorrere del tempo non aumenta la fame.")
+		return
+	var status_text: String = str(hud.call("get_player_status"))
+	if not status_text.contains("€") or not status_text.contains("F "):
+		_fail("HUD: stato economico e bisogni del giocatore non sono visibili.")
 		return
 	var slot_one_position := Vector3(3.0, 0.25, 2.0)
 	player.global_position = slot_one_position
 	player.rotation.y = 0.65
+	var slot_one_money: int = int(game.get("player_money"))
+	var slot_one_needs: Dictionary = game.get("player_needs").duplicate(true)
 	door.call("set_open", true, false)
 	if not bool(game.call("save_game", "slot-1")):
 		_fail("Save round-trip: scrittura slot 1 non riuscita.")
@@ -205,6 +229,8 @@ func _run() -> void:
 	var slot_two_position := Vector3(-4.0, 0.25, 7.0)
 	player.global_position = slot_two_position
 	player.rotation.y = -1.15
+	game.set("player_money", 7)
+	game.set("player_needs", {"hunger": 11.0, "energy": 12.0, "hygiene": 13.0, "fun": 14.0, "social": 15.0})
 	door.call("set_open", false, false)
 	npc.global_position = Vector3(5.0, 0.0, 5.0)
 	if not bool(game.call("save_game", "slot-2")):
@@ -226,6 +252,13 @@ func _run() -> void:
 	if not bool(door.get("is_open")) or npc.global_position.distance_to(Vector3(12.0, 0.0, 12.0)) > 0.001:
 		_fail("Save round-trip: lo stato host ha sovrascritto la posizione NPC non autorevole.")
 		return
+	if int(game.get("player_money")) != slot_one_money:
+		_fail("Save round-trip: il denaro dello slot 1 non è stato ripristinato.")
+		return
+	for need_name in slot_one_needs:
+		if absf(float(game.get("player_needs").get(need_name, -1.0)) - float(slot_one_needs[need_name])) > 0.001:
+			_fail("Save round-trip: bisogno " + str(need_name) + " dello slot 1 non ripristinato.")
+			return
 
 	if not bool(game.call("load_game", "slot-2")):
 		_fail("Save round-trip: caricamento slot 2 non riuscito.")
@@ -235,6 +268,9 @@ func _run() -> void:
 		return
 	if bool(door.get("is_open")) or npc.global_position.distance_to(Vector3(12.0, 0.0, 12.0)) > 0.001:
 		_fail("Save round-trip: slot 2 ha sovrascritto la posizione NPC non autorevole.")
+		return
+	if int(game.get("player_money")) != 7 or absf(float(game.get("player_needs").get("hunger", 0.0)) - 11.0) > 0.001:
+		_fail("Save round-trip: slot 2 non ha ripristinato il proprio stato economico e i bisogni.")
 		return
 	if bool(game.call("save_game", "../outside")) or not str(game.call("_host_save_path", "../outside")).is_empty():
 		_fail("SaveStore host: un ID slot non consentito è stato accettato.")

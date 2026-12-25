@@ -16,6 +16,7 @@ var _message_label: Label
 var _clock_label: Label
 var _npc_status_label: Label
 var _needs_label: Label
+var _player_status_label: Label
 var _pause_overlay: ColorRect
 var _touch_pad: GridContainer
 var _touch_actions: VBoxContainer
@@ -100,6 +101,15 @@ func _build_interface() -> void:
 	_needs_label.add_theme_color_override("font_color", Color(0.76, 0.91, 0.82))
 	_needs_label.add_theme_font_size_override("font_size", 12)
 	status_stack.add_child(_needs_label)
+
+	_player_status_label = Label.new()
+	_player_status_label.name = "PlayerStatus"
+	_player_status_label.text = "Tu · €50  ·  F 76  E 82  I 68  Sv 62  Soc 54"
+	_player_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_player_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_player_status_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.62))
+	_player_status_label.add_theme_font_size_override("font_size", 12)
+	status_stack.add_child(_player_status_label)
 
 	var crosshair := Label.new()
 	crosshair.name = "Crosshair"
@@ -212,7 +222,7 @@ func _layout_interface() -> void:
 	var compact_mobile: bool = _mobile_ui and viewport_size.y < 520.0
 	var usable_width: float = viewport_size.x - _safe_insets.x - _safe_insets.z
 	var panel_width: float = minf(620.0, maxf(220.0, usable_width - 32.0))
-	var panel_height: float = 126.0 if compact_mobile else (154.0 if _mobile_ui else 150.0)
+	var panel_height: float = 142.0 if compact_mobile else 174.0
 	_hud_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_hud_panel.position = Vector2(_safe_insets.x + 16.0, _safe_insets.y + 14.0)
 	_hud_panel.custom_minimum_size = Vector2.ZERO
@@ -223,8 +233,10 @@ func _layout_interface() -> void:
 	_clock_label.add_theme_font_size_override("font_size", 12 if compact_mobile else 13)
 	_npc_status_label.add_theme_font_size_override("font_size", 12 if compact_mobile else 13)
 	_needs_label.add_theme_font_size_override("font_size", 11 if compact_mobile else 12)
+	_player_status_label.add_theme_font_size_override("font_size", 10 if compact_mobile else 12)
 	_npc_status_label.custom_minimum_size = Vector2(0.0, 24.0 if compact_mobile else 34.0)
 	_needs_label.custom_minimum_size = Vector2(0.0, 22.0 if compact_mobile else 26.0)
+	_player_status_label.custom_minimum_size = Vector2(0.0, 20.0)
 
 	if _touch_pad != null and _touch_actions != null:
 		_touch_pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -485,3 +497,10 @@ func set_needs_status(value: String) -> void:
 
 func get_needs_status() -> String:
 	return _needs_label.text if _needs_label != null else ""
+
+func set_player_status(value: String) -> void:
+	if _player_status_label != null:
+		_player_status_label.text = value
+
+func get_player_status() -> String:
+	return _player_status_label.text if _player_status_label != null else ""
