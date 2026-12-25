@@ -44,6 +44,13 @@ func _run() -> void:
 	if facade_windows.size() < 20 or plaza_landmark == null or park_sign == null:
 		_fail("Distretto: facciate modulari, landmark o segnaletica mancanti.")
 		return
+	var home_roof := game.get_node_or_null("HomeRoof") as StaticBody3D
+	var home_window := game.get_node_or_null("HomeWindowGlass") as MeshInstance3D
+	var home_porch := game.get_node_or_null("HomePorchCanopy") as MeshInstance3D
+	var bedroom_blanket := game.get_node_or_null("BedroomBlanket") as MeshInstance3D
+	if home_roof == null or home_window == null or home_porch == null or bedroom_blanket == null:
+		_fail("Casa giocabile: copertura, facciata, portico o dettagli interni mancanti.")
+		return
 	var hud_root: Control = hud.get_node("HUDRoot") as Control
 	hud.call("_build_touch_controls", hud_root)
 	var sprint_button: Button = hud.get_node_or_null("HUDRoot/TouchActions/TouchSprint") as Button

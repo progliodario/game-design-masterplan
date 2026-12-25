@@ -10,7 +10,7 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 **Regola:** non ripetere ore di analisi, polling o documentazione. Nella stessa sessione scegliere il task gameplay non bloccato e modificare codice/scene/asset. Un solo batch di ricognizione, un batch di implementazione, test mirati, commit; un solo controllo CI quando ha finito. Se CI è ancora queued/running, annotare e continuare, non fare polling. Niente commit solo documentali se il gioco può avanzare. Niente affermazioni di lavoro in background.
 
-**Task di produzione immediato:** completare l'art pass del quartiere con dettagli a livello strada, identità visiva della casa giocabile, illuminazione giorno/sera e vegetazione coerente; quindi collegare il movimento di Luca a schedule e route nodes autorevoli invece del waypoint placeholder. Il player ora usa un umanoide procedurale con stati idle/walk/run/jump; il distretto ha facciate, attraversamento, planters e landmark. Smoke Godot exact-SHA in attesa. Le bande Android richiedono riproduzione sul device prima di attribuirne la causa.
+**Task di produzione immediato:** collegare Luca a schedule e route nodes autorevoli e farlo muovere/animare in base al piano attività, eliminando il waypoint placeholder. Il player ora è un umanoide con idle/walk/run/jump; il distretto ha facciate modulari, attraversamento, planters, landmark e casa arredata. Smoke Godot exact-SHA in attesa; le bande Android restano da riprodurre sul device.
 
 **Evidenza proprietario:** screenshot Android 2026-12-25 con messaggio «Kernel CPython Android collegato.»; prova parziale di avvio e handshake nella sessione mostrata. APK SHA/provenienza, device, save/load, lifecycle, stabilità e input fisico non sono ancora dimostrati.
 

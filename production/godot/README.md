@@ -128,3 +128,8 @@ The placeholder capsule visual has been replaced by a lightweight procedural hum
 ### District visual pass increment
 
 The four distant blockout buildings now receive repeated framed/glazed windows, sills, entrances, plinths and roof cornices. The street includes a marked pedestrian crossing; the park gains raised planters, additional seating and lamps; the plaza has a simple vertical landmark and sign. These are visual-only meshes layered over the existing building/ground collision, deliberately avoiding a proliferation of physics bodies. Exact-SHA headless smoke checks facade and landmark presence; mobile rendering/performance still needs device acceptance.
+
+
+### Playable home visual pass
+
+The enterable home now has a roof/cornice, covered porch with posts, front windows with frames/mullions/shutters/sills, door number/light, and small garden planters. Interior props add sofa cushions, coffee-table legs, kitchen cabinetry/sink/backsplash and bed pillow/blanket. All added trim/furniture dressing is visual-only; the existing walkable layout, interactable furniture and collision boundaries remain unchanged. The Godot smoke checks representative exterior and interior pieces.
