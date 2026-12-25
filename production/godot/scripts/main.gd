@@ -19,6 +19,9 @@ var _sun_light: DirectionalLight3D
 var _street_lights: Array[OmniLight3D] = []
 var player_needs: Dictionary = {"hunger": 76.0, "energy": 82.0, "hygiene": 68.0, "fun": 62.0, "social": 54.0}
 var player_money: int = 50
+var work_shift_active: bool = false
+var work_shift_minutes: int = 0
+var completed_shifts: int = 0
 var _offline_needs_accumulator: float = 0.0
 
 func _ready() -> void:
@@ -323,6 +326,9 @@ func _build_district() -> void:
 	_add_visual_box(self, "PlazaLandmarkColumn", Vector3(12.5, 1.7, 11.0), Vector3(0.8, 2.2, 0.8), Color(0.75, 0.7, 0.58))
 	_add_visual_box(self, "PlazaLandmarkCap", Vector3(12.5, 2.9, 11.0), Vector3(1.5, 0.3, 1.5), Color(0.79, 0.57, 0.31))
 	_add_visual_box(self, "ParkSign", Vector3(18.1, 1.25, 9.5), Vector3(0.12, 0.8, 1.5), Color(0.16, 0.28, 0.23))
+	_add_interactable_box("DistrictJobBoard", Vector3(5.5, 0.9, 6.2), Vector3(0.7, 1.7, 0.28), Color(0.35, 0.24, 0.16), "Accetta un turno · 30 min", "Bacheca dei lavori del quartiere.", "work_shift")
+	_add_visual_box(self, "JobBoardHeader", Vector3(5.5, 1.65, 6.03), Vector3(0.58, 0.24, 0.04), Color(0.84, 0.68, 0.39))
+	_add_visual_box(self, "JobBoardNotice", Vector3(5.5, 1.05, 6.03), Vector3(0.46, 0.7, 0.04), Color(0.83, 0.79, 0.65))
 
 func _decorate_building(center: Vector3, size: Vector3, trim: Color, accent: Color) -> void:
 	var facade_z: float = center.z - size.z * 0.5 - 0.055
@@ -520,6 +526,15 @@ func apply_home_activity(action: String) -> String:
 			player_needs["social"] = minf(100.0, float(player_needs["social"]) + 8.0)
 			_refresh_player_status()
 			return "Ti sei rilassato. Divertimento e umore migliorati."
+		"work_shift":
+			if work_shift_active:
+				return "Hai già un turno in corso: %d/30 minuti." % work_shift_minutes
+			if float(player_needs["energy"]) < 15.0 or float(player_needs["hunger"]) < 10.0:
+				return "Sei troppo stanco o affamato per iniziare il turno."
+			work_shift_active = true
+			work_shift_minutes = 0
+			_refresh_player_status()
+			return "Turno iniziato: completa 30 minuti per ricevere 40 €."
 		_:
 			return "Non puoi svolgere questa attività."
 
@@ -530,22 +545,34 @@ func _advance_player_needs(minutes: float) -> void:
 	player_needs["hygiene"] = maxf(0.0, float(player_needs["hygiene"]) - elapsed * 0.009)
 	player_needs["fun"] = maxf(0.0, float(player_needs["fun"]) - elapsed * 0.006)
 	player_needs["social"] = maxf(0.0, float(player_needs["social"]) - elapsed * 0.004)
+	if work_shift_active:
+		work_shift_minutes = mini(30, work_shift_minutes + maxi(0, floori(elapsed)))
+		player_needs["energy"] = maxf(0.0, float(player_needs["energy"]) - elapsed * 0.028)
+		player_needs["hunger"] = maxf(0.0, float(player_needs["hunger"]) - elapsed * 0.025)
+		if work_shift_minutes >= 30:
+			work_shift_active = false
+			work_shift_minutes = 0
+			completed_shifts += 1
+			player_money += 40
+			_show_message("Turno completato · stipendio +40 €.")
 	_refresh_player_status()
 
 func _refresh_player_status() -> void:
 	if hud == null or not is_instance_valid(hud):
 		return
-	var status := "€%d  ·  F %d  E %d  I %d  Sv %d  Soc %d" % [
+	var shift_status: String = "Turno %d/30" % work_shift_minutes if work_shift_active else ("Turni %d" % completed_shifts)
+	var status := "€%d  ·  F %d  E %d  I %d  Sv %d  Soc %d  ·  %s" % [
 		player_money,
 		roundi(float(player_needs["hunger"])),
 		roundi(float(player_needs["energy"])),
 		roundi(float(player_needs["hygiene"])),
 		roundi(float(player_needs["fun"])),
-		roundi(float(player_needs["social"]))
+		roundi(float(player_needs["social"])),
+		shift_status
 	]
 	hud.call("set_player_status", status)
 
-func _restore_player_needs(saved_needs: Variant, saved_money: Variant) -> void:
+func _restore_player_needs(saved_needs: Variant, saved_money: Variant, saved_work_active: Variant = false, saved_work_minutes: Variant = 0, saved_completed_shifts: Variant = 0) -> void:
 	if typeof(saved_needs) == TYPE_DICTIONARY:
 		for need_name in ["hunger", "energy", "hygiene", "fun", "social"]:
 			var value: Variant = saved_needs.get(need_name, player_needs[need_name])
@@ -553,6 +580,12 @@ func _restore_player_needs(saved_needs: Variant, saved_money: Variant) -> void:
 				player_needs[need_name] = clampf(float(value), 0.0, 100.0)
 	if (typeof(saved_money) == TYPE_INT or typeof(saved_money) == TYPE_FLOAT) and is_finite(float(saved_money)) and floorf(float(saved_money)) == float(saved_money):
 		player_money = clampi(int(saved_money), 0, 999999)
+	if typeof(saved_work_active) == TYPE_BOOL:
+		work_shift_active = saved_work_active
+	if (typeof(saved_work_minutes) == TYPE_INT or typeof(saved_work_minutes) == TYPE_FLOAT) and is_finite(float(saved_work_minutes)) and floorf(float(saved_work_minutes)) == float(saved_work_minutes):
+		work_shift_minutes = clampi(int(saved_work_minutes), 0, 29) if work_shift_active else 0
+	if (typeof(saved_completed_shifts) == TYPE_INT or typeof(saved_completed_shifts) == TYPE_FLOAT) and is_finite(float(saved_completed_shifts)) and floorf(float(saved_completed_shifts)) == float(saved_completed_shifts):
+		completed_shifts = clampi(int(saved_completed_shifts), 0, 999999)
 	_refresh_player_status()
 
 func _pause_game() -> void:
@@ -579,7 +612,10 @@ func save_game(slot_id: String = "slot-1") -> bool:
 		"player_yaw": player.rotation.y,
 		"door_open": bool(door.get("is_open")),
 		"player_needs": player_needs.duplicate(true),
-		"player_money": player_money
+		"player_money": player_money,
+		"work_shift_active": work_shift_active,
+		"work_shift_minutes": work_shift_minutes,
+		"completed_shifts": completed_shifts
 	}
 	var file := FileAccess.open(_host_save_path(slot_id), FileAccess.WRITE)
 	if file == null:
@@ -629,7 +665,13 @@ func load_game(slot_id: String = "slot-1") -> bool:
 	player.global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
 	player.rotation.y = float(data["player_yaw"])
 	door.call("set_open", bool(data["door_open"]), false)
-	_restore_player_needs(data.get("player_needs", {}), data.get("player_money", 50))
+	_restore_player_needs(
+		data.get("player_needs", {}),
+		data.get("player_money", 50),
+		data.get("work_shift_active", false),
+		data.get("work_shift_minutes", 0),
+		data.get("completed_shifts", 0)
+	)
 	_show_message("Partita caricata.")
 	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
 		call_deferred("_load_kernel_slot", slot_id)

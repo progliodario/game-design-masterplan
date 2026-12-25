@@ -180,7 +180,8 @@ func _run() -> void:
 	var bed := game.get_node_or_null("BedroomBed") as StaticBody3D
 	var kitchen := game.get_node_or_null("KitchenCounter") as StaticBody3D
 	var shower := game.get_node_or_null("BathroomShower") as StaticBody3D
-	if sofa == null or bed == null or kitchen == null or shower == null:
+	var job_board := game.get_node_or_null("DistrictJobBoard") as StaticBody3D
+	if sofa == null or bed == null or kitchen == null or shower == null or job_board == null:
 		_fail("Oggetti domestici interattivi mancanti.")
 		return
 	if str(sofa.call("get_interaction_label")) != "Rilassati sul divano":
@@ -212,15 +213,29 @@ func _run() -> void:
 	if float(game.get("player_needs").get("hunger", 0.0)) >= before_tick:
 		_fail("Bisogni: il trascorrere del tempo non aumenta la fame.")
 		return
+	var shift_money_before: int = int(game.get("player_money"))
+	var shift_feedback: String = str(job_board.call("interact", player))
+	if not shift_feedback.contains("Turno iniziato") or not bool(game.get("work_shift_active")):
+		_fail("Bacheca lavoro: impossibile iniziare un turno.")
+		return
+	game.call("_advance_player_needs", 29.0)
+	if int(game.get("player_money")) != shift_money_before or int(game.get("work_shift_minutes")) != 29:
+		_fail("Turno lavoro: stipendio o avanzamento prematuro.")
+		return
+	game.call("_advance_player_needs", 1.0)
+	if int(game.get("player_money")) != shift_money_before + 40 or bool(game.get("work_shift_active")) or int(game.get("completed_shifts")) != 1:
+		_fail("Turno lavoro: completamento o pagamento dei 40 € non riuscito.")
+		return
 	var status_text: String = str(hud.call("get_player_status"))
-	if not status_text.contains("€") or not status_text.contains("F "):
-		_fail("HUD: stato economico e bisogni del giocatore non sono visibili.")
+	if not status_text.contains("€") or not status_text.contains("F ") or not status_text.contains("Turni 1"):
+		_fail("HUD: stato economico, bisogni e turni del giocatore non sono visibili.")
 		return
 	var slot_one_position := Vector3(3.0, 0.25, 2.0)
 	player.global_position = slot_one_position
 	player.rotation.y = 0.65
 	var slot_one_money: int = int(game.get("player_money"))
 	var slot_one_needs: Dictionary = game.get("player_needs").duplicate(true)
+	var slot_one_completed_shifts: int = int(game.get("completed_shifts"))
 	door.call("set_open", true, false)
 	if not bool(game.call("save_game", "slot-1")):
 		_fail("Save round-trip: scrittura slot 1 non riuscita.")
@@ -231,6 +246,9 @@ func _run() -> void:
 	player.rotation.y = -1.15
 	game.set("player_money", 7)
 	game.set("player_needs", {"hunger": 11.0, "energy": 12.0, "hygiene": 13.0, "fun": 14.0, "social": 15.0})
+	game.set("work_shift_active", true)
+	game.set("work_shift_minutes", 17)
+	game.set("completed_shifts", 0)
 	door.call("set_open", false, false)
 	npc.global_position = Vector3(5.0, 0.0, 5.0)
 	if not bool(game.call("save_game", "slot-2")):
@@ -259,6 +277,9 @@ func _run() -> void:
 		if absf(float(game.get("player_needs").get(need_name, -1.0)) - float(slot_one_needs[need_name])) > 0.001:
 			_fail("Save round-trip: bisogno " + str(need_name) + " dello slot 1 non ripristinato.")
 			return
+	if bool(game.get("work_shift_active")) or int(game.get("completed_shifts")) != slot_one_completed_shifts:
+		_fail("Save round-trip: storico turni slot 1 non ripristinato.")
+		return
 
 	if not bool(game.call("load_game", "slot-2")):
 		_fail("Save round-trip: caricamento slot 2 non riuscito.")
@@ -271,6 +292,9 @@ func _run() -> void:
 		return
 	if int(game.get("player_money")) != 7 or absf(float(game.get("player_needs").get("hunger", 0.0)) - 11.0) > 0.001:
 		_fail("Save round-trip: slot 2 non ha ripristinato il proprio stato economico e i bisogni.")
+		return
+	if not bool(game.get("work_shift_active")) or int(game.get("work_shift_minutes")) != 17 or int(game.get("completed_shifts")) != 0:
+		_fail("Save round-trip: turno in corso slot 2 non ripristinato.")
 		return
 	if bool(game.call("save_game", "../outside")) or not str(game.call("_host_save_path", "../outside")).is_empty():
 		_fail("SaveStore host: un ID slot non consentito è stato accettato.")
