@@ -64,7 +64,7 @@ La direzione deriva dal masterplan e dalle risposte Q01–Q40 accettate, con le 
 
 **Kernel di riferimento:** 576 funzioni di test nel sorgente (511 kernel/bridge/domain, 43 SaveStore, 22 scenari). Full matrix CI #641 ha superato 576 test su tutti i 10 job Python 3.11–3.15 × Ubuntu/Windows e CodeQL #588 ha completato le analisi Python/Actions sullo stesso SHA `06467f6c869883b4018d4b8add541b8ae9a9a1e6` (Ubuntu 576 pass; Windows 575 pass + un solo skip intenzionale). Fast validation #155 è passata sullo stesso SHA.
 
-**Stato CI Godot più recente:** la correzione delle tre chiamate `_add_interactable_box` in `main.gd::_build_house()` è inclusa nello SHA `81cb0ad2abd48512afd247ce0c763e0d8c72e7fa`. Godot workflow #76 è queued sullo SHA corrente `007e61b6e6f5535bc59a3b229a67ab6ff7b8d391`; i job import/smoke Linux, export Windows e APK Android sono in attesa. Il precedente workflow #75 sullo SHA 81cb0ad aveva due job desktop ancora in corso e il job APK fallito attendendo l'AAR. CPython runtime workflow #31 è in corso sullo SHA corrente, dopo che workflow #30 era fallito su Maven Central HTTP 429 durante il download di `jsr305:3.0.2`. La causa è un rate limit di dipendenze, non un errore di compilazione Kotlin/JNI dimostrato; device acceptance resta aperta.
+**Stato CI Godot più recente:** la correzione delle tre chiamate `_add_interactable_box` in `main.gd::_build_house()` è inclusa nel codice. Godot workflow #77 sullo SHA `6dfbd5b382d59624b9166a2284a30583eff10b21` ha completato l'import editor su Linux e Windows, ma i gameplay smoke desktop sono stati cancellati dalla concurrency dopo un push successivo; l'APK Android è fallito perché Gradle non ha risolto il marker plugin `org.jetbrains.kotlin.android:2.1.21` dai repository configurati. Sullo stesso SHA, CPython Android runtime/plugin AAR workflow #32 è riuscito. Fast targeted #159 è passato su Ubuntu e Windows sullo SHA `14bf5341d7181c257b017eae0f13c81cb9d2170e`; CodeQL #592 è in esecuzione su quel commit. Il fallimento APK non prova un difetto del codice Kotlin/JNI; export riproducibile, gameplay smoke e device acceptance restano aperti.
 
 **Player non ancora integrato:** bisogni, portafoglio iniziale e turno da 30 minuti con ricompensa di 40 € sono prototipi host-side. Non sono ancora identità/contabilità kernel-authoritative del protagonista. La demo kernel contiene Ada, Luca e Marta; il player Godot non è ancora una Persona persistente del mondo. La stessa distinzione vale per alcune interazioni e stato locale.
 
@@ -74,8 +74,9 @@ La direzione deriva dal masterplan e dalle risposte Q01–Q40 accettate, con le 
 
 ## 7. Prossimo ordine di lavoro
 
-1. Correggere il parse error GDScript e ottenere Godot 4.8 headless import + gameplay smoke su Linux e Windows sul nuovo SHA; non dichiarare il successo prima dei job.
-2. Integrare il player come entità kernel con ID stabile, bisogni, wallet/ledger, lavoro e save/load autorevoli. Rimuovere la duplicazione host-side senza rompere vecchi salvataggi.
+1. Risolvere la mancata risoluzione Gradle di `org.jetbrains.kotlin.android:2.1.21` nell'export Godot Android, confrontando il progetto Gradle generato con il build plugin `android/godot-plugin` che ha prodotto correttamente l'AAR. Evitare workaround non riproducibili o dipendenze a pagamento.
+2. Ottenere gameplay smoke Godot headless Linux/Windows e Windows export sullo stesso SHA, evitando cancellazioni da concurrency; ripetere poi l'APK export.
+3. Integrare il player come entità kernel con ID stabile, bisogni, wallet/ledger, lavoro e save/load autorevoli. Rimuovere la duplicazione host-side senza rompere vecchi salvataggi.
 3. Collegare acquisti, inventario, consumo prodotti e negozi al player kernel; aggiungere test end-to-end.
 4. Collegare relazioni e interazioni sociali persistenti del protagonista, riusando i comandi e i read model esistenti.
 5. Trasformare i sistemi in una giornata di gioco coerente; espandere cast, interni, attività, job/task e servizi.
