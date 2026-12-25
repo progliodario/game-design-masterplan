@@ -28,10 +28,8 @@ def _find_member(archive: zipfile.ZipFile, filename: str) -> str:
 def _ignore_jetifier_for_plugin(source_template_path: Path) -> None:
     """Keep the Kotlin AAR out of Jetifier; it contains no legacy Support APIs."""
     with zipfile.ZipFile(source_template_path, "r") as source:
-        properties_members = [
-            info.filename for info in source.infolist()
-            if info.filename == "gradle.properties"
-        ]
+        infos = source.infolist()
+        properties_members = [info.filename for info in infos if info.filename == "gradle.properties"]
         if len(properties_members) != 1:
             raise ValueError(
                 "Expected exactly one root gradle.properties in android_source.zip; "
@@ -50,27 +48,33 @@ def _ignore_jetifier_for_plugin(source_template_path: Path) -> None:
             patterns = [item.strip() for item in current.split(",") if item.strip()]
             if "LifeSimulationAndroidKernel" not in patterns:
                 patterns.append("LifeSimulationAndroidKernel")
-            replacement = "android.jetifier.ignorelist=" + ",".join(patterns)
-            properties = properties.replace(ignore_lines[0], replacement, 1)
+            replacement_line = "android.jetifier.ignorelist=" + ",".join(patterns)
+            properties = properties.replace(ignore_lines[0], replacement_line, 1)
         else:
             properties = properties.rstrip("\r\n") + "\nandroid.jetifier.ignorelist=LifeSimulationAndroidKernel\n"
-        with tempfile.NamedTemporaryFile(
-            prefix="android-source-", suffix=".zip", dir=source_template_path.parent, delete=False
-        ) as temporary:
-            temporary_path = Path(temporary.name)
-        try:
-            with zipfile.ZipFile(temporary_path, "w") as patched:
-                for info in source.infolist():
-                    data = properties.encode("utf-8") if info.filename == properties_name else source.read(info.filename)
-                    patched.writestr(info, data)
-            temporary_path.replace(source_template_path)
-        finally:
-            temporary_path.unlink(missing_ok=True)
+        # Read all entries before replacing the source archive. Windows does not
+        # permit renaming over a ZIP that is still open by the source ZipFile.
+        entries = [
+            (info, properties.encode("utf-8") if info.filename == properties_name else source.read(info.filename))
+            for info in infos
+        ]
+
+    with tempfile.NamedTemporaryFile(
+        prefix="android-source-", suffix=".zip", dir=source_template_path.parent, delete=False
+    ) as temporary:
+        temporary_path = Path(temporary.name)
+    try:
+        with zipfile.ZipFile(temporary_path, "w") as patched:
+            for info, data in entries:
+                patched.writestr(info, data)
+        temporary_path.replace(source_template_path)
+    finally:
+        temporary_path.unlink(missing_ok=True)
 
     with zipfile.ZipFile(source_template_path, "r") as patched:
-        properties = patched.read("gradle.properties").decode("utf-8")
+        final_properties = patched.read("gradle.properties").decode("utf-8")
     final_ignore_lines = [
-        line for line in properties.splitlines()
+        line for line in final_properties.splitlines()
         if line.strip().startswith("android.jetifier.ignorelist=")
     ]
     if len(final_ignore_lines) != 1:
