@@ -38,6 +38,12 @@ func _run() -> void:
 	if humanoid.get_node_or_null("Torso") == null or humanoid.get_node_or_null("Head") == null:
 		_fail("Player: silhouette umanoide incompleta.")
 		return
+	var facade_windows := game.find_children("FacadeWindowGlass", "MeshInstance3D", true, false)
+	var plaza_landmark := game.get_node_or_null("PlazaLandmarkColumn") as MeshInstance3D
+	var park_sign := game.get_node_or_null("ParkSign") as MeshInstance3D
+	if facade_windows.size() < 20 or plaza_landmark == null or park_sign == null:
+		_fail("Distretto: facciate modulari, landmark o segnaletica mancanti.")
+		return
 	var hud_root: Control = hud.get_node("HUDRoot") as Control
 	hud.call("_build_touch_controls", hud_root)
 	var sprint_button: Button = hud.get_node_or_null("HUDRoot/TouchActions/TouchSprint") as Button

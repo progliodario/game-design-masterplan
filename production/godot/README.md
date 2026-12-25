@@ -123,3 +123,8 @@ Production visual priorities: (1) replace the capsule with an original animated 
 ### Player character increment
 
 The placeholder capsule visual has been replaced by a lightweight procedural humanoid assembled from primitive meshes and original materials (skin, hair, shirt, trousers, shoes and a chest accent). An AnimationPlayer provides idle, walk, run and jump limb cycles selected from the existing CharacterBody3D movement, sprint and grounded state. The original capsule collision shape and third-person camera remain independent of the visual rig. Exact-SHA Godot headless import/gameplay smoke checks the humanoid hierarchy and all four animation clips; physical visual inspection remains open.
+
+
+### District visual pass increment
+
+The four distant blockout buildings now receive repeated framed/glazed windows, sills, entrances, plinths and roof cornices. The street includes a marked pedestrian crossing; the park gains raised planters, additional seating and lamps; the plaza has a simple vertical landmark and sign. These are visual-only meshes layered over the existing building/ground collision, deliberately avoiding a proliferation of physics bodies. Exact-SHA headless smoke checks facade and landmark presence; mobile rendering/performance still needs device acceptance.

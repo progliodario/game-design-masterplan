@@ -230,12 +230,25 @@ func _build_district() -> void:
 	_add_static_box(self, "RoadSouthSidewalk", Vector3(0.0, 0.11, 25.1), Vector3(24.0, 0.18, 2.2), Color(0.58, 0.58, 0.54))
 	for marker_x in range(-10, 11, 4):
 		_add_static_box(self, "RoadMarking", Vector3(float(marker_x), 0.065, 18.0), Vector3(1.8, 0.025, 0.12), Color(0.88, 0.83, 0.62))
+	for stripe in range(7):
+		_add_static_box(self, "CrosswalkStripe", Vector3(-2.5 + float(stripe) * 0.82, 0.078, 13.0), Vector3(0.48, 0.028, 0.82), Color(0.91, 0.9, 0.82))
 	_add_static_box(self, "SquarePath", Vector3(12.0, 0.015, 4.0), Vector3(13.0, 0.04, 18.0), Color(0.56, 0.57, 0.49))
 	_add_static_box(self, "ParkGrass", Vector3(13.0, 0.01, 4.0), Vector3(10.0, 0.03, 14.0), Color(0.27, 0.46, 0.32))
-	_add_static_box(self, "DistantBuildingA", Vector3(-18.0, 3.0, -8.0), Vector3(9.0, 6.0, 13.0), Color(0.63, 0.59, 0.51))
-	_add_static_box(self, "DistantBuildingB", Vector3(23.0, 4.0, -13.0), Vector3(11.0, 8.0, 15.0), Color(0.59, 0.62, 0.66))
-	_add_static_box(self, "DistantBuildingC", Vector3(-21.0, 3.5, 23.0), Vector3(12.0, 7.0, 11.0), Color(0.68, 0.57, 0.48))
-	_add_static_box(self, "DistantBuildingD", Vector3(23.0, 3.0, 27.0), Vector3(10.0, 6.0, 12.0), Color(0.67, 0.66, 0.58))
+	_add_static_box(self, "ParkPlanterWest", Vector3(8.0, 0.22, 4.0), Vector3(0.48, 0.42, 11.5), Color(0.42, 0.32, 0.23))
+	_add_static_box(self, "ParkPlanterEast", Vector3(18.0, 0.22, 4.0), Vector3(0.48, 0.42, 11.5), Color(0.42, 0.32, 0.23))
+
+	var buildings := [
+		{"name": "DistantBuildingA", "center": Vector3(-18.0, 3.0, -8.0), "size": Vector3(9.0, 6.0, 13.0), "wall": Color(0.63, 0.59, 0.51), "trim": Color(0.34, 0.29, 0.24), "accent": Color(0.72, 0.43, 0.24)},
+		{"name": "DistantBuildingB", "center": Vector3(23.0, 4.0, -13.0), "size": Vector3(11.0, 8.0, 15.0), "wall": Color(0.59, 0.62, 0.66), "trim": Color(0.27, 0.32, 0.39), "accent": Color(0.77, 0.68, 0.48)},
+		{"name": "DistantBuildingC", "center": Vector3(-21.0, 3.5, 23.0), "size": Vector3(12.0, 7.0, 11.0), "wall": Color(0.68, 0.57, 0.48), "trim": Color(0.37, 0.25, 0.19), "accent": Color(0.83, 0.72, 0.55)},
+		{"name": "DistantBuildingD", "center": Vector3(23.0, 3.0, 27.0), "size": Vector3(10.0, 6.0, 12.0), "wall": Color(0.67, 0.66, 0.58), "trim": Color(0.33, 0.35, 0.32), "accent": Color(0.48, 0.61, 0.55)}
+	]
+	for building in buildings:
+		var center: Vector3 = building["center"]
+		var size: Vector3 = building["size"]
+		_add_static_box(self, str(building["name"]), center, size, building["wall"])
+		_decorate_building(center, size, building["trim"], building["accent"])
+
 	_add_tree(Vector3(9.0, 0.0, -1.0))
 	_add_tree(Vector3(16.0, 0.0, -1.0))
 	_add_tree(Vector3(9.0, 0.0, 8.0))
@@ -243,8 +256,46 @@ func _build_district() -> void:
 	_add_tree(Vector3(-11.0, 0.0, 6.0))
 	_add_tree(Vector3(-13.0, 0.0, 13.0))
 	_add_bench(Vector3(12.5, 0.25, 4.0))
+	_add_bench(Vector3(12.5, 0.25, -2.0))
 	_add_lamp(Vector3(6.5, 0.0, 13.0))
 	_add_lamp(Vector3(-7.0, 0.0, 13.0))
+	_add_lamp(Vector3(6.5, 0.0, 24.0))
+	_add_lamp(Vector3(-7.0, 0.0, 24.0))
+	_add_visual_box(self, "PlazaLandmarkBase", Vector3(12.5, 0.32, 11.0), Vector3(2.4, 0.64, 2.4), Color(0.44, 0.4, 0.32))
+	_add_visual_box(self, "PlazaLandmarkColumn", Vector3(12.5, 1.7, 11.0), Vector3(0.8, 2.2, 0.8), Color(0.75, 0.7, 0.58))
+	_add_visual_box(self, "PlazaLandmarkCap", Vector3(12.5, 2.9, 11.0), Vector3(1.5, 0.3, 1.5), Color(0.79, 0.57, 0.31))
+	_add_visual_box(self, "ParkSign", Vector3(18.1, 1.25, 9.5), Vector3(0.12, 0.8, 1.5), Color(0.16, 0.28, 0.23))
+
+func _decorate_building(center: Vector3, size: Vector3, trim: Color, accent: Color) -> void:
+	var facade_z: float = center.z - size.z * 0.5 - 0.055
+	var floors: int = maxi(1, int(floor(size.y / 2.5)))
+	var columns: int = maxi(2, int(floor(size.x / 2.8)))
+	var spacing: float = size.x / float(columns)
+	for floor_index in range(floors):
+		var window_y: float = center.y - size.y * 0.5 + 1.65 + float(floor_index) * 2.25
+		for column_index in range(columns):
+			var window_x: float = center.x - size.x * 0.5 + spacing * (float(column_index) + 0.5)
+			_add_visual_box(self, "FacadeWindowFrame", Vector3(window_x, window_y, facade_z), Vector3(1.22, 1.34, 0.12), trim)
+			_add_visual_box(self, "FacadeWindowGlass", Vector3(window_x, window_y, facade_z - 0.075), Vector3(0.94, 1.04, 0.035), Color(0.18, 0.3, 0.36))
+			_add_visual_box(self, "WindowSill", Vector3(window_x, window_y - 0.66, facade_z - 0.1), Vector3(1.35, 0.1, 0.22), accent)
+	_add_visual_box(self, "EntranceFrame", Vector3(center.x, center.y - size.y * 0.5 + 1.05, facade_z - 0.08), Vector3(1.55, 2.15, 0.18), trim)
+	_add_visual_box(self, "EntranceDoor", Vector3(center.x, center.y - size.y * 0.5 + 1.0, facade_z - 0.19), Vector3(1.18, 1.9, 0.08), accent)
+	_add_visual_box(self, "FacadeCornice", Vector3(center.x, center.y + size.y * 0.5 + 0.12, center.z), Vector3(size.x + 0.35, 0.24, size.z + 0.35), trim)
+	_add_visual_box(self, "FacadePlinth", Vector3(center.x, center.y - size.y * 0.5 + 0.18, facade_z - 0.04), Vector3(size.x, 0.32, 0.16), trim)
+
+func _add_visual_box(parent: Node3D, node_name: String, at: Vector3, dimensions: Vector3, color: Color) -> MeshInstance3D:
+	var visual := MeshInstance3D.new()
+	visual.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	visual.mesh = mesh
+	visual.position = at
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.82
+	visual.material_override = material
+	parent.add_child(visual)
+	return visual
 
 func _build_house() -> void:
 	var wall := Color(0.76, 0.72, 0.64)
