@@ -30,7 +30,6 @@
 
 - World clock, entity identity, causal event records and versioned snapshots/migrations
 - NPC profiles, needs, schedules, activities, commutes and arrival-deadline transit planning
-- Godot Luca adapter reads schedule and authoritative route_nodes/route_edges from one detached SimulationBridge snapshot per connection; resolves shortest allowed-mode paths, maps route IDs to authored district anchors, follows kernel active_journey progress and shows the next schedule commitment. Host save no longer writes synthetic NPC waypoints; legacy v1 waypoint fields remain load-compatible.
 - Directed relationships, social interactions, age/life stages and family links
 - Work tasks, skills, businesses, commerce, inventories, storage and carrying capacity
 - Households, housing leases, rent, utility metering, bills and appliance consumption
@@ -71,13 +70,15 @@
 - Repeatable, non-destructive SaveStore filesystem qualification harness with caller-selected disposable workspace, privacy-minimized JSON report, fail-closed crash-regression coverage checks and end-to-end CI exercise on Ubuntu/Windows temporary volumes; no physical power-loss claim.
 - DEC-045 contextual source-reliability calibration: typed, domain/channel/time-scoped evidence records, separate honesty/competence/recall/access/communication-fidelity dimensions, Wilson 95% intervals, independent-cluster accounting and fail-closed sample gates; 24 focused regressions VERIFIED by CI #635 and CodeQL #465 on exact SHA 0c27720ae58099f250400fa07a403a51d2bba09b.
 - DEC-046 permanent production-first development policy: actual engine project and playable vertical slice outrank further Python reference expansion; batch player-facing features, use focused verification, and measure progress by playable outcomes.
+- Godot Luca adapter reads schedule and authoritative route_nodes/route_edges from one detached SimulationBridge snapshot per connection; resolves shortest allowed-mode paths, maps route IDs to authored district anchors, follows kernel active_journey progress and shows the next schedule commitment. Host save no longer writes synthetic NPC waypoints; legacy v1 waypoint fields remain load-compatible.
 
 ## Ancora incompleto
 
 - Elevare il distretto blockout in una vertical slice coerente con edifici modulari, facciate, arredi, illuminazione, vegetazione e landmark leggibili.
 - Riprodurre e diagnosticare le bande orizzontali su Android con device/build/logcat e confronto renderer; non attribuire la causa senza evidenza e non bloccare gli interventi indipendenti.
 - Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
-- Il binding NPC a schedule e route nodes è implementato; smoke exact-SHA pending. Il demo schedule non specifica una destinazione/arrivo per `work`, quindi non si inventa un tragitto.
+- Il binding NPC a schedule e route nodes è implementato ma in attesa di smoke exact-SHA; il demo schedule non definisce una destinazione per l'impegno work, quindi il gioco non inventa un viaggio.
+- Completare l'identità visiva di Luca con modello umanoide e animazioni idle/walk/run collegate al viaggio kernel.
 - Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
 - Verificare recovery/backoff sidecar con fault injection e playtest GUI Windows quando l'ambiente è disponibile.
 - Completare la vertical slice con interni esplorabili, lavoro, economia, bisogni, relazioni, audio e animazioni.
@@ -89,7 +90,7 @@
 1. Completare l'art pass del distretto: dettagli a livello strada, identità visiva della casa giocabile, illuminazione giorno/sera e vegetazione coerente; mantenere percorsi e collisioni mobile-friendly.
 2. Riprodurre e diagnosticare le bande orizzontali su Android con device/build/logcat e confronto renderer; non attribuire la causa senza evidenza e non bloccare gli interventi indipendenti.
 3. Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
-4. Completare il modello umanoide e le animazioni idle/walk/run di Luca, collegate ai viaggi kernel.
+4. Completare l'identità visiva di Luca con modello umanoide e animazioni idle/walk/run collegate al viaggio kernel, senza duplicare stato o routine.
 5. Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
 6. Verificare recovery/backoff sidecar con fault injection e playtest GUI Windows quando l'ambiente è disponibile.
 7. Completare la vertical slice con interni esplorabili, lavoro, economia, bisogni, relazioni, audio e animazioni.
