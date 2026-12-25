@@ -69,7 +69,18 @@ def _ignore_jetifier_for_plugin(source_template_path: Path) -> None:
 
     with zipfile.ZipFile(source_template_path, "r") as patched:
         properties = patched.read("gradle.properties").decode("utf-8")
-    if "android.jetifier.ignorelist=LifeSimulationAndroidKernel" not in properties:
+    final_ignore_lines = [
+        line for line in properties.splitlines()
+        if line.strip().startswith("android.jetifier.ignorelist=")
+    ]
+    if len(final_ignore_lines) != 1:
+        raise ValueError("Godot Android template must retain exactly one Jetifier ignore-list property.")
+    final_patterns = [
+        item.strip()
+        for item in final_ignore_lines[0].split("=", 1)[1].split(",")
+        if item.strip()
+    ]
+    if "LifeSimulationAndroidKernel" not in final_patterns:
         raise ValueError("Godot Android template did not retain the plugin Jetifier ignore rule.")
 
 def install(archive_path: Path, destination: Path) -> None:
