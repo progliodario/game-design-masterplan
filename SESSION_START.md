@@ -73,28 +73,28 @@
 
 ## Ancora incompleto
 
-- Re-run the same-commit Android Gradle APK export with the plugin AAR excluded from Jetifier; verify native libraries/Python assets in signed APK, then plan emulator/device initialization and protocol/SaveStore acceptance.
-- Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
-- Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
+- Run exact-commit targeted tests for Android template installer, then same-commit Godot Android Gradle export; verify signed APK contains libpython3.13.so, liblifesim_android.so, CPython stdlib and SimulationBridge source.
+- Only after integrated APK packaging passes, install it on a physical Android device and verify embedded CPython startup, plugin singleton/SimulationBridge handshake, clock/person/social/SaveStore round-trip, touch controls and lifecycle.
+- Implement/finalize Android kernel-host initialization and failure diagnostics; current APK runtime handshake and in-process Python execution are not yet proven.
 - Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
 - Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
-- Add fault-injection acceptance for the Windows sidecar's automatic retry/backoff path; current CI verifies manual stop/restart/clock health/stop.
-- Manual Windows GUI playtest and controller/camera/collision/input polish on a real desktop.
-- Integrated playable vertical slice with persistent NPC life, needs, social/work/economy loop, multi-slot SaveStore and polished UX.
+- Add fault-injection acceptance for Windows sidecar automatic retry/backoff; current CI verifies manual stop/restart/clock health/stop.
+- Run manual Windows GUI playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
+- Expand the compact district into a full vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
+- Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification.
 - Character animation, audio, accessible settings, localization and production asset pipeline.
 - Regional streaming, hierarchical simulation LOD and content pipeline.
-- Physical-device performance, thermal, storage and packaging qualification.
 
 ## Prossime priorità
 
-1. Re-run the same-commit Android Gradle APK export with the plugin AAR excluded from Jetifier; verify native libraries/Python assets in signed APK, then plan emulator/device initialization and protocol/SaveStore acceptance.
-2. Design and implement an Android kernel-host transport while preserving the authoritative Python kernel; current Android APK is an offline prototype.
-3. Install and run the Android APK on a physical Android device; verify touch controls, orientation, lifecycle, persistence, performance, memory, thermals and storage.
+1. Run exact-commit targeted tests for Android template installer, then same-commit Godot Android Gradle export; verify signed APK contains libpython3.13.so, liblifesim_android.so, CPython stdlib and SimulationBridge source.
+2. Only after integrated APK packaging passes, install it on a physical Android device and verify embedded CPython startup, plugin singleton/SimulationBridge handshake, clock/person/social/SaveStore round-trip, touch controls and lifecycle.
+3. Implement/finalize Android kernel-host initialization and failure diagnostics; current APK runtime handshake and in-process Python execution are not yet proven.
 4. Bind NPC movement/location/activity projections to authoritative kernel schedules and route nodes; waypoint motion remains placeholder.
 5. Add autosave rotation and startup slot listing/recovery feedback for the three SaveStore slots.
-6. Add fault-injection acceptance for the Windows sidecar's automatic retry/backoff path; current CI verifies manual stop/restart/clock health/stop.
+6. Add fault-injection acceptance for Windows sidecar automatic retry/backoff; current CI verifies manual stop/restart/clock health/stop.
 7. Run manual Windows GUI playtest when an interactive desktop is available; tune camera, movement, doorway traversal, contextual object UX, pause/settings and accessibility.
-8. Expand compact district into a true vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
+8. Expand the compact district into a full vertical slice: persistent NPC life, needs and schedules, work/economy/social interactions, authoritative world time, animation/audio and indoor/outdoor traversal.
 9. Profile Windows/Android builds on named physical target devices, qualify storage/lifecycle/thermals and complete comparable engine qualification.
 
 ## Ripresa rapida
@@ -120,7 +120,6 @@
 - Codice/test prototipo: `prototype/reference_sim/`; report: `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
 - Ordine vincolante delle fasi e gate fino alla release 1.0: `ROADMAP_TO_COMPLETION.md`.
 - Handoff breve: `CONTINUATION.md`; archivio storico non operativo: `CONTINUATION_HISTORY.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.
-- Prove Android: `docs/ANDROID_DEVICE_TEST_CHECKLIST.md`.
 
 ## Verifica in base al rischio
 
