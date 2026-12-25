@@ -46,9 +46,9 @@
 
 - Player Godot non ancora rappresentato da una Person kernel-authoritative: serve identità stabile e read/command path per posizione, needs, wallet/ledger, lavoro, inventario, relazioni e persistenza.
 - Needs, wallet iniziale e shift da 30 minuti/40 euro sono prototipi host-side; rimuovere duplicazioni dopo l'integrazione kernel e migrare save locali v1.
-- Il codice GDScript ha ricevuto la correzione delle tre chiamate _add_interactable_box in _build_house(). Godot workflow #75 sullo SHA 81cb0ad è ancora in corso per Linux gameplay smoke e Windows export; l'Android APK job non ha ottenuto l'AAR perché il workflow CPython #30 è fallito su Maven Central HTTP 429. Non dichiarare parse/smoke pass finché i job Linux/Windows non completano.
+- Godot workflow #77 sullo SHA 6dfbd5b382d59624b9166a2284a30583eff10b21: editor import completato su Linux e Windows; i due gameplay smoke sono stati cancellati dal meccanismo concurrency quando un push successivo ha sostituito il run. L'export APK Android è fallito perché Gradle non ha risolto il marker plugin org.jetbrains.kotlin.android:2.1.21. CPython Android runtime/AAR workflow #32 è riuscito sullo stesso SHA. Il successivo Fast #159 è passato sullo SHA 14bf5341d7181c257b017eae0f13c81cb9d2170e; CodeQL #592 è in corso. Non dichiarare gameplay smoke, APK export o device acceptance pass.
 - Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.
-- Android: CPython runtime workflow #30 è fallito durante il download Gradle da Maven Central (HTTP 429 su jsr305 3.0.2); workflow #75 Android APK job è fallito attendendo l'AAR. È un limite di risoluzione dipendenze/rate limit; runtime app e acceptance fisica restano OPEN.
+- Android: CPython runtime/plugin AAR build #32 è riuscita sullo SHA 6dfbd5. Godot APK export #77 è fallito durante la risoluzione Gradle del plugin org.jetbrains.kotlin.android:2.1.21, pur avendo scaricato l'AAR; il log non prova un difetto del codice Kotlin/JNI. Occorre isolare la causa di risoluzione Gradle e ottenere un APK sullo stesso SHA; runtime init/handshake e acceptance fisica restano OPEN.
 - Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.
 - GUI playtest Windows, install/upgrade acceptance, profiler Windows/Android e test termici/memoria su hardware nominato ancora aperti.
 - Qualità finale: creatore protagonista esteso, animazioni/audio/UI/accessibilità/localizzazione, asset con licenza, streaming regionale e simulation LOD.
@@ -56,8 +56,8 @@
 
 ## Prossime priorità
 
-1. Verificare il risultato del Godot workflow #76 sullo SHA corrente: headless import/gameplay smoke Linux, export Windows e APK Android; correggere eventuali regressioni dai log.
-2. Controllare che il retry CPython runtime workflow #31 completi la compilazione AAR; se fallisce ancora, diagnosticare la dipendenza Maven con alternative gratuite e senza introdurre dipendenze a pagamento.
+1. Risolvere la riproducibilità dell'export Android: confrontare il Gradle project generato da Godot con il build Android plugin che passa; identificare perché il marker org.jetbrains.kotlin.android:2.1.21 non viene risolto, correggere template/repository/versione in modo supportato e ripetere APK export.
+2. Ottenere gameplay smoke Godot headless su Linux e Windows e Windows export sullo stesso SHA, senza cancellazioni da concurrency; poi verificare APK Android packaging sullo stesso commit.
 3. Integrare una vera Person kernel-authoritative per il protagonista: stable ID, location, needs, wallet/ledger, lavoro e save/load via SimulationPersistence.
 4. Collegare acquisti, prodotti, inventario, consumo e negozi al player kernel; eliminare il corrispondente stato host duplicato con migrazione compatibile.
 5. Collegare attività lavorative/task e social gameplay del protagonista a comandi kernel e relazioni persistenti.
