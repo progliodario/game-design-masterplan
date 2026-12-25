@@ -33,4 +33,4 @@ L'anchor mapping è una suddivisione coarse del distretto starter, non simulazio
 
 ## Regole di sessione
 
-Lavorare in batch coerenti, privilegiare il gioco di produzione secondo DEC-046, usare test mirati per modifiche circoscritte e matrice completa per cambi kernel ad alto rischio. Tutte le modifiche si committano direttamente su main con expected SHA, senza dipendere da chat precedenti o da PR. Non dichiarare successi senza job conclusi. Aggiornare `project-state.json`, `CONTINUATION.md` e rigenerare `SESSION_START.md` tramite `python scripts/project_snapshot.py --write`.
+Lavorare in batch coerenti, privilegiare il gioco di produzione secondo DEC-046, usare test mirati per modifiche circoscritte e matrice completa per cambi kernel ad alto rischio. Tutte le modifiche si committano direttamente su main con expected SHA, senza dipendere da conversazioni precedenti o da PR. Non dichiarare successi senza job conclusi. Aggiornare `project-state.json`, `CONTINUATION.md` e rigenerare `SESSION_START.md` tramite `python scripts/project_snapshot.py --write`.
