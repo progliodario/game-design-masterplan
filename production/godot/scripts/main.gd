@@ -372,16 +372,16 @@ func _create_door() -> void:
 func _create_npc() -> void:
 	npc = NPC_SCRIPT.new() as CharacterBody3D
 	npc.name = "Luca_NPC"
-	npc.position = Vector3(9.0, 0.0, 3.0)
+	npc.position = Vector3(0.0, 0.0, -1.8)
 	npc.collision_layer = 1
 	npc.collision_mask = 1
 	add_child(npc)
-	npc.call("configure_waypoints", [
-		Vector3(9.0, 0.0, 3.0),
-		Vector3(15.0, 0.0, 3.0),
-		Vector3(15.0, 0.0, 8.0),
-		Vector3(9.0, 0.0, 8.0)
-	])
+	npc.call("configure_route_anchors", {
+		"node-residence-a": Vector3(0.0, 0.0, -1.8),
+		"node-residence-b": Vector3(-21.0, 0.0, 22.0),
+		"node-market": Vector3(-17.0, 0.0, -8.0),
+		"node-workshop": Vector3(22.0, 0.0, -13.0)
+	})
 
 func _create_player() -> void:
 	player = PLAYER_SCRIPT.new() as CharacterBody3D
@@ -423,8 +423,7 @@ func save_game(slot_id: String = "slot-1") -> bool:
 		"schema_version": SAVE_SCHEMA_VERSION,
 		"player_position": [position.x, position.y, position.z],
 		"player_yaw": player.rotation.y,
-		"door_open": bool(door.get("is_open")),
-		"npc_waypoint_index": int(npc.call("get_waypoint_index"))
+		"door_open": bool(door.get("is_open"))
 	}
 	var file := FileAccess.open(_host_save_path(slot_id), FileAccess.WRITE)
 	if file == null:
@@ -471,14 +470,9 @@ func load_game(slot_id: String = "slot-1") -> bool:
 	if typeof(data.get("door_open")) != TYPE_BOOL:
 		_show_message("Stato della porta nel salvataggio non valido.")
 		return false
-	var npc_waypoint_index: Variant = data.get("npc_waypoint_index")
-	if not _is_json_integer(npc_waypoint_index):
-		_show_message("Stato dell'NPC nel salvataggio non valido.")
-		return false
 	player.global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
 	player.rotation.y = float(data["player_yaw"])
 	door.call("set_open", bool(data["door_open"]), false)
-	npc.call("set_waypoint_index", int(npc_waypoint_index))
 	_show_message("Partita caricata.")
 	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
 		call_deferred("_load_kernel_slot", slot_id)
@@ -522,6 +516,7 @@ func _load_kernel_slot(slot_id: String = "slot-1") -> bool:
 		_show_message("Caricamento mondo non riuscito: " + str(response.get("error", {}).get("message", "errore sconosciuto")))
 		return false
 	if npc != null:
+		npc.call("set_simulation_client", simulation_client)
 		await npc.call("refresh_kernel_status")
 	var recovery: String = str(response.get("result", {}).get("recovery", ""))
 	if recovery == "backup":

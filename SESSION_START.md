@@ -30,6 +30,7 @@
 
 - World clock, entity identity, causal event records and versioned snapshots/migrations
 - NPC profiles, needs, schedules, activities, commutes and arrival-deadline transit planning
+- Godot Luca adapter reads schedule and authoritative route_nodes/route_edges from one detached SimulationBridge snapshot per connection; resolves shortest allowed-mode paths, maps route IDs to authored district anchors, follows kernel active_journey progress and shows the next schedule commitment. Host save no longer writes synthetic NPC waypoints; legacy v1 waypoint fields remain load-compatible.
 - Directed relationships, social interactions, age/life stages and family links
 - Work tasks, skills, businesses, commerce, inventories, storage and carrying capacity
 - Households, housing leases, rent, utility metering, bills and appliance consumption
@@ -76,7 +77,7 @@
 - Elevare il distretto blockout in una vertical slice coerente con edifici modulari, facciate, arredi, illuminazione, vegetazione e landmark leggibili.
 - Riprodurre e diagnosticare le bande orizzontali su Android con device/build/logcat e confronto renderer; non attribuire la causa senza evidenza e non bloccare gli interventi indipendenti.
 - Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
-- Collegare movimento, posizione e attività NPC alle schedule e ai route nodes autorevoli; eliminare il waypoint placeholder.
+- Il binding NPC a schedule e route nodes è implementato; smoke exact-SHA pending. Il demo schedule non specifica una destinazione/arrivo per `work`, quindi non si inventa un tragitto.
 - Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
 - Verificare recovery/backoff sidecar con fault injection e playtest GUI Windows quando l'ambiente è disponibile.
 - Completare la vertical slice con interni esplorabili, lavoro, economia, bisogni, relazioni, audio e animazioni.
@@ -88,7 +89,7 @@
 1. Completare l'art pass del distretto: dettagli a livello strada, identità visiva della casa giocabile, illuminazione giorno/sera e vegetazione coerente; mantenere percorsi e collisioni mobile-friendly.
 2. Riprodurre e diagnosticare le bande orizzontali su Android con device/build/logcat e confronto renderer; non attribuire la causa senza evidenza e non bloccare gli interventi indipendenti.
 3. Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
-4. Collegare movimento, posizione e attività NPC alle schedule e ai route nodes autorevoli; eliminare il waypoint placeholder.
+4. Completare il modello umanoide e le animazioni idle/walk/run di Luca, collegate ai viaggi kernel.
 5. Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
 6. Verificare recovery/backoff sidecar con fault injection e playtest GUI Windows quando l'ambiente è disponibile.
 7. Completare la vertical slice con interni esplorabili, lavoro, economia, bisogni, relazioni, audio e animazioni.

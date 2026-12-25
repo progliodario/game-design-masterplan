@@ -1,10 +1,17 @@
 extends CharacterBody3D
 const WALK_SPEED: float = 1.65
 const ARRIVAL_DISTANCE: float = 0.42
-var waypoints: Array[Vector3] = []
-var waypoint_index: int = 0
 var _dialogue_index: int = 0
 var _simulation_client: Node
+var _route_anchors: Dictionary = {}
+var _route_nodes: Dictionary = {}
+var _route_edges: Dictionary = {}
+var _kernel_schedule: Array = []
+var _kernel_world_loaded: bool = false
+var _kernel_location_id: String = ""
+var _active_journey: Dictionary = {}
+var _journey_path: Array[String] = []
+var _journey_signature: String = ""
 var _nameplate: Label3D
 var _activity_label: Label3D
 var _social_command_sequence: int = 0
@@ -13,15 +20,175 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_build_body()
 
-func configure_waypoints(points: Array) -> void:
-	waypoints.clear()
-	for point in points:
-		if point is Vector3:
-			waypoints.append(point)
-	waypoint_index = 0
+func configure_route_anchors(anchors: Dictionary) -> void:
+	_route_anchors = anchors.duplicate(true)
 
 func set_simulation_client(client: Node) -> void:
+	if _simulation_client != client:
+		_kernel_world_loaded = false
+		_route_nodes.clear()
+		_route_edges.clear()
+		_kernel_schedule.clear()
+		_journey_path.clear()
+		_journey_signature = ""
 	_simulation_client = client
+
+func _refresh_kernel_world_model() -> bool:
+	var snapshot_response: Dictionary = await _simulation_client.call("request", "read_snapshot")
+	if not bool(snapshot_response.get("ok", false)):
+		return false
+	var snapshot: Dictionary = snapshot_response.get("result", {})
+	var nodes: Variant = snapshot.get("route_nodes", {})
+	var edges: Variant = snapshot.get("route_edges", {})
+	var people: Variant = snapshot.get("people", {})
+	if typeof(nodes) != TYPE_DICTIONARY or typeof(edges) != TYPE_DICTIONARY or typeof(people) != TYPE_DICTIONARY:
+		return false
+	var luca: Variant = people.get("resident-luca", {})
+	if typeof(luca) != TYPE_DICTIONARY:
+		return false
+	_route_nodes = nodes.duplicate(true)
+	_route_edges = edges.duplicate(true)
+	var schedule: Variant = luca.get("schedule", [])
+	_kernel_schedule = schedule.duplicate(true) if typeof(schedule) == TYPE_ARRAY else []
+	_kernel_world_loaded = not _route_nodes.is_empty()
+	return _kernel_world_loaded
+
+func apply_kernel_person_state(person_data: Dictionary) -> void:
+	_kernel_location_id = str(person_data.get("location_id", ""))
+	var journey: Variant = person_data.get("active_journey")
+	if typeof(journey) == TYPE_DICTIONARY and not journey.is_empty():
+		_active_journey = journey.duplicate(true)
+		var origin: String = str(_active_journey.get("origin_id", ""))
+		var destination: String = str(_active_journey.get("destination_id", ""))
+		var mode: String = str(_active_journey.get("mode", "walk"))
+		var signature: String = "%s>%s:%s:%s" % [origin, destination, mode, str(_active_journey.get("total_minutes", 0))]
+		if signature != _journey_signature:
+			_journey_signature = signature
+			_journey_path = _find_kernel_route(origin, destination, mode)
+		if _journey_path.is_empty() and _activity_label != null:
+			_activity_label.text = "Percorso non disponibile"
+	else:
+		_active_journey.clear()
+		_journey_path.clear()
+		_journey_signature = ""
+		if _route_anchors.has(_kernel_location_id):
+			global_position = _route_anchors[_kernel_location_id]
+
+func get_kernel_location_id() -> String:
+	return _kernel_location_id
+
+func get_kernel_route_path(origin_id: String, destination_id: String, mode: String = "walk") -> Array[String]:
+	return _find_kernel_route(origin_id, destination_id, mode)
+
+func get_kernel_route_position(path: Array[String], progress: float) -> Vector3:
+	return _position_along_route(path, progress)
+
+func get_next_schedule_summary(clock_text: String) -> String:
+	return _next_schedule_summary(clock_text)
+
+func _next_schedule_summary(clock_text: String) -> String:
+	if _kernel_schedule.is_empty() or clock_text.length() < 16:
+		return "Nessun impegno pianificato"
+	var clock_value: String = clock_text.substr(11, 5)
+	if clock_value.length() != 5 or clock_value.substr(2, 1) != ":":
+		return "Piano non disponibile"
+	var current_minutes: int = int(clock_value.substr(0, 2)) * 60 + int(clock_value.substr(3, 2))
+	var best_delta: int = 1441
+	var best_entry: Dictionary = {}
+	for entry in _kernel_schedule:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var time_value: String = str(entry.get("time", entry.get("arrival_time", "")))
+		if time_value.length() != 5 or time_value.substr(2, 1) != ":":
+			continue
+		var target_minutes: int = int(time_value.substr(0, 2)) * 60 + int(time_value.substr(3, 2))
+		var delta_minutes: int = posmod(target_minutes - current_minutes, 1440)
+		if delta_minutes < best_delta:
+			best_delta = delta_minutes
+			best_entry = entry
+	if best_entry.is_empty():
+		return "Nessun impegno pianificato"
+	var activity: String = str(best_entry.get("activity", best_entry.get("activity_id", "impegno"))).replace("_", " ")
+	var scheduled_time: String = str(best_entry.get("time", best_entry.get("arrival_time", "")))
+	return "Prossimo: %s · %s" % [activity, scheduled_time]
+
+func _find_kernel_route(origin_id: String, destination_id: String, mode: String) -> Array[String]:
+	var result: Array[String] = []
+	if not _route_nodes.has(origin_id) or not _route_nodes.has(destination_id):
+		return result
+	if origin_id == destination_id:
+		result.append(origin_id)
+		return result
+	var costs: Dictionary = {origin_id: 0}
+	var previous: Dictionary = {}
+	var visited: Dictionary = {}
+	while true:
+		var current_id: String = ""
+		var current_cost: int = 2147483647
+		var node_ids: Array = _route_nodes.keys()
+		node_ids.sort()
+		for candidate in node_ids:
+			var candidate_id: String = str(candidate)
+			if not visited.has(candidate_id) and costs.has(candidate_id) and int(costs[candidate_id]) < current_cost:
+				current_id = candidate_id
+				current_cost = int(costs[candidate_id])
+		if current_id.is_empty():
+			break
+		if current_id == destination_id:
+			break
+		visited[current_id] = true
+		var edge_ids: Array = _route_edges.keys()
+		edge_ids.sort()
+		for edge_key in edge_ids:
+			var edge: Dictionary = _route_edges[edge_key]
+			if bool(edge.get("closed", false)) or not edge.get("modes", []).has(mode):
+				continue
+			var start_id: String = str(edge.get("start_id", ""))
+			var end_id: String = str(edge.get("end_id", ""))
+			var neighbour: String = ""
+			if start_id == current_id:
+				neighbour = end_id
+			elif bool(edge.get("bidirectional", false)) and end_id == current_id:
+				neighbour = start_id
+			if neighbour.is_empty() or visited.has(neighbour):
+				continue
+			var next_cost: int = current_cost + maxi(1, int(edge.get("minutes", 1)))
+			if next_cost < int(costs.get(neighbour, 2147483647)):
+				costs[neighbour] = next_cost
+				previous[neighbour] = current_id
+	if not costs.has(destination_id):
+		return result
+	var cursor: String = destination_id
+	while cursor != origin_id:
+		result.push_front(cursor)
+		cursor = str(previous.get(cursor, ""))
+		if cursor.is_empty():
+			return []
+	result.push_front(origin_id)
+	return result
+
+func _position_along_route(path: Array[String], progress: float) -> Vector3:
+	var points: Array[Vector3] = []
+	for node_id in path:
+		if not _route_anchors.has(node_id):
+			return global_position
+		points.append(_route_anchors[node_id])
+	if points.is_empty():
+		return global_position
+	if points.size() == 1:
+		return points[0]
+	var total_distance: float = 0.0
+	for index in range(points.size() - 1):
+		total_distance += points[index].distance_to(points[index + 1])
+	if total_distance <= 0.001:
+		return points[0]
+	var remaining_distance: float = total_distance * clampf(progress, 0.0, 1.0)
+	for index in range(points.size() - 1):
+		var segment_distance: float = points[index].distance_to(points[index + 1])
+		if remaining_distance <= segment_distance:
+			return points[index].lerp(points[index + 1], remaining_distance / maxf(segment_distance, 0.001))
+		remaining_distance -= segment_distance
+	return points[points.size() - 1]
 
 
 func refresh_kernel_status() -> bool:
@@ -49,11 +216,15 @@ func refresh_kernel_status() -> bool:
 	if not bool(nearby_response.get("ok", false)):
 		return false
 	var clock_response: Dictionary = await _simulation_client.call("request", "read_clock")
+	var clock_text: String = str(clock_response.get("result", "")) if clock_response.get("ok", false) else ""
 	if clock_response.get("ok", false):
 		var scene_for_clock: Node = get_tree().current_scene
 		var clock_hud: Node = scene_for_clock.get_node_or_null("GameHUD") if scene_for_clock != null else null
 		if clock_hud != null:
-			clock_hud.call("set_world_clock", str(clock_response.get("result", "")))
+			clock_hud.call("set_world_clock", clock_text)
+	if not _kernel_world_loaded:
+		await _refresh_kernel_world_model()
+	apply_kernel_person_state(person_data)
 	var activity_data: Variant = person_data.get("current_activity")
 	var activity_text: String = "libero"
 	if typeof(activity_data) == TYPE_DICTIONARY:
@@ -78,10 +249,11 @@ func refresh_kernel_status() -> bool:
 			needs_parts.append("%s %s" % [str(need_key).replace("_", " "), str(needs_value[need_key])])
 	var needs_message: String = "Bisogni di Luca: " + (" · ".join(needs_parts) if not needs_parts.is_empty() else "dati non disponibili")
 	var nearby_entities: Array = nearby_response.get("result", {}).get("entities", [])
-	var message: String = "%s · attività: %s · piano: %s · vicini: %d" % [
+	var schedule_summary: String = _next_schedule_summary(clock_text)
+	var message: String = "%s · attività: %s · %s · vicini: %d" % [
 		str(person_data.get("name", "Luca")),
 		activity_text,
-		plan_text,
+		schedule_summary,
 		nearby_entities.size()
 	]
 	var scene: Node = get_tree().current_scene
@@ -90,11 +262,19 @@ func refresh_kernel_status() -> bool:
 		hud.call("set_npc_status", message)
 		hud.call("set_needs_status", needs_message)
 	if _activity_label != null:
-		_activity_label.text = plan_text if activity_text == "libero" else activity_text
+		if not _active_journey.is_empty():
+			_activity_label.text = "In viaggio verso " + str(_active_journey.get("destination_id", "destinazione"))
+		elif activity_text != "libero":
+			_activity_label.text = activity_text
+		else:
+			_activity_label.text = schedule_summary
 	return true
 
 
 func set_offline_status() -> void:
+	_active_journey.clear()
+	_journey_path.clear()
+	_journey_signature = ""
 	if _activity_label != null:
 		_activity_label.text = "Simulazione offline"
 	var scene: Node = get_tree().current_scene
@@ -187,26 +367,24 @@ func _build_body() -> void:
 	add_child(_activity_label)
 
 func _physics_process(delta: float) -> void:
-	if waypoints.is_empty():
-		velocity.x = move_toward(velocity.x, 0.0, WALK_SPEED)
-		velocity.z = move_toward(velocity.z, 0.0, WALK_SPEED)
-	else:
-		var target := waypoints[waypoint_index]
-		var offset := target - global_position
+	if not _active_journey.is_empty() and not _journey_path.is_empty():
+		var total_minutes: float = maxf(1.0, float(_active_journey.get("total_minutes", 1)))
+		var remaining_minutes: float = clampf(float(_active_journey.get("remaining_minutes", total_minutes)), 0.0, total_minutes)
+		var progress: float = (total_minutes - remaining_minutes) / total_minutes
+		var target: Vector3 = _position_along_route(_journey_path, progress)
+		var offset: Vector3 = target - global_position
 		offset.y = 0.0
-		if offset.length() <= ARRIVAL_DISTANCE:
-			waypoint_index = (waypoint_index + 1) % waypoints.size()
-			target = waypoints[waypoint_index]
-			offset = target - global_position
-			offset.y = 0.0
-		if offset.length_squared() > 0.001:
-			var direction := offset.normalized()
+		if offset.length() > ARRIVAL_DISTANCE:
+			var direction: Vector3 = offset.normalized()
 			velocity.x = direction.x * WALK_SPEED
 			velocity.z = direction.z * WALK_SPEED
 			look_at(global_position + direction, Vector3.UP)
 		else:
 			velocity.x = 0.0
 			velocity.z = 0.0
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, WALK_SPEED)
+		velocity.z = move_toward(velocity.z, 0.0, WALK_SPEED)
 	var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -231,11 +409,3 @@ func interact(_actor: Node) -> String:
 		call_deferred("dispatch_social_interaction", action_id)
 	return result
 
-func get_waypoint_index() -> int:
-	return waypoint_index
-
-func set_waypoint_index(value: int) -> void:
-	if waypoints.is_empty():
-		waypoint_index = 0
-	else:
-		waypoint_index = posmod(value, waypoints.size())

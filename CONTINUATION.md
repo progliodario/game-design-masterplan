@@ -10,11 +10,13 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 **Regola:** non ripetere ore di analisi, polling o documentazione. Nella stessa sessione scegliere il task gameplay non bloccato e modificare codice/scene/asset. Un solo batch di ricognizione, un batch di implementazione, test mirati, commit; un solo controllo CI quando ha finito. Se CI è ancora queued/running, annotare e continuare, non fare polling. Niente commit solo documentali se il gioco può avanzare. Niente affermazioni di lavoro in background.
 
-**Task di produzione immediato:** collegare Luca a schedule e route nodes autorevoli e farlo muovere/animare in base al piano attività, eliminando il waypoint placeholder. Il player ora è un umanoide con idle/walk/run/jump; il distretto ha facciate modulari, attraversamento, planters, landmark e casa arredata. Smoke Godot exact-SHA in attesa; le bande Android restano da riprodurre sul device.
+**Ultimo batch di produzione implementato:** Luca ora legge schedule e rete route-node/edge dal `read_snapshot` autorevole (una volta per connessione), risolve percorsi shortest-path per modalità consentita, si ancora ai nodi del distretto e segue soltanto `active_journey` del kernel. HUD/cartellino mostrano il prossimo impegno; il salvataggio host non contiene più waypoint fittizi e continua ad accettare i vecchi campi v1 ignorandoli. Smoke Godot exact-SHA in attesa. Il demo schedule `work` non contiene destinazione/arrivo, quindi non viene inventato un tragitto.
 
 **Evidenza proprietario:** screenshot Android 2026-12-25 con messaggio «Kernel CPython Android collegato.»; prova parziale di avvio e handshake nella sessione mostrata. APK SHA/provenienza, device, save/load, lifecycle, stabilità e input fisico non sono ancora dimostrati.
 
 **Output obbligatorio per ogni sessione:** file di produzione modificati, feature visibile, commit SHA, test effettivamente eseguiti, stato CI noto senza polling e task successivo. Se nessun codice di gioco è stato modificato, spiegare il blocco concreto.
+
+**Prossimo task di produzione:** dare a Luca un modello umanoide e animazioni idle/walk/run collegate al viaggio kernel; poi proseguire l'art pass strada e illuminazione del distretto.
 
 ## Stato autorevole — aggiornamento 2026-12-25
 

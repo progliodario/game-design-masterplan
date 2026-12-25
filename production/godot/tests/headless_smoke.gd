@@ -123,7 +123,6 @@ func _run() -> void:
 	player.global_position = slot_one_position
 	player.rotation.y = 0.65
 	door.call("set_open", true, false)
-	npc.call("set_waypoint_index", 2)
 	if not bool(game.call("save_game", "slot-1")):
 		_fail("Save round-trip: scrittura slot 1 non riuscita.")
 		return
@@ -132,7 +131,7 @@ func _run() -> void:
 	player.global_position = slot_two_position
 	player.rotation.y = -1.15
 	door.call("set_open", false, false)
-	npc.call("set_waypoint_index", 1)
+	npc.global_position = Vector3(5.0, 0.0, 5.0)
 	if not bool(game.call("save_game", "slot-2")):
 		_fail("Save round-trip: scrittura slot 2 non riuscita.")
 		return
@@ -140,7 +139,7 @@ func _run() -> void:
 	player.global_position = Vector3(12.0, 0.25, -3.0)
 	player.rotation.y = 2.4
 	door.call("set_open", true, false)
-	npc.call("set_waypoint_index", 3)
+	npc.global_position = Vector3(12.0, 0.0, 12.0)
 	if not bool(game.call("load_game", "slot-1")):
 		var message_label := hud.get("_message_label") as Label
 		var diagnostic := message_label.text if message_label != null else "messaggio HUD non disponibile"
@@ -149,8 +148,8 @@ func _run() -> void:
 	if player.global_position.distance_to(slot_one_position) > 0.001 or absf(player.rotation.y - 0.65) > 0.001:
 		_fail("Save round-trip: slot 1 non ha ripristinato posizione e rotazione indipendenti.")
 		return
-	if not bool(door.get("is_open")) or int(npc.call("get_waypoint_index")) != 2:
-		_fail("Save round-trip: slot 1 non ha ripristinato porta e waypoint NPC.")
+	if not bool(door.get("is_open")) or npc.global_position.distance_to(Vector3(12.0, 0.0, 12.0)) > 0.001:
+		_fail("Save round-trip: lo stato host ha sovrascritto la posizione NPC non autorevole.")
 		return
 
 	if not bool(game.call("load_game", "slot-2")):
@@ -159,8 +158,8 @@ func _run() -> void:
 	if player.global_position.distance_to(slot_two_position) > 0.001 or absf(player.rotation.y + 1.15) > 0.001:
 		_fail("Save round-trip: slot 2 non ha ripristinato posizione e rotazione indipendenti.")
 		return
-	if bool(door.get("is_open")) or int(npc.call("get_waypoint_index")) != 1:
-		_fail("Save round-trip: slot 2 non ha ripristinato porta e waypoint NPC.")
+	if bool(door.get("is_open")) or npc.global_position.distance_to(Vector3(12.0, 0.0, 12.0)) > 0.001:
+		_fail("Save round-trip: slot 2 ha sovrascritto la posizione NPC non autorevole.")
 		return
 	if bool(game.call("save_game", "../outside")) or not str(game.call("_host_save_path", "../outside")).is_empty():
 		_fail("SaveStore host: un ID slot non consentito è stato accettato.")
@@ -211,6 +210,34 @@ func _run_sidecar_smoke() -> bool:
 	var npc_kernel_ok: bool = await kernel_npc.call("refresh_kernel_status")
 	if not npc_kernel_ok:
 		_fail("Luca non ha letto person/activity/nearby dal kernel.")
+	if str(kernel_npc.call("get_kernel_location_id")) != "node-residence-a":
+		_fail("Luca non è stato posizionato sul route node autorevole della residenza.")
+	var route_path: Array = kernel_npc.call("get_kernel_route_path", "node-residence-a", "node-workshop", "walk")
+	if route_path != ["node-residence-a", "node-market", "node-workshop"]:
+		_fail("Il percorso di Luca non segue la rete route-node autorevole del kernel: " + str(route_path))
+	if not str(kernel_npc.call("get_next_schedule_summary", "2026-05-04T07:00:00+00:00")).contains("work · 09:00"):
+		_fail("Il prossimo impegno di Luca non deriva dallo schedule autorevole del kernel.")
+	if (kernel_npc as Node3D).global_position.distance_to(Vector3(0.0, 0.0, -1.8)) > 0.01:
+		_fail("L'ancoraggio visivo di Luca non corrisponde al route node residenza.")
+	var route_midpoint: Vector3 = kernel_npc.call("get_kernel_route_position", route_path, 0.5)
+	if route_midpoint.distance_to(Vector3(0.0, 0.0, -1.8)) < 0.5 or route_midpoint.distance_to(Vector3(22.0, 0.0, -13.0)) < 0.5:
+		_fail("La geometria di viaggio NPC non interpola i route node.")
+	kernel_npc.call("apply_kernel_person_state", {
+		"location_id": "node-residence-a",
+		"active_journey": {
+			"origin_id": "node-residence-a",
+			"destination_id": "node-workshop",
+			"mode": "walk",
+			"total_minutes": 6,
+			"remaining_minutes": 3
+		}
+	})
+	await physics_frame
+	if (kernel_npc as CharacterBody3D).velocity.length() < 0.5:
+		_fail("Luca non avvia il movimento visivo durante un viaggio kernel attivo.")
+		client.queue_free()
+		return false
+	kernel_npc.call("apply_kernel_person_state", {"location_id": "node-residence-a", "active_journey": null})
 	var npc_nameplate: Label3D = kernel_npc.get_node_or_null("Nameplate") as Label3D
 	var npc_activity_label: Label3D = kernel_npc.get_node_or_null("ActivityLabel") as Label3D
 	if npc_nameplate == null or npc_nameplate.text != "Luca" or npc_activity_label == null or npc_activity_label.text.is_empty():
