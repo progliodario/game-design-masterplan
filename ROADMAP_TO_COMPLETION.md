@@ -15,13 +15,15 @@ A ogni sessione:
 
 **Non ricominciare da zero a ogni chat.** La repository è la memoria durevole; la cronologia della chat è soltanto contesto ausiliario. Non chiedere di nuovo informazioni già registrate. In base a DEC-038 l'agente decide autonomamente le questioni interne al progetto: se una scelta è aperta, confronta le opzioni, sceglie, registra motivazione e conseguenze e procede. Se mancano dispositivi, prove, credenziali o risorse esterne, non inventare risultati: svolgi il lavoro preparatorio possibile e continua con il task indipendente successivo. Non chiedere approvazioni per decisioni interne.
 
+## Protocollo di esecuzione rapida — DEC-051
+
+Una sessione deve iniziare il codice di produzione nella stessa unità di lavoro: una ricognizione in batch, scelta del task non bloccato, implementazione di un incremento giocabile, test minimo pertinente, commit e un solo controllo CI quando disponibile. Vietati polling ripetuti, attese per workflow ancora in coda, letture duplicate e commit di sola documentazione se il codice gameplay può avanzare. Se la prova su un device non è disponibile, registrare il limite e realizzare subito il miglior task indipendente. La documentazione si aggiorna solo quando cambia lo stato. Non dichiarare lavoro in background: ogni sessione consegna ciò che ha realmente implementato.
+
 ## 2. Stato di partenza e priorità reale
 
 ## Stato operativo corrente — 2026-12-25
 
-La fase attiva è l'integrazione Android, non la pubblicazione né il playtest finale. Godot workflow #57 sullo SHA \`d77bde87a97f16a2acf69887dc859ef9fb3daf62\` ha Linux gameplay e Windows export/lifecycle **SUCCESS**; l'Android Gradle export **FAILURE** durante JetifierTransform. Il CPython 3.13.18 arm64 e il plugin Godot v2 AAR debug/release sono stati compilati in workflow separati; non confondere questi artefatti con un APK integrato.
-
-Root cause individuata: l'installer di \`android_source.zip\` inseriva sequenze backslash letterali invece di vere newline nella proprietà Jetifier ignore-list. Fix e regressioni sono nel commit successivo: verificare che il file \`gradle.properties\` estratto contenga una riga autonoma \`android.jetifier.ignorelist=LifeSimulationAndroidKernel\`, preservando Jetifier per le altre librerie. Prima test mirati, poi nuova build Android sullo SHA esatto. L'APK va considerato pronto solo se firma e controlli contenuto dimostrano la presenza di \`libpython3.13.so\`, \`liblifesim_android.so\`, CPython stdlib e sorgenti kernel/SimulationBridge.
+Lo screenshot Android fornito dal proprietario mostra il messaggio «Kernel CPython Android collegato.»: è evidenza parziale di avvio/handshake in quella sessione, non identifica SHA o APK e non sostituisce l'acceptance completa. La priorità corrente è migliorare concretamente il gioco visibile; il difetto delle bande orizzontali va riprodotto su device prima di attribuirne la causa. Il vecchio blocco Jetifier è storico: verificare i workflow correnti sul nuovo HEAD solo se rilevante, senza ripetere indagini su run precedenti.
 
 Dopo il packaging, eseguire il checklist \`docs/ANDROID_DEVICE_TEST_CHECKLIST.md\` su emulatore/dispositivo: plugin singleton, inizializzazione CPython, handshake, clock/person/social, SaveStore multi-slot, touch e lifecycle. Non esiste ancora prova fisica. Non distribuire vecchi APK offline come build integrata. Ogni nuova sessione deve riprendere da \`SESSION_START.md\`, \`AGENTS.md\`, \`project-state.json\` e questo stato live; nessuna richiesta di ripetere obiettivo/delega.
 

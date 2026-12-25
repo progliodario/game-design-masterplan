@@ -16,6 +16,10 @@
 - Non ampliare il reference kernel salvo blocchi gameplay concreti; batch di feature giocabili, test mirati e build smoke.
 - La scelta motore può essere PROVISIONAL e reversibile; benchmark fisici qualificano ma non bloccano il bootstrap.
 
+## Regola operativa permanente — DEC-051
+
+Una ricognizione in batch, poi implementare subito un incremento concreto del gioco. Vietati polling ripetuti, attese CI, letture duplicate e commit solo documentali quando il gameplay può avanzare. Test proporzionati al rischio; aggiornare i documenti solo se lo stato cambia. Ogni sessione deve riportare feature/file/commit/test reali e prossimo task.
+
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **576** (511 kernel, 43 SaveStore, 22 scenari).
@@ -86,6 +90,12 @@
 - Regional streaming, hierarchical simulation LOD and content pipeline.
 
 ## Prossime priorità
+
+1. Implementare un batch HUD mobile: pannello ad alto contrasto, gerarchia tipografica, safe-area e layout responsive.
+2. Sostituire la capsula blu con un umanoide originale animato (idle/walk/run/jump).
+3. Elevare il distretto blockout in una vertical slice coerente e leggibile.
+4. Riprodurre le bande orizzontali su Android e diagnosticare solo con evidenza su device/logcat.
+5. Chiudere APK integrato e acceptance Android sullo SHA esatto.
 
 1. Pass the Android template installer regression tests (including preservation of existing Jetifier ignore patterns), then complete a same-commit Godot Android Gradle export and verify signed APK native libraries/Python assets.
 2. Only after integrated APK packaging passes, install it on a physical Android device and verify embedded CPython startup, plugin singleton/SimulationBridge handshake, clock/person/social/SaveStore round-trip, touch controls and lifecycle.

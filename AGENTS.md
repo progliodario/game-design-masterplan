@@ -131,3 +131,21 @@ At the end of each substantial work session:
 - The current Android export uses Godot 4.8 Gradle templates. The template installer patches only \`android.jetifier.ignorelist=LifeSimulationAndroidKernel\`; preserve Jetifier for other dependencies. Python strings must contain actual CR/LF characters, not literal backslash sequences. Tests must cover insertion, existing patterns, idempotency, duplicate-property rejection and ZIP preservation.
 - After APK packaging passes, prioritize emulator/device acceptance for plugin singleton registration, CPython initialization, protocol handshake, clock/person/social and SaveStore round-trips, touch controls and Android lifecycle. No physical-device result may be inferred from CI.
 - Update \`project-state.json\`, \`CONTINUATION.md\`, \`SESSION_START.md\`, \`NEW_CHAT_PROMPT.md\`, this file and the Godot README when Android gates or next actions change. Keep the latest state at the top of CONTINUATION and keep older chronology clearly historical.
+
+
+## Session execution protocol — DEC-051 (mandatory)
+
+The owner has explicitly reported that sessions have spent too long inspecting, polling, planning and documenting while making too little actual game progress. This protocol overrides conflicting older process wording.
+
+**Default unit of work: one production-game implementation batch per user request/session.** Do not turn a continuation request into another status-reporting exercise.
+
+1. **One compact reconnaissance pass.** Read the three fast-start files, then make one batched live check of HEAD, branches/PRs and recent relevant workflows. Reuse results already obtained in the current session. Do not fetch the same file/job/log twice unless a new result or failure makes it necessary.
+2. **Choose and build immediately.** Select the highest-value unblocked player-facing task from the roadmap. Inspect only the relevant scene/script/assets/tests. Start editing production files in the same work cycle; do not produce a long analysis, speculative design plan, or documentation-only commit when an implementation task is available.
+3. **Batch by playable outcome.** Prefer one coherent increment spanning the required scene, script, assets and interaction rather than many tiny commits. Aim for at least 70% of work in production gameplay/content/builds until the vertical slice is real.
+4. **Bound tool and CI overhead.** No repeated status polling loops. Trigger the relevant workflow once, inspect its jobs once when completed or after a meaningful wait, and if it is still queued/running, record that fact and move on; never sit waiting or poll repeatedly in the same response. Do not repeatedly query old run IDs or download logs unless diagnosing a new failure. Never wait for scheduled CI to continue independent implementation.
+5. **Test only the changed risk surface.** Run the smallest useful compile/import/scene smoke/acceptance check. Run broader suites only for cross-cutting/high-risk changes or release gates. Do not run full Python reference suites for ordinary Godot presentation/gameplay work.
+6. **Documentation is supporting work.** Update state/handoff/snapshot only when implementation or a real blocker changes. Do not create commits whose only purpose is restating known plans, duplicating old chronology, or refreshing documents without a material state change. Keep the current handoff short and replace obsolete status rather than appending another long timeline.
+7. **No fake autonomy or waiting.** Tools run only while a session is actively executing; do not imply that work continues in the background after a reply. Complete a useful bounded batch before replying. If an external device is needed, mark only that proof blocked and implement the best independent production task now.
+8. **Every response must report output, not effort.** State concrete production files/features changed, the commit, the exact tests actually run and their outcomes, and the next implementation task. If no production code changed, state the specific external/tool blocker plainly; do not disguise planning or documentation as gameplay progress.
+
+A useful session ends with a changed playable artifact or a precise, evidence-backed external blocker plus an independent production task already advanced. A queue of CI runs is not progress by itself.

@@ -6,6 +6,16 @@ La repository è l'unica memoria durevole: non affidarti alla cronologia della c
 
 > Nuova chat: partire da `SESSION_START.md`, `AGENTS.md` e `project-state.json`; usare `NEW_CHAT_PROMPT.md` come prompt evergreen per il contesto completo.
 
+## Handoff operativo corrente — DEC-051
+
+**Regola:** non ripetere ore di analisi, polling o documentazione. Nella stessa sessione scegliere il task gameplay non bloccato e modificare codice/scene/asset. Un solo batch di ricognizione, un batch di implementazione, test mirati, commit; un solo controllo CI quando ha finito. Se CI è ancora queued/running, annotare e continuare, non fare polling. Niente commit solo documentali se il gioco può avanzare. Niente affermazioni di lavoro in background.
+
+**Task di produzione immediato:** migliorare la leggibilità e gerarchia della HUD mobile con pannello ad alto contrasto, layout responsive e safe-area, preservando clock, stato NPC/bisogni, prompt e controlli touch. Dopo questo batch sostituire la capsula blu con un personaggio animato e iniziare a elevare il distretto blockout. La corruzione a bande dello screenshot va riprodotta sul device prima di attribuirne la causa; se il device non è accessibile, non bloccare il lavoro UI/character/world.
+
+**Evidenza proprietario:** screenshot Android 2026-12-25 con messaggio «Kernel CPython Android collegato.»; prova parziale di avvio e handshake nella sessione mostrata. APK SHA/provenienza, device, save/load, lifecycle, stabilità e input fisico non sono ancora dimostrati.
+
+**Output obbligatorio per ogni sessione:** file di produzione modificati, feature visibile, commit SHA, test effettivamente eseguiti, stato CI noto senza polling e task successivo. Se nessun codice di gioco è stato modificato, spiegare il blocco concreto.
+
 ## Stato autorevole — aggiornamento 2026-12-25
 
 ## Nuova evidenza del proprietario — screenshot Android (2026-12-25)
@@ -22,10 +32,10 @@ Non sono noti modello/versione del device, SHA sorgente dell'APK, provenienza de
 - Distretto composto da primitive: trasformarlo in una vertical slice coerente e riconoscibile, con architettura modulare, arredi, vegetazione, illuminazione e wayfinding.
 - Verificare orientamento, aspect ratio, touch target e sovrapposizioni su telefoni comuni.
 
-**Prossima priorità:** riprodurre la corruzione grafica e migliorare HUD mobile; in parallelo proseguire con personaggio animato e quartiere. La release 1.0 richiede un salto qualitativo sostanziale: non dichiarare il prototipo vicino al completamento.
+**Prossima priorità:** implementare subito il batch HUD mobile; poi personaggio animato e distretto. Diagnosi delle bande solo con riproduzione su device. La release 1.0 richiede un salto qualitativo sostanziale.
 
 
-**Riprendere da questo blocco, non dalle cronologie più vecchie sottostanti.** La priorità è chiudere l'APK Android integrato e poi ottenere una prova su dispositivo reale. Il proprietario vuole che ogni nuova sessione continui autonomamente fino alla release 1.0, aggiorni i documenti qui indicati e non chieda nuovamente istruzioni già registrate.
+**Sezione storica superata:** non usare il vecchio task Jetifier come priorità corrente senza ricontrollare il HEAD live. La priorità è lo sviluppo visuale/gameplay descritto nell'handoff operativo sopra. Il task APK/device resta un gate di qualifica, non un motivo per fermare lo sviluppo. Il proprietario vuole che ogni nuova sessione continui autonomamente fino alla release 1.0, aggiorni i documenti qui indicati e non chieda nuovamente istruzioni già registrate.
 
 - HEAD di partenza verificato: \`d77bde87a97f16a2acf69887dc859ef9fb3daf62\`; workflow Godot #57: [run](https://github.com/progliodario/game-design-masterplan/actions/runs/51682587280).
 - Nel run #57 Linux gameplay smoke e Windows x86_64 export/lifecycle sono **SUCCESS**; Android Gradle APK export è **FAILURE**.

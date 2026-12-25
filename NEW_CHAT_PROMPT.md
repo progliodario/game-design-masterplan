@@ -49,3 +49,14 @@ Riporta implementazione effettiva, file, commit/SHA, test realmente eseguiti, li
 - Do not direct the owner to install stale/offline artifacts. Only provide the same-commit signed APK after verifying that it includes \`libpython3.13.so\`, \`liblifesim_android.so\`, CPython stdlib and shared SimulationBridge/kernel source.
 - Then pursue actual device acceptance: plugin singleton, embedded CPython initialization, SimulationBridge handshake, clock/person/social, SaveStore round-trip, touch and lifecycle. If no device is available, mark it blocked and continue independent production gameplay.
 - At each material gate update \`project-state.json\`, \`CONTINUATION.md\`, regenerate \`SESSION_START.md\`, and keep this prompt, \`AGENTS.md\`, roadmap and Godot README consistent. Continue autonomously under DEC-038/046; zero budget; no invented evidence.
+
+## Protocollo anti-attesa e anti-burocrazia — DEC-051
+
+- Ogni richiesta di continuazione deve produrre, quando tecnicamente possibile, una modifica concreta a scene/script/asset/build del gioco nella stessa sessione. Non rispondere con una lista di idee se il codice è modificabile.
+- Ricognizione breve in un solo batch; riutilizza risultati già letti. Niente interrogazioni ripetute di HEAD, file, workflow o log.
+- Scegli subito il miglior task gameplay non bloccato e implementa un batch coerente. Non lasciare che CI, ricerca, pianificazione o documentazione occupino la sessione.
+- Nessun polling ripetitivo: controlla un workflow una volta; se è ancora queued/running, annotalo e continua con codice indipendente. Non aspettare ore né dichiarare lavoro in background.
+- Test minimo proporzionato al rischio; niente suite Python completa per normali cambi Godot/UI.
+- Aggiorna stato e handoff soltanto se il lavoro o un blocco cambia davvero. Non accumulare cronologie duplicate e non creare commit solo documentali se esiste un task di gioco realizzabile.
+- In risposta: file di produzione modificati, funzionalità concreta, commit, test realmente eseguiti, risultato CI se disponibile e prossimo task. Nessun racconto lungo dell'attività interna.
+- Target almeno 70% del lavoro sul gioco reale; documenti/test/CI sono supporto, non il prodotto.
