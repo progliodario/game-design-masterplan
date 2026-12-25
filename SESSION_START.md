@@ -73,7 +73,6 @@
 
 ## Ancora incompleto
 
-- Sostituire la capsula blu con un personaggio umanoide originale; aggiungere almeno idle/walk/run/jump coerenti con input e camera.
 - Elevare il distretto blockout in una vertical slice coerente con edifici modulari, facciate, arredi, illuminazione, vegetazione e landmark leggibili.
 - Riprodurre e diagnosticare le bande orizzontali su Android con device/build/logcat e confronto renderer; non attribuire la causa senza evidenza e non bloccare gli interventi indipendenti.
 - Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
@@ -86,14 +85,13 @@
 
 ## Prossime priorità
 
-1. Sostituire la capsula blu con un personaggio umanoide originale; aggiungere almeno idle/walk/run/jump coerenti con input e camera.
-2. Elevare il distretto blockout in una vertical slice coerente con edifici modulari, facciate, arredi, illuminazione, vegetazione e landmark leggibili.
-3. Riprodurre e diagnosticare le bande orizzontali su Android con device/build/logcat e confronto renderer; non attribuire la causa senza evidenza e non bloccare gli interventi indipendenti.
-4. Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
-5. Collegare movimento, posizione e attività NPC alle schedule e ai route nodes autorevoli; eliminare il waypoint placeholder.
-6. Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
-7. Verificare recovery/backoff sidecar con fault injection e playtest GUI Windows quando l'ambiente è disponibile.
-8. Completare la vertical slice con interni esplorabili, lavoro, economia, bisogni, relazioni, audio e animazioni.
+1. Completare l'art pass del distretto: dettagli a livello strada, identità visiva della casa giocabile, illuminazione giorno/sera e vegetazione coerente; mantenere percorsi e collisioni mobile-friendly.
+2. Riprodurre e diagnosticare le bande orizzontali su Android con device/build/logcat e confronto renderer; non attribuire la causa senza evidenza e non bloccare gli interventi indipendenti.
+3. Completare e verificare l'APK Android integrato sullo SHA esatto, quindi finire acceptance touch, clock, NPC/social, SaveStore, pausa/ripresa e riavvio processo.
+4. Collegare movimento, posizione e attività NPC alle schedule e ai route nodes autorevoli; eliminare il waypoint placeholder.
+5. Completare autosave rotation e feedback di elenco/recupero slot all'avvio.
+6. Verificare recovery/backoff sidecar con fault injection e playtest GUI Windows quando l'ambiente è disponibile.
+7. Completare la vertical slice con interni esplorabili, lavoro, economia, bisogni, relazioni, audio e animazioni.
 
 ## Ripresa rapida
 
