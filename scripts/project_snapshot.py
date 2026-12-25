@@ -130,7 +130,7 @@ def make_snapshot() -> str:
         "",
         "## Ripresa rapida",
         "",
-        "1. Leggere questo file, `AGENTS.md` e `project-state.json`.",
+        "1. Leggere questo file, `PROJECT_COMPASS.md`, `AGENTS.md` e `project-state.json`.",
         "2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.",
         "3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo task non completato.",
         "4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.",
