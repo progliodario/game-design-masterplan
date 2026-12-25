@@ -19,12 +19,12 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **576** (511 kernel, 43 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **576 test** sul commit `06467f6c869883b4018d4b8add541b8ae9a9a1e6`.
+- Inventario suite attuale: **578** (513 kernel, 43 SaveStore, 22 scenari).
+- Ultima suite CI registrata: **576 test** sul commit `25a7ee99b3c02c8f0332252ba21a69410cf21cc9`.
 - Ubuntu: 576 superati; Windows: 575 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #641](https://github.com/progliodario/game-design-masterplan/actions/runs/51720313874) — success; SHA verificato `06467f6c869883b4018d4b8add541b8ae9a9a1e6`.
-- CodeQL: [run #588](https://github.com/progliodario/game-design-masterplan/actions/runs/51720313845) — success; SHA `06467f6c869883b4018d4b8add541b8ae9a9a1e6` (analisi completata non significa triage degli alert).
+- CI: [run #642](https://github.com/progliodario/game-design-masterplan/actions/runs/51777613638) — success; SHA verificato `25a7ee99b3c02c8f0332252ba21a69410cf21cc9`.
+- CodeQL: [run #604](https://github.com/progliodario/game-design-masterplan/actions/runs/51778625648) — success; SHA `f928f375cf4cedc18ec73f78f8f48a4dc27fe02c` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -41,14 +41,15 @@
 - SimulationPersistence host port for save/load/list/delete/autosave; idempotent Bridge commands and detached read models.
 - NPC memory provenance, communication, observation, inference, contestation, lineage, root reconciliation and contextual source reliability.
 - Content provenance/license manifest validator; catalogue intentionally empty pending real assets.
+- Distinct protagonist Person bootstrap (player-protagonist) with legacy-slot backfill, persistent SaveStore identity and coarse presence registration through validated route-node IDs; player-originated Luca social command (source implementation landed, current exact-SHA smoke pending).
 
 ## Ancora incompleto
 
-- Player Godot non ancora rappresentato da una Person kernel-authoritative: serve identità stabile e read/command path per posizione, needs, wallet/ledger, lavoro, inventario, relazioni e persistenza.
-- Needs, wallet iniziale e shift da 30 minuti/40 euro sono prototipi host-side; rimuovere duplicazioni dopo l'integrazione kernel e migrare save locali v1.
-- Godot workflow #77 sullo SHA 6dfbd5: editor import completato su Linux e Windows; i due gameplay smoke sono stati cancellati dal meccanismo concurrency quando un push successivo ha sostituito il run. L'export APK Android è fallito perché Gradle non ha risolto il marker plugin org.jetbrains.kotlin.android:2.1.21. CPython Android runtime/AAR workflow #32 è riuscito sullo stesso SHA. Il successivo Fast #159 è passato sullo SHA 14bf534; CodeQL #592 è in corso. Non dichiarare gameplay smoke, APK export o device acceptance pass.
+- Player kernel-authority is partial: stable Person identity, legacy-slot backfill, detached person read model and coarse route-node presence are implemented in source. Kernel needs/energy, wallet/ledger, work tasks, inventory, persistent relationship gameplay, and complete Godot transform/appearance save integration remain incomplete.
+- Godot still maintains host-side needs/decay, wallet and work-shift counters; these must be replaced with kernel commands/read models and migrated without duplicating authoritative state.
+- Godot workflow #83 on SHA f928f375cf4cedc18ec73f78f8f48a4dc27fe02c is pending. Android embedded CPython #38 is in progress. Full reference matrix #643 and Fast #171 on that SHA stopped at SESSION_START freshness before running tests because project-state still declared 576 instead of 578; regenerate snapshot, then rerun.
 - Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.
-- Android: CPython runtime/plugin AAR build #32 è riuscita sullo SHA 6dfbd5. Godot APK export #77 è fallito durante la risoluzione Gradle del plugin org.jetbrains.kotlin.android:2.1.21, pur avendo scaricato l'AAR; il log non prova un difetto del codice Kotlin/JNI. Occorre isolare la causa di risoluzione Gradle e ottenere un APK sullo stesso SHA; runtime init/handshake e acceptance fisica restano OPEN.
+- Android: CPython runtime/plugin AAR build #33 succeeded on SHA c788ffa. Godot APK export #77 failed resolving Gradle marker org.jetbrains.kotlin.android:2.1.21; this does not prove a Kotlin/JNI source defect. Current CPython Android build #38 is in progress; runtime init/handshake and physical device acceptance remain OPEN.
 - Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.
 - GUI playtest Windows, install/upgrade acceptance, profiler Windows/Android e test termici/memoria su hardware nominato ancora aperti.
 - Qualità finale: creatore protagonista esteso, animazioni/audio/UI/accessibilità/localizzazione, asset con licenza, streaming regionale e simulation LOD.
@@ -56,15 +57,16 @@
 
 ## Prossime priorità
 
-1. Risolvere la riproducibilità dell'export Android: confrontare il Gradle project generato da Godot con il build Android plugin che passa; identificare perché il marker org.jetbrains.kotlin.android:2.1.21 non viene risolto, correggere template/repository/versione in modo supportato e ripetere APK export.
-2. Ottenere gameplay smoke Godot headless su Linux e Windows e Windows export sullo stesso SHA, senza cancellazioni da concurrency; poi verificare APK Android packaging sullo stesso commit.
-3. Integrare una vera Person kernel-authoritative per il protagonista: stable ID, location, needs, wallet/ledger, lavoro e save/load via SimulationPersistence.
-4. Collegare acquisti, prodotti, inventario, consumo e negozi al player kernel; eliminare il corrispondente stato host duplicato con migrazione compatibile.
-5. Collegare attività lavorative/task e social gameplay del protagonista a comandi kernel e relazioni persistenti.
-6. Chiudere una giornata di gioco integrata e poi la vertical slice coerente secondo docs/13 e PROJECT_COMPASS.
-7. Completare acceptance Android su device/emulatore e diagnosticare le bande grafiche solo con evidenza riproducibile.
-8. Espandere qualità/content/streaming/LOD, accessibilità e audio; profilare Windows/Android su hardware reale.
-9. Definire e qualificare lo scope della release 1.0 senza ridurre la visione alle esclusioni della vertical slice.
+1. Validare sullo SHA corrente il player-presence command: Fast, full reference matrix, CodeQL e Godot Windows/Linux smoke; verificare anche gli esiti di Android CPython #38 senza confondere AAR e APK/device acceptance.
+2. Integrare needs/energy kernel-authoritative, far leggere al HUD il read model della Person e rimuovere il decay duplicato da main.gd.
+3. Collegare wallet/ledger e pagamenti del protagonista alle transazioni kernel; integrare pasti/acquisti/spese e read-back saldo con retry idempotenti e fondi insufficienti.
+4. Collegare lavoro del protagonista a Job/WorkTask, progressione, interruzioni e pagamento exactly-once; eliminare il turno host-side.
+5. Unificare save/load: trasformazione/appearance Godot referenziano la Person kernel e gli slot SimulationPersistence diventano l'unica fonte di simulazione.
+6. Collegare inventario/consumo, negozi, relazioni e social gameplay al player kernel e completare una giornata giocabile integrata.
+7. Chiudere la vertical slice coerente secondo docs/13 e PROJECT_COMPASS, senza ridurre la visione open-world o lo scope intenzionale della release 1.0.
+8. Completare acceptance Android su device/emulatore e diagnosticare le bande grafiche solo con evidenza riproducibile.
+9. Espandere qualità/content/streaming/LOD, accessibilità e audio; profilare Windows/Android su hardware reale.
+10. Definire e qualificare lo scope della release 1.0 senza ridurre la visione.
 
 ## Ripresa rapida
 

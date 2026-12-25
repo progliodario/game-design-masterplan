@@ -1,32 +1,36 @@
 # CONTINUATION — LIFE SIMULATION WORLD
 
-> Handoff breve e sostituibile, non cronologia. La repository è la memoria durevole: non affidarti alla cronologia della chat o alle conversazioni precedenti.
+> Handoff breve e sostituibile, non cronologia. La repository è la memoria durevole; non affidarti alla sola cronologia della chat.
 
-**Avvio nuova chat:** `SESSION_START.md` → `PROJECT_COMPASS.md` → `AGENTS.md` → `project-state.json`; controlla poi GitHub live. Il prompt evergreen è `NEW_CHAT_PROMPT.md`. Non rileggere l'intera repository o tutti i 76 documenti numerati.
+**Avvio nuova chat:** `SESSION_START.md` → `PROJECT_COMPASS.md` → `AGENTS.md` → `project-state.json`; controlla poi GitHub live.
 
 ## Direzione invariabile
 
-Costruire il grande simulatore di vita 3D open world descritto in `PROJECT_COMPASS.md`. La vertical slice è una prova intermedia, non il prodotto finale. La release 1.0 deve realizzare una parte sostanziale e coerente della visione: non restringere silenziosamente requisiti o libertà di gioco.
+Costruire il simulatore di vita 3D open world descritto in `PROJECT_COMPASS.md`. La vertical slice è una prova intermedia, non il prodotto finale; non ridurre la promessa della release 1.0 per inerzia.
 
 ## Stato di ripresa corrente
 
-- Motore provvisorio: Godot 4.8 Standard/GDScript (DEC-047); target Windows + Android; single-player/offline first; €0.
-- Prototipo 3D esistente: distretto/casa/interazioni, player umanoide e animazioni di base, camera/movement/touch, HUD, clock/day-night, Luca con schedule/route kernel-backed, ciclo bisogni/casa/lavoro ancora host-side.
-- Limite architetturale maggiore: il protagonista Godot non è ancora una Persona autorevole del kernel. Identità, needs, wallet/ledger, work task, inventory, relazioni e save del player devono essere unificati senza duplicare la simulazione.
-- Correzione d'indentazione delle tre chiamate `_add_interactable_box` applicata in `main.gd::_build_house()`. Godot workflow #77 sullo SHA `6dfbd5b382d59624b9166a2284a30583eff10b21`: editor import Linux e Windows completato; i gameplay smoke desktop sono stati cancellati dal meccanismo concurrency dopo un push successivo; APK export Android fallito perché Gradle non ha risolto `org.jetbrains.kotlin.android:2.1.21`. CPython runtime/plugin AAR #32 è invece riuscito sullo stesso SHA. Fast targeted #159 è passato su Ubuntu e Windows sullo SHA corrente `14bf5341d7181c257b017eae0f13c81cb9d2170e`; CodeQL #592 è in esecuzione. Non dichiarare gameplay smoke, APK export o device acceptance pass.
-- Full reference matrix #641 ha superato tutti i 576 test (10/10 job, Ubuntu 576 pass; Windows 575 pass + 1 skip intenzionale) e CodeQL #588 ha completato Python + Actions sullo stesso SHA `06467f6c869883b4018d4b8add541b8ae9a9a1e6`. Fast targeted validation #155 è passata su entrambi gli OS sullo stesso SHA.
-- Il player needs/wallet/turno locale non è kernel-authoritative. Non costruire sopra questa duplicazione.
+- Motore: Godot 4.8 Standard/GDScript provvisorio (DEC-047); Windows + Android; single-player/offline first; budget €0.
+- Prototipo 3D: distretto/casa, player humanoid/camera/movement/touch, HUD, clock/day-night, interazioni e Luca con schedule/route kernel-backed.
+- Il protagonista ora ha una Person kernel persistente distinta: `player-protagonist`. Il sidecar la crea, la conserva nei salvataggi SimulationPersistence e reintegra una sola volta i vecchi slot senza sovrascrivere i dati presenti.
+- Godot sincronizza la posizione del protagonista col nodo di quartiere più vicino tramite comando `register_presence`; il kernel valida ID e route-node, blocca modifiche durante un viaggio attivo, registra un evento e rende i retry idempotenti. L'interazione in persona con Luca è attribuita al player e sincronizza la presenza prima del comando sociale.
+- Restano incompleti: needs/energy, wallet/ledger, work task, inventario, relazioni complete e transform/appearance persistenti del protagonista. Bisogna eliminare il doppio sistema host-side di bisogni e turno lavoro solo dopo aver collegato le azioni kernel.
+- CodeQL #604 è passato su SHA `f928f375cf4cedc18ec73f78f8f48a4dc27fe02c`. Fast #171 e matrix #643 sullo stesso SHA si sono fermati prima dei test perché il conteggio in project-state/SESSION_START era ancora 576 invece dell'inventario reale 578; state e snapshot sono stati riallineati in questo aggiornamento. Fast #170 è passata su entrambi gli OS sullo SHA precedente `5054d1b6fdd0adafaf3f5deb67f60e6f7445a993`; matrix #642 ha passato 576 test sullo SHA `25a7ee99b3c02c8f0332252ba21a69410cf21cc9`.
+- Godot smoke #83 è pending e Android embedded CPython #38 è in progress sullo SHA f928f375. Non dichiarare gameplay smoke, APK Android o device acceptance pass prima dei risultati dei job pertinenti.
+- Storico Android: CPython runtime/AAR #33 riuscito sullo SHA c788ffa; Godot APK export #77 fallito perché Gradle non ha risolto il marker plugin Kotlin 2.1.21. Il fallimento non prova un difetto del codice Kotlin/JNI.
 
 ## Prossimo task
 
-1. Risolvere la risoluzione Gradle del plugin Kotlin 2.1.21 nell'export Godot Android; il CPython AAR build #32 passa, ma l'APK #77 no. Confrontare il Gradle project generato da Godot con `android/godot-plugin` e adottare una soluzione riproducibile, gratuita e supportata.
-2. Ottenere gameplay smoke Godot headless Linux/Windows e Windows export sullo stesso SHA, evitando cancellazioni da concurrency; poi ripetere APK export.
-3. Integrare un'identità Person kernel-authoritative per il protagonista, con read/command path per posizione, needs, wallet/ledger, lavoro e save/load via SimulationPersistence.
+1. Verificare che project snapshot, inventario 578 e stato repository siano coerenti; poi controllare i workflow avviati sul nuovo commit e i rispettivi job.
+2. Integrare needs/energy kernel-authoritative, far leggere al HUD il read model Person e rimuovere il decay duplicato in main.gd.
+3. Collegare wallet/ledger, acquisti e consumi a transazioni kernel-authoritative; poi collegare il lavoro a Job/WorkTask e pagamento exactly-once.
+4. Unificare save/load della trasformazione/appearance Godot con gli slot SimulationPersistence.
+5. Completare una giornata giocabile integrata, poi vertical slice secondo PROJECT_COMPASS e backlog, mantenendo intatto l'ambito della release 1.0.
 
 ## Limiti aperti
 
-Android device acceptance, runtime init/handshake/clock/person/social/SaveStore/touch/lifecycle, bande grafiche frammentate non diagnosticate, GUI playtest Windows, profiling/termiche, streaming/LOD, asset pipeline e qualità audio/animazioni. Un APK export non dimostra runtime sul device. Non attribuire cause ai difetti grafici senza riproduzione.
+L'anchor mapping è una suddivisione coarse del distretto starter, non simulazione continua delle coordinate o pathfinding del player; va esteso quando il mondo navigabile si espande. Android device acceptance, APK export, GUI playtest Windows, profiling/termiche, streaming/LOD, asset pipeline e qualità audio/animazioni restano aperti. Le bande grafiche Android non sono diagnosticate: non attribuire cause senza riproduzione, modello/GPU/OS, SHA APK e logcat.
 
 ## Regole di sessione
 
-Un batch di ricognizione live, un batch di implementazione produzione, test mirati, un commit e un solo controllo CI sensato. Nessun polling ripetuto e nessuna affermazione di lavoro in background. Le modifiche si committano direttamente su main con expected SHA. Reportare output, SHA, test/job reali e prossimo task. Aggiorna `project-state.json`; rigenera `SESSION_START.md` con `python scripts/project_snapshot.py --write`.
+Lavorare in batch coerenti, privilegiare il gioco di produzione secondo DEC-046, usare test mirati per modifiche circoscritte e matrice completa per cambi kernel ad alto rischio. Commit diretti su `main` con expected SHA. Non dichiarare successi senza job conclusi. Aggiornare `project-state.json`, `CONTINUATION.md` e rigenerare `SESSION_START.md` tramite `python scripts/project_snapshot.py --write`.
