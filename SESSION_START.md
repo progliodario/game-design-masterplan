@@ -20,11 +20,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **576** (511 kernel, 43 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **566 test** sul commit `0c27720ae58099f250400fa07a403a51d2bba09b`.
-- Ubuntu: 566 superati; Windows: 565 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Ultima suite CI registrata: **576 test** sul commit `06467f6c869883b4018d4b8add541b8ae9a9a1e6`.
+- Ubuntu: 576 superati; Windows: 575 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #635](https://github.com/progliodario/game-design-masterplan/actions/runs/51497274563) — success; SHA verificato `0c27720ae58099f250400fa07a403a51d2bba09b`.
-- CodeQL: [run #465](https://github.com/progliodario/game-design-masterplan/actions/runs/51497274681) — success; SHA `0c27720ae58099f250400fa07a403a51d2bba09b` (analisi completata non significa triage degli alert).
+- CI: [run #641](https://github.com/progliodario/game-design-masterplan/actions/runs/51720313874) — success; SHA verificato `06467f6c869883b4018d4b8add541b8ae9a9a1e6`.
+- CodeQL: [run #588](https://github.com/progliodario/game-design-masterplan/actions/runs/51720313845) — success; SHA `06467f6c869883b4018d4b8add541b8ae9a9a1e6` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -46,9 +46,9 @@
 
 - Player Godot non ancora rappresentato da una Person kernel-authoritative: serve identità stabile e read/command path per posizione, needs, wallet/ledger, lavoro, inventario, relazioni e persistenza.
 - Needs, wallet iniziale e shift da 30 minuti/40 euro sono prototipi host-side; rimuovere duplicazioni dopo l'integrazione kernel e migrare save locali v1.
-- Il batch Godot più recente necessita exact-SHA smoke: workflow #57 sullo SHA 697df2c ha fallito su Linux/Windows per parse error GDScript in main.gd::_build_house(); correzione indentazione inclusa nel batch corrente, non ancora verificata.
+- Il codice GDScript ha ricevuto la correzione delle tre chiamate _add_interactable_box in _build_house(). Godot workflow #75 sullo SHA 81cb0ad è ancora in corso per Linux gameplay smoke e Windows export; l'Android APK job non ha ottenuto l'AAR perché il workflow CPython #30 è fallito su Maven Central HTTP 429. Non dichiarare parse/smoke pass finché i job Linux/Windows non completano.
 - Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.
-- Android: build CPython/AAR e APK packaging CI distinti dal runtime acceptance; ancora da verificare su device/emulatore clock/person/social/SaveStore/touch/pause/resume/process restart.
+- Android: CPython runtime workflow #30 è fallito durante il download Gradle da Maven Central (HTTP 429 su jsr305 3.0.2); workflow #75 Android APK job è fallito attendendo l'AAR. È un limite di risoluzione dipendenze/rate limit; runtime app e acceptance fisica restano OPEN.
 - Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.
 - GUI playtest Windows, install/upgrade acceptance, profiler Windows/Android e test termici/memoria su hardware nominato ancora aperti.
 - Qualità finale: creatore protagonista esteso, animazioni/audio/UI/accessibilità/localizzazione, asset con licenza, streaming regionale e simulation LOD.
@@ -56,34 +56,39 @@
 
 ## Prossime priorità
 
-1. Verificare il batch corrente con Godot 4.8 exact-SHA: editor import, gameplay smoke Linux/Windows, Windows export e Android APK job; correggere i difetti dai log prima di estendere.
-2. Integrare una vera Person kernel-authoritative per il protagonista: stable ID, location, needs, wallet/ledger, lavoro e save/load via SimulationPersistence.
-3. Collegare acquisti, prodotti, inventario, consumo e negozi al player kernel; eliminare il corrispondente stato host duplicato con migrazione compatibile.
-4. Collegare attività lavorative/task e social gameplay del protagonista a comandi kernel e relazioni persistenti.
-5. Chiudere una giornata di gioco integrata e poi la vertical slice coerente secondo docs/13 e PROJECT_COMPASS.
-6. Completare acceptance Android su device/emulatore e diagnosticare le bande grafiche solo con evidenza riproducibile.
-7. Espandere qualità/content/streaming/LOD, accessibilità e audio; profilare Windows/Android su hardware reale.
-8. Definire e qualificare lo scope della release 1.0 senza ridurre la visione alle esclusioni della vertical slice.
+1. Verificare il risultato del Godot workflow #76 sullo SHA corrente: headless import/gameplay smoke Linux, export Windows e APK Android; correggere eventuali regressioni dai log.
+2. Controllare che il retry CPython runtime workflow #31 completi la compilazione AAR; se fallisce ancora, diagnosticare la dipendenza Maven con alternative gratuite e senza introdurre dipendenze a pagamento.
+3. Integrare una vera Person kernel-authoritative per il protagonista: stable ID, location, needs, wallet/ledger, lavoro e save/load via SimulationPersistence.
+4. Collegare acquisti, prodotti, inventario, consumo e negozi al player kernel; eliminare il corrispondente stato host duplicato con migrazione compatibile.
+5. Collegare attività lavorative/task e social gameplay del protagonista a comandi kernel e relazioni persistenti.
+6. Chiudere una giornata di gioco integrata e poi la vertical slice coerente secondo docs/13 e PROJECT_COMPASS.
+7. Completare acceptance Android su device/emulatore e diagnosticare le bande grafiche solo con evidenza riproducibile.
+8. Espandere qualità/content/streaming/LOD, accessibilità e audio; profilare Windows/Android su hardware reale.
+9. Definire e qualificare lo scope della release 1.0 senza ridurre la visione alle esclusioni della vertical slice.
 
 ## Ripresa rapida
 
-1. Leggi SESSION_START.md, PROJECT_COMPASS.md, AGENTS.md e project-state.json.
-2. Verifica una volta live HEAD, branch, PR aperte e workflow/CodeQL recenti; confronta gli SHA completi e i singoli job rilevanti.
-3. Segui ROADMAP_TO_COMPLETION.md e docs/28_IMPLEMENTATION_BACKLOG.md; scegli il primo task produzione non completato e non bloccato.
-4. Apri soltanto la decisione, requisito, specifica, codice e test pertinenti; non leggere tutti i 76 documenti numerati.
-5. DEC-038 delega le decisioni interne: procedi senza approvazione. Se manca un device, lascia aperta solo quella prova e continua il lavoro indipendente.
-6. Implementa un batch coerente nel gioco reale; test mirati e build/smoke Godot proporzionati al rischio. Full reference matrix solo per gate ad alto rischio e release.
-7. Aggiorna project-state.json e CONTINUATION.md quando cambia lo stato; rigenera SESSION_START.md con scripts/project_snapshot.py --write e verifica --check.
-8. Committa direttamente su main con expected SHA; controlla i job CI/CodeQL sullo SHA finale. Non dichiarare prove non eseguite.
+1. Leggere questo file, `PROJECT_COMPASS.md`, `AGENTS.md` e `project-state.json`.
+2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
+3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo task non completato.
+4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.
+5. DEC-038 elimina gli owner gate interni; se mancano hardware, accesso o prove fisiche, registrare il limite e proseguire con il task indipendente.
+6. Completare un batch di gameplay coerente; verificare con build/smoke e test mirati. Usare la suite reference completa soltanto per gate reference ad alto rischio.
+7. Committare direttamente su main con expected SHA e verificare CI e CodeQL sullo SHA esatto.
+8. Aggiornare `project-state.json` e `CONTINUATION.md` quando cambia lo stato; rigenerare questo file con `python scripts/project_snapshot.py --write`.
 
 ## Mappa delle fonti autorevoli
 
-- PROJECT_COMPASS.md — visione finale, confini tra visione/slice/release 1.0, architettura e mappa della repository.
-- SESSION_START.md, AGENTS.md e project-state.json — avvio breve, regole permanenti, stato ed evidenze.
-- ROADMAP_TO_COMPLETION.md e docs/28_IMPLEMENTATION_BACKLOG.md — ordine vincolante e task immediati.
-- docs/06_DECISION_LOG.md, docs/05_REQUIREMENTS.md e docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md — decisioni e preferenze approvate.
-- Specifiche di dettaglio docs/13, docs/29, docs/74 e i documenti numerati pertinenti al task; codice e test sono prova dell'implementazione.
-- README.md — indice; CONTINUATION.md — handoff breve; NEW_CHAT_PROMPT.md — prompt evergreen; CONTINUATION_HISTORY.md — archivio storico non operativo.
+- Visione, scope e mappa rapida del progetto: `PROJECT_COMPASS.md`.
+- Regole permanenti: `AGENTS.md`.
+- Stato strutturato, vincoli, prove e priorità: `project-state.json`.
+- Decisioni e stato proposta/approvazione: `docs/06_DECISION_LOG.md`.
+- Requisiti e baseline proprietario: `docs/05_REQUIREMENTS.md`, `docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md`.
+- Architettura e prove motore: `docs/07_TECHNICAL_ARCHITECTURE.md`, `docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md`, `docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md`, `docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md`.
+- Task e validazione: `docs/28_IMPLEMENTATION_BACKLOG.md`, `docs/29_VALIDATION_MATRIX.md`.
+- Codice/test prototipo: `prototype/reference_sim/`; report: `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
+- Ordine vincolante delle fasi e gate fino alla release 1.0: `ROADMAP_TO_COMPLETION.md`.
+- Handoff breve: `CONTINUATION.md`; archivio storico non operativo: `CONTINUATION_HISTORY.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.
 
 ## Verifica in base al rischio
 

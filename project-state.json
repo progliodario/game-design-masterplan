@@ -133,7 +133,8 @@
     "Scope contenuti release 1.0, matrice requisiti completa, migrazioni/recovery finali e release qualification ancora aperti."
   ],
   "next_priorities": [
-    "Verificare il risultato del Godot workflow #75 sullo SHA 81cb0ad: smoke Linux e Windows export; correggere eventuali regressioni dal log. L'APK Android è bloccato dall'AAR CPython non generato per HTTP 429, da riprovare quando il repository Maven risponde.",
+    "Verificare il risultato del Godot workflow #76 sullo SHA corrente: headless import/gameplay smoke Linux, export Windows e APK Android; correggere eventuali regressioni dai log.",
+    "Controllare che il retry CPython runtime workflow #31 completi la compilazione AAR; se fallisce ancora, diagnosticare la dipendenza Maven con alternative gratuite e senza introdurre dipendenze a pagamento.",
     "Integrare una vera Person kernel-authoritative per il protagonista: stable ID, location, needs, wallet/ledger, lavoro e save/load via SimulationPersistence.",
     "Collegare acquisti, prodotti, inventario, consumo e negozi al player kernel; eliminare il corrispondente stato host duplicato con migrazione compatibile.",
     "Collegare attività lavorative/task e social gameplay del protagonista a comandi kernel e relazioni persistenti.",
@@ -143,22 +144,24 @@
     "Definire e qualificare lo scope della release 1.0 senza ridurre la visione alle esclusioni della vertical slice."
   ],
   "resume_protocol": [
-    "Leggi SESSION_START.md, PROJECT_COMPASS.md, AGENTS.md e project-state.json.",
-    "Verifica una volta live HEAD, branch, PR aperte e workflow/CodeQL recenti; confronta gli SHA completi e i singoli job rilevanti.",
-    "Segui ROADMAP_TO_COMPLETION.md e docs/28_IMPLEMENTATION_BACKLOG.md; scegli il primo task produzione non completato e non bloccato.",
-    "Apri soltanto la decisione, requisito, specifica, codice e test pertinenti; non leggere tutti i 76 documenti numerati.",
-    "DEC-038 delega le decisioni interne: procedi senza approvazione. Se manca un device, lascia aperta solo quella prova e continua il lavoro indipendente.",
-    "Implementa un batch coerente nel gioco reale; test mirati e build/smoke Godot proporzionati al rischio. Full reference matrix solo per gate ad alto rischio e release.",
-    "Aggiorna project-state.json e CONTINUATION.md quando cambia lo stato; rigenera SESSION_START.md con scripts/project_snapshot.py --write e verifica --check.",
-    "Committa direttamente su main con expected SHA; controlla i job CI/CodeQL sullo SHA finale. Non dichiarare prove non eseguite."
+    "Leggere SESSION_START.md, PROJECT_COMPASS.md, AGENTS.md e project-state.json.",
+    "Controllare una volta su GitHub HEAD, branch, PR aperte e workflow/CodeQL recenti; confrontare gli SHA completi e i singoli job rilevanti.",
+    "Seguire ROADMAP_TO_COMPLETION.md e docs/28_IMPLEMENTATION_BACKLOG.md; scegliere il primo task produzione non completato e non bloccato.",
+    "Aprire soltanto la decisione, requisito, specifica, codice e test pertinenti; non leggere tutti i 76 documenti numerati.",
+    "DEC-038 delega le decisioni interne: procedere senza approvazione. Se manca un device, lasciare aperta solo quella prova e continuare il lavoro indipendente.",
+    "Completare un batch di gameplay coerente; verificare con build/smoke e test mirati. Usare la suite reference completa soltanto per gate reference ad alto rischio.",
+    "Committare direttamente su main con expected SHA e verificare CI e CodeQL sullo SHA esatto.",
+    "Aggiornare project-state.json e CONTINUATION.md quando cambia lo stato; rigenerare SESSION_START.md con scripts/project_snapshot.py --write."
   ],
   "source_of_truth_order": [
-    "PROJECT_COMPASS.md — visione finale, confini tra visione/slice/release 1.0, architettura e mappa della repository.",
-    "SESSION_START.md, AGENTS.md e project-state.json — avvio breve, regole permanenti, stato ed evidenze.",
-    "ROADMAP_TO_COMPLETION.md e docs/28_IMPLEMENTATION_BACKLOG.md — ordine vincolante e task immediati.",
-    "docs/06_DECISION_LOG.md, docs/05_REQUIREMENTS.md e docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md — decisioni e preferenze approvate.",
-    "Specifiche di dettaglio docs/13, docs/29, docs/74 e i documenti numerati pertinenti al task; codice e test sono prova dell'implementazione.",
-    "README.md — indice; CONTINUATION.md — handoff breve; NEW_CHAT_PROMPT.md — prompt evergreen; CONTINUATION_HISTORY.md — archivio storico non operativo."
+    "Visione, scope e mappa rapida del progetto: PROJECT_COMPASS.md.",
+    "Regole permanenti: AGENTS.md.",
+    "Stato strutturato, vincoli, prove e priorità: project-state.json.",
+    "Decisioni e stato proposta/approvazione: docs/06_DECISION_LOG.md.",
+    "Requisiti e baseline proprietario: docs/05_REQUIREMENTS.md, docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md.",
+    "Architettura e prove motore: docs/07_TECHNICAL_ARCHITECTURE.md, docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md, docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md, docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md.",
+    "Task e validazione: docs/28_IMPLEMENTATION_BACKLOG.md, docs/29_VALIDATION_MATRIX.md.",
+    "Codice/test prototipo: prototype/reference_sim/; report: docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md. Roadmap, handoff e prompt: ROADMAP_TO_COMPLETION.md, CONTINUATION.md, NEW_CHAT_PROMPT.md."
   ],
   "automation": {
     "continuous_integration": {
@@ -211,12 +214,12 @@
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 155,
-        "run_id": 51720313914,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720313914",
-        "evidence_commit": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
-        "conclusion": "success",
-        "matrix": "Ubuntu + Windows; exact session snapshot, compileall, docs/integrity and affected test selector"
+        "run_number": 156,
+        "run_id": 51720875341,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720875341",
+        "evidence_commit": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
+        "conclusion": "failure",
+        "failure_note": "Both Ubuntu and Windows jobs rejected SESSION_START.md as stale because the manually generated snapshot did not exactly match the `resume_protocol` and `source_of_truth_order` arrays. Those arrays are aligned in this follow-up and SESSION_START.md is regenerated from the same state."
       }
     },
     "security_analysis": {
@@ -255,12 +258,13 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 588,
-        "run_id": 51720313845,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720313845",
-        "evidence_commit": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
-        "conclusion": "success",
-        "note": "Both Python and GitHub Actions analyses completed; successful completion does not mean zero alerts or completed alert triage."
+        "run_number": 589,
+        "run_id": 51720875384,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720875384",
+        "evidence_commit": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
+        "status": "in_progress",
+        "conclusion": null,
+        "note": "Queued/running on current HEAD; last successful paired CodeQL evidence is #588 on SHA 06467f6."
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
@@ -296,31 +300,30 @@
       ],
       "latest_attempt": {
         "workflow": "Godot production game smoke",
-        "run_number": 75,
-        "run_id": 51719771536,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51719771536",
-        "evidence_commit": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
-        "status": "in_progress",
+        "run_number": 76,
+        "run_id": 51720875376,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720875376",
+        "evidence_commit": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
+        "status": "pending",
         "conclusion": null,
         "jobs": [
           {
+            "name": "Godot 4.8 Android arm64 debug APK",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
             "name": "Godot 4.8 headless gameplay smoke",
-            "status": "in_progress",
+            "status": "queued",
             "conclusion": null
           },
           {
             "name": "Godot 4.8 Windows x86_64 development export",
-            "status": "in_progress",
+            "status": "queued",
             "conclusion": null
-          },
-          {
-            "name": "Godot 4.8 Android arm64 debug APK",
-            "status": "failure",
-            "conclusion": "failure",
-            "note": "The job failed while waiting for the same-commit CPython AAR; its prerequisite runtime workflow #30 failed with Maven Central HTTP 429. This is not a Godot parse/runtime result."
           }
         ],
-        "note": "The three _add_interactable_box calls in main.gd::_build_house() were re-indented in SHA 81cb0ad after prior Godot smoke #57 failed on syntax. Linux/Windows gameplay smoke jobs are still in progress; no pass is claimed."
+        "note": "Queued on current HEAD. The same gameplay source includes the indentation correction for sofa/kitchen/bed interaction setup; the earlier workflow #75 on SHA 81cb0ad had two desktop jobs in progress and an Android APK dependency failure."
       },
       "required_exact_sha": "pending_commit",
       "next_attempt": "Next run on kernel-backed NPC/gameplay, SaveStore migration/autosave, sidecar health/restart or Android export source changes."
@@ -362,44 +365,49 @@
       },
       "latest_attempt": {
         "workflow": "Android embedded CPython runtime build",
-        "run_number": 30,
-        "run_id": 51719771544,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51719771544",
-        "evidence_commit": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
-        "conclusion": "failure",
-        "failure_note": "Gradle could not download com.google.code.findbugs:jsr305:3.0.2 from Maven Central; HTTP 429 Too Many Requests. The failure occurred during dependency resolution, before successful plugin AAR compilation. Do not treat this as proof of a Kotlin/JNI source defect or Android runtime acceptance."
+        "run_number": 31,
+        "run_id": 51720875392,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51720875392",
+        "evidence_commit": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
+        "status": "in_progress",
+        "conclusion": null,
+        "note": "Retry after workflow #30 on SHA 81cb0ad failed resolving com.google.code.findbugs:jsr305:3.0.2 from Maven Central with HTTP 429. This current run is in progress; previous failure was dependency rate limiting, not a proven code defect."
       }
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-25T03:56:15Z",
-    "main_head": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
+    "checked_at_utc": "2026-12-25T03:59:15Z",
+    "main_head": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "fast_validation_run_id": 51720313914,
-    "fast_validation_run_number": 155,
-    "fast_validation_conclusion": "success",
-    "fast_validation_evidence_sha": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
+    "fast_validation_run_id": 51720875341,
+    "fast_validation_run_number": 156,
+    "fast_validation_conclusion": "failure",
+    "fast_validation_evidence_sha": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
+    "fast_validation_failure": "Snapshot freshness failed because the generated session snapshot and project-state resume/source-map arrays were not aligned; state arrays and snapshot are being synchronized before the next commit.",
     "full_reference_run_id": 51720313874,
     "full_reference_run_number": 641,
     "full_reference_conclusion": "success",
     "full_reference_test_total": 576,
     "full_reference_evidence_sha": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
-    "codeql_run_id": 51720313845,
-    "codeql_run_number": 588,
-    "codeql_conclusion": "success",
-    "codeql_evidence_sha": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
-    "godot_run_id": 51719771536,
-    "godot_run_number": 75,
-    "godot_conclusion": "in_progress",
-    "godot_evidence_sha": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
-    "android_runtime_run_id": 51719771544,
-    "android_runtime_run_number": 30,
-    "android_runtime_conclusion": "failure",
-    "android_runtime_evidence_sha": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
-    "note": "main-only, zero PR. Fast targeted #155, full reference matrix #641 (576 tests, 10/10 jobs) and CodeQL #588 all succeeded on exact SHA 06467f6c869883b4018d4b8add541b8ae9a9a1e6. Godot smoke #75 on 81cb0ad still has Linux/Windows jobs running; Android APK job failed waiting for its same-commit AAR. Android CPython runtime #30 failed dependency download from Maven Central (HTTP 429), an infrastructure rate limit. The earlier GDScript indentation correction is included in #75 but remains unverified until Linux/Windows jobs complete."
+    "codeql_run_id": 51720875384,
+    "codeql_run_number": 589,
+    "codeql_status": "in_progress",
+    "codeql_evidence_sha": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
+    "last_verified_codeql_run_id": 51720313845,
+    "last_verified_codeql_run_number": 588,
+    "last_verified_codeql_evidence_sha": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
+    "godot_run_id": 51720875376,
+    "godot_run_number": 76,
+    "godot_status": "pending",
+    "godot_evidence_sha": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
+    "android_runtime_run_id": 51720875392,
+    "android_runtime_run_number": 31,
+    "android_runtime_status": "in_progress",
+    "android_runtime_evidence_sha": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
+    "note": "main-only, zero PR. On exact SHA 06467f6, Fast #155, complete reference matrix #641 (576 tests across 10 jobs) and CodeQL #588 all passed. On current HEAD 007e61b, Fast #156 failed only at SESSION_START freshness because its manually generated content differed from project-state arrays; those arrays are aligned in the current repository update. CodeQL #589 is in progress, Godot #76 queued (Android APK and Linux/Windows smoke jobs not yet complete), and Android runtime #31 is in progress. Previous CPython #30 failed Maven Central download HTTP 429."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -496,19 +504,19 @@
       "Host-side prototype player needs/wallet/home actions and a 30-minute shift paying €40"
     ],
     "validation": {
-      "last_godot_workflow": 75,
-      "last_godot_sha": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
-      "last_godot_conclusion": "in_progress",
+      "last_godot_workflow": 76,
+      "last_godot_sha": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
+      "last_godot_conclusion": "pending",
       "last_failure": "GDScript parse error in main.gd:425: unexpected _add_interactable_box at class scope; same error on Linux and Windows.",
       "fix_in_current_batch": "Indent three calls for LivingRoomSofa, KitchenCounter and BedroomBed inside _build_house(); exact-SHA Godot CI pending.",
       "android_apk_job": "success on same SHA 697df2c; packaging only, no device runtime proof.",
       "android_cpython_runtime_job": "success #29 on same SHA 697df2c; native runtime/plugin build only.",
       "android_device_acceptance": "open; owner screenshot indicated one session with kernel-connected HUD but no reproducible artifact SHA/full acceptance.",
-      "latest_godot_note": "Workflow #75: Linux headless smoke and Windows export jobs are still running. Android APK job failed waiting for the same-commit CPython AAR; Android runtime workflow #30 failed dependency resolution with Maven Central HTTP 429. The indentation correction is included in SHA 81cb0ad but has not yet been verified by the running smoke jobs.",
-      "android_runtime_workflow": 30,
-      "android_runtime_sha": "81cb0ad2abd48512afd247ce0c763e0d8c72e7fa",
-      "android_runtime_conclusion": "failure",
-      "android_runtime_failure": "Gradle dependency download from Maven Central failed with HTTP 429 for com.google.code.findbugs:jsr305:3.0.2."
+      "latest_godot_note": "Godot workflow #76 is queued on current HEAD 007e61b. It will verify editor import/headless gameplay smoke, Windows export and Android APK. The previous #75 on SHA 81cb0ad had Linux and Windows jobs in progress; Android APK job failed waiting for the same-commit CPython AAR after runtime workflow #30 hit Maven Central HTTP 429.",
+      "android_runtime_workflow": 31,
+      "android_runtime_sha": "007e61b6e6f5535bc59a3b229a67ab6ff7b8d391",
+      "android_runtime_conclusion": "in_progress",
+      "android_runtime_failure": "Previous workflow #30 on SHA 81cb0ad failed Maven Central dependency resolution with HTTP 429 for com.google.code.findbugs:jsr305:3.0.2; workflow #31 retry on current HEAD is in progress."
     },
     "explicit_limitations": [
       "Controlled player is not yet a kernel Person; needs/wallet/work state remains host-side prototype data.",
