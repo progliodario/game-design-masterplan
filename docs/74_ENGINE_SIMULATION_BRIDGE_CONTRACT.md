@@ -1,6 +1,6 @@
 # Engine simulation bridge contract / Contratto del bridge di simulazione
 
-**Status:** Python reference façade v1.13/API revision 12 IMPLEMENTED; Windows loopback sidecar + Godot client and Windows packaged sidecar lifecycle have passed earlier exact-SHA smoke. The Godot host/player integration remains partial. Godot workflow #76 is queued on HEAD `007e61b6e6f5535bc59a3b229a67ab6ff7b8d391`; Linux gameplay smoke, Windows export and Android APK results are pending. Android embedded runtime workflow #31 is in progress on the same SHA, following workflow #30's Maven Central HTTP 429 dependency failure (`jsr305:3.0.2`). The player is not yet a kernel Person and Android device/runtime acceptance is OPEN.
+**Status:** Python reference façade v1.14/API revision 13 IMPLEMENTED; Windows loopback sidecar + Godot client and Windows packaged sidecar lifecycle have passed earlier exact-SHA smoke. The Godot host/player integration remains partial. Godot workflow #76 is queued on HEAD `007e61b6e6f5535bc59a3b229a67ab6ff7b8d391`; Linux gameplay smoke, Windows export and Android APK results are pending. Android embedded runtime workflow #31 is in progress on the same SHA, following workflow #30's Maven Central HTTP 429 dependency failure (`jsr305:3.0.2`). The player is not yet a kernel Person and Android device/runtime acceptance is OPEN.
 **Scope:** an engine-neutral command/read/persistence boundary over the Python reference kernel, with concrete Godot desktop and Android host adapters in development. It is not a completed player integration, vertical slice or final engine qualification.
 
 ## 1. Purpose and decision boundary / Scopo e perimetro decisionale
@@ -68,7 +68,7 @@ At the v1.2 milestone, the façade exposed five allowlisted gameplay commands an
 
 - No Unreal/Godot selection, engine project, plugin, C++ binding or packaged build.
 - No player controller, camera, physics, animation, audio, UI or renderer integration.
-- No arbitrary domain mutation API: the current API revision 12 exposes ten validated commands (`interact`, `travel`, `social_interaction`, `share_memory`, `observe_event`, `infer_memory`, `contest_memory`, `purchase_product`, `consume_product` and `share_memory_many`). The kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
+- No arbitrary domain mutation API: the current API revision 13 exposes eleven validated commands (`interact`, `travel`, `social_interaction`, `share_memory`, `observe_event`, `infer_memory`, `contest_memory`, `purchase_product`, `consume_product`, `share_memory_many` and the read-only `read_shop_catalog` method). The kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
 - No new time-scale, pause, autosave or creative gameplay decision.
 - No Windows/Android performance, memory, thermal or compatibility claim.
 - No claim that the playable vertical slice or production engine-to-simulation integration is complete.
@@ -105,7 +105,7 @@ Every command ID is bound to a SHA-256 fingerprint of the actor, action, target 
 
 The receipt distinguishes processing status (`completed` or `rejected`) from the action's domain `success` and includes the domain event sequence range. The bridge's command-record event follows the domain events and is itself visible to event consumers. Command IDs must be unique for a world save; hosts should create one per intentional player action and retain it across transport retries.
 
-`read_person(person_id)` returns a compact detached read model with location, balance, needs, inventory, capacity, active activity/journey and stable identity. It intentionally omits the complete persistent profile and is suitable for targeted UI refreshes rather than full snapshot polling.
+`read_shop_catalog(actor_id, business_id)` returns a detached catalog for the selected business: active/open state, actor location, product identity/category/unit, unit price, stock quantity, weight and need relief. It is read-only; `purchase_product` remains the only sale path and the kernel enforces opening hours, stock, funds and carry capacity. `consume_product` applies product need relief and inventory removal exactly once through the command receipt.\n\n`read_person(person_id)` returns a compact detached read model with location, balance, needs, inventory, capacity, active activity/journey and stable identity. It intentionally omits the complete persistent profile and is suitable for targeted UI refreshes rather than full snapshot polling.
 
 This is still a reference Python contract. The cache is durable only because command receipts are appended to the world's existing event log and world snapshots include that log. A production engine adapter must preserve the same event-log/save contract. Save-slot operations remain owned by `SaveStore`; v1.1 does not add engine-side save/load or expose live mutable domain entities.
 
@@ -208,7 +208,7 @@ Next adapter work must expose bounded clock/person/nearby/activity reads and dis
 
 ## 25. First local sidecar transport prototype
 
-A first transport implementation lives at `production/godot/tools/simulation_sidecar.py`. It binds only to IPv4 loopback (`127.0.0.1`), requires a per-session token compared in constant time, accepts bounded UTF-8 JSON-lines requests (256 KiB) and returns bounded JSON responses (4 MiB). Each request carries an ID, method, params and token. The `hello` handshake reports protocol version 1, SimulationBridge contract version 1, API revision 12 and snapshot schema v28.
+A first transport implementation lives at `production/godot/tools/simulation_sidecar.py`. It binds only to IPv4 loopback (`127.0.0.1`), requires a per-session token compared in constant time, accepts bounded UTF-8 JSON-lines requests (256 KiB) and returns bounded JSON responses (4 MiB). Each request carries an ID, method, params and token. The `hello` handshake reports protocol version 1, SimulationBridge contract version 1, API revision 13 and snapshot schema v28.
 
 The allowlist exposes clock read/whole-minute advancement, bounded event pages, detached snapshot/person/nearby/activity/memory reads, validated idempotent command dispatch, and slot save/load/list/delete/autosave through `SimulationPersistence`. Calls are serialized by the host adapter; the bridge remains the kernel's own serialized boundary and SaveStore remains the only persistence implementation. Errors are returned as typed transport/domain failures without leaking tracebacks. The server refuses non-loopback bind addresses and non-loopback peers.
 
@@ -229,7 +229,7 @@ The selected zero-cost architecture is embedded CPython 3.13 inside the Godot An
 - Runtime assets are extracted atomically into the application's private data directory; no shared/external storage permission is required.
 - The worker initializes CPython once, imports `SimulationBridge` and `SimulationPersistence`, and owns all Python object references and the GIL.
 - GDScript submits only bounded, versioned requests. Responses are detached JSON-compatible values/signals; Python pointers never cross into the scene tree, renderer or UI.
-- The allowlist and semantics remain identical to desktop protocol v1 / contract v1 / API revision 12. The transport is in-process, not TCP, but request IDs, serialized ordering, size limits, timeouts, error codes and idempotent command receipts remain equivalent.
+- The allowlist and semantics remain identical to desktop protocol v1 / contract v1 / API revision 13. The transport is in-process, not TCP, but request IDs, serialized ordering, size limits, timeouts, error codes and idempotent command receipts remain equivalent.
 - SaveStore remains the sole save-envelope, checksum, recovery and migration implementation. Its files live in the app-private data directory.
 
 ### Native and scripting boundary

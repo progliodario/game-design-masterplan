@@ -24,8 +24,8 @@
 | ID | Task | Risultato giocabile | Prova |
 |---|---|---|---|
 | P1-001 | Creare un'identità Person stabile per il player e conservarne lo stable ID | **Implementata in parte:** bootstrap `player-protagonist`, backfill legacy-slot e presenza coarse via route-node sono nel sorgente; l'acceptance Godot exact-SHA è pending | Test host round-trip/backfill già esistenti; smoke Godot #83 deve verificare identità, presenza, attore e save/load. Transform/appearance restano nel task P1-006. |
-| P1-002 | Completare il player command/read-model path per needs, location, money e activity | **Parziale:** `register_presence`, `adjust_needs` e PlayerStatus HUD da `read_person` sono integrati; i bisogni sleep/shower/relax sono kernel-authoritative. Wallet, pasti, Job/WorkTask e HUD economico avanzato restano aperti. | Precondizioni, outcome, errori, idempotenza, 0–100 clamping, energia coerente, nessun side effect duplicato; meal/work online riattivati soltanto dopo ledger/WorkTask. |
-| P1-003 | Collegare wallet e pagamenti al ledger kernel | Pasti, acquisti, salari e spese aggiornano lo stesso saldo/ledger | Riconciliazione, fondi insufficienti, retry e reload. |
+| P1-002 | Completare il player command/read-model path per needs, location, money e activity | **Parziale:** `register_presence`, `adjust_needs`, PlayerStatus HUD, read_shop_catalog, saldo/inventario, acquisto groceries e consumo sono collegati al kernel in produzione. Il pannello Market è in codice; acceptance Godot exact-SHA pending. Job/WorkTask/payroll restano aperti. | Precondizioni, outcome, errori, idempotenza, 0–100 clamping, energia coerente, nessun side effect duplicato; meal/work online riattivati soltanto dopo ledger/WorkTask. |
+| P1-003 | Collegare wallet e pagamenti al ledger kernel | Acquisto generi alimentari e inventario passano dal ledger kernel; salari e spese ricorrenti restano aperti | Riconciliazione, fondi insufficienti, retry e reload. |
 | P1-004 | Sostituire needs/decay locale con needs kernel | Il tempo di gioco avanza un solo sistema di bisogni | Tick, pausa, tempo offline/load e nessun doppio decremento. |
 | P1-005 | Collegare lavoro player a Job/WorkTask | Turni, task, prerequisiti, progressi, interruzioni e pagamento reali | Pagamento esattamente una volta; save/load durante lavoro. |
 | P1-006 | Unificare save/load del player e mondo attraverso SimulationPersistence | Transform/appearance referenziano una Person kernel, non una copia di bilancio | Round-trip, migrazione v1, backup, multi-slot e restore. |
@@ -34,8 +34,8 @@
 
 | ID | Task | Risultato giocabile | Prova |
 |---|---|---|---|
-| P2-001 | Negozi contestuali: catalogo, prezzi, apertura, stock e acquisto | Entrare, scegliere e comprare beni | Transazione atomica e aggiornamento bilancio/stock. |
-| P2-002 | Inventario personale e peso/consumo | Portare, usare, consumare e depositare beni | Quantità, peso, capacità e persistence. |
+| P2-001 | Negozi contestuali: catalogo, prezzi, apertura, stock e acquisto | **Implementata in parte:** read model Market e pannello Godot per acquisto groceries; smoke exact-SHA pending | Apertura, prezzo/stock, fondi insufficienti, peso, receipt idempotente, saldo/inventario e save/load. |
+| P2-002 | Inventario personale e peso/consumo | **Implementata in parte:** acquisto/consumo groceries e read model inventario nel pannello Market | Quantità, peso, capacità, consumo, storage e persistence; acceptance exact-SHA pending. |
 | P2-003 | Collegare cucina/doccia/letto/divano alle azioni di dominio | Le interazioni già visibili usano le stesse regole del kernel | Nessuna regola duplicata in Godot; outcome/need refresh. |
 | P2-004 | Task di lavoro per almeno una professione | Attività operative sul luogo di lavoro | Lifecycle, skill, durata, interruzione e paga. |
 | P2-005 | Spese ricorrenti e housing essenziale | Il denaro sostiene una vita, non solo un contatore | Ledger, arrears e salvataggio coerente. |
