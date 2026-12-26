@@ -33,7 +33,7 @@ func _run() -> void:
 			_fail("Player: animazione " + animation_name + " mancante.")
 			return
 		var character_animation := character_animations.get_animation(animation_name)
-		if character_animation.track_get_count() < 4:
+		if character_animation.get_track_count() < 4:
 			_fail("Player: animazione " + animation_name + " senza movimento arti.")
 			return
 	if humanoid.get_node_or_null("Torso") == null or humanoid.get_node_or_null("Head") == null:
@@ -48,7 +48,7 @@ func _run() -> void:
 		if not luca_animation_player.get_animation_library("").has_animation(animation_name):
 			_fail("Luca: animazione " + animation_name + " mancante.")
 			return
-		if luca_animation_player.get_animation_library("").get_animation(animation_name).track_get_count() < 4:
+		if luca_animation_player.get_animation_library("").get_animation(animation_name).get_track_count() < 4:
 			_fail("Luca: animazione " + animation_name + " senza movimento arti.")
 			return
 	if luca_model.get_node_or_null("Torso") == null or luca_model.get_node_or_null("Head") == null or luca_model.get_node_or_null("WorkBadge") == null:
@@ -399,6 +399,23 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	var moved_to_market: bool = await game_scene.call("sync_player_presence", Vector3(-17.0, 0.25, -8.0))
 	var market_presence: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	if not moved_to_market or str(market_presence.get("result", {}).get("location_id", "")) != "node-market":
+		_fail("La presenza del protagonista non segue il nodo di quartiere più vicino.")
+		client.queue_free()
+		return false
+	await game_scene.call("refresh_player_status_from_kernel")
+	var market_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/ShopButton") as Button
+	var market_panel: Control = game_scene.get_node_or_null("GameHUD/HUDRoot/ShopPanel") as Control
+	if market_button == null or not market_button.visible or market_panel == null or market_panel.visible:
+		_fail("Il pulsante Market non è disponibile contestualmente alla presenza al mercato.")
+		client.queue_free()
+		return false
+	await game_scene.call("_open_shop")
+	var market_status: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/ShopPanel/VBoxContainer/ShopStatus") as Label
+	if not market_panel.visible or market_status == null or not market_status.text.contains("Generi alimentari"):
+		_fail("Il pannello Market non mostra il catalogo letto dal kernel.")
+		client.queue_free()
+		return false
 	var catalog_response: Dictionary = await client.request("read_shop_catalog", {
 		"actor_id": PLAYER_PERSON_ID, "business_id": "business-market"
 	})
@@ -455,10 +472,6 @@ func _run_sidecar_smoke() -> bool:
 	var fed_person: Dictionary = after_meal.get("result", {})
 	if int(fed_person.get("needs", {}).get("hunger", 100)) != maxi(0, hunger_before_meal - 20) or int(fed_person.get("inventory", {}).get("product-groceries", -1)) != 0:
 		_fail("Consumo non ha aggiornato bisogno fame e inventario una sola volta.")
-		client.queue_free()
-		return false
-	if not moved_to_market or str(market_presence.get("result", {}).get("location_id", "")) != "node-market":
-		_fail("La presenza del protagonista non segue il nodo di quartiere più vicino.")
 		client.queue_free()
 		return false
 	var returned_home: bool = await game_scene.call("sync_player_presence", Vector3(0.0, 0.25, 0.5))
