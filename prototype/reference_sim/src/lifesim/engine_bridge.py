@@ -14,7 +14,7 @@ import re
 from threading import RLock
 from typing import Any
 
-from .kernel import Event, Person, World
+from .kernel import Event, Person, StorageContainer, World
 
 
 @dataclass(frozen=True)
@@ -81,7 +81,7 @@ class SimulationBridge:
     MAX_EVENT_PAGE_SIZE = 4096
     _EVENT_ID = re.compile(r"^evt-(\d+)$")
     _COMMAND_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "register_presence", "adjust_needs", "social_interaction", "share_memory", "share_memory_many", "observe_event", "infer_memory", "contest_memory", "purchase_product", "consume_product", "accept_job", "create_work_task", "start_work_task", "advance_work_task", "pause_work_task", "resume_work_task", "submit_work_task", "complete_work_task"})
+    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "register_presence", "adjust_needs", "social_interaction", "share_memory", "share_memory_many", "observe_event", "infer_memory", "contest_memory", "purchase_product", "consume_product", "accept_job", "create_work_task", "start_work_task", "advance_work_task", "pause_work_task", "resume_work_task", "submit_work_task", "complete_work_task", "store_product", "take_product"})
 
     def __init__(self, world: World):
         if not isinstance(world, World):
@@ -358,6 +358,18 @@ class SimulationBridge:
             remaining = self.__world.consume_product(actor_id, target_id, quantity)
             return {"product_id": target_id, "remaining_quantity": remaining}, True
 
+        if action in {"store_product", "take_product"}:
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, {"product_id"}, {"quantity"})
+            product_id = self._required_text(arguments["product_id"], "product_id")
+            quantity = arguments.get("quantity", 1)
+            if action == "store_product":
+                remaining = self.__world.store_product(actor_id, target_id, product_id, quantity)
+            else:
+                remaining = self.__world.take_product(actor_id, target_id, product_id, quantity)
+            return {"container_id": target_id, "product_id": product_id,
+                    "quantity_in_destination": remaining}, True
+
         raise ValueError(f"unsupported host command: {action}")
 
     def dispatch_command(
@@ -547,6 +559,40 @@ class SimulationBridge:
                 "active_vehicle_id": person.active_vehicle_id,
             }
             return json.loads(json.dumps(model, ensure_ascii=False, allow_nan=False))
+
+    def ensure_storage_container(self, container: StorageContainer) -> bool:
+        """Create a host-owned starter container once without resetting saved contents."""
+        with self.__lock:
+            if container.container_id in self.__world.containers:
+                return False
+            self.__world.add_storage_container(container)
+            return True
+
+    def read_storage_container(self, actor_id: str, container_id: str) -> dict[str, Any]:
+        """Return an access-checked detached storage view with product weights."""
+        self._required_text(actor_id, "actor_id")
+        self._required_text(container_id, "container_id")
+        with self.__lock:
+            container = self.__world._container(container_id)
+            self.__world._check_container_access(container, actor_id)
+            items = []
+            weight = 0
+            for product_id, quantity in sorted(container.inventory.items()):
+                if quantity <= 0:
+                    continue
+                product = self.__world.products.get(product_id)
+                if product is None:
+                    continue
+                weight += product.weight_grams * quantity
+                items.append({"product_id": product_id, "name": product.name,
+                              "category": product.category, "unit": product.unit,
+                              "quantity": quantity, "weight_grams": product.weight_grams})
+            return json.loads(json.dumps({
+                "container_id": container.container_id, "name": container.name,
+                "building_id": container.building_id, "owner_id": container.owner_id,
+                "access_level": container.access_level, "items": items,
+                "stored_weight_grams": weight, "capacity_grams": container.capacity_grams,
+            }, ensure_ascii=False, allow_nan=False))
 
     def read_shop_catalog(self, actor_id: str, business_id: str) -> dict[str, Any]:
         """Return a detached shop catalogue, stock and authoritative opening state."""

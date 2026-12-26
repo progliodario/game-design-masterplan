@@ -13,14 +13,14 @@ import threading
 from typing import Any
 
 from lifesim.persistence import SimulationPersistence
-from lifesim.kernel import Person
+from lifesim.kernel import Person, StorageContainer
 from lifesim.save_store import SaveStore
 from lifesim.scenarios import build_demo_world
 from lifesim.engine_bridge import SimulationBridge
 
 PROTOCOL_VERSION = 1
 CONTRACT_VERSION = 1
-API_REVISION = 15
+API_REVISION = 16
 PLAYER_PERSON_ID = "player-protagonist"
 MAX_REQUEST_BYTES = 256 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -54,10 +54,14 @@ class BridgeApplication:
             },
             location_id="node-residence-a",
         ))
+        bridge.ensure_storage_container(StorageContainer(
+            "container-player-pantry", "Dispensa di casa",
+            "building-residence-a", PLAYER_PERSON_ID, 50000,
+        ))
 
     METHODS = (
         "hello", "read_clock", "advance_world", "read_events", "read_snapshot",
-        "read_person", "read_nearby", "read_shop_catalog", "read_activity_plan", "read_memories",
+        "read_person", "read_nearby", "read_shop_catalog", "read_storage_container", "read_activity_plan", "read_memories",
         "dispatch_command", "save_slot", "load_slot", "list_slots",
         "delete_slot", "autosave", "shutdown",
     )
@@ -141,6 +145,8 @@ class BridgeApplication:
             )
         if method == "read_shop_catalog":
             return bridge.read_shop_catalog(params["actor_id"], params["business_id"])
+        if method == "read_storage_container":
+            return bridge.read_storage_container(params["actor_id"], params["container_id"])
         if method == "read_activity_plan":
             return bridge.read_activity_plan(params["person_id"])
         if method == "read_memories":
