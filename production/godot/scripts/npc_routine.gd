@@ -291,14 +291,18 @@ func set_offline_status() -> void:
 
 func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
+		_show_social_feedback("Simulazione non connessa.")
 		return false
 	if not actor is Node3D:
+		_show_social_feedback("Interazione non valida.")
 		return false
 	var scene_for_presence: Node = get_tree().current_scene
 	if scene_for_presence == null or not scene_for_presence.has_method("sync_player_presence"):
+		_show_social_feedback("Presenza del protagonista non disponibile.")
 		return false
 	var presence_synced: bool = await scene_for_presence.call("sync_player_presence", (actor as Node3D).global_position)
 	if not presence_synced:
+		_show_social_feedback("Avvicinati a un luogo riconosciuto del quartiere.")
 		return false
 	_social_command_sequence += 1
 	var command_id: String = "godot-player-luca-social-%d-%d" % [Time.get_ticks_usec(), _social_command_sequence]
@@ -311,19 +315,21 @@ func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 	}
 	var response: Dictionary = await _simulation_client.call("request", "dispatch_command", command)
 	if not bool(response.get("ok", false)):
+		_show_social_feedback("Bridge: " + str(response.get("error", {}).get("message", "richiesta non riuscita")))
 		return false
 	var receipt: Dictionary = response.get("result", {})
 	var completed: bool = str(receipt.get("status", "")) == "completed" and bool(receipt.get("success", false))
-	var hud_message: String = "Luca: interazione sociale registrata." if completed else "Luca: in questo momento non è possibile."
-	if not completed:
-		hud_message = "Luca: " + str(receipt.get("error_message", "interazione non accettata"))
-	var scene: Node = get_tree().current_scene
-	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
-	if hud != null:
-		hud.call("show_message", hud_message)
+	var hud_message: String = "Luca: interazione sociale registrata." if completed else "Luca: " + str(receipt.get("error_message", "interazione non accettata"))
+	_show_social_feedback(hud_message)
 	if completed:
 		await refresh_kernel_status()
 	return completed
+
+func _show_social_feedback(message: String) -> void:
+	var scene: Node = get_tree().current_scene
+	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
+	if hud != null:
+		hud.call("show_message", message)
 
 
 func _npc_material(color: Color, roughness: float = 0.82) -> StandardMaterial3D:
