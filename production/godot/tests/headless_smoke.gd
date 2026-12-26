@@ -510,7 +510,7 @@ func _run_sidecar_smoke() -> bool:
 	var after_buy: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	var bought_person: Dictionary = after_buy.get("result", {})
 	if int(bought_person.get("money_cents", -1)) != money_before_purchase - 300 or int(bought_person.get("inventory", {}).get("product-groceries", 0)) != 1:
-		_fail("Saldo o inventario non sono stati aggiornati atomicamente dopo l'acquisto.")
+		_fail("Acquisto generi alimentari: before=%d after=%s receipt=%s" % [money_before_purchase, str(bought_person), str(buy_receipt)])
 		client.queue_free()
 		return false
 	var hunger_before_meal: int = int(bought_person.get("needs", {}).get("hunger", 0))
