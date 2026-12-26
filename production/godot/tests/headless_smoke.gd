@@ -677,9 +677,10 @@ func _run_sidecar_smoke() -> bool:
 
 func _count_named_prefix(root_node: Node, prefix: String, type_name: String) -> int:
 	var count: int = 0
-	for candidate in root_node.find_children("*", type_name, true, false):
-		if str(candidate.name).begins_with(prefix):
+	for candidate in root_node.get_children():
+		if candidate.is_class(type_name) and str(candidate.name).begins_with(prefix):
 			count += 1
+		count += _count_named_prefix(candidate, prefix, type_name)
 	return count
 
 func _fail(reason: String) -> void:
