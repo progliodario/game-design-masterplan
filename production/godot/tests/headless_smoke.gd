@@ -509,7 +509,7 @@ func _run_sidecar_smoke() -> bool:
 	})
 	await physics_frame
 	if (kernel_npc as CharacterBody3D).velocity.length() < 0.5:
-		_fail("Luca non avvia il movimento visivo durante un viaggio kernel attivo.")
+		_fail("Luca non avvia il movimento visivo: velocity=%s position=%s route=%s journey=%s." % [str((kernel_npc as CharacterBody3D).velocity), str((kernel_npc as Node3D).global_position), str(kernel_npc.get("_journey_path")), str(kernel_npc.get("_active_journey"))])
 		client.queue_free()
 		return false
 	var luca_animation_player := kernel_npc.get_node("Humanoid/CharacterAnimationPlayer") as AnimationPlayer
