@@ -58,7 +58,7 @@ func _run() -> void:
 	var plaza_landmark := game.get_node_or_null("PlazaLandmarkColumn") as MeshInstance3D
 	var park_sign := game.get_node_or_null("ParkSign") as MeshInstance3D
 	if facade_windows.size() < 20 or plaza_landmark == null or park_sign == null:
-		_fail("Distretto: facciate modulari, landmark o segnaletica mancanti.")
+		_fail("Distretto: facciate modulari, landmark o segnaletica mancanti (finestre=%d, landmark=%s, segnale=%s)." % [facade_windows.size(), str(plaza_landmark != null), str(park_sign != null)])
 		return
 	if game.find_children("ParkShrubLeaf", "MeshInstance3D", true, false).size() < 9:
 		_fail("Distretto: vegetazione bassa e arbusti del parco mancanti.")
