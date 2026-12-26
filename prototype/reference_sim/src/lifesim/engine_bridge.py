@@ -503,6 +503,24 @@ class SimulationBridge:
             person = self.__world.people.get(person_id)
             if person is None:
                 raise ValueError(f"unknown person: {person_id}")
+            inventory_items = []
+            carried_weight_grams = 0
+            for product_id, quantity in sorted(person.inventory.items()):
+                if quantity <= 0:
+                    continue
+                product = self.__world.products.get(product_id)
+                if product is None:
+                    continue
+                weight_grams = product.weight_grams
+                carried_weight_grams += weight_grams * quantity
+                inventory_items.append({
+                    "product_id": product.product_id,
+                    "name": product.name,
+                    "category": product.category,
+                    "unit": product.unit,
+                    "quantity": quantity,
+                    "weight_grams": weight_grams,
+                })
             model = {
                 "person_id": person.person_id,
                 "name": person.name,
@@ -511,6 +529,8 @@ class SimulationBridge:
                 "needs": person.needs,
                 "energy": person.energy,
                 "inventory": person.inventory,
+                "inventory_items": inventory_items,
+                "carried_weight_grams": carried_weight_grams,
                 "carry_capacity_grams": person.carry_capacity_grams,
                 "job_id": person.job_id,
                 "active_work_tasks": [

@@ -28,6 +28,10 @@ var _player_status_label: Label
 var _pause_overlay: ColorRect
 var _shop_button: Button
 var _shop_panel: PanelContainer
+var _inventory_button: Button
+var _inventory_panel: PanelContainer
+var _inventory_summary_label: Label
+var _inventory_list: VBoxContainer
 var _shop_status_label: Label
 var _shop_product_list: VBoxContainer
 var _shop_buy_button: Button
@@ -181,6 +185,7 @@ func _build_interface() -> void:
 
 	_build_pause_menu(_hud_root)
 	_build_shop_panel(_hud_root)
+	_build_inventory_panel(_hud_root)
 	if _mobile_ui:
 		_build_touch_controls(_hud_root)
 
@@ -501,6 +506,113 @@ func _build_shop_panel(root: Control) -> void:
 	close.pressed.connect(func() -> void: set_shop_panel_visible(false))
 	stack.add_child(close)
 
+func _build_inventory_panel(root: Control) -> void:
+	_inventory_button = Button.new()
+	_inventory_button.name = "InventoryButton"
+	_inventory_button.text = "INVENTARIO  [I]"
+	_inventory_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_inventory_button.position = Vector2(-190.0, 70.0)
+	_inventory_button.custom_minimum_size = Vector2(172.0, 44.0)
+	_inventory_button.visible = false
+	_style_button(_inventory_button)
+	_inventory_button.pressed.connect(func() -> void:
+		set_inventory_panel_visible(not _inventory_panel.visible)
+	)
+	root.add_child(_inventory_button)
+
+	_inventory_panel = PanelContainer.new()
+	_inventory_panel.name = "InventoryPanel"
+	_inventory_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_inventory_panel.position = Vector2(-220.0, -150.0)
+	_inventory_panel.custom_minimum_size = Vector2(440.0, 300.0)
+	_inventory_panel.visible = false
+	_inventory_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_inventory_panel.z_index = 31
+	_inventory_panel.add_theme_stylebox_override(
+		"panel",
+		_make_panel_style(Color(0.018, 0.035, 0.052, 0.98), Color(0.29, 0.72, 0.66, 0.95), 16, 16)
+	)
+	root.add_child(_inventory_panel)
+	var stack := VBoxContainer.new()
+	stack.name = "InventoryStack"
+	stack.add_theme_constant_override("separation", 9)
+	_inventory_panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "ZAINO  ·  INVENTARIO PERSONALE"
+	heading.add_theme_color_override("font_color", Color(0.72, 0.94, 0.84))
+	heading.add_theme_font_size_override("font_size", 17)
+	stack.add_child(heading)
+	_inventory_summary_label = Label.new()
+	_inventory_summary_label.name = "InventorySummary"
+	_inventory_summary_label.text = "In attesa dei dati del kernel."
+	_inventory_summary_label.add_theme_color_override("font_color", Color(0.9, 0.95, 0.97))
+	stack.add_child(_inventory_summary_label)
+	var scroll := ScrollContainer.new()
+	scroll.name = "InventoryScroll"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(0.0, 150.0)
+	stack.add_child(scroll)
+	_inventory_list = VBoxContainer.new()
+	_inventory_list.name = "InventoryItems"
+	_inventory_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inventory_list.add_theme_constant_override("separation", 5)
+	scroll.add_child(_inventory_list)
+	var close := _menu_button("Chiudi inventario")
+	close.pressed.connect(func() -> void: set_inventory_panel_visible(false))
+	stack.add_child(close)
+
+func set_inventory_panel_visible(value: bool) -> void:
+	if _inventory_panel != null:
+		_inventory_panel.visible = value
+	if value and _shop_panel != null:
+		_shop_panel.visible = false
+	_layout_interface()
+
+func set_player_inventory(items: Array, carried_weight_grams: int, capacity_grams: int) -> void:
+	if _inventory_button == null or _inventory_list == null:
+		return
+	_inventory_button.visible = true
+	var touch_inventory := get_node_or_null("HUDRoot/TouchActions/TouchInventory") as Button
+	var touch_visibility_changed := touch_inventory != null and not touch_inventory.visible
+	if touch_inventory != null:
+		touch_inventory.visible = true
+	var safe_capacity: int = maxi(1, capacity_grams)
+	var weight_text := "%.2f / %.2f kg" % [float(carried_weight_grams) / 1000.0, float(safe_capacity) / 1000.0]
+	var load_percent: int = roundi(100.0 * float(carried_weight_grams) / float(safe_capacity))
+	_inventory_summary_label.text = "Peso trasportato: %s  ·  %d%%" % [weight_text, load_percent]
+	for child in _inventory_list.get_children():
+		_inventory_list.remove_child(child)
+		child.queue_free()
+	if items.is_empty():
+		var empty := Label.new()
+		empty.name = "InventoryEmpty"
+		empty.text = "Zaino vuoto. Gli acquisti e gli oggetti raccolti appariranno qui."
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty.add_theme_color_override("font_color", Color(0.76, 0.86, 0.91))
+		_inventory_list.add_child(empty)
+	else:
+		for item_value in items:
+			if typeof(item_value) != TYPE_DICTIONARY:
+				continue
+			var item: Dictionary = item_value
+			var product_id := str(item.get("product_id", ""))
+			if product_id.is_empty():
+				continue
+			var row := HBoxContainer.new()
+			row.name = "InventoryItem_" + product_id.replace("-", "_")
+			_inventory_list.add_child(row)
+			var details := Label.new()
+			details.text = "%s  ×%d" % [str(item.get("name", product_id)), int(item.get("quantity", 0))]
+			details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			details.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
+			row.add_child(details)
+			var weight := Label.new()
+			weight.text = "%d g cad." % int(item.get("weight_grams", 0))
+			weight.add_theme_color_override("font_color", Color(0.72, 0.84, 0.87))
+			row.add_child(weight)
+	if touch_visibility_changed:
+		_layout_interface()
+
 func set_shop_available(value: bool) -> void:
 	if _shop_button != null:
 		_shop_button.visible = value
@@ -619,6 +731,9 @@ func set_shop_employment(job_id: String, active_tasks: Array) -> void:
 func set_shop_panel_visible(value: bool) -> void:
 	if _shop_panel != null:
 		_shop_panel.visible = value
+	if value and _inventory_panel != null:
+		_inventory_panel.visible = false
+	_layout_interface()
 
 func _build_touch_controls(root: Control) -> void:
 	_touch_pad = GridContainer.new()
@@ -656,6 +771,13 @@ func _build_touch_controls(root: Control) -> void:
 	_touch_actions.add_child(_touch_button("ZOOM +", "camera_zoom_in"))
 	_touch_actions.add_child(_touch_button("ZOOM −", "camera_zoom_out"))
 	_touch_actions.add_child(_touch_button("USA", "interact"))
+	var inventory := _menu_button("ZAINO")
+	inventory.name = "TouchInventory"
+	inventory.visible = false
+	inventory.pressed.connect(func() -> void:
+		set_inventory_panel_visible(not _inventory_panel.visible)
+	)
+	_touch_actions.add_child(inventory)
 	var shop := _menu_button("NEGOZIO")
 	shop.name = "TouchShop"
 	shop.visible = false

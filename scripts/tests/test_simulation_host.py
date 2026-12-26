@@ -80,6 +80,31 @@ class SimulationHostTests(unittest.TestCase):
         self.assertEqual(groceries["stock_quantity"], 80)
         self.assertIn("read_shop_catalog", self.request("hello")["result"]["methods"])
 
+    def test_player_inventory_read_model_includes_kernel_product_weight_and_capacity(self) -> None:
+        initial = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
+        self.assertTrue(initial["ok"])
+        self.assertEqual(initial["result"]["inventory_items"], [])
+        self.assertEqual(initial["result"]["carried_weight_grams"], 0)
+        self.assertGreater(initial["result"]["carry_capacity_grams"], 0)
+
+        purchased = self.request("dispatch_command", {
+            "command_id": "host-inventory-water-purchase",
+            "actor_id": PLAYER_PERSON_ID,
+            "action": "purchase_product",
+            "target_id": "business-market",
+            "arguments": {"product_id": "product-water", "quantity": 2},
+        })
+        self.assertTrue(purchased["ok"])
+        self.assertTrue(purchased["result"]["success"])
+        refreshed = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
+        self.assertTrue(refreshed["ok"])
+        model = refreshed["result"]
+        self.assertEqual(model["inventory"]["product-water"], 2)
+        water = next(item for item in model["inventory_items"] if item["product_id"] == "product-water")
+        self.assertEqual(water["quantity"], 2)
+        self.assertEqual(water["weight_grams"], 500)
+        self.assertEqual(model["carried_weight_grams"], 1000)
+
     def test_legacy_slot_without_player_is_backfilled_once(self) -> None:
         legacy_bridge = SimulationBridge(build_demo_world())
         self.app._persistence.save_slot("slot-legacy", legacy_bridge)

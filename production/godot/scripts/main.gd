@@ -226,6 +226,7 @@ func _register_input_actions() -> void:
 	_bind_key("camera_zoom_out", KEY_PAGEDOWN)
 	_bind_key("interact", KEY_E)
 	_bind_key("open_shop", KEY_B)
+	_bind_key("open_inventory", KEY_I)
 
 func _bind_key(action: StringName, keycode: int) -> void:
 	if not InputMap.has_action(action):
@@ -249,6 +250,9 @@ func _input(event: InputEvent) -> void:
 			call_deferred("_load_selected_slot", "slot-1")
 		KEY_B:
 			call_deferred("_open_shop")
+		KEY_I:
+			if hud != null:
+				hud.call("set_inventory_panel_visible", true)
 
 func _build_lighting() -> void:
 	_world_environment = WorldEnvironment.new()
@@ -588,6 +592,12 @@ func refresh_player_status_from_kernel() -> bool:
 	]
 	if hud != null and is_instance_valid(hud):
 		hud.call("set_player_status", status)
+		hud.call(
+			"set_player_inventory",
+			person_model.get("inventory_items", []),
+			int(person_model.get("carried_weight_grams", 0)),
+			int(person_model.get("carry_capacity_grams", 20000))
+		)
 	return true
 
 

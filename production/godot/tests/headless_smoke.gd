@@ -347,6 +347,10 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	var player_model: Dictionary = player_before.get("result", {})
+	if not player_model.has("inventory_items") or int(player_model.get("carried_weight_grams", -1)) != 0:
+		_fail("Read model inventario kernel: elenco o peso trasportato iniziale mancante.")
+		client.queue_free()
+		return false
 	if str(player_model.get("person_id", "")) != PLAYER_PERSON_ID or str(player_model.get("location_id", "")) != "node-residence-a":
 		_fail("Identità o posizione iniziale del protagonista non coerente nel kernel.")
 		client.queue_free()
@@ -429,6 +433,19 @@ func _run_sidecar_smoke() -> bool:
 	await game_scene.call("_purchase_shop_product", "product-water")
 	var water_after_buy: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	var water_bought_person: Dictionary = water_after_buy.get("result", {})
+	var inventory_hud: Node = game_scene.get_node_or_null("GameHUD")
+	var inventory_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryButton") as Button
+	if inventory_hud == null or inventory_button == null or not inventory_button.visible:
+		_fail("Inventario personale non accessibile dal HUD dopo la connessione kernel.")
+		client.queue_free()
+		return false
+	inventory_hud.call("set_inventory_panel_visible", true)
+	var water_inventory_row: Control = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventoryScroll/InventoryItems/InventoryItem_product_water") as Control
+	var inventory_summary: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventorySummary") as Label
+	if not bool(inventory_hud.get_node("HUDRoot/InventoryPanel").visible) or water_inventory_row == null or inventory_summary == null or not inventory_summary.text.contains("0.50 / 20.00 kg"):
+		_fail("Inventario UI non mostra il prodotto e il peso kernel-authoritative dopo l'acquisto.")
+		client.queue_free()
+		return false
 	if int(water_bought_person.get("money_cents", -1)) != water_money_before - 150 or int(water_bought_person.get("inventory", {}).get("product-water", 0)) != 1:
 		_fail("Acquisto acqua non aggiorna saldo e inventario tramite il flusso gameplay.")
 		client.queue_free()
