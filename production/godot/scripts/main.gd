@@ -1000,9 +1000,11 @@ func load_game(slot_id: String = "slot-1") -> bool:
 		_show_message("Stato della porta nel salvataggio non valido.")
 		return false
 	var kernel_connected: bool = simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar"))
-	if kernel_connected and not await _load_kernel_slot(slot_id):
-		_show_message("Caricamento incompleto: il mondo simulato non è stato ripristinato.")
-		return false
+	if kernel_connected:
+		var kernel_loaded: bool = await _load_kernel_slot(slot_id)
+		if not kernel_loaded:
+			_show_message("Caricamento incompleto: il mondo simulato non è stato ripristinato.")
+			return false
 	player.global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
 	player.rotation.y = float(data["player_yaw"])
 	door.call("set_open", bool(data["door_open"]), false)
