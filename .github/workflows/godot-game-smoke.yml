@@ -37,6 +37,15 @@ jobs:
           echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
       - name: Import project in headless editor
         run: "$GODOT_BIN --headless --editor --path production/godot --quit-after 5"
+      - name: Parse-check production GDScript and acceptance harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          for script in game_hud.gd main.gd player_controller.gd npc_routine.gd simulation_bridge_client.gd; do
+            echo "Checking res://scripts/$script"
+            "$GODOT_BIN" --headless --path production/godot --check-only --script "res://scripts/$script"
+          done
+          "$GODOT_BIN" --headless --path production/godot --check-only --script res://tests/headless_smoke.gd
       - name: Start authenticated SimulationBridge sidecar
         shell: bash
         run: |
@@ -251,6 +260,24 @@ jobs:
           $ErrorActionPreference = "Stop"
           $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--editor", "--path", "production/godot", "--quit-after", "5") -NoNewWindow -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Godot Windows headless editor import failed with exit code $($process.ExitCode)" }
+
+      - name: Parse-check production GDScript and acceptance harness on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $scripts = @(
+            "res://scripts/game_hud.gd",
+            "res://scripts/main.gd",
+            "res://scripts/player_controller.gd",
+            "res://scripts/npc_routine.gd",
+            "res://scripts/simulation_bridge_client.gd",
+            "res://tests/headless_smoke.gd"
+          )
+          foreach ($script in $scripts) {
+            Write-Host "Checking $script"
+            $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", "production/godot", "--check-only", "--script", $script) -NoNewWindow -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "GDScript parse check failed for $script with exit code $($process.ExitCode)" }
+          }
 
       - name: Start authenticated SimulationBridge sidecar on Windows
         shell: pwsh

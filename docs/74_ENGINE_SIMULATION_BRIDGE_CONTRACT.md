@@ -68,7 +68,7 @@ At the v1.2 milestone, the façade exposed five allowlisted gameplay commands an
 
 - No Unreal/Godot selection, engine project, plugin, C++ binding or packaged build.
 - No player controller, camera, physics, animation, audio, UI or renderer integration.
-- No arbitrary domain mutation API: the current API revision 13 exposes eleven validated commands (`interact`, `travel`, `social_interaction`, `share_memory`, `observe_event`, `infer_memory`, `contest_memory`, `purchase_product`, `consume_product`, `share_memory_many` and the read-only `read_shop_catalog` method). The kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
+- No arbitrary domain mutation API: the current API revision 13 exposes ten validated commands and one read-only shop-catalog method (`interact`, `travel`, `social_interaction`, `share_memory`, `observe_event`, `infer_memory`, `contest_memory`, `purchase_product`, `consume_product`, `share_memory_many` and the read-only `read_shop_catalog` method). The kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
 - No new time-scale, pause, autosave or creative gameplay decision.
 - No Windows/Android performance, memory, thermal or compatibility claim.
 - No claim that the playable vertical slice or production engine-to-simulation integration is complete.
