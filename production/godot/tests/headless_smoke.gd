@@ -142,8 +142,9 @@ func _run() -> void:
 	hud.call("_layout_interface")
 	await process_frame
 	var viewport_size: Vector2 = hud.get_viewport().get_visible_rect().size
-	if movement_pad.global_position.y < 0.0 or movement_pad.global_position.y + movement_pad.size.y > viewport_size.y + 1.0:
-		_fail("Layout mobile: pad=(%.1f,%.1f) size=(%.1f,%.1f) viewport=%s root=%s." % [movement_pad.global_position.x, movement_pad.global_position.y, movement_pad.size.x, movement_pad.size.y, str(viewport_size), str(hud_root.size)])
+	var movement_rect: Rect2 = movement_pad.get_global_rect()
+	if movement_rect.position.y < 0.0 or movement_rect.end.y > viewport_size.y + 1.0:
+		_fail("Layout mobile: rect=%s viewport=%s root=%s." % [str(movement_rect), str(viewport_size), str(hud_root.size)])
 		return
 	if status_panel.global_position.y + status_panel.size.y >= viewport_size.y * 0.45:
 		_fail("HUD: il pannello informativo invade la zona di gioco.")
