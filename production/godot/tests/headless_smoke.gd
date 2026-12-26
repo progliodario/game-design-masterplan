@@ -477,6 +477,11 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Consumo non ha aggiornato bisogno fame e inventario una sola volta.")
 		client.queue_free()
 		return false
+	var clear_legacy_slot: Dictionary = await client.request("delete_slot", {"slot_id": "slot-2"})
+	if not bool(clear_legacy_slot.get("ok", false)):
+		_fail("Migrazione legacy: impossibile azzerare lo slot kernel del fixture.")
+		client.queue_free()
+		return false
 	var legacy_player_position := Vector3(6.0, 0.25, 3.0)
 	var legacy_player_yaw: float = -0.55
 	var legacy_host_path: String = str(game_scene.call("_host_save_path", "slot-2"))
