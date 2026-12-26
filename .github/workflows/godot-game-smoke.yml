@@ -10,7 +10,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: godot-game-smoke-main
+  group: godot-game-smoke-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   headless-gameplay-smoke:
@@ -64,7 +64,10 @@ jobs:
           cat "$data_dir/sidecar.log"
           exit 1
       - name: Run gameplay, save/load and SimulationBridge acceptance smoke
-        run: "$GODOT_BIN --headless --path production/godot --script res://tests/headless_smoke.gd"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=10s 180s "$GODOT_BIN" --headless --path production/godot --script res://tests/headless_smoke.gd
       - name: Stop SimulationBridge sidecar
         if: always()
         shell: bash
@@ -303,7 +306,11 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", "production/godot", "--script", "res://tests/headless_smoke.gd") -NoNewWindow -Wait -PassThru
+          $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", "production/godot", "--script", "res://tests/headless_smoke.gd") -NoNewWindow -PassThru
+          if (-not $process.WaitForExit(180000)) {
+            Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+            throw "Godot Windows gameplay/save-load/SimulationBridge smoke exceeded 180 seconds."
+          }
           if ($process.ExitCode -ne 0) { throw "Godot Windows gameplay/save-load/SimulationBridge smoke failed with exit code $($process.ExitCode)" }
 
       - name: Stop SimulationBridge sidecar on Windows
