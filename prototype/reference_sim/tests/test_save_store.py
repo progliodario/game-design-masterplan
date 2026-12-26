@@ -452,7 +452,7 @@ store.save_slot("manual-1", world)
         return path
 
     def test_save_envelope_rejects_non_integer_or_unsupported_versions(self):
-        for version in (True, 1.0, "1", None, 2):
+        for version in (True, 1.0, "1", "2", None, 0, 3):
             with self.subTest(format_version=version):
                 self.store.save_slot("metadata", make_world())
                 self._rewrite_save_metadata(format_version=version)

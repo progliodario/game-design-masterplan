@@ -36,13 +36,25 @@ class SimulationPersistence:
         """Return the SaveStore recovery source from the most recent load."""
         return self.__store.last_recovery
 
-    def save_slot(self, slot_id: str, bridge: SimulationBridge) -> dict[str, Any]:
-        """Save a consistent detached bridge snapshot through SaveStore."""
-        return self.__store.save_slot(slot_id, self._detached_world(bridge))
+    def save_slot(
+        self, slot_id: str, bridge: SimulationBridge,
+        presentation_state: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Atomically save simulation and engine presentation in one SaveStore envelope."""
+        return self.__store.save_slot(
+            slot_id, self._detached_world(bridge), presentation_state
+        )
 
     def load_slot(self, slot_id: str) -> SimulationBridge:
         """Load and validate a slot, returning a fresh bridge over its World."""
-        return SimulationBridge(self.__store.load_slot(slot_id))
+        return self.load_slot_record(slot_id)[0]
+
+    def load_slot_record(
+        self, slot_id: str
+    ) -> tuple[SimulationBridge, dict[str, Any]]:
+        """Load one authoritative bridge and its detached presentation state."""
+        world, presentation_state = self.__store.load_slot_record(slot_id)
+        return SimulationBridge(world), presentation_state
 
     def list_slots(self) -> list[dict[str, Any]]:
         """Return detached slot metadata without exposing SaveStore internals."""

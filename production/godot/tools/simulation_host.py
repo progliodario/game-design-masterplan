@@ -20,7 +20,7 @@ from lifesim.engine_bridge import SimulationBridge
 
 PROTOCOL_VERSION = 1
 CONTRACT_VERSION = 1
-API_REVISION = 14
+API_REVISION = 15
 PLAYER_PERSON_ID = "player-protagonist"
 MAX_REQUEST_BYTES = 256 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -105,6 +105,8 @@ class BridgeApplication:
             return {"id": request_id, "ok": True, "result": _json_value(result)}
         except PermissionError as exc:
             return {"id": request_id, "ok": False, "error": {"code": "unauthorized", "message": str(exc)}}
+        except FileNotFoundError as exc:
+            return {"id": request_id, "ok": False, "error": {"code": "not_found", "message": str(exc)}}
         except (TypeError, ValueError, KeyError) as exc:
             return {"id": request_id, "ok": False, "error": {"code": "domain_error", "message": str(exc)}}
         except Exception:
@@ -151,12 +153,19 @@ class BridgeApplication:
                 params.get("target_id"), params.get("arguments"),
             ))
         if method == "save_slot":
-            return self._persistence.save_slot(params["slot_id"], bridge)
+            return self._persistence.save_slot(
+                params["slot_id"], bridge, params.get("presentation_state")
+            )
         if method == "load_slot":
-            restored = self._persistence.load_slot(params["slot_id"])
+            restored, presentation_state = self._persistence.load_slot_record(params["slot_id"])
             self._ensure_player_person(restored)
             self._bridge = restored
-            return {"slot_id": params["slot_id"], "world_time": restored.read_clock(), "recovery": self._persistence.last_recovery}
+            return {
+                "slot_id": params["slot_id"],
+                "world_time": restored.read_clock(),
+                "recovery": self._persistence.last_recovery,
+                "presentation_state": presentation_state,
+            }
         if method == "list_slots":
             return self._persistence.list_slots()
         if method == "delete_slot":

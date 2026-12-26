@@ -3807,6 +3807,20 @@ class SimulationPersistenceTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.persistence.load_slot("missing")
 
+    def test_presentation_state_round_trips_with_the_authoritative_bridge(self):
+        presentation = {
+            "schema_version": 1,
+            "player": {"position": [4.5, 0.25, -2.0], "yaw": 1.2},
+        }
+        self.persistence.save_slot("presentation", self.bridge, presentation)
+
+        restored, restored_presentation = self.persistence.load_slot_record("presentation")
+
+        self.assertEqual(restored.read_snapshot(), self.bridge.read_snapshot())
+        self.assertEqual(restored_presentation, presentation)
+        restored_presentation["player"]["position"][0] = -999
+        self.assertEqual(self.persistence.load_slot_record("presentation")[1], presentation)
+
     def test_slot_listing_returns_detached_metadata(self):
         self.persistence.save_slot("manual-1", self.bridge)
         slots = self.persistence.list_slots()

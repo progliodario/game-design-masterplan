@@ -118,6 +118,30 @@ class SimulationHostTests(unittest.TestCase):
         self.assertFalse(unsupported["ok"])
         self.assertEqual(unsupported["error"]["code"], "domain_error")
 
+    def test_slot_round_trip_includes_kernel_owned_presentation_state(self) -> None:
+        presentation = {
+            "schema_version": 1,
+            "player": {"person_id": PLAYER_PERSON_ID, "position": [2.0, 0.25, 5.0], "yaw": 0.4},
+            "world_objects": {"main-door": {"is_open": True}},
+        }
+        saved = self.request("save_slot", {
+            "slot_id": "slot-presentation",
+            "presentation_state": presentation,
+        })
+        self.assertTrue(saved["ok"])
+        self.assertEqual(saved["result"]["generation"], 1)
+
+        loaded = self.request("load_slot", {"slot_id": "slot-presentation"})
+
+        self.assertTrue(loaded["ok"])
+        self.assertEqual(loaded["result"]["presentation_state"], presentation)
+        self.assertEqual(loaded["result"]["recovery"], "primary")
+
+    def test_missing_slot_has_a_stable_not_found_error(self) -> None:
+        response = self.request("load_slot", {"slot_id": "slot-does-not-exist"})
+        self.assertFalse(response["ok"])
+        self.assertEqual(response["error"]["code"], "not_found")
+
     def test_clock_and_save_store_round_trip(self) -> None:
         clock = self.request("read_clock")
         self.assertTrue(clock["ok"])

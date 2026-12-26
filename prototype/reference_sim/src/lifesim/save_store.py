@@ -40,7 +40,9 @@ class SaveIntegrityError(ValueError):
 
 
 class SaveStore:
-    FORMAT_VERSION = 1
+    FORMAT_VERSION = 2
+    LEGACY_FORMAT_VERSION = 1
+    MAX_PRESENTATION_STATE_BYTES = 64 * 1024
 
     def __init__(self, root_dir: str | os.PathLike[str]):
         self.root_dir = Path(root_dir)
@@ -114,8 +116,34 @@ class SaveStore:
         return json.dumps(world_data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
     @classmethod
-    def _checksum(cls, world_data: dict) -> str:
+    def _legacy_checksum(cls, world_data: dict) -> str:
+        """Checksum used by format-version-one envelopes."""
         return hashlib.sha256(cls._canonical_world(world_data).encode("utf-8")).hexdigest()
+
+    @classmethod
+    def _checksum(cls, world_data: dict, presentation_state: dict | None = None) -> str:
+        """Checksum the simulation world and engine presentation as one save record."""
+        payload = {
+            "world": world_data,
+            "presentation_state": {} if presentation_state is None else presentation_state,
+        }
+        return hashlib.sha256(cls._canonical_world(payload).encode("utf-8")).hexdigest()
+
+    @classmethod
+    def _validate_presentation_state(cls, value: dict | None) -> dict:
+        if value is None:
+            return {}
+        if not isinstance(value, dict) or any(not isinstance(key, str) for key in value):
+            raise ValueError("presentation state must be a JSON object")
+        try:
+            encoded = json.dumps(
+                value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+            )
+        except (TypeError, ValueError, RecursionError) as exc:
+            raise ValueError("presentation state must contain finite JSON-compatible values") from exc
+        if len(encoded.encode("utf-8")) > cls.MAX_PRESENTATION_STATE_BYTES:
+            raise ValueError("presentation state exceeds the 65536-byte limit")
+        return json.loads(encoded)
 
     @classmethod
     def _read_envelope(cls, path: Path) -> tuple[dict, World]:
@@ -126,8 +154,11 @@ class SaveStore:
         if not isinstance(envelope, dict):
             raise SaveIntegrityError("unsupported save envelope")
         format_version = envelope.get("format_version")
-        if (not isinstance(format_version, int) or isinstance(format_version, bool)
-                or format_version != cls.FORMAT_VERSION):
+        if (
+            not isinstance(format_version, int)
+            or isinstance(format_version, bool)
+            or format_version not in (cls.LEGACY_FORMAT_VERSION, cls.FORMAT_VERSION)
+        ):
             raise SaveIntegrityError("unsupported save envelope")
         generation = envelope.get("generation")
         if not isinstance(generation, int) or isinstance(generation, bool) or generation < 1:
@@ -145,7 +176,18 @@ class SaveStore:
         checksum = envelope.get("checksum")
         if not isinstance(world_data, dict) or not isinstance(checksum, str):
             raise SaveIntegrityError("save envelope is incomplete")
-        expected = cls._checksum(world_data)
+        if format_version == cls.LEGACY_FORMAT_VERSION:
+            # Legacy slots protected only the kernel snapshot. Keep them readable
+            # while new writes move both authorities into one format-v2 envelope.
+            expected = cls._legacy_checksum(world_data)
+        else:
+            if "presentation_state" not in envelope:
+                raise SaveIntegrityError("save envelope is missing presentation state")
+            try:
+                presentation_state = cls._validate_presentation_state(envelope["presentation_state"])
+            except ValueError as exc:
+                raise SaveIntegrityError("presentation state failed validation") from exc
+            expected = cls._checksum(world_data, presentation_state)
         if not hmac.compare_digest(checksum, expected):
             raise SaveIntegrityError("save checksum mismatch")
         try:
@@ -223,12 +265,17 @@ class SaveStore:
             self._recover_autosave_rotation_unlocked()
             return self._cleanup_orphaned_temps_unlocked()
 
-    def save_slot(self, slot_id: str, world: World) -> dict:
+    def save_slot(
+        self, slot_id: str, world: World, presentation_state: dict | None = None
+    ) -> dict:
         with self._writer_lock():
             self._recover_autosave_rotation_unlocked()
-            return self._save_slot_unlocked(slot_id, world)
+            return self._save_slot_unlocked(slot_id, world, presentation_state)
 
-    def _save_slot_unlocked(self, slot_id: str, world: World) -> dict:
+    def _save_slot_unlocked(
+        self, slot_id: str, world: World, presentation_state: dict | None = None
+    ) -> dict:
+        presentation_state = self._validate_presentation_state(presentation_state)
         self._cleanup_orphaned_temps_unlocked()
         primary, backup = self._paths(slot_id)
         valid_generations = []
@@ -259,33 +306,43 @@ class SaveStore:
             "format_version": self.FORMAT_VERSION,
             "generation": generation,
             "saved_at": datetime.now(timezone.utc).isoformat(),
-            "checksum": self._checksum(world_data),
+            "checksum": self._checksum(world_data, presentation_state),
             "world": world_data,
+            "presentation_state": presentation_state,
         }
         self._atomic_write(primary, json.dumps(envelope, ensure_ascii=False, sort_keys=True, indent=2))
         self.last_recovery = None
         return {"slot_id": primary.stem, "generation": generation, "checksum": envelope["checksum"]}
 
     def load_slot(self, slot_id: str) -> World:
+        """Load the simulation snapshot; use load_slot_record for presentation too."""
+        world, _ = self.load_slot_record(slot_id)
+        return world
+
+    def load_slot_record(self, slot_id: str) -> tuple[World, dict]:
+        """Load one atomic simulation/presentation record with backup recovery."""
         with self._writer_lock():
             self._recover_autosave_rotation_unlocked()
-            return self._load_slot_unlocked(slot_id)
+            return self._load_slot_record_unlocked(slot_id)
 
     def _load_slot_unlocked(self, slot_id: str) -> World:
+        return self._load_slot_record_unlocked(slot_id)[0]
+
+    def _load_slot_record_unlocked(self, slot_id: str) -> tuple[World, dict]:
         primary, backup = self._paths(slot_id)
         primary_error: Exception | None = None
         if primary.exists():
             try:
-                _, world = self._read_envelope(primary)
+                envelope, world = self._read_envelope(primary)
                 self.last_recovery = "primary"
-                return world
+                return world, envelope.get("presentation_state", {})
             except SaveIntegrityError as exc:
                 primary_error = exc
         if backup.exists():
             try:
-                _, world = self._read_envelope(backup)
+                envelope, world = self._read_envelope(backup)
                 self.last_recovery = "backup"
-                return world
+                return world, envelope.get("presentation_state", {})
             except SaveIntegrityError as backup_error:
                 raise SaveIntegrityError(f"primary and backup are invalid for slot {slot_id}") from backup_error
         if primary_error:

@@ -477,6 +477,47 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Consumo non ha aggiornato bisogno fame e inventario una sola volta.")
 		client.queue_free()
 		return false
+	var legacy_player_position := Vector3(6.0, 0.25, 3.0)
+	var legacy_player_yaw: float = -0.55
+	var legacy_host_path: String = str(game_scene.call("_host_save_path", "slot-2"))
+	var legacy_host_file := FileAccess.open(legacy_host_path, FileAccess.WRITE)
+	if legacy_host_file == null:
+		_fail("Migrazione legacy: impossibile creare il fixture host v1.")
+		client.queue_free()
+		return false
+	legacy_host_file.store_string(JSON.stringify({
+		"schema_version": 1,
+		"player_position": [legacy_player_position.x, legacy_player_position.y, legacy_player_position.z],
+		"player_yaw": legacy_player_yaw,
+		"door_open": true,
+		"player_needs": {"hunger": 23.0, "energy": 75.0, "hygiene": 31.0, "fun": 40.0, "social": 50.0},
+		"player_money": 50,
+		"work_shift_active": false,
+		"work_shift_minutes": 0,
+		"completed_shifts": 0
+	}))
+	legacy_host_file.flush()
+	var legacy_write_error: Error = legacy_host_file.get_error()
+	legacy_host_file.close()
+	if legacy_write_error != OK:
+		_fail("Migrazione legacy: fixture host v1 scritto solo parzialmente.")
+		client.queue_free()
+		return false
+	var legacy_door: Node = game_scene.get("door") as Node
+	if legacy_door == null:
+		_fail("Migrazione legacy: porta principale non disponibile.")
+		client.queue_free()
+		return false
+	player_actor.global_position = Vector3(-3.0, 0.25, -6.0)
+	legacy_door.call("set_open", false, false)
+	var legacy_migrated: bool = await game_scene.call("load_game", "slot-2")
+	var migrated_record: Dictionary = await client.request("load_slot", {"slot_id": "slot-2"})
+	var migrated_presentation: Dictionary = migrated_record.get("result", {}).get("presentation_state", {})
+	if not legacy_migrated or player_actor.global_position.distance_to(legacy_player_position) > 0.001 or absf(player_actor.rotation.y - legacy_player_yaw) > 0.001 or not bool(legacy_door.get("is_open")) or FileAccess.file_exists(legacy_host_path) or not bool(migrated_record.get("ok", false)) or int(migrated_presentation.get("schema_version", 0)) != 1:
+		_fail("Migrazione host v1 non pubblica un record unico con trasformazione e porta prima di rimuovere la vecchia copia.")
+		client.queue_free()
+		return false
+
 	var job_acceptance: Dictionary = await client.request("dispatch_command", {
 		"command_id": "smoke-player-accept-market-job",
 		"actor_id": PLAYER_PERSON_ID,

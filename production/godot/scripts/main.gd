@@ -1057,7 +1057,8 @@ func _save_kernel_slot(slot_id: String = "slot-1") -> bool:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
 		return false
 	var response: Dictionary = await simulation_client.call(
-		"request", "save_slot", {"slot_id": slot_id}
+		"request", "save_slot",
+		{"slot_id": slot_id, "presentation_state": _capture_presentation_state()}
 	)
 	if not bool(response.get("ok", false)):
 		_show_message("Salvataggio simulazione non riuscito: " + str(response.get("error", {}).get("message", "errore sconosciuto")))
@@ -1074,6 +1075,10 @@ func _load_kernel_slot(slot_id: String = "slot-1") -> bool:
 	)
 	if not bool(response.get("ok", false)):
 		_show_message("Caricamento mondo non riuscito: " + str(response.get("error", {}).get("message", "errore sconosciuto")))
+		return false
+	var presentation_state: Variant = response.get("result", {}).get("presentation_state", {})
+	if not _apply_presentation_state(presentation_state):
+		_show_message("Il record kernel non contiene uno stato di presentazione compatibile.")
 		return false
 	if npc != null:
 		npc.call("set_simulation_client", simulation_client)
