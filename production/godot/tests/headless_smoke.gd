@@ -515,7 +515,10 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	player_actor.global_position = Vector3(-3.0, 0.25, -6.0)
 	legacy_door.call("set_open", false, false)
+	player_actor.velocity = Vector3.ZERO
+	player_actor.set_physics_process(false)
 	var legacy_migrated: bool = await game_scene.call("load_game", "slot-2")
+	player_actor.set_physics_process(true)
 	var migrated_record: Dictionary = await client.request("load_slot", {"slot_id": "slot-2"})
 	var migrated_presentation: Dictionary = migrated_record.get("result", {}).get("presentation_state", {})
 	if not legacy_migrated or player_actor.global_position.distance_to(legacy_player_position) > 0.001 or absf(player_actor.rotation.y - legacy_player_yaw) > 0.001 or not bool(legacy_door.get("is_open")) or FileAccess.file_exists(legacy_host_path) or not bool(migrated_record.get("ok", false)) or int(migrated_presentation.get("schema_version", 0)) != 1:
