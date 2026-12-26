@@ -87,7 +87,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 576
     },
-    "note": "Current source inventory: 582 test functions (517 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest completed full matrix CI #642 passed 576 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 25a7ee99b3c02c8f0332252ba21a69410cf21cc9 (Ubuntu 576 passed; Windows 575 passed plus one intentional case-insensitive-filesystem skip). Six kernel/bridge regressions added after that baseline cover player identity/presence, atomic idempotent needs, and detached shop-catalog read models. Fast #180 and matrix #645 stopped before tests because the snapshot inventory was stale at 580; reconcile and rerun. CodeQL #613 completed Python and GitHub Actions on exact SHA d582c088e78f18bb2064ea9f601e74adc4900003. These checks are not Godot gameplay smoke or Android device acceptance.",
+    "note": "Current source inventory: 582 test functions (517 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest completed full matrix CI #642 passed 576 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 25a7ee99b3c02c8f0332252ba21a69410cf21cc9 (Ubuntu 576 passed; Windows 575 passed plus one intentional case-insensitive-filesystem skip). Six kernel/bridge regressions added after that baseline cover player identity/presence, atomic idempotent needs, and detached shop-catalog read models. Fast #180 and matrix #645 stopped before tests because the snapshot inventory was stale at 580; after snapshot reconciliation, new source revisions require their own targeted and full matrix checks. CodeQL #613 completed Python and GitHub Actions on exact SHA d582c088e78f18bb2064ea9f601e74adc4900003; the latest paired full-matrix/CodeQL baseline remains #642/#602. These checks are not Godot gameplay smoke or Android device acceptance.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 170,
@@ -244,10 +244,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 613,
-        "run_id": 51879450370,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51879450370",
-        "evidence_commit": "d582c088e78f18bb2064ea9f601e74adc4900003",
+        "run_number": 602,
+        "run_id": 51777613600,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51777613600",
+        "evidence_commit": "25a7ee99b3c02c8f0332252ba21a69410cf21cc9",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -257,24 +257,24 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 613,
-        "run_id": 51879450370,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51879450370",
-        "evidence_commit": "d582c088e78f18bb2064ea9f601e74adc4900003",
+        "run_number": 614,
+        "run_id": 51879568114,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51879568114",
+        "evidence_commit": "4474c1e276a39567add37115c86901b520ee547a",
         "conclusion": "success",
         "analyses": [
           "python",
           "actions"
         ],
         "status": "completed",
-        "note": "Python and GitHub Actions analyses completed successfully on the shop-catalog bridge revision."
+        "note": "Latest completed CodeQL analysis is newer than the paired full-matrix baseline; exact paired baseline remains #642/#602 on SHA 25a7ee9."
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 613,
-        "run_id": 51879450370,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51879450370",
-        "evidence_commit": "d582c088e78f18bb2064ea9f601e74adc4900003",
+        "run_number": 602,
+        "run_id": 51777613600,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51777613600",
+        "evidence_commit": "25a7ee99b3c02c8f0332252ba21a69410cf21cc9",
         "conclusion": "success",
         "analyses": [
           "python",
