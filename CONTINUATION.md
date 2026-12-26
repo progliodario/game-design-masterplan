@@ -1,6 +1,6 @@
 # CONTINUATION — LIFE SIMULATION WORLD
 
-> Handoff breve e sostituibile, non cronologia. La repository è la memoria durevole; verificare sempre GitHub live.
+ > Handoff breve e sostituibile, non cronologia. La repository è la memoria durevole; non affidarti alla cronologia della chat o a conversazioni precedenti. Verificare sempre GitHub live e committare direttamente su main.
 
 **Avvio nuova chat:** leggere `SESSION_START.md`, `PROJECT_COMPASS.md`, `AGENTS.md`, `project-state.json`; controllare HEAD e workflow live; poi seguire questo file e la roadmap. Prompt evergreen: `NEW_CHAT_PROMPT.md`.
 
@@ -35,7 +35,7 @@ Costruire il simulatore di vita 3D open world descritto in `PROJECT_COMPASS.md`.
 
 ## Vincoli e metodo
 
-Non duplicare la simulazione di dominio in GDScript. Non confondere build AAR, export APK, avvio su dispositivo, test funzionali e profiling. Nessuna prova fisica inventata. Per cambi localizzati: test mirati e smoke target; matrice completa solo per modifiche kernel ad alto rischio/gate/release. Committare direttamente su `main` con expected SHA, niente PR, e verificare ogni run sullo SHA esatto. Aggiornare `project-state.json`, questo handoff, roadmap/backlog e rigenerare `SESSION_START.md` con `python scripts/project_snapshot.py --write`.
+Non duplicare la simulazione di dominio in GDScript. Non confondere build AAR, export APK, avvio su dispositivo, test funzionali e profiling. Nessuna prova fisica inventata. Per cambi localizzati: test mirati e smoke target; matrice completa solo per modifiche kernel ad alto rischio/gate/release. Committare direttamente su main con expected SHA, niente PR, e verificare ogni run sullo SHA esatto. Aggiornare `project-state.json`, questo handoff, roadmap/backlog e rigenerare `SESSION_START.md` con `python scripts/project_snapshot.py --write`.
 
 ## Limite tecnico da non nascondere
 
