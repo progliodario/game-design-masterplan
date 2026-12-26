@@ -507,6 +507,8 @@ func _run_sidecar_smoke() -> bool:
 			"remaining_minutes": 3
 		}
 	})
+	# physics_frame is emitted before node _physics_process callbacks; observe the following tick.
+	await physics_frame
 	await physics_frame
 	if (kernel_npc as CharacterBody3D).velocity.length() < 0.5:
 		_fail("Luca non avvia il movimento visivo: velocity=%s position=%s route=%s journey=%s." % [str((kernel_npc as CharacterBody3D).velocity), str((kernel_npc as Node3D).global_position), str(kernel_npc.get("_journey_path")), str(kernel_npc.get("_active_journey"))])
