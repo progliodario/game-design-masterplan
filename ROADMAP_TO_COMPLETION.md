@@ -19,9 +19,9 @@ Alla data dell'ultimo controllo:
 - Esiste un prototipo 3D Godot con distretto, controller, camera, collisioni, casa/interior, oggetti interattivi, NPC, HUD/touch e clock/day-night.
 - Il protagonista è una Person kernel-authoritative con identità stabile, presenza, needs, saldo, Market e consumabili. API revision 14 espone assunzione e ciclo WorkTask (creazione, avvio, progressione, pausa/ripresa, submission e payroll exactly-once) con read model detached e ownership verificata.
 - La UI Godot del Market espone l'opportunità di assistente e i controlli del turno da 60 minuti; i bisogni, saldo e salario sono letti dal kernel, non replicati in un secondo contatore host-side.
-- Godot smoke #117 sullo SHA `6a4bde1560ca6ad3916093205cf1a73d739fcb17`: headless gameplay/save-load/SimulationBridge Linux success; Windows packaged export e Android arm64 APK sono ancora in corso al checkpoint. Non è device acceptance Android.
-- Fast targeted validation #223 e CodeQL #656 sono passati sullo SHA `b04d351a345d1dc1ba03fdc5f888252d11ed4341`; Fast #224 e CodeQL #657 sullo SHA più recente sono pending/in progress. La suite reference completa resta da ripetere sull'API14.
-- Full reference matrix #642 (576 test) e CodeQL #602 restano l'ultima baseline paired sullo SHA `25a7ee99b3c02c8f0332252ba21a69410cf21cc9`; inventario sorgente attuale 584 funzioni. L'export APK non prova runtime acceptance su dispositivo.
+- Godot smoke #117 sullo SHA `6a4bde1560ca6ad3916093205cf1a73d739fcb17`: Linux headless gameplay/save-load/SimulationBridge, Windows packaged export/sidecar e Android arm64 APK export sono tutti riusciti; CPython runtime/AAR #72 è riuscito sullo stesso SHA. Non è device acceptance Android.
+- Fast #226, full reference matrix #655 (584 test) e CodeQL #659 sono passati sullo stesso SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3` (Ubuntu 584; Windows 583 + uno skip intenzionale). Il commit documentale successivo ha reso stale il README: #656/#227 sono falliti al validator prima dei test; aggiornare i riepiloghi e ripetere i controlli.
+- L'ultima baseline paired completata è #655/#659 a 584 test sullo SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3`; inventario 584. L'export APK non prova runtime acceptance su dispositivo.
 
 ## 3. Fasi e criteri di uscita
 

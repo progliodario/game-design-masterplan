@@ -15,8 +15,8 @@
 
 | ID | Task | Stato / dipendenza | Accettazione |
 |---|---|---|---|
-| P0-001 | Correggere parse error in `main.gd::_build_house` (tre chiamate interazione non indentate) | **Completato e verificato:** Godot 4.8 import/parse e headless gameplay smoke Linux #117 pass | Il workflow exact-SHA include parse-check esplicito e acceptance gameplay. |
-| P0-002 | Ripetere Godot 4.8 Windows x86_64 export, Android arm64 Gradle APK e CPython plugin/runtime build sullo SHA corrente | **In corso** sullo SHA `6a4bde1`: Linux headless pass; Windows export e Android APK in corso | Tutti i job richiesti espongono SHA identico; APK include AAR/native/Python assets. Device acceptance resta gate separato. |
+| P0-001 | Correggere parse error in `main.gd::_build_house` (tre chiamate interazione non indentate) | **Completato e verificato:** Godot #117 Linux/Windows gameplay/save-load/sidecar e Android APK export pass | Il workflow exact-SHA include parse-check esplicito e acceptance gameplay. |
+| P0-002 | Ripetere Godot 4.8 Windows x86_64 export, Android arm64 Gradle APK e CPython plugin/runtime build sullo SHA corrente | **Completato** sullo SHA `6a4bde1`: Linux/Windows smoke, Windows export/sidecar, Android arm64 APK e CPython AAR pass | Tutti i job richiesti espongono SHA identico; APK include AAR/native/Python assets. Device acceptance resta gate separato. |
 | P0-003 | Eseguire regressioni player movement/touch, humanoid/animation, home interactions, day-night, Luca route/social e slot persistence | P0-001 | Smoke verifica effettivamente i comportamenti; nessuna regressione nota. |
 
 ## 3. P1 — Protagonista e dati autorevoli (critical path)
@@ -24,10 +24,10 @@
 | ID | Task | Risultato giocabile | Prova |
 |---|---|---|---|
 | P1-001 | Creare un'identità Person stabile per il player e conservarne lo stable ID | **Implementata in parte:** bootstrap `player-protagonist`, backfill legacy-slot e presenza coarse via route-node sono nel sorgente; l'acceptance Godot exact-SHA è pending | Test host round-trip/backfill già esistenti; smoke Godot #83 deve verificare identità, presenza, attore e save/load. Transform/appearance restano nel task P1-006. |
-| P1-002 | Completare il player command/read-model path per needs, location, money e activity | **Parziale ma kernel-authoritative:** `register_presence`, `adjust_needs`, HUD, Market, acquisto/consumo e API14 employment sono integrati nel bridge; UI lavoro presente. Smoke Linux #117 passa, Windows/Android e full matrix pending. | Precondizioni, ownership, idempotenza, 0–100 clamping, energia coerente, nessun side effect duplicato; completare exact-SHA matrix e smoke multi-platform. |
+| P1-002 | Completare il player command/read-model path per needs, location, money e activity | **Parziale ma kernel-authoritative:** `register_presence`, `adjust_needs`, HUD, Market, acquisto/consumo e API14 employment sono integrati nel bridge; UI lavoro presente. Smoke Linux/Windows #117 e Android APK pass; full matrix #655/CodeQL #659 pass su SHA a92db9c. Device acceptance aperta. | Precondizioni, ownership, idempotenza, 0–100 clamping, energia coerente, nessun side effect duplicato; completare exact-SHA matrix e smoke multi-platform. |
 | P1-003 | Collegare wallet e pagamenti al ledger kernel | Acquisto generi alimentari e inventario passano dal ledger kernel; salari e spese ricorrenti restano aperti | Riconciliazione, fondi insufficienti, retry e reload. |
 | P1-004 | Sostituire needs/decay locale con needs kernel | Il tempo di gioco avanza un solo sistema di bisogni | Tick, pausa, tempo offline/load e nessun doppio decremento. |
-| P1-005 | Collegare lavoro player a Job/WorkTask | **API14 e UI Market implementate:** accettazione contratto, task 60 min, avanzamento a tranche, pausa/ripresa, submission e payroll exactly-once; acceptance Godot Linux #117 pass, Windows/Android in corso. | Verificare anche save/load durante task, fallimenti/annullamento, retry dopo restore e ciclo completo su target Windows/Android. |
+| P1-005 | Collegare lavoro player a Job/WorkTask | **API14 e UI Market implementate:** accettazione contratto, task 60 min, avanzamento a tranche, pausa/ripresa, submission e payroll exactly-once; acceptance Godot Linux/Windows #117 e Android APK export pass; device acceptance aperta. | Verificare save/load end-to-end durante task attivo, fallimenti/annullamento e retry dopo restore; acceptance device Android resta separata. |
 | P1-006 | Unificare save/load del player e mondo attraverso SimulationPersistence | Transform/appearance referenziano una Person kernel, non una copia di bilancio | Round-trip, migrazione v1, backup, multi-slot e restore. |
 
 ## 4. P2 — Economia e giornata giocabile

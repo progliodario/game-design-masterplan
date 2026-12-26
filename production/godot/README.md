@@ -9,12 +9,18 @@
 - Scene: distretto procedurale con strada, piazza, parco, edificio residenziale, interno di casa e arredi.
 - Player: CharacterBody3D, camera third-person spring arm, collisione, movimento, sprint/salto, touch controls e umanoide procedurale con idle/walk/run/jump.
 - NPC: Luca con modello umanoide, activity/nameplate, schedule e route graph letti da snapshot kernel; l'attore segue l'active_journey autorevole, non un waypoint fittizio. Sono presenti primi comandi sociali.
-- Interazioni: porta, sofa, kitchen, shower, bed, job board e Luca.
+- Interazioni: porta, sofa, kitchen, shower, bed, job board, Market e Luca.
 - Ambiente: clock kernel proiettato su daylight/night, sole e lampioni; parco con vegetazione/landmark.
-- HUD: clock/NPC/needs status, prompt, feedback, pausa e menu multi-slot; controlli touch responsive.
-- Player needs/energy, €50 iniziali e turno da 30 minuti con paga di €40: **prototipo host-side non autorevole**; la Person kernel del protagonista esiste e la posizione segue i nodi del distretto, ma bisogni, wallet/ledger e lavoro devono ancora diventare kernel-authoritative.
-- Save: il mondo kernel usa SimulationPersistence/SaveStore; transform/door e alcuni dati player restano in file host locale. Non è ancora un unico save autorevole del player.
+- HUD: clock/NPC/needs status, prompt, feedback, pausa, menu multi-slot e Market con acquisto/consumo e contratto/turno di lavoro; controlli touch responsive.
+- Player: Person kernel-authoritative con stable ID, presenza, needs/energy, wallet/ledger, inventario, Market e WorkTask. Il ciclo assistente Market copre accettazione, task 60 minuti, progressione a tranche, pausa/ripresa, submission e payroll exactly-once.
+- Save: il mondo kernel usa SimulationPersistence/SaveStore; transform/door e alcuni dati player restano in file host locale. Il salvataggio end-to-end del player durante un WorkTask attivo deve ancora essere qualificato.
 
+## Acceptance exact-SHA verificata
+
+- Godot workflow [#117](https://github.com/progliodario/game-design-masterplan/actions/runs/51892613875), gameplay SHA `6a4bde1560ca6ad3916093205cf1a73d739fcb17`: Linux headless gameplay/save-load/SimulationBridge smoke passed; Windows editor import, GDScript parse, gameplay/save-load/SimulationBridge smoke, development export, bundled CPython sidecar lifecycle and artifact upload passed; Android arm64 debug APK export passed.
+- CPython Android runtime/AAR workflow [#72](https://github.com/progliodario/game-design-masterplan/actions/runs/51892613888) passed on the same SHA.
+- Reference full matrix #655 (584 tests), Fast #226 and CodeQL #659 passed on repository SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3`. These Python CI checks are a separate exact source baseline from the Godot build SHA.
+- APK export is not proof of installation, runtime command bridge, save/load, lifecycle or performance on a physical Android device.
 ## Architettura e limiti
 
 `simulation_bridge_client.gd` parla con il sidecar Windows o con il singleton Android `LifeSimulationAndroidKernel`. `simulation_host.py` è il dispatcher condiviso; `SimulationBridge`/ `SimulationPersistence` mantengono le regole e i dati kernel. Non aggiungere logica di dominio in GDScript se esiste già nel kernel.

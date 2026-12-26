@@ -21,12 +21,11 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**584 test cases in the current suite; CI expects 576 Ubuntu passes and 575 Windows passes plus one intentional case-filesystem skip on Windows**
+**584 test cases in the current suite; CI expects 584 Ubuntu passes and 583 Windows passes plus one intentional case-filesystem skip on Windows**
 
-**584 test functions in current source inventory (519 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** The paired completed full matrix [#642](https://github.com/progliodario/game-design-masterplan/actions/runs/51777613638) and CodeQL [#602](https://github.com/progliodario/game-design-masterplan/actions/runs/51777613600) both verified exact SHA `25a7ee99b3c02c8f0332252ba21a69410cf21cc9` (576 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs; Ubuntu 576 passed, Windows 575 passed plus one intentional case-insensitive-filesystem skip). Six player identity/presence/needs/shop regressions and two API revision 14 employment/WorkTask bridge regressions have since increased source inventory to 584 and are awaiting a completed exact-SHA full matrix. CodeQL #610 passed on player needs source SHA `38b4e2d44ab09522a1c2793cd8cbaebcca0bc0d7`; Fast #177 and matrix #644 stopped at stale snapshot preflight, before tests. CodeQL completion does not imply zero alerts or completed alert triage.
+**584 test functions in current source inventory (519 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** The completed full matrix [#655](https://github.com/progliodario/game-design-masterplan/actions/runs/51892861813) and CodeQL [#659](https://github.com/progliodario/game-design-masterplan/actions/runs/51892861842) both verified exact SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3` (584 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs; Ubuntu 584 passed, Windows 583 passed plus one intentional case-insensitive-filesystem skip). Fast targeted validation [#226](https://github.com/progliodario/game-design-masterplan/actions/runs/51892861799) passed on the same SHA. CodeQL completion does not imply zero alerts or completed alert triage.
 
-The SaveStore qualification harness ran on ephemeral CI temporary volumes (CI #641; Ubuntu 43 passed, Windows 42 passed + one intentional skip). These are process-level runner results, not physical power-loss or Android/Windows target-device qualification.
-
+The SaveStore qualification harness ran on ephemeral CI temporary volumes; these are process-level runner results, not physical power-loss or Android/Windows target-device qualification.
 ## Run tests
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
