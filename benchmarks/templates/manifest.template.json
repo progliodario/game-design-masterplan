@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "run_id": "REPLACE_WITH_UNIQUE_RUN_ID",
+  "recorded_at_utc": null,
+  "engine": {
+    "name": null,
+    "version": null,
+    "runtime_version": null,
+    "export_template_version": null,
+    "plugins": [],
+    "graphics_api": null
+  },
+  "source": {
+    "repository": "https://github.com/progliodario/game-design-masterplan",
+    "commit": null,
+    "workload_version": null,
+    "workload_seed": null
+  },
+  "build": {
+    "configuration": null,
+    "platform": null,
+    "artifact_sha256": null,
+    "artifact_size_bytes": null
+  },
+  "device": {
+    "sanitized_model": null,
+    "cpu_or_soc": null,
+    "gpu": null,
+    "ram_bytes": null,
+    "os_name": null,
+    "os_build": null,
+    "driver_version": null,
+    "graphics_api": null,
+    "resolution": null,
+    "refresh_rate_hz": null,
+    "power_mode": null
+  },
+  "workload": {
+    "profile_id": null,
+    "persistent_named_npcs": null,
+    "background_agents": null,
+    "route_id": null,
+    "duration_seconds": null,
+    "warmup_seconds": null,
+    "sampling_interval_ms": null
+  },
+  "evidence": {
+    "raw_directory": "raw/",
+    "capture_directory": "captures/",
+    "notes": null
+  },
+  "privacy_reviewed": false,
+  "all_required_fields_verified": false
+}

@@ -1,0 +1,415 @@
+name: Godot production game smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - "production/godot/**"
+      - ".github/workflows/godot-game-smoke.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: godot-game-smoke-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  headless-gameplay-smoke:
+    name: Godot 4.8 headless gameplay smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download official Godot 4.8 standard build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 \
+            "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.8" \
+            --output "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 1 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+      - name: Import project in headless editor
+        run: "$GODOT_BIN --headless --editor --path production/godot --quit-after 5"
+      - name: Parse-check production GDScript and acceptance harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          for script in game_hud.gd main.gd player_controller.gd npc_routine.gd simulation_bridge_client.gd; do
+            echo "Checking res://scripts/$script"
+            "$GODOT_BIN" --headless --path production/godot --check-only --script "res://scripts/$script"
+          done
+          "$GODOT_BIN" --headless --path production/godot --check-only --script res://tests/headless_smoke.gd
+      - name: Start authenticated SimulationBridge sidecar
+        shell: bash
+        run: |
+          set -euo pipefail
+          data_dir="$RUNNER_TEMP/life-sim-sidecar"
+          mkdir -p "$data_dir"
+          token="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          nohup python production/godot/tools/simulation_sidecar.py --data-dir "$data_dir/saves" --port 47621 "--token=$token" > "$data_dir/sidecar.log" 2>&1 &
+          echo "SIDECAR_PID=$!" >> "$GITHUB_ENV"
+          echo "LIFE_SIM_SIDECAR_TOKEN=$token" >> "$GITHUB_ENV"
+          echo "LIFE_SIM_SIDECAR_PORT=47621" >> "$GITHUB_ENV"
+          for attempt in $(seq 1 50); do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1", 47621), timeout=0.2); s.close()' 2>/dev/null; then exit 0; fi
+            sleep 0.1
+          done
+          cat "$data_dir/sidecar.log"
+          exit 1
+      - name: Run gameplay, save/load and SimulationBridge acceptance smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=10s 180s "$GODOT_BIN" --headless --path production/godot --script res://tests/headless_smoke.gd
+      - name: Stop SimulationBridge sidecar
+        if: always()
+        shell: bash
+        run: |
+          if [ -n "${SIDECAR_PID:-}" ]; then kill "$SIDECAR_PID" 2>/dev/null || true; fi
+
+
+  android-debug-apk:
+    name: Godot 4.8 Android arm64 debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify Android SDK and select Java 17
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${ANDROID_HOME:-}"
+          sudo apt-get update -qq
+          sudo apt-get install -y openjdk-17-jdk-headless
+          export JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
+          test -x "$JAVA_HOME/bin/java"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort | tail -n 1)"
+          test -n "$sdkmanager"
+          printf 'y\n%.0s' {1..100} | "$sdkmanager" --licenses >/dev/null
+          "$sdkmanager" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+
+      - name: Wait for and download the same-commit CPython Android plugin AAR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          plugin_run_id=""
+          for attempt in $(seq 1 90); do
+            runs_json="$(gh run list --workflow android-python-runtime.yml --commit "$GITHUB_SHA" --json databaseId,status,conclusion,createdAt,headSha --limit 20)"
+            latest_run="$(jq -c 'sort_by(.createdAt) | last // empty' <<< "$runs_json")"
+            latest_status="$(jq -r '.status // empty' <<< "$latest_run")"
+            latest_conclusion="$(jq -r '.conclusion // empty' <<< "$latest_run")"
+            if [ "$latest_status" = "completed" ] && [ "$latest_conclusion" = "success" ]; then
+              plugin_run_id="$(jq -r '.databaseId' <<< "$latest_run")"
+              break
+            fi
+            if [ "$latest_status" = "completed" ] && [ "$latest_conclusion" != "success" ]; then
+              failed_run="$(jq -r '.databaseId' <<< "$latest_run")"
+              echo "The latest same-commit Android CPython/plugin workflow failed: $failed_run ($latest_conclusion)" >&2
+              exit 1
+            fi
+            echo "Waiting for same-commit Android CPython/plugin workflow (attempt $attempt/90)"
+            sleep 20
+          done
+          test -n "$plugin_run_id"
+          mkdir -p "$RUNNER_TEMP/lifesim-aar"
+          gh run download "$plugin_run_id" --name "LIFE-SIMULATION-WORLD-Godot-Android-kernel-plugin" --dir "$RUNNER_TEMP/lifesim-aar"
+          debug_aar="$RUNNER_TEMP/lifesim-aar/bin/debug/LifeSimulationAndroidKernel-debug.aar"
+          release_aar="$RUNNER_TEMP/lifesim-aar/bin/release/LifeSimulationAndroidKernel-release.aar"
+          test -s "$debug_aar"
+          test -s "$release_aar"
+          echo "Selected same-commit Android runtime workflow run: $plugin_run_id"
+          echo "Debug AAR SHA-256: $(sha256sum "$debug_aar" | cut -d' ' -f1)"
+          echo "Release AAR SHA-256: $(sha256sum "$release_aar" | cut -d' ' -f1)"
+          addon="$GITHUB_WORKSPACE/production/godot/addons/life_simulation_android_kernel/bin"
+          mkdir -p "$addon/debug" "$addon/release"
+          cp "$debug_aar" "$addon/debug/LifeSimulationAndroidKernel-debug.aar"
+          cp "$release_aar" "$addon/release/LifeSimulationAndroidKernel-release.aar"
+          sha256sum "$addon/debug/LifeSimulationAndroidKernel-debug.aar" "$addon/release/LifeSimulationAndroidKernel-release.aar"
+
+      - name: Download official Godot 4.8 standard editor and Android export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.8" --output "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 1 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz" --output "$RUNNER_TEMP/godot/templates.tpz"
+          python3 production/godot/tools/install_android_templates.py --archive "$RUNNER_TEMP/godot/templates.tpz" --destination "$HOME/.local/share/godot/export_templates/4.8.stable"
+
+      - name: Configure Godot Android SDK paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Preflight Kotlin Gradle plugin repositories
+        shell: bash
+        run: |
+          set -euo pipefail
+          marker="https://plugins.gradle.org/m2/org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/2.1.21/org.jetbrains.kotlin.android.gradle.plugin-2.1.21.pom"
+          implementation="https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.1.21/kotlin-gradle-plugin-2.1.21.pom"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 3 --output /dev/null --write-out 'Kotlin plugin marker HTTP %{http_code}\\n' "$marker"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 3 --output /dev/null --write-out 'Kotlin Gradle implementation HTTP %{http_code}\\n' "$implementation"
+
+      - name: Import and export Android arm64 debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          project_root="$(realpath production/godot)"
+          "$GODOT_BIN" --headless --editor --path "$project_root" --quit-after 5
+          apk_directory="$project_root/build/android"
+          mkdir -p "$apk_directory"
+          unsigned_apk="$apk_directory/LIFE_SIMULATION_WORLD-unsigned.apk"
+          signed_apk="$apk_directory/LIFE_SIMULATION_WORLD-Android-arm64-debug.apk"
+          "$GODOT_BIN" --headless --path "$project_root" --export-debug "Android" "$unsigned_apk"
+          test -s "$unsigned_apk"
+          zipalign -f -v 4 "$unsigned_apk" "$RUNNER_TEMP/LIFE_SIMULATION_WORLD-aligned.apk"
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/life-sim-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=LIFE SIMULATION WORLD,C=US"
+          apksigner sign --ks "$RUNNER_TEMP/life-sim-debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out $signed_apk "$RUNNER_TEMP/LIFE_SIMULATION_WORLD-aligned.apk"
+          apksigner verify --verbose $signed_apk
+          apkanalyzer="$(find "$ANDROID_HOME/cmdline-tools" -type f -name apkanalyzer -print | sort | tail -n 1)"
+          test -n "$apkanalyzer"
+          test "$("$apkanalyzer" manifest application-id "$signed_apk")" = "com.proglio.lifesimulationworld"
+          test "$("$apkanalyzer" manifest version-code "$signed_apk")" = "1"
+          test "$("$apkanalyzer" manifest version-name "$signed_apk")" = "0.1.0"
+          unzip -l "$signed_apk" | grep -Fq "lib/arm64-v8a/libgodot_android.so"
+          unzip -l "$signed_apk" | grep -Fq "lib/arm64-v8a/libpython3.13.so"
+          unzip -l "$signed_apk" | grep -Fq "lib/arm64-v8a/liblifesim_android.so"
+          unzip -l "$signed_apk" | grep -Fq "assets/python-app/simulation_host.py"
+          unzip -l "$signed_apk" | grep -Fq "assets/python-runtime/lib/python3.13/os.py"
+          sha256sum $signed_apk | tee $apk_directory/SHA256SUMS.txt
+          printf '%s\n' "Configuration: Android arm64 debug APK" "Engine: Godot 4.8-stable Standard/GDScript" "Source commit: $GITHUB_SHA" "Signing: ephemeral CI debug keystore; not for store publication" "SimulationBridge: Gradle Android export merges the in-process CPython 3.13.18 Kotlin/JNI plugin AAR; interpreter handshake and device runtime not yet qualified" > $apk_directory/BUILD-INFO.txt
+
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: LIFE-SIMULATION-WORLD-Android-arm64-debug
+          path: production/godot/build/android/
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-development-export:
+    name: Godot 4.8 Windows x86_64 development export
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download official Godot 4.8 standard editor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $engineZip = Join-Path $env:RUNNER_TEMP "Godot_v4.8-stable_win64.exe.zip"
+          $engineUrl = "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip"
+          curl.exe --fail --location --retry 3 $engineUrl --output $engineZip
+          if ($LASTEXITCODE -ne 0) { throw "Godot editor download failed with exit code $LASTEXITCODE" }
+          $engineDirectory = Join-Path $env:RUNNER_TEMP "godot-editor"
+          New-Item -ItemType Directory -Force -Path $engineDirectory | Out-Null
+          Expand-Archive -LiteralPath $engineZip -DestinationPath $engineDirectory -Force
+          $godot = Join-Path $engineDirectory "Godot_v4.8-stable_win64.exe"
+          if (-not (Test-Path -LiteralPath $godot)) { throw "Godot 4.8 Windows editor executable was not found after extraction." }
+          & $godot --version
+          if ($LASTEXITCODE -ne 0) { throw "Godot version check failed." }
+          "GODOT_EXE=$godot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Download and install Windows x86_64 export templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $templateArchive = Join-Path $env:RUNNER_TEMP "Godot_v4.8-stable_export_templates.tpz"
+          $templateUrl = "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz"
+          curl.exe --fail --location --retry 3 $templateUrl --output $templateArchive
+          if ($LASTEXITCODE -ne 0) { throw "Godot export template download failed with exit code $LASTEXITCODE" }
+          $templateDirectory = Join-Path $env:APPDATA "Godot\export_templates\4.8.stable"
+          python production/godot/tools/install_windows_templates.py --archive $templateArchive --destination $templateDirectory
+          if ($LASTEXITCODE -ne 0) { throw "Godot export template installation failed." }
+
+      - name: Import project in the Windows editor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--editor", "--path", "production/godot", "--quit-after", "5") -NoNewWindow -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Godot Windows headless editor import failed with exit code $($process.ExitCode)" }
+
+      - name: Parse-check production GDScript and acceptance harness on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $scripts = @(
+            "res://scripts/game_hud.gd",
+            "res://scripts/main.gd",
+            "res://scripts/player_controller.gd",
+            "res://scripts/npc_routine.gd",
+            "res://scripts/simulation_bridge_client.gd",
+            "res://tests/headless_smoke.gd"
+          )
+          foreach ($script in $scripts) {
+            Write-Host "Checking $script"
+            $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", "production/godot", "--check-only", "--script", $script) -NoNewWindow -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "GDScript parse check failed for $script with exit code $($process.ExitCode)" }
+          }
+
+      - name: Start authenticated SimulationBridge sidecar on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dataDirectory = Join-Path $env:RUNNER_TEMP "life-sim-sidecar"
+          New-Item -ItemType Directory -Force -Path $dataDirectory | Out-Null
+          $token = python -c "import secrets; print(secrets.token_hex(32))"
+          $sidecar = Start-Process -FilePath python -ArgumentList @("production/godot/tools/simulation_sidecar.py", "--data-dir", (Join-Path $dataDirectory "saves"), "--port", "47621", "--token=$token") -WindowStyle Hidden -PassThru
+          "SIDECAR_PID=$($sidecar.Id)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "LIFE_SIM_SIDECAR_TOKEN=$token" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "LIFE_SIM_SIDECAR_PORT=47621" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ready = $false
+          for ($attempt = 0; $attempt -lt 50; $attempt++) {
+            $client = [System.Net.Sockets.TcpClient]::new()
+            try { $client.Connect("127.0.0.1", 47621); $ready = $true; break }
+            catch { Start-Sleep -Milliseconds 100 }
+            finally { $client.Dispose() }
+          }
+          if (-not $ready) { Stop-Process -Id $sidecar.Id -Force -ErrorAction SilentlyContinue; throw "SimulationBridge sidecar did not bind to loopback." }
+
+      - name: Run gameplay, save/load and SimulationBridge acceptance smoke on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:LIFE_SIM_SIDECAR_AUTOSTART = "0"
+          $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", "production/godot", "--script", "res://tests/headless_smoke.gd") -NoNewWindow -PassThru
+          if (-not $process.WaitForExit(180000)) {
+            Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+            throw "Godot Windows gameplay/save-load/SimulationBridge smoke exceeded 180 seconds."
+          }
+          if ($process.ExitCode -ne 0) { throw "Godot Windows gameplay/save-load/SimulationBridge smoke failed with exit code $($process.ExitCode)" }
+
+      - name: Stop SimulationBridge sidecar on Windows
+        if: always()
+        shell: pwsh
+        run: |
+          if ($env:SIDECAR_PID) { Stop-Process -Id ([int]$env:SIDECAR_PID) -Force -ErrorAction SilentlyContinue }
+
+      - name: Export Windows x86_64 debug executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $project = (Resolve-Path "production/godot").Path
+          $outputDirectory = Join-Path $project "build/windows"
+          New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
+          $executable = Join-Path $outputDirectory "LIFE_SIMULATION_WORLD.exe"
+          $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", $project, "--export-debug", '"Windows Desktop"', $executable) -NoNewWindow -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Windows export failed with exit code $($process.ExitCode)" }
+          if (-not (Test-Path -LiteralPath $executable)) { throw "Windows export command returned without producing the executable." }
+          $file = Get-Item -LiteralPath $executable
+          if ($file.Length -lt 1000000) { throw "Windows executable is unexpectedly small ($($file.Length) bytes)." }
+
+      - name: Bundle isolated CPython 3.14.11 and SimulationBridge sidecar
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $outputDirectory = (Resolve-Path "production/godot/build/windows").Path
+          $sidecarRoot = Join-Path $outputDirectory "sidecar"
+          $pythonDirectory = Join-Path $sidecarRoot "python"
+          New-Item -ItemType Directory -Force -Path $pythonDirectory | Out-Null
+          $pythonArchive = Join-Path $env:RUNNER_TEMP "python-3.14.11-embeddable-amd64.zip"
+          $pythonUrl = "https://www.python.org/ftp/python/3.14.11/python-3.14.11-embeddable-amd64.zip"
+          curl.exe --fail --location --retry 3 $pythonUrl --output $pythonArchive
+          if ($LASTEXITCODE -ne 0) { throw "Official CPython embeddable package download failed." }
+          $expectedHash = "516a66eb4ac3e0ae7d3ec16ae637f7857b4e7e50bfd7655a66a3c483cfbc8c47"
+          $actualHash = (Get-FileHash -LiteralPath $pythonArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualHash -ne $expectedHash) { throw "CPython embeddable package SHA-256 mismatch: $actualHash" }
+          Expand-Archive -LiteralPath $pythonArchive -DestinationPath $pythonDirectory -Force
+          $pth = Get-ChildItem -LiteralPath $pythonDirectory -Filter "python314._pth" | Select-Object -First 1
+          if ($null -eq $pth) { throw "CPython 3.14.11 isolated module-path file was not found." }
+          @("python314.zip", ".", "DLLs", "Lib\site-packages", "import site") | Set-Content -LiteralPath $pth.FullName -Encoding ascii
+
+          $toolsDirectory = Join-Path $sidecarRoot "production/godot/tools"
+          $sourceDirectory = Join-Path $sidecarRoot "prototype/reference_sim/src"
+          New-Item -ItemType Directory -Force -Path $toolsDirectory,$sourceDirectory | Out-Null
+          Copy-Item -LiteralPath "production/godot/tools/simulation_sidecar.py" -Destination (Join-Path $toolsDirectory "simulation_sidecar.py")
+          Copy-Item -LiteralPath "production/godot/tools/simulation_host.py" -Destination (Join-Path $toolsDirectory "simulation_host.py")
+          Copy-Item -LiteralPath "prototype/reference_sim/src/lifesim" -Destination $sourceDirectory -Recurse
+          $embeddedPython = Join-Path $pythonDirectory "python.exe"
+          $embeddedSidecar = Join-Path $toolsDirectory "simulation_sidecar.py"
+          $versionOutput = & $embeddedPython --version
+          if ($LASTEXITCODE -ne 0 -or $versionOutput -ne "Python 3.14.11") { throw "Embedded Python version check failed: $versionOutput" }
+          & $embeddedPython $embeddedSidecar --help
+          if ($LASTEXITCODE -ne 0) { throw "Embedded Python could not import and start the packaged SimulationBridge sidecar." }
+          "Embedded Python 3.14.11 runtime SHA-256: $actualHash" | Set-Content -LiteralPath (Join-Path $sidecarRoot "RUNTIME-INFO.txt") -Encoding utf8
+
+      - name: Launch exported executable and verify packaged sidecar lifecycle
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $executable = (Resolve-Path "production/godot/build/windows/LIFE_SIMULATION_WORLD.exe").Path
+          $stdout = Join-Path $env:RUNNER_TEMP "packaged-game.stdout.log"
+          $stderr = Join-Path $env:RUNNER_TEMP "packaged-game.stderr.log"
+          $env:LIFE_SIM_SIDECAR_AUTOSTART = "1"
+          $process = Start-Process -FilePath $executable -ArgumentList @("--headless") -NoNewWindow -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          $finished = $process.WaitForExit(30000)
+          Remove-Item Env:LIFE_SIM_SIDECAR_AUTOSTART -ErrorAction SilentlyContinue
+          if (-not $finished) { $process.Kill(); throw "Exported game packaged-sidecar smoke exceeded 30 seconds." }
+          if ($process.ExitCode -ne 0) { $runtimeLog = (Get-Content -LiteralPath $stdout -Raw) + (Get-Content -LiteralPath $stderr -Raw); throw "Exported game failed its packaged-sidecar smoke with exit code $($process.ExitCode). Logs: $runtimeLog" }
+          $runtimeLog = (Get-Content -LiteralPath $stdout -Raw) + (Get-Content -LiteralPath $stderr -Raw)
+          if ($runtimeLog -notmatch "PACKAGED SIMULATION SIDECAR CONNECTED") { throw "Exported game did not connect to its bundled SimulationBridge sidecar. Logs: $runtimeLog" }
+          if ($runtimeLog -notmatch "PACKAGED SIMULATION SIDECAR STOPPED") { throw "Exported game did not gracefully stop its bundled SimulationBridge sidecar. Logs: $runtimeLog" }
+          if ($runtimeLog -notmatch "PACKAGED SIMULATION SIDECAR RESTARTED") { throw "Exported game did not restart its bundled SimulationBridge sidecar. Logs: $runtimeLog" }
+
+      - name: Package development build and record checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $outputDirectory = (Resolve-Path "production/godot/build/windows").Path
+          $executable = Join-Path $outputDirectory "LIFE_SIMULATION_WORLD.exe"
+          $hash = (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash
+          @(
+            "Product: LIFE SIMULATION WORLD"
+            "Engine: Godot 4.8-stable Standard/GDScript"
+            "Configuration: Windows Desktop x86_64 debug"
+            "Source commit: $env:GITHUB_SHA"
+            "Executable SHA-256: $hash"
+            "Embedded sidecar: CPython 3.14.11 (official embeddable package, SHA-256 verified)"
+            "Signing: unsigned development build"
+          ) | Set-Content -LiteralPath (Join-Path $outputDirectory "BUILD-INFO.txt") -Encoding utf8
+          $archive = Join-Path $env:RUNNER_TEMP "LIFE_SIMULATION_WORLD-Windows-x86_64-debug.zip"
+          Compress-Archive -Path (Join-Path $outputDirectory "*") -DestinationPath $archive -CompressionLevel Optimal
+          "WINDOWS_BUILD_ARCHIVE=$archive" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Upload Windows development build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: LIFE-SIMULATION-WORLD-Windows-x86_64-debug
+          path: ${{ env.WINDOWS_BUILD_ARCHIVE }}
+          if-no-files-found: error
+          retention-days: 14
