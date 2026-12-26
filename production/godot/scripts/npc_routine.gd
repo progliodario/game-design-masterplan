@@ -283,7 +283,7 @@ func set_offline_status() -> void:
 	_journey_signature = ""
 	if _activity_label != null:
 		_activity_label.text = "Simulazione offline"
-	var scene: Node = get_tree().current_scene
+	var scene: Node = _get_gameplay_scene()
 	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
 	if hud != null:
 		hud.call("set_needs_status", "Bisogni di Luca: kernel offline")
