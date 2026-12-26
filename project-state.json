@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Visione finale: simulatore di vita 3D open world moderno, ampio e sistemico; la vertical slice è un gate intermedio, non il prodotto finale. Stato di produzione: prototipo Godot con distretto, casa/interior, player umanoide, controlli desktop/touch, HUD, clock/day-night, interazioni e Luca con schedule/route kernel-backed. Il protagonista ha una Person kernel stabile `player-protagonist`, backfill legacy-slot, presenza coarse, needs/energia autorevoli e attività sleep/shower/relax. Il SimulationBridge espone ora il catalogo Market con prezzo, stock e apertura; Godot integra UI per acquisto e consumo dei generi alimentari tramite comandi idempotenti `purchase_product`/`consume_product`. L'acceptance gameplay exact-SHA di questo nuovo flusso è ancora pending. Lavoro/payroll e persistenza completa del transform restano aperti. Inventario 582 (517 kernel, 43 SaveStore, 22 scenari); ultima matrice completa superata #642 con 576 test sullo SHA 25a7ee9.",
+    "design": "Visione finale: simulatore di vita 3D open world moderno, ampio e sistemico; la vertical slice è un gate intermedio, non il prodotto finale. Stato di produzione: prototipo Godot con distretto, casa/interior, player umanoide, controlli desktop/touch, HUD, clock/day-night, interazioni e Luca con schedule/route kernel-backed. Il protagonista ha Person persistente, presenza coarse, needs, saldo e acquisti/consumo autorevoli. Il bridge API 14 aggiunge il lifecycle command-authoritative di assunzione e WorkTask con progressione, interruzione, submission e payroll exactly-once; Godot non ha ancora l'interfaccia giocabile per il lavoro. Inventario 584 (519 kernel, 43 SaveStore, 22 scenari); full matrix verificata #642 a 576 test, mentre Fast #212 e Godot smoke #112 sono passati sul commit b9a3f00d.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Prototipo: movimento, camera, collisioni, umanoide/animazioni base, distretto/casa, oggetti interattivi, NPC Luca kernel-backed per schedule/route, HUD/touch e giorno/notte. La Person player `player-protagonist` è persistente; posizione, needs, energia, saldo e inventario sono letti dal kernel. Riposo/doccia/relax e ora acquisto/consumo generi alimentari passano da comandi kernel; i needs host-side restano soltanto fallback offline, mentre il lavoro è ancora bloccato online finché Job/WorkTask/payroll non sono collegati. Il Market espone catalogo, prezzo, stock e orari tramite read model detached. Smoke Godot exact-SHA per il flusso shop è pending.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Prototipo verificato con headless gameplay/save-load/SimulationBridge smoke Linux e Windows, Windows development export e packaged sidecar lifecycle, Android arm64 debug APK export su SHA b9a3f00d. Player Person persistente; posizione, needs, energia, saldo e inventario sono letti dal kernel. Riposo/doccia/relax e Market purchase/consumption passano dal kernel. Il bridge API 14 espone assunzione, WorkTask e payroll; UI lavoro Godot e acceptance exact-SHA API14 restano da realizzare/verificare. Android device acceptance resta aperta.",
     "platforms": [
       "Windows",
       "Android"
@@ -28,8 +28,8 @@
     "paid_dependencies_require_owner_approval": false,
     "engine_simulation_bridge": {
       "contract_version": 1,
-      "api_revision": 13,
-      "status": "SimulationBridge/Persistence in Python, sidecar desktop e runtime CPython Android. La Person player `player-protagonist` è persistente; `register_presence` sincronizza posizioni coarse validate; `adjust_needs` aggiorna atomicamente i bisogni firmati e la proiezione Person.energy. `read_shop_catalog` espone catalogo detached con prezzi, stock, stato apertura e need relief. Godot legge saldo/inventario/needs e implementa acquisto/consumo groceries con receipt idempotenti; acceptance Godot esatta ancora pending. Lavoro e payroll restano offline-only.",
+      "api_revision": 14,
+      "status": "SimulationBridge/Persistence in Python, sidecar desktop e runtime CPython Android. La Person player `player-protagonist` è persistente; presence e needs sono kernel-authoritative; catalogo Market, acquisti e consumo groceries usano read model e comandi idempotenti. API revision 14 espone accept_job, create_work_task, start_work_task, advance_work_task, pause_work_task, resume_work_task, submit_work_task e complete_work_task con ownership, progressione e payroll tramite ledger; Godot work UI non ancora integrata. Godot gameplay smoke, Windows packaged export e Android APK export passati sullo SHA b9a3f00d; API14 exact-SHA test pending, device acceptance aperta.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -51,19 +51,19 @@
         "idempotent player presence command on validated district route nodes",
         "atomic signed player need deltas; HUD reads kernel Person model; connected sleep/shower/relax activities use the kernel",
         "bounded detached shop catalog read model with authoritative opening hours, unit prices, stock, weight and need relief",
-        "kernel-authoritative player groceries purchase and consumption wired to Godot Market panel; exact-SHA acceptance pending"
+        "idempotent player employment and WorkTask lifecycle commands with actor ownership, compact active-task read model and ledger-backed exactly-once payroll (API revision 14)"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "Player stable Person, presence, needs and Market purchase/consumption now have production-side integration; desktop Godot gameplay acceptance for current SHA is pending. Android CPython runtime/AAR build #41 and Godot Android arm64 APK export #86 succeeded on SHA 2d36dc1; device runtime acceptance remains open. Windows packaged export and headless gameplay smoke are not yet verified."
+      "production_adapter": "Player stable Person, presence, needs, Market purchases/consumption are integrated. Godot gameplay/save-load/SimulationBridge smoke on Linux and Windows, Windows packaged sidecar lifecycle/export, and Android arm64 debug APK export passed on b9a3f00d. Employment/WorkTask API revision 14 has been implemented in source; exact-SHA tests and Godot work UI remain pending. Android device runtime acceptance remains open."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
   },
   "verified_reference_tests": {
-    "total": 582,
+    "total": 584,
     "modules": {
-      "kernel": 517,
+      "kernel": 519,
       "save-store": 43,
       "scenario": 22
     },
@@ -87,13 +87,13 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 576
     },
-    "note": "Current source inventory: 582 test functions (517 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest completed full matrix CI #642 passed 576 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 25a7ee99b3c02c8f0332252ba21a69410cf21cc9 (Ubuntu 576 passed; Windows 575 passed plus one intentional case-insensitive-filesystem skip). Six kernel/bridge regressions added after that baseline cover player identity/presence, atomic idempotent needs, and detached shop-catalog read models. Fast #180 and matrix #645 stopped before tests because the snapshot inventory was stale at 580; after snapshot reconciliation, new source revisions require their own targeted and full matrix checks. CodeQL #613 completed Python and GitHub Actions on exact SHA d582c088e78f18bb2064ea9f601e74adc4900003; the latest paired full-matrix/CodeQL baseline remains #642/#602. These checks are not Godot gameplay smoke or Android device acceptance.",
+    "note": "Current source inventory: 584 test functions (519 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest full matrix remains #642 at 576 tests on exact SHA 25a7ee99b3c02c8f0332252ba21a69410cf21cc9; six earlier player identity/presence/needs/shop regressions and two new employment/WorkTask bridge regressions are newer than that baseline. Fast #212 and Godot smoke #112 passed on b9a3f00d, before the employment command increment. Exact-SHA validation for API revision 14 is pending; Android APK export and Windows packaged smoke succeeded on b9a3f00d, but no Android device acceptance is claimed.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
-      "run_number": 170,
-      "run_id": 51778026209,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51778026209",
-      "evidence_commit": "5054d1b6fdd0adafaf3f5deb67f60e6f7445a993",
+      "run_number": 212,
+      "run_id": 51882792898,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51882792898",
+      "evidence_commit": "b9a3f00d78a6b06f643b548d1085f95887736b80",
       "conclusion": "success",
       "matrix": "CPython 3.13 × ubuntu-latest/windows-latest",
       "selected_groups": [
@@ -119,27 +119,27 @@
     "Kernel-authoritative player need updates (`adjust_needs`) with atomic validation, clamping, energy projection, command replay protection and a Godot HUD read from `read_person`; connected sleep/shower/relax actions use it. Paid meals and work shifts are intentionally gated pending ledger and Job/WorkTask integration."
   ],
   "not_yet_complete": [
-    "Player kernel authority is partial: stable Person identity, legacy-slot backfill, coarse presence, needs/energy, Market catalog, groceries purchases and consumption are now connected to the kernel in source; exact-SHA Godot acceptance is pending. Job/WorkTask payroll, broader inventory/storage, complete relationships and transform/appearance persistence remain incomplete.",
-    "Paid meals are no longer represented by a host-side cash/needs shortcut in connected mode: groceries purchase and consumption now use kernel ledger, stock, inventory and need relief. The Market panel is implemented but not yet verified by Godot smoke. Work shifts remain disabled until Job/WorkTask/payroll is integrated.",
-    "The source inventory is 582 (517 kernel, 43 SaveStore, 22 scenarios). Fast #180 and matrix #645 on SHA d582c08 stopped at snapshot preflight because project-state and SESSION_START still declared 580; reconcile snapshot and rerun. CodeQL #613 passed on d582c08. Newer gameplay/shop code is on SHA 4474c1e; exact-SHA smoke #88 is pending.",
+    "Player kernel authority is partial: stable identity, presence, needs/energy, Market purchases/consumption and API revision 14 employment/WorkTask/payroll commands are implemented in source. Exact-SHA tests for API14 and Godot work UI/acceptance remain open; broader inventory/storage, complete relationships and transform/appearance persistence remain incomplete.",
+    "The Market panel is integrated and the exact-SHA Godot #112 smoke passed on b9a3f00d, including purchase/consumption. Work shifts remain disabled in connected mode until Godot exposes the new employment/WorkTask command path and acceptance covers progress, interruption, submission and payroll.",
+    "The source inventory is 584 (519 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #642 verifies 576 tests on 25a7ee9; Fast #212 and Godot smoke #112 passed on b9a3f00d before the two API14 employment regressions. Reconcile this snapshot, then rerun Fast, integrity/full matrix and Godot smoke on the exact API14 SHA.",
     "Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.",
-    "Android: CPython embedded runtime/AAR build #41 and Godot Android arm64 debug APK export succeeded on SHA 2d36dc1 (APK artifact uploaded); this is not runtime/device acceptance. Latest CPython build #43 and APK export are queued/pending on the newer gameplay SHA.",
+    "Android: CPython embedded runtime/AAR build #67 and Godot Android arm64 debug APK export both succeeded on SHA b9a3f00d (Godot workflow #112). APK export is not runtime/device acceptance; emulator/device handshake, save/load and lifecycle remain open.",
     "Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.",
     "GUI playtest Windows, install/upgrade acceptance, profiler Windows/Android e test termici/memoria su hardware nominato ancora aperti.",
     "Qualità finale: creatore protagonista esteso, animazioni/audio/UI/accessibilità/localizzazione, asset con licenza, streaming regionale e simulation LOD.",
     "Scope contenuti release 1.0, matrice requisiti completa, migrazioni/recovery finali e release qualification ancora aperti."
   ],
   "next_priorities": [
-    "Riallineare snapshot e inventario 582; chiudere Godot 4.8 parse/import, gameplay/save-load/SimulationBridge smoke e Windows export sullo SHA corrente; mantenere separati APK export e device acceptance.",
-    "Completare il flusso Market end-to-end con smoke esatto: catalogo, apertura, fondi insufficienti, stock, peso, acquisto idempotente, consumo, bisogni, saldo, inventario e save/load.",
-    "Collegare il player a Job/WorkTask, turni, presenza sul posto di lavoro, interruzioni, progressione e payroll exactly-once; riabilitare il turno solo dopo questa integrazione.",
-    "Unificare save/load: trasformazione/appearance Godot referenziano la Person kernel e gli slot SimulationPersistence diventano l'unica fonte di simulazione.",
-    "Completare inventory UI per più prodotti, storage e trasferimenti, quindi relazioni player e giornata integrata.",
-    "Ampliare il modello di presence oltre i quattro route-node starter, modellando quartieri, interni, siti e passaggi senza affidarsi a mapping approssimativi.",
+    "Riallineare snapshot e inventario 584; chiudere Fast, repository integrity/full reference matrix e CodeQL sull'API14 esatta; mantenere separati baseline completa, targeted e Godot.",
+    "Collegare la nuova API employment/WorkTask alla UI Godot: offerta/accettazione lavoro, task da 60 minuti, avanzamento a tranche, pausa/ripresa, submission e pagamento con stato kernel.",
+    "Estendere smoke Godot Linux/Windows per assunzione, task, progressione del clock, interruzione, saldo, idempotenza e save/load durante lavoro.",
+    "Completare il flusso Market end-to-end con casi fondi insufficienti, stock, peso, retry, consumo, bisogni, saldo, inventario e save/load.",
+    "Unificare save/load: trasformazione/appearance Godot referenziano la Person kernel e gli slot SimulationPersistence sono l'unica fonte della simulazione.",
+    "Completare inventory UI multi-prodotto, storage/trasferimenti e relazioni player; poi integrare una giornata giocabile completa.",
+    "Ampliare presence oltre i quattro route-node starter, modellando quartieri, interni, siti e passaggi con mapping esplicito.",
     "Chiudere la vertical slice coerente secondo docs/13 e PROJECT_COMPASS, senza ridurre la visione open-world o lo scope intenzionale della release 1.0.",
-    "Completare acceptance Android su device/emulatore e diagnosticare artefatti grafici solo con riproduzione, APK e logcat verificati.",
-    "Espandere qualità/content/streaming/LOD, accessibilità e audio; profilare Windows/Android su hardware reale.",
-    "Definire e qualificare lo scope della release 1.0 senza ridurre la visione."
+    "Completare acceptance Android su device/emulatore e GUI playtest Windows su hardware nominato; diagnosticare artefatti grafici solo con riproduzione, APK e logcat verificati.",
+    "Espandere qualità/content/streaming/LOD, accessibilità e audio; profilare Windows/Android su hardware reale e definire release qualification 1.0."
   ],
   "resume_protocol": [
     "Leggere SESSION_START.md, PROJECT_COMPASS.md, AGENTS.md e project-state.json.",
@@ -244,10 +244,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 602,
-        "run_id": 51777613600,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51777613600",
-        "evidence_commit": "25a7ee99b3c02c8f0332252ba21a69410cf21cc9",
+        "run_number": 645,
+        "run_id": 51882792809,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51882792809",
+        "evidence_commit": "b9a3f00d78a6b06f643b548d1085f95887736b80",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -271,10 +271,10 @@
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 602,
-        "run_id": 51777613600,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51777613600",
-        "evidence_commit": "25a7ee99b3c02c8f0332252ba21a69410cf21cc9",
+        "run_number": 645,
+        "run_id": 51882792809,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51882792809",
+        "evidence_commit": "b9a3f00d78a6b06f643b548d1085f95887736b80",
         "conclusion": "success",
         "analyses": [
           "python",
