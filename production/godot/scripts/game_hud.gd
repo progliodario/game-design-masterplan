@@ -53,14 +53,14 @@ func _build_interface() -> void:
 	_hud_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_hud_panel.add_theme_stylebox_override(
 		"panel",
-		_make_panel_style(Color(0.018, 0.035, 0.052, 0.92), Color(0.22, 0.72, 0.78, 0.82), 15, 13)
+		_make_panel_style(Color(0.018, 0.035, 0.052, 0.92), Color(0.22, 0.72, 0.78, 0.82), 15, 10)
 	)
 	_hud_root.add_child(_hud_panel)
 
 	var status_stack := VBoxContainer.new()
 	status_stack.name = "StatusStack"
 	status_stack.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	status_stack.add_theme_constant_override("separation", 4)
+	status_stack.add_theme_constant_override("separation", 3)
 	_hud_panel.add_child(status_stack)
 
 	_title_label = Label.new()
@@ -75,7 +75,7 @@ func _build_interface() -> void:
 	if _mobile_ui:
 		_help_label.text = "Trascina a destra per guardarti intorno · Pad a sinistra · Azioni a destra"
 	else:
-		_help_label.text = "WASD: muovi   SHIFT: corri   SPAZIO: salta   E: interagisci   ESC: pausa   F5/F9: salva/carica"
+		_help_label.text = "WASD: muovi · SHIFT: corri · SPAZIO: salta · E: interagisci · B: negozio · ESC: pausa"
 	_help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_help_label.add_theme_color_override("font_color", Color(0.76, 0.86, 0.91))
 	_help_label.add_theme_font_size_override("font_size", 12)
@@ -231,21 +231,21 @@ func _layout_interface() -> void:
 	var compact_mobile: bool = _mobile_ui and viewport_size.y < 520.0
 	var usable_width: float = viewport_size.x - _safe_insets.x - _safe_insets.z
 	var panel_width: float = minf(620.0, maxf(220.0, usable_width - 32.0))
-	var panel_height: float = 142.0 if compact_mobile else 174.0
+	var panel_height: float = 136.0 if compact_mobile else 164.0
 	_hud_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_hud_panel.position = Vector2(_safe_insets.x + 16.0, _safe_insets.y + 14.0)
 	_hud_panel.custom_minimum_size = Vector2.ZERO
 	_hud_panel.size = Vector2(panel_width, panel_height)
-	_title_label.add_theme_font_size_override("font_size", 14 if compact_mobile else (16 if not _mobile_ui else 15))
+	_title_label.add_theme_font_size_override("font_size", 14 if compact_mobile else (15 if not _mobile_ui else 14))
 	_help_label.visible = not compact_mobile
 	_help_label.add_theme_font_size_override("font_size", 11 if _mobile_ui else 12)
-	_clock_label.add_theme_font_size_override("font_size", 12 if compact_mobile else 13)
+	_clock_label.add_theme_font_size_override("font_size", 10 if compact_mobile else 11)
 	_npc_status_label.add_theme_font_size_override("font_size", 12 if compact_mobile else 13)
 	_needs_label.add_theme_font_size_override("font_size", 11 if compact_mobile else 12)
 	_player_status_label.add_theme_font_size_override("font_size", 10 if compact_mobile else 12)
-	_npc_status_label.custom_minimum_size = Vector2(0.0, 24.0 if compact_mobile else 34.0)
-	_needs_label.custom_minimum_size = Vector2(0.0, 22.0 if compact_mobile else 26.0)
-	_player_status_label.custom_minimum_size = Vector2(0.0, 20.0)
+	_npc_status_label.custom_minimum_size = Vector2(0.0, 22.0 if compact_mobile else 28.0)
+	_needs_label.custom_minimum_size = Vector2(0.0, 20.0 if compact_mobile else 22.0)
+	_player_status_label.custom_minimum_size = Vector2(0.0, 18.0)
 
 	if _touch_pad != null and _touch_actions != null:
 		_touch_pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)

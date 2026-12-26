@@ -306,6 +306,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          $env:LIFE_SIM_SIDECAR_AUTOSTART = "0"
           $process = Start-Process -FilePath $env:GODOT_EXE -ArgumentList @("--headless", "--path", "production/godot", "--script", "res://tests/headless_smoke.gd") -NoNewWindow -PassThru
           if (-not $process.WaitForExit(180000)) {
             Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
