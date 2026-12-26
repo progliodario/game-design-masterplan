@@ -244,9 +244,9 @@ func _input(event: InputEvent) -> void:
 			else:
 				_pause_game()
 		KEY_F5:
-			save_game()
+			call_deferred("_save_selected_slot", "slot-1")
 		KEY_F9:
-			load_game()
+			call_deferred("_load_selected_slot", "slot-1")
 		KEY_B:
 			call_deferred("_open_shop")
 
