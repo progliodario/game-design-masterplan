@@ -58,16 +58,15 @@
 
 ## Prossime priorità
 
-1. Chiudere Godot #117 su Windows export/packaged sidecar e Android APK sullo stesso SHA; non confondere APK export con device acceptance.
-2. Chiudere full reference matrix #654 su inventario 584 e mantenere Fast #224/CodeQL #657 come prove mirate e security distinte.
-3. Rendere robusto il ciclo lavoro con save/load durante task, fallimenti/annullamento, feedback di retry e verifica del saldo dopo restore.
-4. Completare acceptance Market per fondi insufficienti, stock esaurito, capacità/peso, retry e save/load su tutti i target.
-5. Unificare save/load della trasformazione/appearance Godot con gli slot SimulationPersistence.
-6. Ampliare inventario/storage multi-prodotto e relazioni player, poi completare una giornata integrata.
-7. Ampliare presence oltre i quattro route-node starter con aree, interni, siti e passaggi espliciti.
-8. Chiudere la vertical slice coerente secondo PROJECT_COMPASS senza ridurre la visione open-world o lo scope intenzionale della release 1.0.
-9. Completare Android device/emulator acceptance e Windows GUI playtest su hardware nominato; profiling e diagnostica grafica solo con evidenza riproducibile.
-10. Espandere qualità/content/streaming/LOD, accessibilità, audio e release qualification 1.0.
+1. Riallineare README, prototype README, production README e report con il project-state; #656/#227 si sono fermati prima dei test per riepilogo README stale.
+2. Chiudere save/load end-to-end mentre il player ha un WorkTask attivo, includendo saldo, stato task e replay idempotente dopo restore.
+3. Raffinare feedback/retry Market/Work HUD e acceptance per fondi insufficienti, stock esaurito, capacità, fallimento e annullamento task.
+4. Unificare save/load di transform/appearance Godot con gli slot SimulationPersistence.
+5. Ampliare inventario/storage multi-prodotto e relazioni player, poi completare una giornata integrata.
+6. Ampliare presence oltre i route-node starter con aree, interni, siti e passaggi espliciti.
+7. Chiudere vertical slice coerente secondo PROJECT_COMPASS senza ridurre visione open-world o scope intenzionale 1.0.
+8. Completare Android device/emulator acceptance e Windows GUI playtest su hardware nominato; profiling e diagnostica grafica solo con evidenza riproducibile.
+9. Espandere qualità/content/streaming/LOD, accessibilità, audio e release qualification 1.0.
 
 ## Ripresa rapida
 
