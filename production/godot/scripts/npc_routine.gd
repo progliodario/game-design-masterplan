@@ -221,7 +221,7 @@ func refresh_kernel_status() -> bool:
 	var clock_response: Dictionary = await _simulation_client.call("request", "read_clock")
 	var clock_text: String = str(clock_response.get("result", "")) if clock_response.get("ok", false) else ""
 	if clock_response.get("ok", false):
-		var scene_for_clock: Node = get_tree().current_scene
+		var scene_for_clock: Node = _get_gameplay_scene()
 		if scene_for_clock != null:
 			var clock_hud: Node = scene_for_clock.get_node_or_null("GameHUD")
 			if clock_hud != null:
@@ -262,7 +262,7 @@ func refresh_kernel_status() -> bool:
 		schedule_summary,
 		nearby_entities.size()
 	]
-	var scene: Node = get_tree().current_scene
+	var scene: Node = _get_gameplay_scene()
 	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
 	if hud != null:
 		hud.call("set_npc_status", message)
@@ -296,7 +296,7 @@ func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 	if not actor is Node3D:
 		_show_social_feedback("Interazione non valida.")
 		return false
-	var scene_for_presence: Node = get_tree().current_scene
+	var scene_for_presence: Node = _get_gameplay_scene()
 	if scene_for_presence == null or not scene_for_presence.has_method("sync_player_presence"):
 		_show_social_feedback("Presenza del protagonista non disponibile.")
 		return false
@@ -324,6 +324,14 @@ func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 	if completed:
 		await refresh_kernel_status()
 	return completed
+
+func _get_gameplay_scene() -> Node:
+	var ancestor: Node = self
+	while ancestor != null:
+		if ancestor.has_method("sync_player_presence"):
+			return ancestor
+		ancestor = ancestor.get_parent()
+	return get_tree().current_scene
 
 func _show_social_feedback(message: String) -> void:
 	var scene: Node = get_tree().current_scene
