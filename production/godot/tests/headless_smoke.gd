@@ -115,7 +115,7 @@ func _run() -> void:
 		_fail("HUD: il pannello stato deve avere ancoraggi top-left espliciti.")
 		return
 	if status_panel.size.y > 200.0:
-		_fail("HUD: il pannello stato supera l'altezza prevista e copre la visuale (altezza=%.1f, minimo=%.1f)." % [status_panel.size.y, status_panel.get_combined_minimum_size().y])
+		_fail("HUD: altezza=%.1f, minimo=%.1f, parent=%.1f, viewport=%s, anchors=(%.2f,%.2f), offsets=(%.1f,%.1f)." % [status_panel.size.y, status_panel.get_combined_minimum_size().y, status_panel.get_parent_control().size.y, str(hud.get_viewport().get_visible_rect().size), status_panel.anchor_top, status_panel.anchor_bottom, status_panel.offset_top, status_panel.offset_bottom])
 		return
 	var sprint_style := sprint_button.get_theme_stylebox("normal") as StyleBoxFlat
 	if sprint_style == null or sprint_style.bg_color.a < 0.8:
