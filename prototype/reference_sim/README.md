@@ -23,6 +23,8 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 **584 test cases in the current suite; CI expects 584 Ubuntu passes and 583 Windows passes plus one intentional case-filesystem skip on Windows**
 
+Latest exact-SHA validation: full matrix [#660](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551075), Fast [#238](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551056) and CodeQL [#671](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551034) all passed on `40a384739743cd1ee20265bfbf61e82721f40a3b`.
+
 **584 test functions in current source inventory (519 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** The completed full matrix [#655](https://github.com/progliodario/game-design-masterplan/actions/runs/51892861813) and CodeQL [#659](https://github.com/progliodario/game-design-masterplan/actions/runs/51892861842) both verified exact SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3` (584 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs; Ubuntu 584 passed, Windows 583 passed plus one intentional case-insensitive-filesystem skip). Fast targeted validation [#226](https://github.com/progliodario/game-design-masterplan/actions/runs/51892861799) passed on the same SHA. CodeQL completion does not imply zero alerts or completed alert triage.
 
 The SaveStore qualification harness ran on ephemeral CI temporary volumes; these are process-level runner results, not physical power-loss or Android/Windows target-device qualification.
