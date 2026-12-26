@@ -378,7 +378,7 @@ func _add_visual_box(parent: Node3D, node_name: String, at: Vector3, dimensions:
 	material.albedo_color = color
 	material.roughness = 0.82
 	visual.material_override = material
-	parent.add_child(visual)
+	parent.add_child(visual, true)
 	return visual
 
 func _add_visual_sphere(parent: Node3D, node_name: String, at: Vector3, dimensions: Vector3, color: Color) -> MeshInstance3D:
@@ -396,7 +396,7 @@ func _add_visual_sphere(parent: Node3D, node_name: String, at: Vector3, dimensio
 	material.albedo_color = color
 	material.roughness = 0.94
 	visual.material_override = material
-	parent.add_child(visual)
+	parent.add_child(visual, true)
 	return visual
 
 func _add_shrub_cluster(center: Vector3, leaf_color: Color) -> void:
@@ -985,13 +985,13 @@ func _add_static_box(parent: Node, label: String, world_position: Vector3, box_s
 	box_mesh.size = box_size
 	mesh_instance.mesh = box_mesh
 	mesh_instance.material_override = _make_material(color)
-	body.add_child(mesh_instance)
+	body.add_child(mesh_instance, true)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = box_size
 	collision.shape = shape
-	body.add_child(collision)
-	parent.add_child(body)
+	body.add_child(collision, true)
+	parent.add_child(body, true)
 	return body
 
 func _add_interactable_box(label: String, world_position: Vector3, box_size: Vector3, color: Color, action_label: String, feedback: String, action: String = "") -> StaticBody3D:
@@ -1018,7 +1018,7 @@ func _add_tree(tree_position: Vector3) -> void:
 	crown.mesh = sphere
 	crown.position = tree_position + Vector3(0.0, 3.1, 0.0)
 	crown.material_override = _make_material(Color(0.22, 0.39, 0.25))
-	add_child(crown)
+	add_child(crown, true)
 
 func _add_bench(bench_position: Vector3) -> void:
 	_add_static_box(self, "BenchSeat", bench_position, Vector3(2.2, 0.18, 0.55), Color(0.37, 0.25, 0.16))
@@ -1037,5 +1037,5 @@ func _add_lamp(lamp_position: Vector3) -> void:
 	lamp_light.omni_range = 9.0
 	lamp_light.shadow_enabled = false
 	lamp_light.visible = false
-	add_child(lamp_light)
+	add_child(lamp_light, true)
 	_street_lights.append(lamp_light)
