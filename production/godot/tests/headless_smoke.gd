@@ -54,19 +54,19 @@ func _run() -> void:
 	if luca_model.get_node_or_null("Torso") == null or luca_model.get_node_or_null("Head") == null or luca_model.get_node_or_null("WorkBadge") == null:
 		_fail("Luca: silhouette umana o badge identificativo incompleto.")
 		return
-	var facade_windows := game.find_children("FacadeWindowGlass", "MeshInstance3D", true, false)
+	var facade_window_count: int = _count_named_prefix(game, "FacadeWindowGlass", "MeshInstance3D")
 	var plaza_landmark := game.get_node_or_null("PlazaLandmarkColumn") as MeshInstance3D
 	var park_sign := game.get_node_or_null("ParkSign") as MeshInstance3D
-	if facade_windows.size() < 20 or plaza_landmark == null or park_sign == null:
-		_fail("Distretto: facciate modulari, landmark o segnaletica mancanti (finestre=%d, landmark=%s, segnale=%s)." % [facade_windows.size(), str(plaza_landmark != null), str(park_sign != null)])
+	if facade_window_count < 20 or plaza_landmark == null or park_sign == null:
+		_fail("Distretto: facciate modulari, landmark o segnaletica mancanti (finestre=%d, landmark=%s, segnale=%s)." % [facade_window_count, str(plaza_landmark != null), str(park_sign != null)])
 		return
-	if game.find_children("ParkShrubLeaf", "MeshInstance3D", true, false).size() < 9:
+	if _count_named_prefix(game, "ParkShrubLeaf", "MeshInstance3D") < 9:
 		_fail("Distretto: vegetazione bassa e arbusti del parco mancanti.")
 		return
-	if game.find_children("FlowerBloom", "MeshInstance3D", true, false).size() < 10:
+	if _count_named_prefix(game, "FlowerBloom", "MeshInstance3D") < 10:
 		_fail("Distretto: aiuole fiorite non presenti.")
 		return
-	if game.find_children("StreetLampGlow", "OmniLight3D", true, false).size() != 4:
+	if _count_named_prefix(game, "StreetLampGlow", "OmniLight3D") != 4:
 		_fail("Illuminazione distretto: le quattro luci stradali non sono state create.")
 		return
 	game.call("set_world_time", "2026-05-04T22:00:00+00:00")
@@ -674,6 +674,13 @@ func _run_sidecar_smoke() -> bool:
 	await process_frame
 	print("SIMULATION SIDECAR SMOKE PASS: player-authored Luca social interaction, player Person bootstrap and multi-slot identity round-trip, NPC read models, clock and graceful shutdown.")
 	return true
+
+func _count_named_prefix(root_node: Node, prefix: String, type_name: String) -> int:
+	var count: int = 0
+	for candidate in root_node.find_children("*", type_name, true, false):
+		if str(candidate.name).begins_with(prefix):
+			count += 1
+	return count
 
 func _fail(reason: String) -> void:
 	push_error("GAMEPLAY SMOKE FAIL: " + reason)
