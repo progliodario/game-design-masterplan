@@ -175,6 +175,7 @@ func _build_interface() -> void:
 
 	_hud_root.resized.connect(_layout_interface)
 	_layout_interface()
+	call_deferred("_layout_interface")
 
 func _make_panel_style(background: Color, outline: Color, radius: int, margin: float) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
