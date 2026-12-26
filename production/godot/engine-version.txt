@@ -1,1 +1,0 @@
-Godot 4.8-stable — Standard build, GDScript (no .NET)

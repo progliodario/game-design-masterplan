@@ -106,6 +106,58 @@ class SimulationHostTests(unittest.TestCase):
         self.assertEqual(water["need_relief"]["thirst"], 30)
         self.assertEqual(model["carried_weight_grams"], 1000)
 
+    def test_player_pantry_round_trip_is_kernel_authoritative_and_idempotent(self) -> None:
+        pantry = self.request("read_storage_container", {
+            "actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry",
+        })
+        self.assertTrue(pantry["ok"])
+        self.assertEqual(pantry["result"]["name"], "Dispensa di casa")
+        self.assertEqual(pantry["result"]["items"], [])
+        self.assertEqual(pantry["result"]["capacity_grams"], 50000)
+
+        purchased = self.request("dispatch_command", {
+            "command_id": "pantry-water-purchase", "actor_id": PLAYER_PERSON_ID,
+            "action": "purchase_product", "target_id": "business-market",
+            "arguments": {"product_id": "product-water", "quantity": 3},
+        })
+        self.assertTrue(purchased["result"]["success"])
+        stored = self.request("dispatch_command", {
+            "command_id": "pantry-water-store", "actor_id": PLAYER_PERSON_ID,
+            "action": "store_product", "target_id": "container-player-pantry",
+            "arguments": {"product_id": "product-water", "quantity": 2},
+        })
+        self.assertTrue(stored["result"]["success"])
+        replay = self.request("dispatch_command", {
+            "command_id": "pantry-water-store", "actor_id": PLAYER_PERSON_ID,
+            "action": "store_product", "target_id": "container-player-pantry",
+            "arguments": {"product_id": "product-water", "quantity": 2},
+        })
+        self.assertTrue(replay["result"]["replayed"])
+        self.assertEqual(self.request("read_person", {"person_id": PLAYER_PERSON_ID})["result"]["inventory"]["product-water"], 1)
+        stocked = self.request("read_storage_container", {
+            "actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry",
+        })
+        self.assertEqual(stocked["result"]["items"][0]["quantity"], 2)
+        self.assertEqual(stocked["result"]["stored_weight_grams"], 1000)
+
+        taken = self.request("dispatch_command", {
+            "command_id": "pantry-water-take", "actor_id": PLAYER_PERSON_ID,
+            "action": "take_product", "target_id": "container-player-pantry",
+            "arguments": {"product_id": "product-water", "quantity": 1},
+        })
+        self.assertTrue(taken["result"]["success"])
+        self.assertEqual(self.request("read_person", {"person_id": PLAYER_PERSON_ID})["result"]["inventory"]["product-water"], 2)
+        self.assertEqual(self.request("read_storage_container", {
+            "actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry",
+        })["result"]["items"][0]["quantity"], 1)
+
+    def test_private_pantry_rejects_other_people(self) -> None:
+        denied = self.request("read_storage_container", {
+            "actor_id": "resident-luca", "container_id": "container-player-pantry",
+        })
+        self.assertFalse(denied["ok"])
+        self.assertEqual(denied["error"]["code"], "domain_error")
+
     def test_legacy_slot_without_player_is_backfilled_once(self) -> None:
         legacy_bridge = SimulationBridge(build_demo_world())
         self.app._persistence.save_slot("slot-legacy", legacy_bridge)
