@@ -446,6 +446,33 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Consumo acqua non aggiorna sete e inventario una sola volta.")
 		client.queue_free()
 		return false
+	var apple_buy_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/ShopPanel/ShopStack/ShopProductList/ShopProduct_product_apple/ShopBuy_product_apple") as Button
+	if apple_buy_button == null or apple_buy_button.disabled:
+		_fail("Il catalogo Market non espone l'acquisto della mela disponibile.")
+		client.queue_free()
+		return false
+	var apple_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var apple_money_before: int = int(apple_before.get("result", {}).get("money_cents", 0))
+	await game_scene.call("_purchase_shop_product", "product-apple")
+	var apple_after_buy: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var apple_bought_person: Dictionary = apple_after_buy.get("result", {})
+	if int(apple_bought_person.get("money_cents", -1)) != apple_money_before - 180 or int(apple_bought_person.get("inventory", {}).get("product-apple", 0)) != 1:
+		_fail("Acquisto mela non aggiorna saldo e inventario tramite il flusso gameplay.")
+		client.queue_free()
+		return false
+	var apple_consume_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/ShopPanel/ShopStack/ShopProductList/ShopProduct_product_apple/ShopConsume_product_apple") as Button
+	if apple_consume_button == null or apple_consume_button.disabled:
+		_fail("L'azione di consumo mela non si abilita dopo l'acquisto.")
+		client.queue_free()
+		return false
+	var hunger_before_apple: int = int(apple_bought_person.get("needs", {}).get("hunger", 0))
+	await game_scene.call("_consume_shop_product", "product-apple")
+	var apple_after_consume: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var apple_fed_person: Dictionary = apple_after_consume.get("result", {})
+	if int(apple_fed_person.get("needs", {}).get("hunger", 100)) != maxi(0, hunger_before_apple - 12) or int(apple_fed_person.get("inventory", {}).get("product-apple", -1)) != 0:
+		_fail("Consumo mela non aggiorna fame e inventario una sola volta.")
+		client.queue_free()
+		return false
 	var catalog_response: Dictionary = await client.request("read_shop_catalog", {
 		"actor_id": PLAYER_PERSON_ID, "business_id": "business-market"
 	})

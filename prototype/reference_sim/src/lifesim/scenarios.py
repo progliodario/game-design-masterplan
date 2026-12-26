@@ -44,9 +44,10 @@ def build_demo_world() -> World:
     world.add_vehicle(Vehicle("vehicle-ada","Compact Car","car","resident-ada","node-residence-a",50000,30000,75))
     world.add_product(Product("product-groceries","Groceries","food","item",250,{"hunger":20,"thirst":5},500))
     world.add_product(Product("product-water","Bottled water","food","bottle",100,{"thirst":30},500))
+    world.add_product(Product("product-apple","Fresh apple","food","piece",180,{"hunger":12},180))
     world.add_product(Product("product-repair-kit","Repair kit","tools","kit",1200,{},1000))
     world.add_business(Business("business-market","Market","retail",cash_cents=500000,
-        inventory={"product-groceries":80,"product-water":120},prices={"product-groceries":300,"product-water":150},daily_operating_cost_cents=2500))
+        inventory={"product-groceries":80,"product-water":120,"product-apple":45},prices={"product-groceries":300,"product-water":150,"product-apple":180},daily_operating_cost_cents=2500))
     world.add_business(Business("business-workshop","Workshop","repair",cash_cents=750000,
         inventory={"product-repair-kit":20},prices={"product-repair-kit":1500},daily_operating_cost_cents=4000))
     world.add_business(Business("business-transit","City Transit","transport",cash_cents=100000))
