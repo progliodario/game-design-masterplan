@@ -23,7 +23,7 @@
 - **Android device status:** runtime/AAR, export APK, avvio reale, comandi, persistenza e acceptance fisica sono gate distinti. I job CI provano build ed export, non un device playtest.
 - **Reference simulation:** il sorgente contiene **584 test functions** (519 kernel/bridge/domain, 43 SaveStore, 22 scenari). La matrice completa [CI #655](https://github.com/progliodario/game-design-masterplan/actions/runs/51892861813) ha superato 584 test su tutti i 10 job CPython 3.11–3.15 × Ubuntu/Windows sullo SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3` (Ubuntu 584; Windows 583 + uno skip intenzionale). CodeQL [#659](https://github.com/progliodario/game-design-masterplan/actions/runs/51892861842) e Fast [#226](https://github.com/progliodario/game-design-masterplan/actions/runs/51892861799) sono passati sullo stesso SHA. Questa baseline è distinta dai successivi commit Godot e non va presentata come suite full pass sul HEAD corrente.
 
-**584 test cases in the current suite; CI expects 584 Ubuntu passes and 583 Windows passes plus one platform-appropriate skip.**
+**584 test cases in the current suite; CI expects 584 Ubuntu passes and 583 Windows passes plus one platform-appropriate skip**
 
 Source inventory: 519 kernel/bridge/domain, 43 SaveStore and 22 scenarios. Full matrix #655 verifies all 584 tests across ten CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3`. Fast #235 and CodeQL #668 passed on current HEAD `d66855c8abe21b72da2b82104e72f5a11a5dd696`. Godot #122 + Android CPython #77 passed on exact SHA `e52b4d21de9ac530ef6e0c4ad70184bacd2f480b`; Godot #124 Linux/Windows passed on current HEAD and Android APK is pending same-SHA AAR #79. Physical-device acceptance remains open.
 ## Ordine di lavoro
