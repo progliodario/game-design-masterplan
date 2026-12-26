@@ -520,6 +520,7 @@ class SimulationBridge:
                     "unit": product.unit,
                     "quantity": quantity,
                     "weight_grams": weight_grams,
+                    "need_relief": dict(product.need_relief),
                 })
             model = {
                 "person_id": person.person_id,

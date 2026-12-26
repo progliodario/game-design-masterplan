@@ -103,6 +103,7 @@ class SimulationHostTests(unittest.TestCase):
         water = next(item for item in model["inventory_items"] if item["product_id"] == "product-water")
         self.assertEqual(water["quantity"], 2)
         self.assertEqual(water["weight_grams"], 500)
+        self.assertEqual(water["need_relief"]["thirst"], 30)
         self.assertEqual(model["carried_weight_grams"], 1000)
 
     def test_legacy_slot_without_player_is_backfilled_once(self) -> None:

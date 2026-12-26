@@ -838,6 +838,29 @@ func dispatch_kernel_player_activity(action: String) -> bool:
 	return true
 
 
+func _consume_player_meal() -> void:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		_show_message("Il pasto richiede la connessione alla simulazione.")
+		return
+	var response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
+	if not bool(response.get("ok", false)):
+		_show_message("Impossibile leggere l'inventario per preparare il pasto.")
+		return
+	var items: Array = response.get("result", {}).get("inventory_items", [])
+	var selected_product_id := ""
+	for item_value in items:
+		if typeof(item_value) != TYPE_DICTIONARY:
+			continue
+		var item: Dictionary = item_value
+		var relief: Dictionary = item.get("need_relief", {})
+		if str(item.get("category", "")) == "food" and int(item.get("quantity", 0)) > 0 and int(relief.get("hunger", 0)) > 0:
+			selected_product_id = str(item.get("product_id", ""))
+			break
+	if selected_product_id.is_empty():
+		_show_message("Non hai alimenti nello zaino. Acquista qualcosa al Market.")
+		return
+	await _consume_shop_product(selected_product_id)
+
 func apply_world_activity(action: String) -> String:
 	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
 		match action:
@@ -845,7 +868,8 @@ func apply_world_activity(action: String) -> String:
 				call_deferred("dispatch_kernel_player_activity", action)
 				return "Attività inviata alla simulazione autorevole."
 			"meal":
-				return "Pasto sospeso: il wallet e l'acquisto non sono ancora collegati al ledger kernel."
+				call_deferred("_consume_player_meal")
+				return "Pasto in preparazione: verrà usato un alimento dal tuo zaino."
 			"work_shift":
 				return "Turno sospeso: l'impiego e il pagamento non sono ancora collegati a Job/WorkTask kernel."
 	match action:

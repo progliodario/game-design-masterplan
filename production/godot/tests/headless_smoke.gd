@@ -484,7 +484,7 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	var hunger_before_apple: int = int(apple_bought_person.get("needs", {}).get("hunger", 0))
-	await game_scene.call("_consume_shop_product", "product-apple")
+	await game_scene.call("_consume_player_meal")
 	var apple_after_consume: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	var apple_fed_person: Dictionary = apple_after_consume.get("result", {})
 	if int(apple_fed_person.get("needs", {}).get("hunger", 100)) != maxi(0, hunger_before_apple - 12) or int(apple_fed_person.get("inventory", {}).get("product-apple", -1)) != 0:
