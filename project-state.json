@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Visione finale: simulatore di vita 3D open world moderno, ampio e sistemico; la vertical slice è un gate intermedio, non il prodotto finale. Prototipo Godot 4.8 con distretto, casa/interior, player umanoide, controlli desktop/touch, HUD, clock/day-night, interazioni e Luca kernel-backed. Il protagonista ha Person persistente, presence, needs, wallet/Market e WorkTask/payroll autorevoli. Godot #124 e CPython AAR #79 sono passati sullo SHA d66855c: Linux gameplay/save/load smoke, Windows export e Android arm64 APK. Fast #238, full reference matrix #660 (584 test) e CodeQL #671 sono passati sul checkpoint verificato 40a3847. Device acceptance, recovery cross-store e persistenza completa transform/appearance restano aperte.",
+    "design": "Visione finale: simulatore di vita 3D open world moderno, ampio e sistemico; la vertical slice è un gate intermedio, non il prodotto finale. Prototipo Godot 4.8 con distretto, casa/interior, player umanoide, controlli desktop/touch, HUD, clock/day-night, interazioni e Luca kernel-backed. Il protagonista ha Person persistente, presence, needs, wallet/Market e WorkTask/payroll autorevoli. Godot #124 e CPython AAR #79 sono passati sullo SHA d66855c: Linux gameplay/save/load smoke, Windows export e Android arm64 APK. Fast #238, full reference matrix #660 (584 test) e CodeQL #671 sono passati sul checkpoint verificato 40a3847. Device acceptance, recovery cross-store e persistenza completa transform/appearance restano aperte. The save architecture is being unified into one checksummed SaveStore record (format v2) for kernel snapshot plus player transform/door; exact-SHA validation pending.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Godot #124 passed Linux headless gameplay/save-load/SimulationBridge smoke, Windows development export and Android arm64 debug APK export on exact SHA d66855c8abe21b72da2b82104e72f5a11a5dd696; CPython runtime/AAR #79 passed same SHA. Active WorkTask save/load is covered through public save_game/load_game, restoring 30/60 minutes and unchanged balance. Latest fully verified documentation checkpoint 40a384739743cd1ee20265bfbf61e82721f40a3b has Fast #238, full reference matrix #660 (584 tests, all 10 jobs) and CodeQL #671 passed on the exact same SHA. Physical Android device acceptance, cross-store crash recovery and full transform/appearance persistence remain open.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Godot #124 passed Linux headless gameplay/save-load/SimulationBridge smoke, Windows development export and Android arm64 debug APK export on exact SHA d66855c8abe21b72da2b82104e72f5a11a5dd696; CPython runtime/AAR #79 passed same SHA. Active WorkTask save/load is covered through public save_game/load_game, restoring 30/60 minutes and unchanged balance. Latest fully verified documentation checkpoint 40a384739743cd1ee20265bfbf61e82721f40a3b has Fast #238, full reference matrix #660 (584 tests, all 10 jobs) and CodeQL #671 passed on the exact same SHA. Physical Android device acceptance, cross-store crash recovery and full transform/appearance persistence remain open. Current main contains an in-progress envelope-v2 unification batch (API revision 15); exact-SHA acceptance is pending.",
     "platforms": [
       "Windows",
       "Android"
@@ -28,8 +28,8 @@
     "paid_dependencies_require_owner_approval": false,
     "engine_simulation_bridge": {
       "contract_version": 1,
-      "api_revision": 14,
-      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 14 exposes player Person, presence, needs, Market and idempotent employment/WorkTask commands: accept_job, create_work_task, start_work_task, advance_work_task, pause_work_task, resume_work_task, submit_work_task, complete_work_task. read_person includes detached active task summaries. Godot Market HUD supports contract acceptance and 60-minute paid work loop. Godot #124 and CPython runtime/AAR #79 passed on exact SHA d66855c8abe21b72da2b82104e72f5a11a5dd696: Linux active-WorkTask save/load smoke, Windows export and Android arm64 APK export. Latest verified documentation checkpoint 40a3847 has Fast #238, full reference matrix #660 (584 tests) and CodeQL #671 all pass on the same SHA. The reference suite is still a separate kernel-source gate; physical Android device acceptance and cross-store crash recovery remain open.",
+      "api_revision": 15,
+      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 15 exposes player Person, presence, needs, Market and idempotent employment/WorkTask commands: accept_job, create_work_task, start_work_task, advance_work_task, pause_work_task, resume_work_task, submit_work_task, complete_work_task. read_person includes detached active task summaries. Godot Market HUD supports contract acceptance and 60-minute paid work loop. Godot #124 and CPython runtime/AAR #79 passed on exact SHA d66855c8abe21b72da2b82104e72f5a11a5dd696: Linux active-WorkTask save/load smoke, Windows export and Android arm64 APK export. Latest verified documentation checkpoint 40a3847 has Fast #238, full reference matrix #660 (584 tests) and CodeQL #671 all pass on the same SHA. The reference suite is still a separate kernel-source gate; physical Android device acceptance and cross-store crash recovery remain open.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -51,19 +51,19 @@
         "idempotent player presence command on validated district route nodes",
         "atomic signed player need deltas; HUD reads kernel Person model; connected sleep/shower/relax activities use the kernel",
         "bounded detached shop catalog read model with authoritative opening hours, unit prices, stock, weight and need relief",
-        "idempotent player employment and WorkTask lifecycle commands with actor ownership, compact active-task read model and ledger-backed exactly-once payroll (API revision 14)"
+        "idempotent player employment and WorkTask lifecycle commands with actor ownership, compact active-task read model and ledger-backed exactly-once payroll (API revision 15)"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "Player stable Person, presence, needs, Market purchases/consumption and employment/WorkTask payroll are integrated into Godot. Godot #124 Linux/Windows gameplay smoke, Windows export and Android arm64 APK export plus CPython runtime/AAR #79 passed on exact SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. The smoke verifies active WorkTask save/load through public Godot methods (30/60 minutes, unchanged balance). Current docs HEAD 40a3847 has Fast #238, full matrix #660 (584 tests) and CodeQL #671 passed exact-SHA. Physical Android device acceptance, crash recovery between SaveStore and host rename, and full transform/appearance unification remain open."
+      "production_adapter": "Player stable Person, presence, needs, Market purchases/consumption and employment/WorkTask payroll are integrated into Godot. Godot #124 Linux/Windows gameplay smoke, Windows export and Android arm64 APK export plus CPython runtime/AAR #79 passed on exact SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. The smoke verifies active WorkTask save/load through public Godot methods (30/60 minutes, unchanged balance). Current docs HEAD 40a3847 has Fast #238, full matrix #660 (584 tests) and CodeQL #671 passed exact-SHA. Physical Android device acceptance, crash recovery between SaveStore and host rename, and full transform/appearance unification remain open. A new API revision 15 and SaveStore envelope v2 now include player transform and door state in the same checksummed kernel record; legacy host JSON migration is implemented but latest Godot acceptance is pending."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
   },
   "verified_reference_tests": {
-    "total": 584,
+    "total": 585,
     "modules": {
-      "kernel": 519,
+      "kernel": 520,
       "save-store": 43,
       "scenario": 22
     },
@@ -87,7 +87,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 584
     },
-    "note": "Current source inventory: 584 test functions (519 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full reference matrix #660 passed all 584 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 40a384739743cd1ee20265bfbf61e82721f40a3b (Ubuntu 584 passed; Windows 583 passed plus one intentional case-insensitive-filesystem skip). CodeQL #671 completed Python and GitHub Actions on the same exact SHA; Fast #238 also passed on that SHA. Godot workflow #124 and Android CPython runtime #79 passed Linux/Windows gameplay and Android arm64 APK export on gameplay SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. Physical Android device acceptance and cross-store crash recovery remain open.",
+    "note": "Current source inventory: 585 test functions (520 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full reference matrix #660 passed all 584 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 40a384739743cd1ee20265bfbf61e82721f40a3b (Ubuntu 584 passed; Windows 583 passed plus one intentional case-insensitive-filesystem skip). CodeQL #671 completed Python and GitHub Actions on the same exact SHA; Fast #238 also passed on that SHA. Godot workflow #124 and Android CPython runtime #79 passed Linux/Windows gameplay and Android arm64 APK export on gameplay SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. Physical Android device acceptance and cross-store crash recovery remain open.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 238,
@@ -130,8 +130,8 @@
     "Scope contenuti release 1.0, matrice requisiti completa, migrazioni/recovery finali e release qualification ancora aperti."
   ],
   "next_priorities": [
-    "Affrontare la finestra crash tra SaveStore kernel e rename host: introdurre recovery marker/journal e backup verificabili oppure migrare a un singolo record kernel-authoritative per posizione/porta/player.",
-    "Unificare posizione, orientamento, porta, identità, bisogni, wallet, inventario e WorkTask attraverso SimulationPersistence; mantenere migrazione v1 esplicita e nessuna doppia authority.",
+    "Close exact-SHA Godot and reference CI gates for atomic SimulationPersistence envelope v2 and host-save migration; fix any regressions before expanding the unified record.",
+    "Extend the unified record to inventory/storage and remaining protagonist state; add crash-boundary recovery tests and explicit legacy migration coverage.",
     "Estendere acceptance del Market/Work HUD a fondi insufficienti, stock esaurito, capacità, errori di bridge, retry idempotente, annullamento e restore.",
     "Ampliare inventario/storage multi-prodotto e relazioni persistenti del protagonista, con UI e comandi kernel reali.",
     "Ampliare presence oltre route-node starter con aree, interni, siti e passaggi espliciti, mantenendo ownership e travel invariants.",

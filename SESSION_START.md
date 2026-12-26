@@ -19,7 +19,7 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **584** (519 kernel, 43 SaveStore, 22 scenari).
+- Inventario suite attuale: **585** (520 kernel, 43 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **584 test** sul commit `40a384739743cd1ee20265bfbf61e82721f40a3b`.
 - Ubuntu: 584 superati; Windows: 583 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
@@ -46,7 +46,7 @@
 
 ## Ancora incompleto
 
-- Player kernel authority is broad but not complete: stable identity, presence, needs/energy, Market purchases/consumption and API revision 14 employment/WorkTask/payroll are integrated. Godot #124 verified public active-WorkTask save/load round-trip on Linux and Windows; Android arm64 APK and same-SHA CPython AAR #79 also passed on d66855c. Full transform/appearance unification, cross-store crash recovery, wider inventory/storage and complete relationships remain open.
+- Player kernel authority is broad but not complete: stable identity, presence, needs/energy, Market purchases/consumption and API revision 15 employment/WorkTask/payroll are integrated. Godot #124 verified public active-WorkTask save/load round-trip on Linux and Windows; Android arm64 APK and same-SHA CPython AAR #79 also passed on d66855c. Full transform/appearance unification, cross-store crash recovery, wider inventory/storage and complete relationships remain open.
 - Market and work gameplay passed Godot #124 Linux/Windows smoke, including groceries purchase/consumption, WorkTask payroll and active-task save/load through public Godot save/load. Windows export, Android arm64 APK and same-SHA CPython AAR #79 passed. Physical Android device acceptance remains open.
 - The source inventory is 584 (519 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #660, Fast #238 and CodeQL #671 passed on exact docs HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b (Ubuntu 584, Windows 583 + one intentional skip).
 - Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.
@@ -58,8 +58,8 @@
 
 ## Prossime priorità
 
-1. Affrontare la finestra crash tra SaveStore kernel e rename host: introdurre recovery marker/journal e backup verificabili oppure migrare a un singolo record kernel-authoritative per posizione/porta/player.
-2. Unificare posizione, orientamento, porta, identità, bisogni, wallet, inventario e WorkTask attraverso SimulationPersistence; mantenere migrazione v1 esplicita e nessuna doppia authority.
+1. Chiudere i gate CI esatti per SaveStore envelope v2 e migrazione host legacy; correggere ogni regressione prima di ampliare il record unico.
+2. Estendere il record unificato a inventario/storage e stato residuo del protagonista; verificare i confini crash e la migrazione legacy.
 3. Estendere acceptance del Market/Work HUD a fondi insufficienti, stock esaurito, capacità, errori di bridge, retry idempotente, annullamento e restore.
 4. Ampliare inventario/storage multi-prodotto e relazioni persistenti del protagonista, con UI e comandi kernel reali.
 5. Ampliare presence oltre route-node starter con aree, interni, siti e passaggi espliciti, mantenendo ownership e travel invariants.
