@@ -1049,7 +1049,7 @@ func _validate_presentation_state(value: Variant) -> bool:
 		return false
 	var state: Dictionary = value
 	var schema_version: Variant = state.get("schema_version")
-	if typeof(schema_version) != TYPE_INT or int(schema_version) != 1:
+	if not _is_json_integer(schema_version) or int(schema_version) != 1:
 		return false
 	var person: Variant = state.get("player")
 	if typeof(person) != TYPE_DICTIONARY or str(person.get("person_id", "")) != PLAYER_PERSON_ID:
