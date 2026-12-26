@@ -15,8 +15,8 @@
 
 | ID | Task | Stato / dipendenza | Accettazione |
 |---|---|---|---|
-| P0-001 | Correggere parse error in `main.gd::_build_house` (tre chiamate interazione non indentate) | Fix incluso nel batch corrente; exact-SHA pending | Godot 4.8 editor import e gameplay smoke Linux/Windows passano. |
-| P0-002 | Ripetere Godot 4.8 Windows x86_64 export, Android arm64 Gradle APK e CPython plugin/runtime build sullo SHA corrente | Dopo P0-001 | Tutti i job richiesti espongono SHA identico; APK include AAR/native/Python assets. |
+| P0-001 | Correggere parse error in `main.gd::_build_house` (tre chiamate interazione non indentate) | **Completato e verificato:** Godot 4.8 import/parse e headless gameplay smoke Linux #117 pass | Il workflow exact-SHA include parse-check esplicito e acceptance gameplay. |
+| P0-002 | Ripetere Godot 4.8 Windows x86_64 export, Android arm64 Gradle APK e CPython plugin/runtime build sullo SHA corrente | **In corso** sullo SHA `6a4bde1`: Linux headless pass; Windows export e Android APK in corso | Tutti i job richiesti espongono SHA identico; APK include AAR/native/Python assets. Device acceptance resta gate separato. |
 | P0-003 | Eseguire regressioni player movement/touch, humanoid/animation, home interactions, day-night, Luca route/social e slot persistence | P0-001 | Smoke verifica effettivamente i comportamenti; nessuna regressione nota. |
 
 ## 3. P1 — Protagonista e dati autorevoli (critical path)
@@ -24,17 +24,17 @@
 | ID | Task | Risultato giocabile | Prova |
 |---|---|---|---|
 | P1-001 | Creare un'identità Person stabile per il player e conservarne lo stable ID | **Implementata in parte:** bootstrap `player-protagonist`, backfill legacy-slot e presenza coarse via route-node sono nel sorgente; l'acceptance Godot exact-SHA è pending | Test host round-trip/backfill già esistenti; smoke Godot #83 deve verificare identità, presenza, attore e save/load. Transform/appearance restano nel task P1-006. |
-| P1-002 | Completare il player command/read-model path per needs, location, money e activity | **Parziale:** `register_presence`, `adjust_needs`, PlayerStatus HUD, read_shop_catalog, saldo/inventario, acquisto groceries e consumo sono collegati al kernel in produzione. Il pannello Market è in codice; acceptance Godot exact-SHA pending. Job/WorkTask/payroll restano aperti. | Precondizioni, outcome, errori, idempotenza, 0–100 clamping, energia coerente, nessun side effect duplicato; meal/work online riattivati soltanto dopo ledger/WorkTask. |
+| P1-002 | Completare il player command/read-model path per needs, location, money e activity | **Parziale ma kernel-authoritative:** `register_presence`, `adjust_needs`, HUD, Market, acquisto/consumo e API14 employment sono integrati nel bridge; UI lavoro presente. Smoke Linux #117 passa, Windows/Android e full matrix pending. | Precondizioni, ownership, idempotenza, 0–100 clamping, energia coerente, nessun side effect duplicato; completare exact-SHA matrix e smoke multi-platform. |
 | P1-003 | Collegare wallet e pagamenti al ledger kernel | Acquisto generi alimentari e inventario passano dal ledger kernel; salari e spese ricorrenti restano aperti | Riconciliazione, fondi insufficienti, retry e reload. |
 | P1-004 | Sostituire needs/decay locale con needs kernel | Il tempo di gioco avanza un solo sistema di bisogni | Tick, pausa, tempo offline/load e nessun doppio decremento. |
-| P1-005 | Collegare lavoro player a Job/WorkTask | Turni, task, prerequisiti, progressi, interruzioni e pagamento reali | Pagamento esattamente una volta; save/load durante lavoro. |
+| P1-005 | Collegare lavoro player a Job/WorkTask | **API14 e UI Market implementate:** accettazione contratto, task 60 min, avanzamento a tranche, pausa/ripresa, submission e payroll exactly-once; acceptance Godot Linux #117 pass, Windows/Android in corso. | Verificare anche save/load durante task, fallimenti/annullamento, retry dopo restore e ciclo completo su target Windows/Android. |
 | P1-006 | Unificare save/load del player e mondo attraverso SimulationPersistence | Transform/appearance referenziano una Person kernel, non una copia di bilancio | Round-trip, migrazione v1, backup, multi-slot e restore. |
 
 ## 4. P2 — Economia e giornata giocabile
 
 | ID | Task | Risultato giocabile | Prova |
 |---|---|---|---|
-| P2-001 | Negozi contestuali: catalogo, prezzi, apertura, stock e acquisto | **Implementata in parte:** read model Market e pannello Godot per acquisto groceries; smoke exact-SHA pending | Apertura, prezzo/stock, fondi insufficienti, peso, receipt idempotente, saldo/inventario e save/load. |
+| P2-001 | Negozi contestuali: catalogo, prezzi, apertura, stock e acquisto | **Implementata e verificata nel Linux smoke #117**: catalogo kernel, UI Market, acquisto/consumo groceries e saldo/inventario. | Estendere acceptance a fondi insufficienti, peso, stock esaurito, retry e save/load su tutti i target. |
 | P2-002 | Inventario personale e peso/consumo | **Implementata in parte:** acquisto/consumo groceries e read model inventario nel pannello Market | Quantità, peso, capacità, consumo, storage e persistence; acceptance exact-SHA pending. |
 | P2-003 | Collegare cucina/doccia/letto/divano alle azioni di dominio | Le interazioni già visibili usano le stesse regole del kernel | Nessuna regola duplicata in Godot; outcome/need refresh. |
 | P2-004 | Task di lavoro per almeno una professione | Attività operative sul luogo di lavoro | Lifecycle, skill, durata, interruzione e paga. |

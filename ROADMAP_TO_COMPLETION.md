@@ -17,12 +17,11 @@ DEC-038 delega le decisioni interne all'agente. Hardware, accesso esterno e prov
 Alla data dell'ultimo controllo:
 - Godot 4.8 Standard/GDScript è il motore **provisional** approvato per il bootstrap (DEC-047); benchmark comparativo e qualifica target restano aperti.
 - Esiste un prototipo 3D Godot con distretto, controller, camera, collisioni, casa/interior, oggetti interattivi, NPC, HUD/touch e clock/day-night.
-- Il player non è ancora una persona del kernel: denaro, bisogni e turno di lavoro locale sono provvisori; il prossimo grande confine architetturale è l'identità persistente e il command path autorevole del protagonista.
-- La persistenza del mondo kernel via SimulationPersistence/SaveStore è disponibile nel bridge; lo stato host del giocatore è ancora separato.
-- Godot workflow #57 sullo SHA `697df2c100f499829cbf6a15fa2368329a18162c`: job Android APK success, job Windows export e smoke Linux/Windows falliti per parse error in `main.gd:425` (`_add_interactable_box` a livello class). La correzione di indentazione è inclusa nel batch attuale, ma il nuovo exact-SHA workflow deve provarla.
-- Android embedded CPython workflow #29 sullo stesso SHA: success. È prova di build del runtime/plugin, non device acceptance.
-- Fast targeted validation #150 e CodeQL #583 passati sullo SHA documentale `264b4a1acbc619eaddc9d8472a3b106731c699f6`. La verifica su un nuovo commit deve essere ricontrollata.
-- Full reference matrix #635 (566 test) e CodeQL #465 sono baseline storiche verificate sullo stesso SHA `0c27720ae58099f250400fa07a403a51d2bba09b`. L'inventario sorgente attuale è 576 funzioni di test; non confondere inventario con esecuzione full-suite.
+- Il protagonista è una Person kernel-authoritative con identità stabile, presenza, needs, saldo, Market e consumabili. API revision 14 espone assunzione e ciclo WorkTask (creazione, avvio, progressione, pausa/ripresa, submission e payroll exactly-once) con read model detached e ownership verificata.
+- La UI Godot del Market espone l'opportunità di assistente e i controlli del turno da 60 minuti; i bisogni, saldo e salario sono letti dal kernel, non replicati in un secondo contatore host-side.
+- Godot smoke #117 sullo SHA `6a4bde1560ca6ad3916093205cf1a73d739fcb17`: headless gameplay/save-load/SimulationBridge Linux success; Windows packaged export e Android arm64 APK sono ancora in corso al checkpoint. Non è device acceptance Android.
+- Fast targeted validation #223 e CodeQL #656 sono passati sullo SHA `b04d351a345d1dc1ba03fdc5f888252d11ed4341`; Fast #224 e CodeQL #657 sullo SHA più recente sono pending/in progress. La suite reference completa resta da ripetere sull'API14.
+- Full reference matrix #642 (576 test) e CodeQL #602 restano l'ultima baseline paired sullo SHA `25a7ee99b3c02c8f0332252ba21a69410cf21cc9`; inventario sorgente attuale 584 funzioni. L'export APK non prova runtime acceptance su dispositivo.
 
 ## 3. Fasi e criteri di uscita
 
@@ -41,7 +40,7 @@ Alla data dell'ultimo controllo:
 
 ### Fase B — Un solo protagonista autorevole
 
-**Priorità più alta dopo la stabilizzazione.**
+**Priorità più alta dopo la stabilizzazione; il player Person/needs/Market sono già integrati, il lavoro è ora in integrazione UI e acceptance.**
 - Creare/identificare il player come `Person` persistente con stable ID.
 - Collegare posizione/location, bisogni e tempo alla persona kernel.
 - Collegare wallet, ledger, spese, salari e turni al command path kernel esistente o estenderlo con un contratto minimo testato.
