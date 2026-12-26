@@ -412,7 +412,7 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	await game_scene.call("_open_shop")
 	var market_status: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/ShopPanel/VBoxContainer/ShopStatus") as Label
-	if not market_panel.visible or market_status == null or not market_status.text.contains("Generi alimentari"):
+	if not market_panel.visible or market_status == null or not market_status.text.contains("Groceries"):
 		_fail("Il pannello Market non mostra il catalogo letto dal kernel.")
 		client.queue_free()
 		return false
@@ -525,8 +525,6 @@ func _run_sidecar_smoke() -> bool:
 	var needs_label: Label = needs_hud.get_node_or_null("HUDRoot/StatusPanel/StatusStack/NeedsStatus") as Label if needs_hud != null else null
 	if needs_label == null or not needs_label.text.begins_with("Bisogni di Luca:"):
 		_fail("L'HUD non mostra i bisogni letti dal modello persona del kernel.")
-		client.queue_free()
-		return false
 		client.queue_free()
 		return false
 
