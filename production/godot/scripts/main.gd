@@ -1012,6 +1012,22 @@ func load_game(slot_id: String = "slot-1") -> bool:
 		if str(response.get("error", {}).get("code", "")) != "not_found":
 			_show_message("Caricamento kernel non riuscito: " + str(response.get("error", {}).get("message", "errore")))
 			return false
+		var missing_kernel_legacy: Dictionary = _read_legacy_host_save(slot_id)
+		if not bool(missing_kernel_legacy.get("valid", false)):
+			_show_message("Nessun salvataggio valido trovato.")
+			return false
+		var import_state: Dictionary = missing_kernel_legacy["presentation_state"]
+		var import_response: Dictionary = await simulation_client.call("request", "save_slot", {
+			"slot_id": slot_id, "presentation_state": import_state
+		})
+		if not bool(import_response.get("ok", false)):
+			_show_message("Migrazione legacy non completata: " + str(import_response.get("error", {}).get("message", "errore")))
+			return false
+		_apply_presentation_state(import_state)
+		_remove_legacy_host_save(slot_id)
+		await refresh_player_status_from_kernel()
+		_show_message("Salvataggio legacy migrato nel record kernel atomico.")
+		return true
 	var legacy_slot: Dictionary = _read_legacy_host_save(slot_id)
 	if not bool(legacy_slot.get("valid", false)):
 		_show_message("Nessun salvataggio valido trovato.")
