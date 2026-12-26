@@ -443,7 +443,7 @@ func _build_shop_panel(root: Control) -> void:
 	_shop_panel.name = "ShopPanel"
 	_shop_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_shop_panel.position = Vector2(-230.0, -210.0)
-	_shop_panel.custom_minimum_size = Vector2(460.0, 430.0)
+	_shop_panel.custom_minimum_size = Vector2(440.0, 430.0)
 	_shop_panel.visible = false
 	_shop_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_shop_panel.z_index = 30

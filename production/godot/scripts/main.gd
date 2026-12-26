@@ -1048,7 +1048,8 @@ func _validate_presentation_state(value: Variant) -> bool:
 	if typeof(value) != TYPE_DICTIONARY:
 		return false
 	var state: Dictionary = value
-	if int(state.get("schema_version", -1)) != 1:
+	var schema_version: Variant = state.get("schema_version")
+	if typeof(schema_version) != TYPE_INT or int(schema_version) != 1:
 		return false
 	var person: Variant = state.get("player")
 	if typeof(person) != TYPE_DICTIONARY or str(person.get("person_id", "")) != PLAYER_PERSON_ID:
