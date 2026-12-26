@@ -255,16 +255,8 @@ func _layout_interface() -> void:
 	_player_status_label.custom_minimum_size = Vector2(0.0, 18.0)
 
 	if _touch_pad != null and _touch_actions != null:
-		_touch_pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-		_touch_actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		_touch_pad.anchor_left = 0.0
-		_touch_pad.anchor_top = 1.0
-		_touch_pad.anchor_right = 0.0
-		_touch_pad.anchor_bottom = 1.0
-		_touch_actions.anchor_left = 1.0
-		_touch_actions.anchor_top = 1.0
-		_touch_actions.anchor_right = 1.0
-		_touch_actions.anchor_bottom = 1.0
+		_touch_pad.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_touch_actions.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		_touch_pad.mouse_filter = Control.MOUSE_FILTER_STOP
 		_touch_actions.mouse_filter = Control.MOUSE_FILTER_STOP
 		_touch_pad.z_index = 20
@@ -284,11 +276,23 @@ func _layout_interface() -> void:
 		_touch_pad.add_theme_constant_override("h_separation", roundi(6.0 * _touch_scale))
 		_touch_pad.add_theme_constant_override("v_separation", roundi(6.0 * _touch_scale))
 		_touch_actions.add_theme_constant_override("separation", roundi(8.0 * _touch_scale))
-		var action_stack_height: float = float(_touch_actions.get_child_count()) * action_size.y
-		action_stack_height += float(maxi(0, _touch_actions.get_child_count() - 1)) * 8.0 * _touch_scale
+		var visible_action_count: int = 0
+		for action_child in _touch_actions.get_children():
+			var action_control := action_child as Control
+			if action_control != null and action_control.visible:
+				visible_action_count += 1
+		var action_stack_height: float = float(visible_action_count) * action_size.y
+		action_stack_height += float(maxi(0, visible_action_count - 1)) * 8.0 * _touch_scale
 		_controls_bottom_offset = maxf(234.0 * _touch_scale, action_stack_height) + _safe_insets.w + 8.0
-		_touch_pad.position = Vector2(18.0 + _safe_insets.x, -_controls_bottom_offset)
-		_touch_actions.position = Vector2(-action_size.x - 18.0 - _safe_insets.z, -_controls_bottom_offset)
+		var movement_pad_height: float = _touch_pad.get_combined_minimum_size().y
+		_touch_pad.position = Vector2(
+			18.0 + _safe_insets.x,
+			viewport_size.y - _controls_bottom_offset - movement_pad_height
+		)
+		_touch_actions.position = Vector2(
+			viewport_size.x - action_size.x - 18.0 - _safe_insets.z,
+			viewport_size.y - _controls_bottom_offset - action_stack_height
+		)
 	else:
 		_controls_bottom_offset = 24.0 + _safe_insets.w
 
