@@ -81,7 +81,7 @@ class SimulationBridge:
     MAX_EVENT_PAGE_SIZE = 4096
     _EVENT_ID = re.compile(r"^evt-(\d+)$")
     _COMMAND_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "register_presence", "adjust_needs", "social_interaction", "share_memory", "share_memory_many", "observe_event", "infer_memory", "contest_memory", "purchase_product", "consume_product"})
+    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "register_presence", "adjust_needs", "social_interaction", "share_memory", "share_memory_many", "observe_event", "infer_memory", "contest_memory", "purchase_product", "consume_product", "accept_job", "create_work_task", "start_work_task", "advance_work_task", "pause_work_task", "resume_work_task", "submit_work_task", "complete_work_task"})
 
     def __init__(self, world: World):
         if not isinstance(world, World):
@@ -293,6 +293,54 @@ class SimulationBridge:
                     "provenance": "contestation", "epistemic_status": "contested",
                     "resolution_status": "unresolved"}, True
 
+        if action == "accept_job":
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, set())
+            self.__world.hire(actor_id, target_id)
+            return {"person_id": actor_id, "job_id": target_id}, True
+
+        if action == "create_work_task":
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, {"planned_minutes"})
+            task = self.__world.create_work_task(actor_id, target_id, arguments["planned_minutes"])
+            return {"task": asdict(task)}, True
+
+        if action == "start_work_task":
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, set())
+            task = self.__world._work_task(target_id)
+            if task.person_id != actor_id:
+                raise ValueError("work task belongs to another person")
+            self.__world.accept_work_task(target_id)
+            task = self.__world.start_work_task(target_id)
+            return {"task": asdict(task)}, True
+
+        if action == "advance_work_task":
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, {"minutes"})
+            task = self.__world._work_task(target_id)
+            if task.person_id != actor_id:
+                raise ValueError("work task belongs to another person")
+            task = self.__world.advance_work_task(target_id, arguments["minutes"])
+            return {"task": asdict(task)}, True
+
+        if action in {"pause_work_task", "resume_work_task", "submit_work_task", "complete_work_task"}:
+            self._required_text(target_id, "target_id")
+            self._check_argument_keys(arguments, set())
+            task = self.__world._work_task(target_id)
+            if task.person_id != actor_id:
+                raise ValueError("work task belongs to another person")
+            if action == "pause_work_task":
+                task = self.__world.pause_work_task(target_id)
+            elif action == "resume_work_task":
+                task = self.__world.resume_work_task(target_id)
+            elif action == "submit_work_task":
+                task = self.__world.submit_work_task(target_id)
+            else:
+                transaction = self.__world.complete_work_task(target_id)
+                return {"transaction": asdict(transaction), "task": asdict(task)}, True
+            return {"task": asdict(task)}, True
+
         if action == "purchase_product":
             self._required_text(target_id, "target_id")
             self._check_argument_keys(arguments, {"product_id"}, {"quantity"})
@@ -465,6 +513,13 @@ class SimulationBridge:
                 "inventory": person.inventory,
                 "carry_capacity_grams": person.carry_capacity_grams,
                 "job_id": person.job_id,
+                "active_work_tasks": [
+                    {"task_id": task.task_id, "job_id": task.job_id, "status": task.status,
+                     "planned_minutes": task.planned_minutes, "elapsed_minutes": task.elapsed_minutes,
+                     "wage_cents_per_hour": task.wage_cents_per_hour}
+                    for task in self.__world.work_tasks.values()
+                    if task.person_id == person_id and task.status not in {"completed", "failed", "cancelled"}
+                ],
                 "household_id": person.household_id,
                 "current_activity": person.current_activity,
                 "active_journey": person.active_journey,

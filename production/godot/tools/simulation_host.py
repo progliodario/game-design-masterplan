@@ -20,7 +20,7 @@ from lifesim.engine_bridge import SimulationBridge
 
 PROTOCOL_VERSION = 1
 CONTRACT_VERSION = 1
-API_REVISION = 13
+API_REVISION = 14
 PLAYER_PERSON_ID = "player-protagonist"
 MAX_REQUEST_BYTES = 256 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -43,6 +43,7 @@ class BridgeApplication:
             "Protagonista",
             money_cents=5000,
             energy=82,
+            skills={"customer_service": 20},
             needs={
                 "hunger": 24,
                 "thirst": 10,

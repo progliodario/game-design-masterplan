@@ -2676,6 +2676,42 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertNotEqual(self.world.people["player-1"].needs["hunger"],100)
         self.assertNotIn("bread",self.world.people["player-1"].inventory)
 
+    def test_player_work_task_commands_enforce_ownership_and_pay_once_after_restore(self):
+        self.world.add_business(Business("market", "Market", "retail", cash_cents=50000))
+        self.world.add_job(Job("market-clerk", "Market assistant", "Market", 1200, business_id="market"))
+        self.assertTrue(self.bridge.dispatch_command("hire-player", "player-1", "accept_job", "market-clerk", {}).success)
+        created = self.bridge.dispatch_command("create-player-task", "player-1", "create_work_task", "market-clerk", {"planned_minutes": 60})
+        self.assertTrue(created.success)
+        task_id = created.result["task"]["task_id"]
+        self.assertTrue(self.bridge.dispatch_command("start-player-task", "player-1", "start_work_task", task_id, {}).success)
+        denied = self.bridge.dispatch_command("steal-player-task", "npc-1", "advance_work_task", task_id, {"minutes": 60})
+        self.assertFalse(denied.success)
+        self.assertTrue(self.bridge.dispatch_command("progress-player-task", "player-1", "advance_work_task", task_id, {"minutes": 60}).success)
+        self.assertTrue(self.bridge.dispatch_command("submit-player-task", "player-1", "submit_work_task", task_id, {}).success)
+        before = self.world.people["player-1"].money_cents
+        paid = self.bridge.dispatch_command("pay-player-task", "player-1", "complete_work_task", task_id, {})
+        self.assertTrue(paid.success)
+        self.assertEqual(self.world.people["player-1"].money_cents, before + 1200)
+        replay = self.bridge.dispatch_command("pay-player-task", "player-1", "complete_work_task", task_id, {})
+        self.assertTrue(replay.replayed)
+        self.assertEqual(self.world.people["player-1"].money_cents, before + 1200)
+        self.assertEqual(len([tx for tx in self.world.transactions if tx.reason == f"work-task:{task_id}"]), 1)
+        restored = World.from_json(self.world.to_json())
+        restored_bridge = SimulationBridge(restored)
+        replay_after_restore = restored_bridge.dispatch_command("pay-player-task", "player-1", "complete_work_task", task_id, {})
+        self.assertTrue(replay_after_restore.replayed)
+        self.assertEqual(len([tx for tx in restored.transactions if tx.reason == f"work-task:{task_id}"]), 1)
+
+    def test_read_person_exposes_only_active_detached_work_task_summaries(self):
+        self.world.add_business(Business("market", "Market", "retail", cash_cents=50000))
+        self.world.add_job(Job("market-clerk", "Market assistant", "Market", 1200, business_id="market"))
+        self.world.hire("player-1", "market-clerk")
+        task = self.world.create_work_task("player-1", "market-clerk", 30)
+        model = self.bridge.read_person("player-1")
+        self.assertEqual(model["active_work_tasks"][0]["task_id"], task.task_id)
+        model["active_work_tasks"][0]["status"] = "completed"
+        self.assertEqual(self.world.work_tasks[task.task_id].status, "offered")
+
     def test_read_shop_catalog_returns_detached_stock_prices_and_opening_state(self):
         self.world.add_product(Product("bread", "Bread", "food", "loaf", 100, {"hunger": 20}, 250))
         self.world.add_business(Business(
