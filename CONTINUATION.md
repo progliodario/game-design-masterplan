@@ -10,27 +10,26 @@ Costruire il simulatore di vita 3D open world descritto in `PROJECT_COMPASS.md`.
 
 ## Stato verificato al checkpoint
 
-- Repository: `progliodario/game-design-masterplan`, branch `main`; Latest fully verified docs checkpoint `40a384739743cd1ee20265bfbf61e82721f40a3b`; subsequent commits are documentation/state reconciliation only. Gameplay evidence SHA `d66855c8abe21b72da2b82104e72f5a11a5dd696`.
+- Repository: `progliodario/game-design-masterplan`, branch `main`; Live HEAD: `b7373562786af60305099eed16091029f8d07fb4`. Godot/Android gameplay evidence is now exact-SHA on this HEAD; full reference matrix #669 is on predecessor `6ec75711a188797708f0aa0e743db590a78d4b68`.
 - Motore: Godot 4.8 Standard/GDScript provvisorio (DEC-047); Windows + Android; single-player/offline first; budget €0; decisioni tecniche interne delegate, nessuna richiesta di approvazione.
 - Prototipo: distretto/casa, player humanoid/camera/movement/touch, HUD, clock/day-night, interazioni e Luca con schedule/route kernel-backed.
-- Protagonista: Person kernel persistente distinta `player-protagonist`, presence, needs/energy, wallet/ledger, Market e WorkTask API revision 14. Il Market espone contratto assistente, turno 60 minuti, avanzamento, pausa/ripresa, submission e payroll exactly-once.
-- **Godot #122** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51925118401) su SHA `e52b4d21de9ac530ef6e0c4ad70184bacd2f480b`: Linux gameplay/save-load/SimulationBridge smoke, Windows export e Android arm64 APK pass. Lo smoke usa `save_game`/`load_game` pubblici mentre il WorkTask è attivo: salva a 30/60, avanza temporaneamente, ricarica e verifica 30/60 e saldo invariato.
-- **CPython Android #77** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51925118443) sullo stesso SHA e52b4d2.
-- HEAD `d66855c`: `save_game` scrive la proiezione host in `.pending`, controlla gli errori, attende SaveStore kernel e finalizza il file con rename; F5/F9 passano da handler asincroni awaited.
-- **Fast #235** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372101) Ubuntu/Windows; **CodeQL #668** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372144) sullo SHA d66855c.
-- **Godot #124** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372186): Linux headless smoke, Windows export e Android arm64 APK tutti pass sullo SHA gameplay d66855c.
-- **CPython #79** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372175) sullo stesso SHA d66855c.
-- Reference suite: inventario 584 (519 kernel/bridge/domain, 43 SaveStore, 22 scenari). Full matrix #660 (584 test), Fast #238 e CodeQL #671 passano tutti sullo stesso docs HEAD `40a384739743cd1ee20265bfbf61e82721f40a3b` (Ubuntu 584, Windows 583 + uno skip intenzionale).
+- Protagonista: Person kernel persistente distinta `player-protagonist`, presence, needs/energy, wallet/ledger, inventario, Market multi-prodotto e WorkTask API revision 15. Il Market espone catalogo dinamico (generi alimentari, acqua, mela e kit riparazione), acquisto/consumo kernel-authoritative, contratto assistente, turno 60 minuti, avanzamento, pausa/ripresa, submission e payroll exactly-once.
+- **Godot #141** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51935187928) sullo SHA `b7373562786af60305099eed16091029f8d07fb4`: Linux headless gameplay smoke, Windows x86_64 development export e Android arm64 debug APK export tutti pass. Lo smoke verifica acquisto/consumo multi-prodotto, saldo, inventario, bisogni e WorkTask/save-load.
+- **CPython Android #96** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51935187807) sullo stesso SHA: runtime CPython Android/AAR completato con successo.
+- **Fast #258** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51935187834) e **CodeQL #691** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51935187854) sullo SHA `b7373562786af60305099eed16091029f8d07fb4`.
+- Reference suite: inventario 585 (520 kernel/bridge/domain, 43 SaveStore, 22 scenari). Full matrix #669 [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51934967716) su SHA `6ec75711a188797708f0aa0e743db590a78d4b68` (585 test, 10 job). È un predecessore del HEAD live; la matrice completa deve essere ripetuta sul nuovo gate prima della release. Fast #258 e CodeQL #691 sono invece sul HEAD b737.
+- SaveStore envelope v2: kernel world e presentation state (posizione/orientamento player e stato porta) sono nello stesso record atomico/checksummed; lettura legacy v1 e migrazione host sono mantenute. Non dichiarare ancora qualificata la recovery su crash reali o la persistenza completa di appearance/trasformazioni di tutti gli oggetti.
+
 - Android device acceptance, Windows GUI playtest, install/upgrade, performance/termiche, rendering e audio restano non provati su hardware fisico.
 
 ## Prossimo task — ordine
 
-1. Affrontare la finestra crash tra SaveStore kernel e rename host: recovery marker/journal e backup verificabili oppure un singolo record kernel-authoritative per posizione/porta/player.
-2. Unificare posizione, orientamento, porta, identità, bisogni, wallet, inventario e WorkTask attraverso SimulationPersistence, con migrazione v1 esplicita e nessuna doppia authority.
-3. Estendere acceptance Market/Work a fondi insufficienti, stock esaurito, capacità, errori bridge, retry idempotente, annullamento e restore.
-4. Ampliare inventario/storage multi-prodotto e relazioni persistenti del protagonista, con UI e comandi kernel reali.
-5. Ampliare presence oltre route-node starter con aree, interni, siti e passaggi espliciti, mantenendo ownership/travel invariants.
-6. Integrare una giornata giocabile completa e poi chiudere la vertical slice secondo `PROJECT_COMPASS.md`.
+1. Integrare inventario personale fuori dal Market: pannello sempre accessibile, peso/capacità, quantità e feedback di errori, senza duplicare i dati kernel.
+2. Esporre i container domestici già presenti nel kernel attraverso read model e comandi idempotenti `store_product` / `take_product`; aggiungere accesso contestuale alla dispensa di casa e verificare ownership, permessi, capacità e round-trip.
+3. Collegare interazioni domestiche (letto, doccia, cucina/divano) a comandi kernel e aggiornare bisogni/energia con esiti leggibili.
+4. Integrare social interaction player↔Luca con scelte contestuali e relazioni persistenti, usando i comandi e read model kernel esistenti.
+5. Ampliare presence e interni oltre i route-node starter, poi integrare una giornata giocabile completa.
+6. Ripetere matrice completa 585+ test sul nuovo SHA, aggiornare snapshot/state e qualificare build/device separatamente.
 
 ## Vincoli e metodo
 
@@ -38,4 +37,4 @@ Non duplicare la simulazione di dominio in GDScript. Non confondere build AAR, e
 
 ## Limite tecnico da non nascondere
 
-Il file host e SaveStore kernel sono due scritture separate. Staging + rename protegge il file host da scritture parziali, ma non rende atomico il commit fra i due store: un crash dopo il salvataggio kernel e prima del rename host può lasciare slot disallineati. Il prossimo task deve affrontare esplicitamente questa finestra, non dichiarare la persistenza perfettamente unificata.
+SaveStore envelope v2 ha unificato kernel world e presentation state in un solo record checksummed e atomico; il vecchio formato host v1 è importato con migrazione controllata. Restano da qualificare fault-injection/crash recovery end-to-end sul nuovo flusso e da estendere la copertura di trasformazioni/appearance: non confondere test CI del file con prova di power-loss o acceptance su hardware fisico.
