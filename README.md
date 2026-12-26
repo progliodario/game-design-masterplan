@@ -23,9 +23,9 @@
 - **Android device status:** runtime/AAR, export APK, avvio reale, comandi, persistenza e acceptance fisica sono gate distinti. I job CI provano build ed export, non un device playtest.
 - **Reference simulation:** il sorgente contiene **584 test functions** (519 kernel/bridge/domain, 43 SaveStore, 22 scenari). La matrice #660 ha superato 584 test su tutti i 10 job; Ubuntu 584 pass, Windows 583 pass + uno skip intenzionale per filesystem case-insensitive. Questa full matrix è paired con Fast #238 e CodeQL #671 sullo stesso SHA `40a384739743cd1ee20265bfbf61e82721f40a3b`.
 
-**584 test cases in the current suite; CI expects 584 Ubuntu passes and 583 Windows passes plus one platform-appropriate skip**
+**585 test cases in the current suite; CI expects 584 Ubuntu passes and 583 Windows passes plus one platform-appropriate skip**
 
-Source inventory: 519 kernel/bridge/domain, 43 SaveStore and 22 scenarios. Full matrix #660, Fast #238 and CodeQL #671 passed on exact repository SHA `40a384739743cd1ee20265bfbf61e82721f40a3b`. Godot #124 and CPython AAR #79 passed on exact gameplay SHA `d66855c8abe21b72da2b82104e72f5a11a5dd696`; physical-device acceptance, cross-store crash recovery and full transform/appearance persistence remain open.
+Source inventory: 520 kernel/bridge/domain, 43 SaveStore and 22 scenarios. Full matrix #660, Fast #238 and CodeQL #671 passed on exact repository SHA `40a384739743cd1ee20265bfbf61e82721f40a3b`. Godot #124 and CPython AAR #79 passed on exact gameplay SHA `d66855c8abe21b72da2b82104e72f5a11a5dd696`; physical-device acceptance, cross-store crash recovery and full transform/appearance persistence remain open.
 ## Ordine di lavoro
 
 La sequenza corrente è: stabilizzare Godot import/smoke e Market → rendere il protagonista kernel-authoritative anche per lavoro/payroll → inventario/storage estesi → social/relazioni persistenti → giornata integrata → vertical slice → espansione mondo/sistemi → qualificazione e release 1.0. Vedere `docs/28_IMPLEMENTATION_BACKLOG.md` e `ROADMAP_TO_COMPLETION.md`.

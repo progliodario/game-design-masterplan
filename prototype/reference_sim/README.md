@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**584 test cases in the current suite; CI expects 584 Ubuntu passes and 583 Windows passes plus one intentional case-filesystem skip on Windows**
+**585 test cases in the current suite; CI expects 584 Ubuntu passes and 583 Windows passes plus one intentional case-filesystem skip on Windows**
 
 Latest exact-SHA validation: full matrix [#660](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551075), Fast [#238](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551056) and CodeQL [#671](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551034) all passed on `40a384739743cd1ee20265bfbf61e82721f40a3b`.
 
