@@ -951,18 +951,37 @@ func save_game(slot_id: String = "slot-1") -> bool:
 		"work_shift_minutes": work_shift_minutes,
 		"completed_shifts": completed_shifts
 	}
-	var file := FileAccess.open(_host_save_path(slot_id), FileAccess.WRITE)
-	if file == null:
+	var save_path: String = _host_save_path(slot_id)
+	if save_path.is_empty():
+		_show_message("Slot di salvataggio non valido.")
+		return false
+	var temporary_path: String = save_path + ".pending"
+	var temporary_file := FileAccess.open(temporary_path, FileAccess.WRITE)
+	if temporary_file == null:
 		_show_message("Salvataggio non riuscito: " + error_string(FileAccess.get_open_error()))
 		return false
-	file.store_string(JSON.stringify(data))
-	file.flush()
-	file.close()
+	temporary_file.store_string(JSON.stringify(data))
+	temporary_file.flush()
+	var write_error: Error = temporary_file.get_error()
+	temporary_file.close()
+	if write_error != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
+		_show_message("Salvataggio non riuscito: scrittura locale incompleta.")
+		return false
 	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
 		var kernel_saved: bool = await _save_kernel_slot(slot_id)
 		if not kernel_saved:
-			_show_message("Salvataggio incompleto: la copia locale è stata scritta, ma il mondo simulato non è stato salvato.")
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
+			_show_message("Salvataggio incompleto: il mondo simulato non è stato salvato.")
 			return false
+	var rename_error: Error = DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(temporary_path),
+		ProjectSettings.globalize_path(save_path)
+	)
+	if rename_error != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
+		_show_message("Salvataggio incompleto: impossibile finalizzare il file locale (" + error_string(rename_error) + ").")
+		return false
 	_show_message("Partita salvata.")
 	return true
 
