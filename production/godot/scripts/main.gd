@@ -939,6 +939,20 @@ func _resume_game() -> void:
 func save_game(slot_id: String = "slot-1") -> bool:
 	if player == null or door == null or npc == null:
 		return false
+	if _simulation_is_connected():
+		var response: Dictionary = await simulation_client.call("request", "save_slot", {
+			"slot_id": slot_id, "presentation_state": _capture_presentation_state()
+		})
+		if not bool(response.get("ok", false)):
+			_show_message("Salvataggio non riuscito: " + str(response.get("error", {}).get("message", "errore kernel")))
+			return false
+		_remove_legacy_host_save(slot_id)
+		_show_message("Partita salvata.")
+		return true
+	var save_path: String = _host_save_path(slot_id)
+	if save_path.is_empty():
+		_show_message("Slot di salvataggio non valido.")
+		return false
 	var position := player.global_position
 	var data := {
 		"schema_version": SAVE_SCHEMA_VERSION,
@@ -951,10 +965,6 @@ func save_game(slot_id: String = "slot-1") -> bool:
 		"work_shift_minutes": work_shift_minutes,
 		"completed_shifts": completed_shifts
 	}
-	var save_path: String = _host_save_path(slot_id)
-	if save_path.is_empty():
-		_show_message("Slot di salvataggio non valido.")
-		return false
 	var temporary_path: String = save_path + ".pending"
 	var temporary_file := FileAccess.open(temporary_path, FileAccess.WRITE)
 	if temporary_file == null:
@@ -966,77 +976,127 @@ func save_game(slot_id: String = "slot-1") -> bool:
 	temporary_file.close()
 	if write_error != OK:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
-		_show_message("Salvataggio non riuscito: scrittura locale incompleta.")
 		return false
-	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
-		var kernel_saved: bool = await _save_kernel_slot(slot_id)
-		if not kernel_saved:
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
-			_show_message("Salvataggio incompleto: il mondo simulato non è stato salvato.")
-			return false
-	var rename_error: Error = DirAccess.rename_absolute(
-		ProjectSettings.globalize_path(temporary_path),
-		ProjectSettings.globalize_path(save_path)
-	)
+	var rename_error: Error = DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary_path), ProjectSettings.globalize_path(save_path))
 	if rename_error != OK:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
-		_show_message("Salvataggio incompleto: impossibile finalizzare il file locale (" + error_string(rename_error) + ").")
+		_show_message("Salvataggio incompleto: " + error_string(rename_error))
 		return false
-	_show_message("Partita salvata.")
+	_show_message("Partita salvata offline.")
 	return true
 
+
 func load_game(slot_id: String = "slot-1") -> bool:
-	var save_path: String = _host_save_path(slot_id)
-	if save_path.is_empty() or not FileAccess.file_exists(save_path):
-		_show_message("Nessun salvataggio trovato.")
+	if _host_save_path(slot_id).is_empty():
 		return false
-	var file := FileAccess.open(save_path, FileAccess.READ)
+	if _simulation_is_connected():
+		var response: Dictionary = await simulation_client.call("request", "load_slot", {"slot_id": slot_id})
+		if bool(response.get("ok", false)):
+			var state: Variant = response.get("result", {}).get("presentation_state", {})
+			if not _validate_presentation_state(state):
+				var legacy: Dictionary = _read_legacy_host_save(slot_id)
+				if not bool(legacy.get("valid", false)):
+					_show_message("Salvataggio kernel privo di stato visivo migrabile.")
+					return false
+				state = legacy["presentation_state"]
+				var migrated: Dictionary = await simulation_client.call("request", "save_slot", {"slot_id": slot_id, "presentation_state": state})
+				if not bool(migrated.get("ok", false)):
+					return false
+			_apply_presentation_state(state)
+			_remove_legacy_host_save(slot_id)
+			if npc != null:
+				npc.call("set_simulation_client", simulation_client)
+				await npc.call("refresh_kernel_status")
+			await refresh_player_status_from_kernel()
+			return true
+		if str(response.get("error", {}).get("code", "")) != "not_found":
+			_show_message("Caricamento kernel non riuscito: " + str(response.get("error", {}).get("message", "errore")))
+			return false
+	var legacy_slot: Dictionary = _read_legacy_host_save(slot_id)
+	if not bool(legacy_slot.get("valid", false)):
+		_show_message("Nessun salvataggio valido trovato.")
+		return false
+	_apply_presentation_state(legacy_slot["presentation_state"])
+	var data: Dictionary = legacy_slot["data"]
+	_restore_player_needs(data.get("player_needs", {}), data.get("player_money", 50), data.get("work_shift_active", false), data.get("work_shift_minutes", 0), data.get("completed_shifts", 0))
+	return true
+
+
+func _capture_presentation_state() -> Dictionary:
+	var position: Vector3 = player.global_position
+	return {"schema_version": 1, "player": {"person_id": PLAYER_PERSON_ID, "position": [position.x, position.y, position.z], "yaw": player.rotation.y}, "world_objects": {"main-door": {"is_open": bool(door.get("is_open"))}}}
+
+
+func _validate_presentation_state(value: Variant) -> bool:
+	if typeof(value) != TYPE_DICTIONARY:
+		return false
+	var state: Dictionary = value
+	if int(state.get("schema_version", -1)) != 1:
+		return false
+	var person: Variant = state.get("player")
+	if typeof(person) != TYPE_DICTIONARY or str(person.get("person_id", "")) != PLAYER_PERSON_ID:
+		return false
+	var position: Variant = person.get("position")
+	if typeof(position) != TYPE_ARRAY or position.size() != 3:
+		return false
+	for component in position:
+		if not _is_finite_json_number(component):
+			return false
+	if not _is_finite_json_number(person.get("yaw")):
+		return false
+	var objects: Variant = state.get("world_objects")
+	return typeof(objects) == TYPE_DICTIONARY and typeof(objects.get("main-door")) == TYPE_DICTIONARY and typeof(objects["main-door"].get("is_open")) == TYPE_BOOL
+
+
+func _apply_presentation_state(value: Variant) -> bool:
+	if not _validate_presentation_state(value):
+		return false
+	var state: Dictionary = value
+	var person: Dictionary = state["player"]
+	var position: Array = person["position"]
+	player.global_position = Vector3(float(position[0]), float(position[1]), float(position[2]))
+	player.rotation.y = float(person["yaw"])
+	door.call("set_open", bool(state["world_objects"]["main-door"]["is_open"]), false)
+	return true
+
+
+func _read_legacy_host_save(slot_id: String) -> Dictionary:
+	var path: String = _host_save_path(slot_id)
+	if path.is_empty() or not FileAccess.file_exists(path):
+		return {"found": false, "valid": false}
+	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		_show_message("Impossibile leggere il salvataggio.")
-		return false
+		return {"found": true, "valid": false}
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	file.close()
 	if typeof(parsed) != TYPE_DICTIONARY:
-		_show_message("Salvataggio non valido.")
-		return false
+		return {"found": true, "valid": false}
 	var data: Dictionary = parsed
-	var schema_version: Variant = data.get("schema_version")
-	if not _is_json_integer(schema_version) or int(schema_version) != SAVE_SCHEMA_VERSION:
-		_show_message("Versione del salvataggio non supportata.")
-		return false
-	var saved_position: Variant = data.get("player_position")
-	if typeof(saved_position) != TYPE_ARRAY or saved_position.size() != 3:
-		_show_message("Posizione nel salvataggio non valida.")
-		return false
-	for component in saved_position:
-		if typeof(component) != TYPE_FLOAT and typeof(component) != TYPE_INT:
-			_show_message("Coordinate nel salvataggio non valide.")
-			return false
-	if typeof(data.get("player_yaw")) != TYPE_FLOAT and typeof(data.get("player_yaw")) != TYPE_INT:
-		_show_message("Rotazione nel salvataggio non valida.")
-		return false
-	if typeof(data.get("door_open")) != TYPE_BOOL:
-		_show_message("Stato della porta nel salvataggio non valido.")
-		return false
-	var kernel_connected: bool = simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar"))
-	if kernel_connected:
-		var kernel_loaded: bool = await _load_kernel_slot(slot_id)
-		if not kernel_loaded:
-			_show_message("Caricamento incompleto: il mondo simulato non è stato ripristinato.")
-			return false
-	player.global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
-	player.rotation.y = float(data["player_yaw"])
-	door.call("set_open", bool(data["door_open"]), false)
-	if not kernel_connected:
-		_restore_player_needs(
-			data.get("player_needs", {}),
-			data.get("player_money", 50),
-			data.get("work_shift_active", false),
-			data.get("work_shift_minutes", 0),
-			data.get("completed_shifts", 0)
-		)
-	_show_message("Partita caricata.")
-	return true
+	var position: Variant = data.get("player_position")
+	if not _is_json_integer(data.get("schema_version")) or int(data["schema_version"]) != SAVE_SCHEMA_VERSION or typeof(position) != TYPE_ARRAY or position.size() != 3 or not _is_finite_json_number(data.get("player_yaw")) or typeof(data.get("door_open")) != TYPE_BOOL:
+		return {"found": true, "valid": false}
+	for component in position:
+		if not _is_finite_json_number(component):
+			return {"found": true, "valid": false}
+	var presentation := {"schema_version": 1, "player": {"person_id": PLAYER_PERSON_ID, "position": position.duplicate(true), "yaw": float(data["player_yaw"])}, "world_objects": {"main-door": {"is_open": bool(data["door_open"])}}}
+	return {"found": true, "valid": _validate_presentation_state(presentation), "data": data, "presentation_state": presentation}
+
+
+func _simulation_is_connected() -> bool:
+	return simulation_client != null and is_instance_valid(simulation_client) and bool(simulation_client.call("is_connected_to_sidecar"))
+
+
+func _is_finite_json_number(value: Variant) -> bool:
+	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and is_finite(float(value))
+
+
+func _remove_legacy_host_save(slot_id: String) -> void:
+	var path: String = _host_save_path(slot_id)
+	if path.is_empty():
+		return
+	for candidate in [path, path + ".pending"]:
+		if FileAccess.file_exists(candidate):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(candidate))
 
 
 func _host_save_path(slot_id: String) -> String:
