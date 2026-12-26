@@ -472,6 +472,42 @@ class SimulationBridge:
             }
             return json.loads(json.dumps(model, ensure_ascii=False, allow_nan=False))
 
+    def read_shop_catalog(self, actor_id: str, business_id: str) -> dict[str, Any]:
+        """Return a detached shop catalogue, stock and authoritative opening state."""
+        self._required_text(actor_id, "actor_id")
+        self._required_text(business_id, "business_id")
+        with self.__lock:
+            actor = self.__world.people.get(actor_id)
+            if actor is None:
+                raise ValueError(f"unknown person: {actor_id}")
+            business = self.__world.businesses.get(business_id)
+            if business is None:
+                raise ValueError(f"unknown business: {business_id}")
+            products = []
+            for product_id in sorted(set(business.inventory) | set(business.prices)):
+                product = self.__world.products.get(product_id)
+                if product is None:
+                    continue
+                products.append({
+                    "product_id": product.product_id,
+                    "name": product.name,
+                    "category": product.category,
+                    "unit": product.unit,
+                    "unit_price_cents": business.prices.get(product_id),
+                    "stock_quantity": business.inventory.get(product_id, 0),
+                    "weight_grams": product.weight_grams,
+                    "need_relief": dict(product.need_relief),
+                })
+            model = {
+                "business_id": business.business_id,
+                "name": business.name,
+                "status": business.status,
+                "is_open": self.__world.is_business_open(business_id),
+                "actor_location_id": actor.location_id,
+                "products": products,
+            }
+            return json.loads(json.dumps(model, ensure_ascii=False, allow_nan=False))
+
     def read_activity_plan(self, person_id: str) -> dict[str, Any]:
         """Return a detached, read-only explanation of one NPC's current activity plan."""
         self._required_text(person_id, "person_id")

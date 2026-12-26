@@ -20,7 +20,7 @@ from lifesim.engine_bridge import SimulationBridge
 
 PROTOCOL_VERSION = 1
 CONTRACT_VERSION = 1
-API_REVISION = 12
+API_REVISION = 13
 PLAYER_PERSON_ID = "player-protagonist"
 MAX_REQUEST_BYTES = 256 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -56,7 +56,7 @@ class BridgeApplication:
 
     METHODS = (
         "hello", "read_clock", "advance_world", "read_events", "read_snapshot",
-        "read_person", "read_nearby", "read_activity_plan", "read_memories",
+        "read_person", "read_nearby", "read_shop_catalog", "read_activity_plan", "read_memories",
         "dispatch_command", "save_slot", "load_slot", "list_slots",
         "delete_slot", "autosave", "shutdown",
     )
@@ -136,6 +136,8 @@ class BridgeApplication:
                 params["actor_id"], params["location_id"],
                 params.get("after_cursor"), params.get("limit", 64),
             )
+        if method == "read_shop_catalog":
+            return bridge.read_shop_catalog(params["actor_id"], params["business_id"])
         if method == "read_activity_plan":
             return bridge.read_activity_plan(params["person_id"])
         if method == "read_memories":

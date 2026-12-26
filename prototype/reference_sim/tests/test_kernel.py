@@ -2676,6 +2676,35 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertNotEqual(self.world.people["player-1"].needs["hunger"],100)
         self.assertNotIn("bread",self.world.people["player-1"].inventory)
 
+    def test_read_shop_catalog_returns_detached_stock_prices_and_opening_state(self):
+        self.world.add_product(Product("bread", "Bread", "food", "loaf", 100, {"hunger": 20}, 250))
+        self.world.add_business(Business(
+            "market", "Market", "retail", cash_cents=1000,
+            inventory={"bread": 3}, prices={"bread": 125},
+        ))
+        self.world.set_business_hours("market", 3, [("07:00", "20:00")])
+        self.world.people["player-1"].location_id = "node-market"
+        model = self.bridge.read_shop_catalog("player-1", "market")
+        self.assertTrue(model["is_open"])
+        self.assertEqual(model["actor_location_id"], "node-market")
+        self.assertEqual(model["products"], [{
+            "product_id": "bread", "name": "Bread", "category": "food",
+            "unit": "loaf", "unit_price_cents": 125, "stock_quantity": 3,
+            "weight_grams": 250, "need_relief": {"hunger": 20},
+        }])
+        model["products"][0]["need_relief"]["hunger"] = 100
+        model["products"].append({"product_id": "injected"})
+        self.assertEqual(self.world.products["bread"].need_relief["hunger"], 20)
+        self.assertEqual(self.world.businesses["market"].inventory["bread"], 3)
+        self.world.clock = self.world.clock.replace(hour=21)
+        self.assertFalse(self.bridge.read_shop_catalog("player-1", "market")["is_open"])
+
+    def test_read_shop_catalog_rejects_unknown_actor_or_business(self):
+        with self.assertRaisesRegex(ValueError, "unknown person"):
+            self.bridge.read_shop_catalog("missing", "market")
+        with self.assertRaisesRegex(ValueError, "unknown business"):
+            self.bridge.read_shop_catalog("player-1", "missing")
+
     def test_read_memories_returns_detached_event_evidence_without_claiming_observation(self):
         event=self.world.emit("social.greeted","social_interaction",("player-1","npc-1"),
                               {"topic":"weather","nested":{"value":1}})

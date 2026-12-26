@@ -67,6 +67,19 @@ class SimulationHostTests(unittest.TestCase):
         self.assertTrue(restored["ok"])
         self.assertEqual(restored["result"], person)
 
+    def test_shop_catalog_is_exposed_through_the_shared_authenticated_host(self) -> None:
+        response = self.request("read_shop_catalog", {
+            "actor_id": PLAYER_PERSON_ID,
+            "business_id": "business-market",
+        })
+        self.assertTrue(response["ok"])
+        self.assertEqual(response["result"]["business_id"], "business-market")
+        self.assertTrue(response["result"]["is_open"])
+        groceries = next(item for item in response["result"]["products"] if item["product_id"] == "product-groceries")
+        self.assertEqual(groceries["unit_price_cents"], 300)
+        self.assertEqual(groceries["stock_quantity"], 80)
+        self.assertIn("read_shop_catalog", self.request("hello")["result"]["methods"])
+
     def test_legacy_slot_without_player_is_backfilled_once(self) -> None:
         legacy_bridge = SimulationBridge(build_demo_world())
         self.app._persistence.save_slot("slot-legacy", legacy_bridge)
