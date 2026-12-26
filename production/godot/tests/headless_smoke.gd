@@ -413,8 +413,10 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	await game_scene.call("_open_shop")
 	var market_status: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/ShopPanel/ShopStack/ShopStatus") as Label
+	var market_hud: Node = game_scene.get("hud") as Node
+	var market_message_label: Label = market_hud.get("_message_label") as Label
 	if not market_panel.visible or market_status == null or not market_status.text.contains("Groceries"):
-		_fail("Market panel visible=%s status_exists=%s status=%s message=%s." % [str(market_panel.visible), str(market_status != null), market_status.text if market_status != null else "missing", str((hud.get("_message_label") as Label).text if hud.get("_message_label") != null else "no message")])
+		_fail("Market panel visible=%s status_exists=%s status=%s message=%s." % [str(market_panel.visible), str(market_status != null), market_status.text if market_status != null else "missing", str(market_message_label.text if market_message_label != null else "no message")])
 		client.queue_free()
 		return false
 	var catalog_response: Dictionary = await client.request("read_shop_catalog", {
