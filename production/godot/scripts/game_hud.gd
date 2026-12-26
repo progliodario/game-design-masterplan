@@ -442,6 +442,7 @@ func _build_shop_panel(root: Control) -> void:
 	)
 	root.add_child(_shop_panel)
 	var stack := VBoxContainer.new()
+	stack.name = "ShopStack"
 	stack.add_theme_constant_override("separation", 10)
 	_shop_panel.add_child(stack)
 	var heading := Label.new()
