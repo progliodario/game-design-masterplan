@@ -10,6 +10,11 @@ on:
       - "prototype/reference_sim/run_demo.py"
       - "scripts/project_snapshot.py"
       - "scripts/validate_project_integrity.py"
+      - "project-state.json"
+      - "SESSION_START.md"
+      - "README.md"
+      - "prototype/reference_sim/README.md"
+      - "docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md"
       - ".github/workflows/reference-simulation-tests.yml"
   pull_request:
   workflow_dispatch:
