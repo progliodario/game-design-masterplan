@@ -549,7 +549,7 @@ func _run_sidecar_smoke() -> bool:
 	var social_before_value: int = int(social_before_needs.get("social", 0))
 	var social_ok: bool = await kernel_npc.call("dispatch_social_interaction", "greet", player_actor)
 	if not social_ok:
-		_fail("Interazione sociale giocabile non ha prodotto una ricevuta completata.")
+		_fail("Interazione sociale non completata: " + (market_message_label.text if market_message_label != null else "nessun dettaglio HUD"))
 		client.queue_free()
 		return false
 	var social_after: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
