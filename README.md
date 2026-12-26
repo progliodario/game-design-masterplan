@@ -24,7 +24,7 @@
 - **Reference simulation:** il sorgente contiene **582 test functions** (517 kernel/bridge/domain, 43 SaveStore, 22 scenari). La matrice completa [CI #642](https://github.com/progliodario/game-design-masterplan/actions/runs/51777613638) ha superato 576 test su tutti i 10 job CPython 3.11–3.15 × Ubuntu/Windows sullo SHA `25a7ee99b3c02c8f0332252ba21a69410cf21cc9`. Sei nuove regressioni player/shop attendono una matrice aggiornata; #645 si è fermato al preflight snapshot prima dei test. CodeQL [#602](https://github.com/progliodario/game-design-masterplan/actions/runs/51777613600) è la baseline abbinata alla matrice #642 sullo SHA `25a7ee99b3c02c8f0332252ba21a69410cf21cc9`; la scansione più recente CodeQL #610 è passata sul nuovo player needs commit.
 - **Latest fast validation:** [#170](https://github.com/progliodario/game-design-masterplan/actions/runs/51778026209) è passata su Ubuntu e Windows sullo SHA `5054d1b6fdd0adafaf3f5deb67f60e6f7445a993`; #171 sullo SHA f928f375 si è fermata al preflight snapshot e non ha eseguito i test.
 
-**582 test cases in the current suite; the last completed full matrix verified 576 Ubuntu passes and 575 Windows passes plus one platform-appropriate skip**
+**582 test cases in the current suite; CI expects 576 Ubuntu passes and 575 Windows passes plus one platform-appropriate skip**
 
 Source inventory: 517 kernel/bridge/domain, 43 SaveStore and 22 scenarios. The completed full matrix #642 verifies 576 tests; six later player identity/presence/needs/shop regressions await a current exact-SHA matrix. Fast #180 and matrix #645 stopped at snapshot preflight before tests ran; the session inventory has since been reconciled to 582.
 ## Ordine di lavoro

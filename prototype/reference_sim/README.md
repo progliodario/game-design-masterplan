@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**580 test cases in the current suite; CI expects 576 Ubuntu passes and 575 Windows passes plus one intentional case-filesystem skip on Windows**
+**582 test cases in the current suite; CI expects 576 Ubuntu passes and 575 Windows passes plus one intentional case-filesystem skip on Windows**
 
 **580 test functions in current source inventory (515 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** The paired completed full matrix [#642](https://github.com/progliodario/game-design-masterplan/actions/runs/51777613638) and CodeQL [#602](https://github.com/progliodario/game-design-masterplan/actions/runs/51777613600) both verified exact SHA `25a7ee99b3c02c8f0332252ba21a69410cf21cc9` (576 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs; Ubuntu 576 passed, Windows 575 passed plus one intentional case-insensitive-filesystem skip). Four player identity/presence/needs regressions have since increased source inventory to 580 and are awaiting a completed exact-SHA full matrix. CodeQL #610 passed on player needs source SHA `38b4e2d44ab09522a1c2793cd8cbaebcca0bc0d7`; Fast #177 and matrix #644 stopped at stale snapshot preflight, before tests. CodeQL completion does not imply zero alerts or completed alert triage.
 
