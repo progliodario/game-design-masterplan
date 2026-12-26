@@ -24,8 +24,8 @@
 - Ubuntu: 576 superati; Windows: 575 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
 - CI: [run #642](https://github.com/progliodario/game-design-masterplan/actions/runs/51777613638) — success; SHA verificato `25a7ee99b3c02c8f0332252ba21a69410cf21cc9`.
-- CodeQL: [run #645](https://github.com/progliodario/game-design-masterplan/actions/runs/51882792809) — success; SHA `b9a3f00d78a6b06f643b548d1085f95887736b80` (analisi completata non significa triage degli alert).
-- Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
+- CodeQL: [run #602](https://github.com/progliodario/game-design-masterplan/actions/runs/51777613600) — success; SHA `25a7ee99b3c02c8f0332252ba21a69410cf21cc9` (analisi completata non significa triage degli alert).
+- Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live odierno.
 
 ## Sistemi implementati — solo orientamento
 
@@ -92,7 +92,7 @@
 - Task e validazione: `docs/28_IMPLEMENTATION_BACKLOG.md`, `docs/29_VALIDATION_MATRIX.md`.
 - Codice/test prototipo: `prototype/reference_sim/`; report: `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
 - Ordine vincolante delle fasi e gate fino alla release 1.0: `ROADMAP_TO_COMPLETION.md`.
-- Handoff breve: `CONTINUATION.md`; archivio storico non operativo: `CONTINUATION_HISTORY.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.
+- Handoff breve: `CONTINUATION.md`; archivio storico non operativo: `CONTINUATION_HISTORY.md`; prompt evergreen: `NEW_CHAT_PROMPT.md.
 
 ## Verifica in base al rischio
 
