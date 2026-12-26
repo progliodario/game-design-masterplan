@@ -143,7 +143,7 @@ func _run() -> void:
 	await process_frame
 	var viewport_size: Vector2 = hud.get_viewport().get_visible_rect().size
 	if movement_pad.global_position.y < 0.0 or movement_pad.global_position.y + movement_pad.size.y > viewport_size.y + 1.0:
-		_fail("Layout mobile: il pad movimento è fuori dall'area visibile.")
+		_fail("Layout mobile: pad=(%.1f,%.1f) size=(%.1f,%.1f) viewport=%s root=%s." % [movement_pad.global_position.x, movement_pad.global_position.y, movement_pad.size.x, movement_pad.size.y, str(viewport_size), str(hud_root.size)])
 		return
 	if status_panel.global_position.y + status_panel.size.y >= viewport_size.y * 0.45:
 		_fail("HUD: il pannello informativo invade la zona di gioco.")
