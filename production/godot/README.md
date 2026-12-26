@@ -13,14 +13,16 @@
 - Ambiente: clock kernel proiettato su daylight/night, sole e lampioni; parco con vegetazione/landmark.
 - HUD: clock/NPC/needs status, prompt, feedback, pausa, menu multi-slot e Market con acquisto/consumo e contratto/turno di lavoro; controlli touch responsive.
 - Player: Person kernel-authoritative con stable ID, presenza, needs/energy, wallet/ledger, inventario, Market e WorkTask. Il ciclo assistente Market copre accettazione, task 60 minuti, progressione a tranche, pausa/ripresa, submission e payroll exactly-once.
-- Save: il mondo kernel usa SimulationPersistence/SaveStore; transform/door e alcuni dati player restano in file host locale. Il salvataggio end-to-end del player durante un WorkTask attivo deve ancora essere qualificato.
+- Save: Godot #122 verifica via API pubbliche `save_game`/`load_game` il round-trip del kernel durante WorkTask attivo (30/60 minuti e saldo invariato). HEAD d66855c mette il file host in staging .pending, attende SaveStore e finalizza con rename; resta una finestra di crash tra le due scritture e la piena unificazione di transform/door/player.
 
 ## Acceptance exact-SHA verificata
 
-- Godot workflow [#117](https://github.com/progliodario/game-design-masterplan/actions/runs/51892613875), gameplay SHA `6a4bde1560ca6ad3916093205cf1a73d739fcb17`: Linux headless gameplay/save-load/SimulationBridge smoke passed; Windows editor import, GDScript parse, gameplay/save-load/SimulationBridge smoke, development export, bundled CPython sidecar lifecycle and artifact upload passed; Android arm64 debug APK export passed.
-- CPython Android runtime/AAR workflow [#72](https://github.com/progliodario/game-design-masterplan/actions/runs/51892613888) passed on the same SHA.
-- Reference full matrix #655 (584 tests), Fast #226 and CodeQL #659 passed on repository SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3`. These Python CI checks are a separate exact source baseline from the Godot build SHA.
-- APK export is not proof of installation, runtime command bridge, save/load, lifecycle or performance on a physical Android device.
+- Godot workflow [#122](https://github.com/progliodario/game-design-masterplan/actions/runs/51925118401), gameplay SHA `e52b4d21de9ac530ef6e0c4ad70184bacd2f480b`: Linux headless gameplay/save-load/SimulationBridge smoke passed, including public `save_game`/`load_game` round-trip during active WorkTask (restore 30/60 minutes and unchanged balance); Windows development export and Android arm64 debug APK export passed.
+- CPython Android runtime/AAR workflow [#77](https://github.com/progliodario/game-design-masterplan/actions/runs/51925118443) passed on the same SHA.
+- Current HEAD `d66855c8abe21b72da2b82104e72f5a11a5dd696`: Fast [#235](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372101) and CodeQL [#668](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372144) passed. Godot [#124](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372186) Linux smoke and Windows export passed; Android APK awaits same-SHA CPython AAR [#79](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372175).
+- Reference full matrix #655 (584 tests), Fast #226 and CodeQL #659 passed on separate reference source SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3`.
+- APK export is not proof of installation, runtime command bridge, SaveStore lifecycle, save/load, rendering or performance on a physical Android device.
+
 ## Architettura e limiti
 
 `simulation_bridge_client.gd` parla con il sidecar Windows o con il singleton Android `LifeSimulationAndroidKernel`. `simulation_host.py` è il dispatcher condiviso; `SimulationBridge`/ `SimulationPersistence` mantengono le regole e i dati kernel. Non aggiungere logica di dominio in GDScript se esiste già nel kernel.

@@ -16,8 +16,8 @@
 | ID | Task | Stato / dipendenza | Accettazione |
 |---|---|---|---|
 | P0-001 | Correggere parse error in `main.gd::_build_house` (tre chiamate interazione non indentate) | **Completato e verificato:** Godot #117 Linux/Windows gameplay/save-load/sidecar e Android APK export pass | Il workflow exact-SHA include parse-check esplicito e acceptance gameplay. |
-| P0-002 | Ripetere Godot 4.8 Windows x86_64 export, Android arm64 Gradle APK e CPython plugin/runtime build sullo SHA corrente | **Completato** sullo SHA `6a4bde1`: Linux/Windows smoke, Windows export/sidecar, Android arm64 APK e CPython AAR pass | Tutti i job richiesti espongono SHA identico; APK include AAR/native/Python assets. Device acceptance resta gate separato. |
-| P0-003 | Eseguire regressioni player movement/touch, humanoid/animation, home interactions, day-night, Luca route/social e slot persistence | P0-001 | Smoke verifica effettivamente i comportamenti; nessuna regressione nota. |
+| P0-002 | Ripetere Godot 4.8 Windows x86_64 export, Android arm64 Gradle APK e CPython plugin/runtime build sullo SHA corrente | **Pass precedente** su `e52b4d2`: Godot #122 e CPython #77 tutti pass; sul HEAD `d66855c` Godot #124 Linux/Windows pass, APK attende AAR #79 | Chiudere #124/#79 sullo stesso SHA. Device acceptance resta gate separato. |
+| P0-003 | Eseguire regressioni player movement/touch, humanoid/animation, home interactions, day-night, Luca route/social e slot persistence | P0-001 | Smoke Linux/Windows #122 verifica gameplay e persistenza WorkTask; HEAD d66855c ha ancora #124 in corso per Android AAR/export. |
 
 ## 3. P1 — Protagonista e dati autorevoli (critical path)
 
@@ -27,8 +27,8 @@
 | P1-002 | Completare il player command/read-model path per needs, location, money e activity | **Parziale ma kernel-authoritative:** `register_presence`, `adjust_needs`, HUD, Market, acquisto/consumo e API14 employment sono integrati nel bridge; UI lavoro presente. Smoke Linux/Windows #117 e Android APK pass; full matrix #655/CodeQL #659 pass su SHA a92db9c. Device acceptance aperta. | Precondizioni, ownership, idempotenza, 0–100 clamping, energia coerente, nessun side effect duplicato; completare exact-SHA matrix e smoke multi-platform. |
 | P1-003 | Collegare wallet e pagamenti al ledger kernel | Acquisto generi alimentari e inventario passano dal ledger kernel; salari e spese ricorrenti restano aperti | Riconciliazione, fondi insufficienti, retry e reload. |
 | P1-004 | Sostituire needs/decay locale con needs kernel | Il tempo di gioco avanza un solo sistema di bisogni | Tick, pausa, tempo offline/load e nessun doppio decremento. |
-| P1-005 | Collegare lavoro player a Job/WorkTask | **API14 e UI Market implementate:** accettazione contratto, task 60 min, avanzamento a tranche, pausa/ripresa, submission e payroll exactly-once; acceptance Godot Linux/Windows #117 e Android APK export pass; device acceptance aperta. | Verificare save/load end-to-end durante task attivo, fallimenti/annullamento e retry dopo restore; acceptance device Android resta separata. |
-| P1-006 | Unificare save/load del player e mondo attraverso SimulationPersistence | Transform/appearance referenziano una Person kernel, non una copia di bilancio | Round-trip, migrazione v1, backup, multi-slot e restore. |
+| P1-005 | Collegare lavoro player a Job/WorkTask | **API14 e UI Market implementate:** contratto, task 60 min, progressione, pausa/ripresa, submission e payroll exactly-once. Godot #122 verifica save/load pubblico durante task attivo (30/60, saldo invariato) su Linux; Windows e APK Android pass su e52b4d2. | Estendere acceptance a fallimenti/annullamento, retry idempotente dopo restore e salvataggi su più slot; device acceptance Android separata. |
+| P1-006 | Unificare save/load del player e mondo attraverso SimulationPersistence | **Parziale:** il kernel salva WorkTask attivo e Godot #122 lo ripristina attraverso le API pubbliche; file host transform/door e SaveStore restano due scritture distinte. HEAD d66855c aggiunge staging + rename ma non transazione cross-store. | Chiudere finestra crash con recovery marker/backup o singola authority kernel; migrazione v1, multi-slot, transform/appearance e restore. |
 
 ## 4. P2 — Economia e giornata giocabile
 

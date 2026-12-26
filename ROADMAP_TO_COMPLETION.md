@@ -14,18 +14,18 @@ DEC-038 delega le decisioni interne all'agente. Hardware, accesso esterno e prov
 
 ## 2. Stato operativo
 
-Alla data dell'ultimo controllo:
-- Godot 4.8 Standard/GDScript è il motore **provisional** approvato per il bootstrap (DEC-047); benchmark comparativo e qualifica target restano aperti.
-- Esiste un prototipo 3D Godot con distretto, controller, camera, collisioni, casa/interior, oggetti interattivi, NPC, HUD/touch e clock/day-night.
-- Il protagonista è una Person kernel-authoritative con identità stabile, presenza, needs, saldo, Market e consumabili. API revision 14 espone assunzione e ciclo WorkTask (creazione, avvio, progressione, pausa/ripresa, submission e payroll exactly-once) con read model detached e ownership verificata.
-- La UI Godot del Market espone l'opportunità di assistente e i controlli del turno da 60 minuti; i bisogni, saldo e salario sono letti dal kernel, non replicati in un secondo contatore host-side.
-- Godot smoke #117 sullo SHA `6a4bde1560ca6ad3916093205cf1a73d739fcb17`: Linux headless gameplay/save-load/SimulationBridge, Windows packaged export/sidecar e Android arm64 APK export sono tutti riusciti; CPython runtime/AAR #72 è riuscito sullo stesso SHA. Non è device acceptance Android.
-- Fast #226, full reference matrix #655 (584 test) e CodeQL #659 sono passati sullo stesso SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3` (Ubuntu 584; Windows 583 + uno skip intenzionale). Il commit documentale successivo ha reso stale il README: #656/#227 sono falliti al validator prima dei test; aggiornare i riepiloghi e ripetere i controlli.
-- L'ultima baseline paired completata è #655/#659 a 584 test sullo SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3`; inventario 584. L'export APK non prova runtime acceptance su dispositivo.
+Checkpoint live 2026-12-26:
+- HEAD `d66855c8abe21b72da2b82104e72f5a11a5dd696`; Godot 4.8 Standard/GDScript provisional (DEC-047).
+- Il prototipo contiene distretto/casa, player, touch/HUD, clock/day-night, interazioni e Luca kernel-backed.
+- Il protagonista ha Person kernel-authoritative, presence, needs, wallet/Market e API14 WorkTask/payroll.
+- Godot #122 + CPython AAR #77 passano tutti i job Linux/Windows/Android export sullo SHA `e52b4d21de9ac530ef6e0c4ad70184bacd2f480b`. Il smoke include salvataggio/ripristino via API pubbliche Godot durante un WorkTask attivo (30/60 minuti, saldo invariato).
+- Sul HEAD d66855c: Fast #235 e CodeQL #668 pass; Godot #124 Linux smoke e Windows export pass; Android APK attende same-SHA CPython AAR #79.
+- La full matrix #655 (584 test), Fast #226 e CodeQL #659 sono paired sullo SHA reference `a92db9c70f742677e7f65f4366d34cc32effb8c3`; non attribuire questa matrice al HEAD corrente.
+- Il nuovo save host usa staging .pending e rename dopo SaveStore kernel, ma le due scritture non sono transazionali: la finestra crash tra commit kernel e rename host resta da chiudere con recovery o authority singola.
 
 ## 3. Fasi e criteri di uscita
 
-### Fase A — Rendere nuovamente verificabile il prototipo di produzione
+### Fase A — Stabilizzare persistenza e build del prototipo di produzione
 
 **Obiettivo:** un progetto Godot che importa, lancia il gameplay smoke e mantiene il loop già realizzato.
 
@@ -33,19 +33,19 @@ Alla data dell'ultimo controllo:
 - Godot 4.8 headless editor import su Linux e Windows.
 - Gameplay/save-load/SimulationBridge smoke su Linux e Windows.
 - Windows x86_64 development export e lifecycle bundled CPython/sidecar.
-- Android arm64 Gradle export con AAR/asset embedded sullo stesso SHA.
+- Android arm64 Gradle export con AAR/asset embedded sullo stesso SHA; su HEAD d66855c chiudere #124/#79.
 - Registrare i job separatamente: APK pass non implica gameplay smoke pass.
 
 **Exit:** tutti i job di build e smoke richiesti passano sullo stesso SHA. Il gioco resta un prototipo, non una slice completa.
 
 ### Fase B — Un solo protagonista autorevole
 
-**Priorità più alta dopo la stabilizzazione; il player Person/needs/Market sono già integrati, il lavoro è ora in integrazione UI e acceptance.**
+**Il player Person/needs/Market/WorkTask è già integrato; il prossimo gate è una sola persistenza autorevole, non un altro contatore host-side.**
 - Creare/identificare il player come `Person` persistente con stable ID.
 - Collegare posizione/location, bisogni e tempo alla persona kernel.
 - Collegare wallet, ledger, spese, salari e turni al command path kernel esistente o estenderlo con un contratto minimo testato.
 - Collegare lavoro e attività a Job/WorkTask e transazioni, non a un contatore locale.
-- Salvare/caricare la stessa identità tramite SimulationPersistence/SaveStore e ricostruire l'attore Godot.
+- Salvare/caricare identità, posizione, orientamento, porta, needs, wallet, inventory e WorkTask tramite SimulationPersistence/SaveStore; eliminare la doppia scrittura non coordinata o fornire recovery marker/backup.
 - Migrare i salvataggi host v1 in modo compatibile e non duplicare bilanci o progressi.
 
 **Exit:** stesso person ID e stato economico/needs/job sopravvivono a save/load; un comando ripetuto non duplica gli effetti; HUD legge il read model del player kernel.

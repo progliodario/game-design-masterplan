@@ -46,11 +46,11 @@
 
 ## Ancora incompleto
 
-- Player kernel authority is partial only in breadth: stable identity, presence, needs/energy, Market purchases/consumption and API revision 14 employment/WorkTask/payroll commands plus Godot UI are implemented. Linux smoke is verified; Windows/Android exact-SHA acceptance, save/load during an active task, broader inventory/storage, complete relationships and transform/appearance persistence remain open.
-- Market and work gameplay passed Godot Linux smoke #117 on SHA 6a4bde1, including groceries purchase/consumption and WorkTask payroll. Windows export/packaged sidecar and Android APK jobs remain in progress; Android device acceptance is separate.
-- The source inventory is 584 (519 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Fast #224 and CodeQL #657 passed on 6a4bde1. The latest full matrix remains #642 at 576 tests; matrix #654 on the updated 584-test source is queued and must finish all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs before a new full-suite claim.
+- Player kernel authority is broad but not complete: stable identity, presence, needs/energy, Market purchases/consumption and API revision 14 employment/WorkTask/payroll are integrated. Godot #122 verified public active-WorkTask save/load round-trip on Linux; Windows/Android export also passed on exact SHA e52b4d2. Current HEAD d66855c adds staged host-save finalization after kernel save and awaited F5/F9; Fast #235/CodeQL #668 pass, Godot #124 Linux/Windows pass and Android APK waits for AAR #79. Full transform/appearance unification, wider inventory/storage and complete relationships remain open.
+- Market and work gameplay passed Godot #122 Linux/Windows smoke on SHA e52b4d2, including groceries purchase/consumption, WorkTask payroll and active-task save/load through public Godot save/load. Windows export, Android arm64 APK and same-SHA CPython AAR #77 passed. Physical Android device acceptance remains open.
+- The source inventory is 584 (519 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #655, Fast #226 and CodeQL #659 passed on SHA a92db9c70f742677e7f65f4366d34cc32effb8c3. Fast #235 and CodeQL #668 passed on current HEAD d66855c; no newer full reference matrix has run because reference source was not changed.
 - Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.
-- Android: CPython embedded runtime/AAR build #72 and integrated APK export are in progress on the API14/WorkTask source SHA. APK export is not runtime/device acceptance; emulator/device handshake, save/load, pause/resume and lifecycle remain open.
+- Android: same-SHA CPython AAR #77 and integrated APK export #122 passed on SHA e52b4d2. Current HEAD d66855c AAR #79 and Godot #124 APK export are still in progress; physical device/emulator acceptance (startup, commands, SaveStore, lifecycle, visual rendering and performance) remains open.
 - Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.
 - GUI playtest Windows, install/upgrade acceptance, profiler Windows/Android e test termici/memoria su hardware nominato ancora aperti.
 - Qualità finale: creatore protagonista esteso, animazioni/audio/UI/accessibilità/localizzazione, asset con licenza, streaming regionale e simulation LOD.
@@ -58,13 +58,13 @@
 
 ## Prossime priorità
 
-1. Riallineare README, prototype README, production README e report con il project-state; #656/#227 si sono fermati prima dei test per riepilogo README stale.
-2. Chiudere save/load end-to-end mentre il player ha un WorkTask attivo, includendo saldo, stato task e replay idempotente dopo restore.
-3. Raffinare feedback/retry Market/Work HUD e acceptance per fondi insufficienti, stock esaurito, capacità, fallimento e annullamento task.
-4. Unificare save/load di transform/appearance Godot con gli slot SimulationPersistence.
-5. Ampliare inventario/storage multi-prodotto e relazioni player, poi completare una giornata integrata.
-6. Ampliare presence oltre i route-node starter con aree, interni, siti e passaggi espliciti.
-7. Chiudere vertical slice coerente secondo PROJECT_COMPASS senza ridurre visione open-world o scope intenzionale 1.0.
+1. Chiudere e registrare Godot #124 e CPython AAR #79 sullo SHA d66855c; se il workflow è completato, allineare il record exact-SHA e ripetere soltanto ciò che è fallito.
+2. Rendere la persistenza host/kernel robusta anche in caso di crash tra commit SaveStore e rename host; definire un recovery marker o una singola authority record e testare backup/recovery.
+3. Unificare posizione, orientamento, porta, identità, bisogni, wallet, inventario e WorkTask attraverso SimulationPersistence; mantenere migrazione v1 esplicita e nessuna doppia authority.
+4. Estendere acceptance del Market/Work HUD a fondi insufficienti, stock esaurito, capacità, errori di bridge, retry idempotente, annullamento e restore.
+5. Ampliare inventario/storage multi-prodotto e relazioni persistenti del protagonista, con UI e comandi kernel reali.
+6. Ampliare presence oltre route-node starter con aree, interni, siti e passaggi espliciti, mantenendo ownership e travel invariants.
+7. Completare una giornata integrata (routine NPC, lavoro, acquisti/consumo, relazione, clock/ambiente e salvataggio) e chiudere vertical slice secondo PROJECT_COMPASS.
 8. Completare Android device/emulator acceptance e Windows GUI playtest su hardware nominato; profiling e diagnostica grafica solo con evidenza riproducibile.
 9. Espandere qualità/content/streaming/LOD, accessibilità, audio e release qualification 1.0.
 

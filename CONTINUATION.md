@@ -1,43 +1,42 @@
 # CONTINUATION — LIFE SIMULATION WORLD
 
-> Handoff breve e sostituibile, non cronologia. La repository è la memoria durevole; non affidarti alla sola cronologia della chat.
+> Handoff breve e sostituibile, non cronologia. La repository è la memoria durevole; verificare sempre GitHub live.
 
-**Avvio nuova chat:** `SESSION_START.md` → `PROJECT_COMPASS.md` → `AGENTS.md` → `project-state.json`; controlla poi GitHub live. Il prompt evergreen per le nuove sessioni è `NEW_CHAT_PROMPT.md`.
+**Avvio nuova chat:** leggere `SESSION_START.md`, `PROJECT_COMPASS.md`, `AGENTS.md`, `project-state.json`; controllare HEAD e workflow live; poi seguire questo file e la roadmap. Prompt evergreen: `NEW_CHAT_PROMPT.md`.
 
 ## Direzione invariabile
 
-Costruire il simulatore di vita 3D open world descritto in `PROJECT_COMPASS.md`. La vertical slice è una prova intermedia, non il prodotto finale; non ridurre la promessa della release 1.0 per inerzia.
+Costruire il simulatore di vita 3D open world descritto in `PROJECT_COMPASS.md`. La vertical slice è un gate intermedio, non il prodotto finale. Release 1.0 resta il traguardo; non ridurre la visione.
 
-## Stato di ripresa corrente
+## Stato verificato al checkpoint
 
-- Motore: Godot 4.8 Standard/GDScript provvisorio (DEC-047); Windows + Android; single-player/offline first; budget €0.
-- Prototipo 3D: distretto/casa, player humanoid/camera/movement/touch, HUD, clock/day-night, interazioni e Luca con schedule/route kernel-backed.
-- Il protagonista ora ha una Person kernel persistente distinta: `player-protagonist`. Il sidecar la crea, la conserva nei salvataggi SimulationPersistence e reintegra una sola volta i vecchi slot senza sovrascrivere i dati presenti.
-- Godot sincronizza la posizione del protagonista col nodo di quartiere più vicino tramite comando `register_presence`; il kernel valida ID e route-node, blocca modifiche durante un viaggio attivo, registra un evento e rende i retry idempotenti. L'interazione in persona con Luca è attribuita al player e sincronizza la presenza prima del comando sociale.
-- Needs/energy, saldo, acquisto e consumo groceries sono kernel-authoritative. API revision 14 aggiunge accept_job e lifecycle WorkTask completo con ownership, progressione, pausa/ripresa, submission e payroll exactly-once. Il Market HUD ora espone contratto e turno 60 minuti. Godot #117 è concluso con successo sullo SHA 6a4bde1: Linux headless gameplay/save-load/SimulationBridge smoke, Windows packaged export/sidecar lifecycle e Android arm64 APK export sono passati. CPython runtime/AAR #72 è riuscito sullo stesso SHA; device acceptance resta aperta. Inventario/storage più ampio, relazioni complete e transform/appearance persistenti restano incompleti.
-- CodeQL #604 è passato su SHA `f928f375cf4cedc18ec73f78f8f48a4dc27fe02c`. Fast #171 e matrix #643 sullo stesso SHA si sono fermati prima dei test perché il conteggio in project-state/SESSION_START era ancora 576 invece dell'inventario reale 578; state e snapshot sono stati riallineati in questo aggiornamento. Fast #170 è passata su entrambi gli OS sullo SHA precedente `5054d1b6fdd0adafaf3f5deb67f60e6f7445a993`; matrix #642 ha passato 576 test sullo SHA `25a7ee99b3c02c8f0332252ba21a69410cf21cc9`.
-- Godot #117 e CPython Android runtime #72: Linux/Windows gameplay e sidecar, Windows export e Android APK export pass sullo SHA 6a4bde1. Fast #226, full matrix #655 (584 test) e CodeQL #659 pass sullo SHA a92db9c. La sincronizzazione docs sul commit c82ef13 è stata intercettata come stale dal validator (README); #656/#227 non hanno eseguito i test.
-- Storico Android: CPython runtime/AAR #33 riuscito sullo SHA c788ffa; Godot APK export #77 fallito perché Gradle non ha risolto il marker plugin Kotlin 2.1.21. Il fallimento non prova un difetto del codice Kotlin/JNI.
+- Repository: `progliodario/game-design-masterplan`, branch `main`; HEAD `d66855c8abe21b72da2b82104e72f5a11a5dd696`.
+- Motore: Godot 4.8 Standard/GDScript provvisorio (DEC-047); Windows + Android; single-player/offline first; budget €0; decisioni tecniche interne delegate, nessuna richiesta di approvazione.
+- Prototipo: distretto/casa, player humanoid/camera/movement/touch, HUD, clock/day-night, interazioni e Luca con schedule/route kernel-backed.
+- Protagonista: Person kernel persistente distinta `player-protagonist`, presence, needs/energy, wallet/ledger, Market e WorkTask API revision 14. Il Market espone contratto assistente, turno 60 minuti, avanzamento, pausa/ripresa, submission e payroll exactly-once.
+- **Godot #122** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51925118401) su SHA `e52b4d21de9ac530ef6e0c4ad70184bacd2f480b`: Linux gameplay/save-load/SimulationBridge smoke, Windows export e Android arm64 APK pass. Lo smoke usa `save_game`/`load_game` pubblici mentre il WorkTask è attivo: salva a 30/60, avanza temporaneamente, ricarica e verifica 30/60 e saldo invariato.
+- **CPython Android #77** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51925118443) sullo stesso SHA e52b4d2.
+- HEAD `d66855c`: `save_game` scrive la proiezione host in `.pending`, controlla gli errori, attende SaveStore kernel e finalizza il file con rename; F5/F9 passano da handler asincroni awaited.
+- **Fast #235** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372101) Ubuntu/Windows; **CodeQL #668** [pass](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372144) sullo SHA d66855c.
+- **Godot #124** [in corso](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372186): Linux headless smoke e Windows export pass; Android arm64 APK attende CPython AAR sullo stesso SHA.
+- **CPython #79** [in corso/pending](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372175) sullo SHA d66855c. Non dichiarare APK #124 pass finché #79 e il job APK non sono entrambi conclusi.
+- Reference suite: inventario 584 (519 kernel/bridge/domain, 43 SaveStore, 22 scenari). Full matrix #655, Fast #226 e CodeQL #659 passano insieme sullo SHA reference `a92db9c70f742677e7f65f4366d34cc32effb8c3`; non è una full matrix sul HEAD Godot d66855c, perché il kernel reference non è cambiato.
+- Android device acceptance, Windows GUI playtest, install/upgrade, performance/termiche, rendering e audio restano non provati su hardware fisico.
 
-## Prossimo task
+## Prossimo task — ordine
 
-1. Ripristinare la coerenza README/production README/report con project-state; #656/#227 si sono fermati al validator perché il riepilogo README era stale, non hanno eseguito i test.
-2. Verificare save/load end-to-end mentre il player ha un WorkTask attivo, incluso saldo e receipt idempotente dopo restore.
-3. Raffinare feedback/retry Market/Work HUD e coprire fondi insufficienti, stock esaurito, capacità e task falliti/annullati.
-4. Unificare save/load di transform/appearance Godot con gli slot SimulationPersistence.
-5. Ampliare inventario/storage e relazioni player, poi completare una giornata integrata e la vertical slice senza ridurre la visione 1.0.
+1. Riconciliare live lo stato di Godot #124 e CPython #79. Se conclusi, aggiornare i dati exact-SHA; se falliti, leggere i log e correggere solo la causa provata.
+2. Verificare il nuovo staging host/kernel in caso di crash tra commit SaveStore e rename host. La doppia scrittura non è una transazione atomica: valutare recovery marker/backup oppure rendere kernel il singolo record autorevole per i dati player.
+3. Unificare posizione, orientamento, porta, identità, bisogni, wallet, inventario e WorkTask attraverso SimulationPersistence, con migrazione host v1 esplicita, backup/recovery e nessuna doppia authority.
+4. Estendere acceptance Market/Work a fondi insufficienti, stock esaurito, capacità, errori bridge, retry idempotente, annullamento e restore.
+5. Ampliare inventario/storage multi-prodotto e relazioni persistenti del protagonista, con UI e comandi kernel reali.
+6. Ampliare presence oltre route-node starter con aree, interni, siti e passaggi espliciti, mantenendo ownership/travel invariants.
+7. Integrare una giornata giocabile completa e poi chiudere la vertical slice secondo `PROJECT_COMPASS.md`.
 
-## Limiti aperti
+## Vincoli e metodo
 
-Il catalogo Market è esposto dal read model API revision 14; il bridge supporta anche employment/WorkTask e payroll exactly-once; il kernel continua a imporre stock, orari, fondi e capacità trasporto. L'anchor mapping è una suddivisione coarse del distretto starter, non simulazione continua delle coordinate o pathfinding del player; va esteso quando il mondo navigabile si espande. Android device acceptance, APK export, GUI playtest Windows, profiling/termiche, streaming/LOD, asset pipeline e qualità audio/animazioni restano aperti. Le bande grafiche Android non sono diagnosticate: non attribuire cause senza riproduzione, modello/GPU/OS, SHA APK e logcat.
+Non duplicare la simulazione di dominio in GDScript. Non confondere build AAR, export APK, avvio su dispositivo, test funzionali e profiling. Nessuna prova fisica inventata. Per cambi localizzati: test mirati e smoke target; matrice completa solo per modifiche kernel ad alto rischio/gate/release. Committare direttamente su `main` con expected SHA, niente PR, e verificare ogni run sullo SHA esatto. Aggiornare `project-state.json`, questo handoff, roadmap/backlog e rigenerare `SESSION_START.md` con `python scripts/project_snapshot.py --write`.
 
-## Regole di sessione
+## Limite tecnico da non nascondere
 
-Lavorare in batch coerenti, privilegiare il gioco di produzione secondo DEC-046, usare test mirati per modifiche circoscritte e matrice completa per cambi kernel ad alto rischio. Tutte le modifiche si committano direttamente su main con expected SHA, senza dipendere da conversazioni precedenti o da PR. Non dichiarare successi senza job conclusi. Aggiornare `project-state.json`, `CONTINUATION.md` e rigenerare `SESSION_START.md` tramite `python scripts/project_snapshot.py --write`.
-
-## Migrazione bisogni player
-
-- `adjust_needs` valida l'intero delta map prima di mutare, limita a 0–100 e aggiorna la proiezione `Person.energy`; il bridge lo espone come comando con receipt idempotente.
-- Godot legge `read_person` per aggiornare il PlayerStatus HUD e usa i comandi kernel per sleep/shower/relax; il clock connesso non applica più il decadimento needs host-side una seconda volta.
-- Pasti e turni lavoro sono rifiutati in modalità connessa finché wallet/ledger e Job/WorkTask/payroll non sono integrati. Il vecchio sistema resta solo per fallback offline.
-- L'inventario attuale è 580 test functions (515 kernel, 43 SaveStore, 22 scenari); l'ultima full matrix superata resta #642 con 576 test, non ancora una verifica completa dei quattro nuovi test player.
+Il file host e SaveStore kernel sono due scritture separate. Staging + rename protegge il file host da scritture parziali, ma non rende atomico il commit fra i due store: un crash dopo il salvataggio kernel e prima del rename host può lasciare slot disallineati. Il prossimo task deve affrontare esplicitamente questa finestra, non dichiarare la persistenza perfettamente unificata.
