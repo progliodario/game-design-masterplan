@@ -519,7 +519,7 @@ func _run_sidecar_smoke() -> bool:
 	var migrated_record: Dictionary = await client.request("load_slot", {"slot_id": "slot-2"})
 	var migrated_presentation: Dictionary = migrated_record.get("result", {}).get("presentation_state", {})
 	if not legacy_migrated or player_actor.global_position.distance_to(legacy_player_position) > 0.001 or absf(player_actor.rotation.y - legacy_player_yaw) > 0.001 or not bool(legacy_door.get("is_open")) or FileAccess.file_exists(legacy_host_path) or not bool(migrated_record.get("ok", false)) or int(migrated_presentation.get("schema_version", 0)) != 1:
-		_fail("Migrazione host v1 non pubblica un record unico con trasformazione e porta prima di rimuovere la vecchia copia.")
+		_fail("Migrazione host v1 non pubblica un record unico: loaded=%s position=%s yaw=%s door=%s legacy_file=%s record=%s presentation=%s" % [str(legacy_migrated), str(player_actor.global_position), str(player_actor.rotation.y), str(legacy_door.get("is_open")), str(FileAccess.file_exists(legacy_host_path)), str(migrated_record), str(migrated_presentation)])
 		client.queue_free()
 		return false
 
