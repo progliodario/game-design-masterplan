@@ -257,6 +257,14 @@ func _layout_interface() -> void:
 	if _touch_pad != null and _touch_actions != null:
 		_touch_pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 		_touch_actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		_touch_pad.anchor_left = 0.0
+		_touch_pad.anchor_top = 1.0
+		_touch_pad.anchor_right = 0.0
+		_touch_pad.anchor_bottom = 1.0
+		_touch_actions.anchor_left = 1.0
+		_touch_actions.anchor_top = 1.0
+		_touch_actions.anchor_right = 1.0
+		_touch_actions.anchor_bottom = 1.0
 		_touch_pad.mouse_filter = Control.MOUSE_FILTER_STOP
 		_touch_actions.mouse_filter = Control.MOUSE_FILTER_STOP
 		_touch_pad.z_index = 20
