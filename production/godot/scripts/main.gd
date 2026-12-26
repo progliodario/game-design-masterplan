@@ -558,6 +558,10 @@ func _create_hud() -> void:
 	hud.connect("shop_requested", Callable(self, "_open_shop"))
 	hud.connect("shop_purchase_requested", Callable(self, "_purchase_shop_product"))
 	hud.connect("shop_consume_requested", Callable(self, "_consume_shop_product"))
+	hud.connect("shop_job_requested", Callable(self, "_accept_market_job"))
+	hud.connect("shop_work_requested", Callable(self, "_start_or_advance_market_work"))
+	hud.connect("shop_work_toggle_requested", Callable(self, "_toggle_market_work"))
+	hud.connect("shop_work_submit_requested", Callable(self, "_submit_market_work"))
 	_refresh_player_status()
 
 func refresh_player_status_from_kernel() -> bool:
@@ -622,6 +626,7 @@ func _update_shop_panel(person_model: Dictionary = {}) -> void:
 			break
 	var inventory: Dictionary = person_model.get("inventory", {})
 	var owned: int = int(inventory.get("product-groceries", 0))
+	hud.call("set_shop_employment", str(person_model.get("job_id", "")), person_model.get("active_work_tasks", []))
 	hud.call(
 		"set_shop_catalog",
 		bool(_shop_catalog.get("is_open", false)),
@@ -676,6 +681,98 @@ func _consume_shop_product(product_id: String) -> void:
 	await refresh_player_status_from_kernel()
 	await _refresh_shop_panel()
 	_show_message("Prodotto consumato: bisogni e inventario aggiornati dal kernel.")
+
+func _dispatch_player_work_command(action: String, target_id: String = "", arguments: Dictionary = {}) -> Dictionary:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return {}
+	_shop_command_sequence += 1
+	var command := {
+		"command_id": "godot-player-work-%s-%d-%d" % [action, Time.get_ticks_usec(), _shop_command_sequence],
+		"actor_id": PLAYER_PERSON_ID,
+		"action": action,
+		"arguments": arguments
+	}
+	if not target_id.is_empty():
+		command["target_id"] = target_id
+	var response: Dictionary = await simulation_client.call("request", "dispatch_command", command)
+	if not bool(response.get("ok", false)):
+		_show_message("Azione lavoro non riuscita: " + str(response.get("error", {}).get("message", "errore kernel")))
+		return {}
+	var receipt: Dictionary = response.get("result", {})
+	if str(receipt.get("status", "")) != "completed" or not bool(receipt.get("success", false)):
+		_show_message("Il kernel ha rifiutato l'azione di lavoro: " + str(receipt.get("error_message", "precondizione non soddisfatta")))
+		return {}
+	return receipt
+
+func _accept_market_job() -> void:
+	var receipt: Dictionary = await _dispatch_player_work_command("accept_job", "job-market-clerk")
+	if receipt.is_empty():
+		return
+	await refresh_player_status_from_kernel()
+	await _refresh_shop_panel()
+	_show_message("Contratto Market accettato: paga e progressi sono registrati dal kernel.")
+
+func _start_or_advance_market_work() -> void:
+	var person_response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
+	if not bool(person_response.get("ok", false)):
+		return
+	var person_model: Dictionary = person_response.get("result", {})
+	var tasks: Array = person_model.get("active_work_tasks", [])
+	var receipt: Dictionary = {}
+	if tasks.is_empty():
+		var created: Dictionary = await _dispatch_player_work_command("create_work_task", "job-market-clerk", {"planned_minutes": 60})
+		if created.is_empty():
+			return
+		var task: Dictionary = created.get("result", {}).get("task", {})
+		receipt = await _dispatch_player_work_command("start_work_task", str(task.get("task_id", "")))
+	else:
+		var active_task: Dictionary = tasks[0]
+		if str(active_task.get("status", "")) == "offered":
+			receipt = await _dispatch_player_work_command("start_work_task", str(active_task.get("task_id", "")))
+		elif str(active_task.get("status", "")) == "in_progress":
+			var remaining: int = int(active_task.get("planned_minutes", 60)) - int(active_task.get("elapsed_minutes", 0))
+			if remaining > 0:
+				receipt = await _dispatch_player_work_command("advance_work_task", str(active_task.get("task_id", "")), {"minutes": mini(15, remaining)})
+	if receipt.is_empty():
+		return
+	await refresh_player_status_from_kernel()
+	await _refresh_shop_panel()
+
+func _toggle_market_work() -> void:
+	var response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
+	if not bool(response.get("ok", false)):
+		return
+	var tasks: Array = response.get("result", {}).get("active_work_tasks", [])
+	if tasks.is_empty():
+		return
+	var task: Dictionary = tasks[0]
+	var action := "resume_work_task" if str(task.get("status", "")) == "paused" else "pause_work_task"
+	var receipt: Dictionary = await _dispatch_player_work_command(action, str(task.get("task_id", "")))
+	if receipt.is_empty():
+		return
+	await refresh_player_status_from_kernel()
+	await _refresh_shop_panel()
+
+func _submit_market_work() -> void:
+	var response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
+	if not bool(response.get("ok", false)):
+		return
+	var tasks: Array = response.get("result", {}).get("active_work_tasks", [])
+	if tasks.is_empty():
+		return
+	var task: Dictionary = tasks[0]
+	var task_id := str(task.get("task_id", ""))
+	if str(task.get("status", "")) == "in_progress":
+		var submitted: Dictionary = await _dispatch_player_work_command("submit_work_task", task_id)
+		if submitted.is_empty():
+			return
+	var paid: Dictionary = await _dispatch_player_work_command("complete_work_task", task_id)
+	if paid.is_empty():
+		return
+	var transaction: Dictionary = paid.get("result", {}).get("transaction", {})
+	await refresh_player_status_from_kernel()
+	await _refresh_shop_panel()
+	_show_message("Turno completato: pagamento kernel di €%.2f." % (float(transaction.get("amount_cents", 0)) / 100.0))
 
 func _refresh_shop_panel() -> void:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):

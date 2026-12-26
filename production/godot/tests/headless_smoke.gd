@@ -477,6 +477,76 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Consumo non ha aggiornato bisogno fame e inventario una sola volta.")
 		client.queue_free()
 		return false
+	var job_acceptance: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-accept-market-job",
+		"actor_id": PLAYER_PERSON_ID,
+		"action": "accept_job",
+		"target_id": "job-market-clerk",
+		"arguments": {}
+	})
+	if not bool(job_acceptance.get("ok", false)) or not bool(job_acceptance.get("result", {}).get("success", false)):
+		_fail("Il protagonista non riesce ad accettare il contratto Market dal kernel.")
+		client.queue_free()
+		return false
+	var job_money_before: int = int((await client.request("read_person", {"person_id": PLAYER_PERSON_ID})).get("result", {}).get("money_cents", 0))
+	var task_create: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-create-market-task",
+		"actor_id": PLAYER_PERSON_ID,
+		"action": "create_work_task",
+		"target_id": "job-market-clerk",
+		"arguments": {"planned_minutes": 60}
+	})
+	var work_task_id: String = str(task_create.get("result", {}).get("result", {}).get("task", {}).get("task_id", ""))
+	if not bool(task_create.get("ok", false)) or work_task_id.is_empty():
+		_fail("Il kernel non crea il WorkTask del protagonista.")
+		client.queue_free()
+		return false
+	var task_start: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-start-market-task", "actor_id": PLAYER_PERSON_ID,
+		"action": "start_work_task", "target_id": work_task_id, "arguments": {}
+	})
+	if not bool(task_start.get("ok", false)) or not bool(task_start.get("result", {}).get("success", false)):
+		_fail("Il WorkTask non entra nello stato in_progress.")
+		client.queue_free()
+		return false
+	var task_progress_one: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-progress-market-task-1", "actor_id": PLAYER_PERSON_ID,
+		"action": "advance_work_task", "target_id": work_task_id, "arguments": {"minutes": 30}
+	})
+	var task_pause: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-pause-market-task", "actor_id": PLAYER_PERSON_ID,
+		"action": "pause_work_task", "target_id": work_task_id, "arguments": {}
+	})
+	var task_resume: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-resume-market-task", "actor_id": PLAYER_PERSON_ID,
+		"action": "resume_work_task", "target_id": work_task_id, "arguments": {}
+	})
+	var task_progress_two: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-progress-market-task-2", "actor_id": PLAYER_PERSON_ID,
+		"action": "advance_work_task", "target_id": work_task_id, "arguments": {"minutes": 30}
+	})
+	if not bool(task_progress_one.get("result", {}).get("success", false)) or not bool(task_pause.get("result", {}).get("success", false)) or not bool(task_resume.get("result", {}).get("success", false)) or not bool(task_progress_two.get("result", {}).get("success", false)):
+		_fail("Il WorkTask non rispetta progressione, pausa e ripresa.")
+		client.queue_free()
+		return false
+	var task_submit: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-submit-market-task", "actor_id": PLAYER_PERSON_ID,
+		"action": "submit_work_task", "target_id": work_task_id, "arguments": {}
+	})
+	var task_pay: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-pay-market-task", "actor_id": PLAYER_PERSON_ID,
+		"action": "complete_work_task", "target_id": work_task_id, "arguments": {}
+	})
+	var task_replay: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-pay-market-task", "actor_id": PLAYER_PERSON_ID,
+		"action": "complete_work_task", "target_id": work_task_id, "arguments": {}
+	})
+	var player_after_pay: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var paid_cents: int = int(task_pay.get("result", {}).get("result", {}).get("transaction", {}).get("amount_cents", 0))
+	if not bool(task_submit.get("result", {}).get("success", false)) or not bool(task_pay.get("result", {}).get("success", false)) or not bool(task_replay.get("result", {}).get("replayed", false)) or paid_cents != 1250 or int(player_after_pay.get("result", {}).get("money_cents", 0)) != job_money_before + 1250:
+		_fail("Payroll WorkTask non è exactly-once o non aggiorna il saldo kernel.")
+		client.queue_free()
+		return false
 	var returned_home: bool = await game_scene.call("sync_player_presence", Vector3(0.0, 0.25, 0.5))
 	if not returned_home:
 		_fail("Il protagonista non riesce a registrare il rientro alla residenza.")

@@ -6,6 +6,11 @@ signal pause_requested
 signal shop_requested
 signal shop_purchase_requested(product_id: String)
 signal shop_consume_requested(product_id: String)
+signal shop_job_requested
+signal shop_work_requested
+signal shop_work_progress_requested
+signal shop_work_toggle_requested
+signal shop_work_submit_requested
 
 var _slot_selector: OptionButton
 var _hud_root: Control
@@ -26,6 +31,11 @@ var _shop_panel: PanelContainer
 var _shop_status_label: Label
 var _shop_buy_button: Button
 var _shop_consume_button: Button
+var _shop_job_status_label: Label
+var _shop_job_button: Button
+var _shop_work_button: Button
+var _shop_work_toggle_button: Button
+var _shop_work_submit_button: Button
 var _touch_pad: GridContainer
 var _touch_actions: VBoxContainer
 var _mobile_ui: bool = false
@@ -432,7 +442,7 @@ func _build_shop_panel(root: Control) -> void:
 	_shop_panel.name = "ShopPanel"
 	_shop_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_shop_panel.position = Vector2(-210.0, -104.0)
-	_shop_panel.custom_minimum_size = Vector2(420.0, 208.0)
+	_shop_panel.custom_minimum_size = Vector2(440.0, 390.0)
 	_shop_panel.visible = false
 	_shop_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_shop_panel.z_index = 30
@@ -464,6 +474,32 @@ func _build_shop_panel(root: Control) -> void:
 	_shop_consume_button.name = "ShopConsumeGroceries"
 	_shop_consume_button.pressed.connect(func() -> void: shop_consume_requested.emit("product-groceries"))
 	stack.add_child(_shop_consume_button)
+	_shop_job_status_label = Label.new()
+	_shop_job_status_label.name = "ShopJobStatus"
+	_shop_job_status_label.text = "Opportunità di lavoro: assistente Market · €12,50/ora."
+	_shop_job_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_shop_job_status_label.add_theme_color_override("font_color", Color(0.95, 0.88, 0.72))
+	stack.add_child(_shop_job_status_label)
+	_shop_job_button = _menu_button("Accetta lavoro · assistente Market")
+	_shop_job_button.name = "ShopAcceptJob"
+	_shop_job_button.pressed.connect(func() -> void: shop_job_requested.emit())
+	stack.add_child(_shop_job_button)
+	_shop_work_button = _menu_button("Avvia turno · 60 minuti")
+	_shop_work_button.name = "ShopStartWork"
+	_shop_work_button.visible = false
+	_shop_work_button.pressed.connect(func() -> void: shop_work_requested.emit())
+	stack.add_child(_shop_work_button)
+	_shop_work_toggle_button = _menu_button("Pausa turno")
+	_shop_work_toggle_button.name = "ShopToggleWork"
+	_shop_work_toggle_button.visible = false
+	_shop_work_toggle_button.pressed.connect(func() -> void: shop_work_toggle_requested.emit())
+	stack.add_child(_shop_work_toggle_button)
+	_shop_work_submit_button = _menu_button("Consegna e ricevi il pagamento")
+	_shop_work_submit_button.name = "ShopSubmitWork"
+	_shop_work_submit_button.visible = false
+	_shop_work_submit_button.pressed.connect(func() -> void: shop_work_submit_requested.emit())
+	stack.add_child(_shop_work_submit_button)
+	_shop_work_button.text = "Avvia turno · 60 minuti"
 	var close := _menu_button("Chiudi")
 	close.pressed.connect(func() -> void: set_shop_panel_visible(false))
 	stack.add_child(close)
@@ -490,6 +526,45 @@ func set_shop_catalog(is_open: bool, product_name: String, price_cents: int, sto
 	]
 	_shop_buy_button.disabled = not is_open or stock <= 0
 	_shop_consume_button.disabled = owned <= 0
+
+func set_shop_employment(job_id: String, active_tasks: Array) -> void:
+	if _shop_job_status_label == null:
+		return
+	var employed := job_id == "job-market-clerk"
+	_shop_job_button.visible = not employed
+	_shop_work_button.visible = false
+	_shop_work_toggle_button.visible = false
+	_shop_work_submit_button.visible = false
+	if not employed:
+		_shop_job_status_label.text = "Opportunità: assistente Market · €12,50/ora · nessuna esperienza richiesta."
+		return
+	_shop_job_status_label.text = "Contratto attivo: assistente Market · €12,50/ora."
+	if active_tasks.is_empty():
+		_shop_work_button.visible = true
+		_shop_work_button.text = "Avvia turno · 60 minuti"
+		return
+	var task: Dictionary = active_tasks[0]
+	var status := str(task.get("status", ""))
+	var elapsed := int(task.get("elapsed_minutes", 0))
+	var planned := int(task.get("planned_minutes", 60))
+	_shop_job_status_label.text = "Turno %s · %d/%d minuti." % [status, elapsed, planned]
+	if status == "offered":
+		_shop_work_button.visible = true
+		_shop_work_button.text = "Inizia turno"
+	elif status == "in_progress":
+		if elapsed < planned:
+			_shop_work_button.visible = true
+			_shop_work_button.text = "Lavora altri 15 min"
+			_shop_work_button.disabled = false
+		_shop_work_toggle_button.visible = true
+			_shop_work_toggle_button.text = "Metti in pausa"
+		else:
+			_shop_work_submit_button.visible = true
+	elif status == "paused":
+		_shop_work_toggle_button.visible = true
+		_shop_work_toggle_button.text = "Riprendi turno"
+	elif status == "submitted":
+		_shop_work_submit_button.visible = true
 
 func set_shop_panel_visible(value: bool) -> void:
 	if _shop_panel != null:
