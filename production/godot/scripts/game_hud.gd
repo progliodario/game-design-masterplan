@@ -514,6 +514,7 @@ func set_shop_products(products: Array, inventory: Dictionary, is_open: bool) ->
 	if _shop_product_list == null:
 		return
 	for child in _shop_product_list.get_children():
+		_shop_product_list.remove_child(child)
 		child.queue_free()
 	_shop_buy_button = null
 	_shop_consume_button = null
