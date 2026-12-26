@@ -6,6 +6,7 @@ signal pause_requested
 signal shop_requested
 signal shop_purchase_requested(product_id: String)
 signal shop_consume_requested(product_id: String)
+signal inventory_consume_requested(product_id: String)
 signal shop_job_requested
 signal shop_work_requested
 signal shop_work_progress_requested
@@ -610,6 +611,13 @@ func set_player_inventory(items: Array, carried_weight_grams: int, capacity_gram
 			weight.text = "%d g cad." % int(item.get("weight_grams", 0))
 			weight.add_theme_color_override("font_color", Color(0.72, 0.84, 0.87))
 			row.add_child(weight)
+			if str(item.get("category", "")) == "food":
+				var use_item := _menu_button("Usa")
+				use_item.name = "InventoryUse_" + product_id.replace("-", "_")
+				use_item.custom_minimum_size = Vector2(62.0, 36.0)
+				use_item.disabled = int(item.get("quantity", 0)) <= 0
+				use_item.pressed.connect(func() -> void: inventory_consume_requested.emit(product_id))
+				row.add_child(use_item)
 	if touch_visibility_changed:
 		_layout_interface()
 

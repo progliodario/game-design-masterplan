@@ -441,8 +441,9 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	inventory_hud.call("set_inventory_panel_visible", true)
 	var water_inventory_row: Control = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventoryScroll/InventoryItems/InventoryItem_product_water") as Control
+	var water_inventory_use: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventoryScroll/InventoryItems/InventoryItem_product_water/InventoryUse_product_water") as Button
 	var inventory_summary: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventorySummary") as Label
-	if not bool(inventory_hud.get_node("HUDRoot/InventoryPanel").visible) or water_inventory_row == null or inventory_summary == null or not inventory_summary.text.contains("0.50 / 20.00 kg"):
+	if not bool(inventory_hud.get_node("HUDRoot/InventoryPanel").visible) or water_inventory_row == null or water_inventory_use == null or water_inventory_use.disabled or inventory_summary == null or not inventory_summary.text.contains("0.50 / 20.00 kg"):
 		_fail("Inventario UI non mostra il prodotto e il peso kernel-authoritative dopo l'acquisto.")
 		client.queue_free()
 		return false

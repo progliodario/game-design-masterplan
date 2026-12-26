@@ -562,6 +562,7 @@ func _create_hud() -> void:
 	hud.connect("shop_requested", Callable(self, "_open_shop"))
 	hud.connect("shop_purchase_requested", Callable(self, "_purchase_shop_product"))
 	hud.connect("shop_consume_requested", Callable(self, "_consume_shop_product"))
+	hud.connect("inventory_consume_requested", Callable(self, "_consume_shop_product"))
 	hud.connect("shop_job_requested", Callable(self, "_accept_market_job"))
 	hud.connect("shop_work_requested", Callable(self, "_start_or_advance_market_work"))
 	hud.connect("shop_work_toggle_requested", Callable(self, "_toggle_market_work"))
