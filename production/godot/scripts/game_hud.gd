@@ -3,6 +3,9 @@ signal resume_requested
 signal save_requested(slot_id: String)
 signal load_requested(slot_id: String)
 signal pause_requested
+signal shop_requested
+signal shop_purchase_requested(product_id: String)
+signal shop_consume_requested(product_id: String)
 
 var _slot_selector: OptionButton
 var _hud_root: Control
@@ -18,6 +21,11 @@ var _npc_status_label: Label
 var _needs_label: Label
 var _player_status_label: Label
 var _pause_overlay: ColorRect
+var _shop_button: Button
+var _shop_panel: PanelContainer
+var _shop_status_label: Label
+var _shop_buy_button: Button
+var _shop_consume_button: Button
 var _touch_pad: GridContainer
 var _touch_actions: VBoxContainer
 var _mobile_ui: bool = false
@@ -161,6 +169,7 @@ func _build_interface() -> void:
 	_message_panel.add_child(_message_label)
 
 	_build_pause_menu(_hud_root)
+	_build_shop_panel(_hud_root)
 	if _mobile_ui:
 		_build_touch_controls(_hud_root)
 
@@ -388,6 +397,84 @@ func _menu_button(caption: String) -> Button:
 	_style_button(button)
 	return button
 
+func _build_shop_panel(root: Control) -> void:
+	_shop_button = Button.new()
+	_shop_button.name = "ShopButton"
+	_shop_button.text = "NEGOZIO  [B]"
+	_shop_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_shop_button.position = Vector2(-190.0, 18.0)
+	_shop_button.custom_minimum_size = Vector2(172.0, 44.0)
+	_shop_button.visible = false
+	_style_button(_shop_button)
+	_shop_button.pressed.connect(func() -> void: shop_requested.emit())
+	root.add_child(_shop_button)
+
+	_shop_panel = PanelContainer.new()
+	_shop_panel.name = "ShopPanel"
+	_shop_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_shop_panel.position = Vector2(-210.0, -104.0)
+	_shop_panel.custom_minimum_size = Vector2(420.0, 208.0)
+	_shop_panel.visible = false
+	_shop_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_shop_panel.z_index = 30
+	_shop_panel.add_theme_stylebox_override(
+		"panel",
+		_make_panel_style(Color(0.018, 0.035, 0.052, 0.98), Color(0.93, 0.72, 0.36, 0.95), 16, 16)
+	)
+	root.add_child(_shop_panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 10)
+	_shop_panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "MARKET  ·  NEGOZIO DI QUARTIERE"
+	heading.add_theme_color_override("font_color", Color(1.0, 0.9, 0.68))
+	heading.add_theme_font_size_override("font_size", 17)
+	stack.add_child(heading)
+	_shop_status_label = Label.new()
+	_shop_status_label.name = "ShopStatus"
+	_shop_status_label.text = "Catalogo in attesa del kernel."
+	_shop_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_shop_status_label.add_theme_color_override("font_color", Color(0.9, 0.95, 0.97))
+	stack.add_child(_shop_status_label)
+	_shop_buy_button = _menu_button("Compra generi alimentari")
+	_shop_buy_button.name = "ShopBuyGroceries"
+	_shop_buy_button.pressed.connect(func() -> void: shop_purchase_requested.emit("product-groceries"))
+	stack.add_child(_shop_buy_button)
+	_shop_consume_button = _menu_button("Consuma un prodotto")
+	_shop_consume_button.name = "ShopConsumeGroceries"
+	_shop_consume_button.pressed.connect(func() -> void: shop_consume_requested.emit("product-groceries"))
+	stack.add_child(_shop_consume_button)
+	var close := _menu_button("Chiudi")
+	close.pressed.connect(func() -> void: set_shop_panel_visible(false))
+	stack.add_child(close)
+
+func set_shop_available(value: bool) -> void:
+	if _shop_button != null:
+		_shop_button.visible = value
+	var touch_shop := get_node_or_null("HUDRoot/TouchActions/TouchShop") as Button
+	if touch_shop != null:
+		touch_shop.visible = value
+	if not value:
+		set_shop_panel_visible(false)
+
+func set_shop_catalog(is_open: bool, product_name: String, price_cents: int, stock: int, owned: int) -> void:
+	if _shop_status_label == null:
+		return
+	var price_text := "€%.2f" % (float(price_cents) / 100.0)
+	_shop_status_label.text = "%s\n%s · %s · disponibilità %d · nel tuo inventario %d" % [
+		"APERTO" if is_open else "CHIUSO",
+		product_name,
+		price_text,
+		stock,
+		owned
+	]
+	_shop_buy_button.disabled = not is_open or stock <= 0
+	_shop_consume_button.disabled = owned <= 0
+
+func set_shop_panel_visible(value: bool) -> void:
+	if _shop_panel != null:
+		_shop_panel.visible = value
+
 func _build_touch_controls(root: Control) -> void:
 	_touch_pad = GridContainer.new()
 	_touch_pad.name = "TouchMovementPad"
@@ -424,6 +511,11 @@ func _build_touch_controls(root: Control) -> void:
 	_touch_actions.add_child(_touch_button("ZOOM +", "camera_zoom_in"))
 	_touch_actions.add_child(_touch_button("ZOOM −", "camera_zoom_out"))
 	_touch_actions.add_child(_touch_button("USA", "interact"))
+	var shop := _menu_button("NEGOZIO")
+	shop.name = "TouchShop"
+	shop.visible = false
+	shop.pressed.connect(func() -> void: shop_requested.emit())
+	_touch_actions.add_child(shop)
 	var pause := _menu_button("Ⅱ")
 	pause.name = "TouchPause"
 	pause.pressed.connect(func() -> void: pause_requested.emit())

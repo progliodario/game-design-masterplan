@@ -28,6 +28,8 @@ var _offline_needs_accumulator: float = 0.0
 var _player_route_anchors: Dictionary = {}
 var _presence_command_sequence: int = 0
 var _player_need_command_sequence: int = 0
+var _shop_command_sequence: int = 0
+var _shop_catalog: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -223,6 +225,7 @@ func _register_input_actions() -> void:
 	_bind_key("camera_zoom_in", KEY_PAGEUP)
 	_bind_key("camera_zoom_out", KEY_PAGEDOWN)
 	_bind_key("interact", KEY_E)
+	_bind_key("open_shop", KEY_B)
 
 func _bind_key(action: StringName, keycode: int) -> void:
 	if not InputMap.has_action(action):
@@ -244,6 +247,8 @@ func _input(event: InputEvent) -> void:
 			save_game()
 		KEY_F9:
 			load_game()
+		KEY_B:
+			call_deferred("_open_shop")
 
 func _build_lighting() -> void:
 	_world_environment = WorldEnvironment.new()
@@ -550,6 +555,9 @@ func _create_hud() -> void:
 	hud.connect("save_requested", Callable(self, "_save_selected_slot"))
 	hud.connect("load_requested", Callable(self, "_load_selected_slot"))
 	hud.connect("pause_requested", Callable(self, "_pause_game"))
+	hud.connect("shop_requested", Callable(self, "_open_shop"))
+	hud.connect("shop_purchase_requested", Callable(self, "_purchase_shop_product"))
+	hud.connect("shop_consume_requested", Callable(self, "_consume_shop_product"))
 	_refresh_player_status()
 
 func refresh_player_status_from_kernel() -> bool:
@@ -562,6 +570,8 @@ func refresh_player_status_from_kernel() -> bool:
 		return false
 	var person_model: Dictionary = response.get("result", {})
 	var needs: Dictionary = person_model.get("needs", {})
+	if hud != null and is_instance_valid(hud):
+		hud.call("set_shop_available", str(person_model.get("location_id", "")) == "node-market")
 	var money_euros: float = float(person_model.get("money_cents", 0)) / 100.0
 	var status: String = "€%.2f  ·  Fame %d  Sete %d  Igiene %d  Energia %d  Stress %d  Sociale %d" % [
 		money_euros,
@@ -576,6 +586,109 @@ func refresh_player_status_from_kernel() -> bool:
 		hud.call("set_player_status", status)
 	return true
 
+
+func _open_shop() -> void:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		_show_message("Il negozio richiede la connessione alla simulazione.")
+		return
+	var player_response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
+	if not bool(player_response.get("ok", false)):
+		_show_message("Impossibile leggere la posizione del protagonista.")
+		return
+	var person_model: Dictionary = player_response.get("result", {})
+	if str(person_model.get("location_id", "")) != "node-market":
+		_show_message("Raggiungi il Market per fare acquisti.")
+		return
+	var catalog_response: Dictionary = await simulation_client.call(
+		"request", "read_shop_catalog",
+		{"actor_id": PLAYER_PERSON_ID, "business_id": "business-market"}
+	)
+	if not bool(catalog_response.get("ok", false)):
+		_show_message("Catalogo non disponibile: " + str(catalog_response.get("error", {}).get("message", "errore kernel")))
+		return
+	_shop_catalog = catalog_response.get("result", {})
+	_update_shop_panel(person_model)
+	hud.call("set_shop_panel_visible", true)
+
+func _update_shop_panel(person_model: Dictionary = {}) -> void:
+	if _shop_catalog.is_empty() or hud == null or not is_instance_valid(hud):
+		return
+	var products: Array = _shop_catalog.get("products", [])
+	var groceries: Dictionary = {}
+	for product_value in products:
+		var product: Dictionary = product_value
+		if str(product.get("product_id", "")) == "product-groceries":
+			groceries = product
+			break
+	var inventory: Dictionary = person_model.get("inventory", {})
+	var owned: int = int(inventory.get("product-groceries", 0))
+	hud.call(
+		"set_shop_catalog",
+		bool(_shop_catalog.get("is_open", false)),
+		str(groceries.get("name", "Generi alimentari")),
+		int(groceries.get("unit_price_cents", 0)),
+		int(groceries.get("stock_quantity", 0)),
+		owned
+	)
+
+func _purchase_shop_product(product_id: String) -> void:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return
+	_shop_command_sequence += 1
+	var command := {
+		"command_id": "godot-shop-buy-%d-%d" % [Time.get_ticks_usec(), _shop_command_sequence],
+		"actor_id": PLAYER_PERSON_ID,
+		"action": "purchase_product",
+		"target_id": "business-market",
+		"arguments": {"product_id": product_id, "quantity": 1}
+	}
+	var response: Dictionary = await simulation_client.call("request", "dispatch_command", command)
+	if not bool(response.get("ok", false)):
+		_show_message("Acquisto non riuscito: " + str(response.get("error", {}).get("message", "errore kernel")))
+		return
+	var receipt: Dictionary = response.get("result", {})
+	if str(receipt.get("status", "")) != "completed" or not bool(receipt.get("success", false)):
+		_show_message("Acquisto rifiutato dal negozio.")
+		return
+	await refresh_player_status_from_kernel()
+	await _refresh_shop_panel()
+	_show_message("Acquisto registrato dal kernel.")
+
+func _consume_shop_product(product_id: String) -> void:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return
+	_shop_command_sequence += 1
+	var command := {
+		"command_id": "godot-shop-consume-%d-%d" % [Time.get_ticks_usec(), _shop_command_sequence],
+		"actor_id": PLAYER_PERSON_ID,
+		"action": "consume_product",
+		"target_id": product_id,
+		"arguments": {"quantity": 1}
+	}
+	var response: Dictionary = await simulation_client.call("request", "dispatch_command", command)
+	if not bool(response.get("ok", false)):
+		_show_message("Consumo non riuscito: " + str(response.get("error", {}).get("message", "errore kernel")))
+		return
+	var receipt: Dictionary = response.get("result", {})
+	if str(receipt.get("status", "")) != "completed" or not bool(receipt.get("success", false)):
+		_show_message("Non hai abbastanza prodotti da consumare.")
+		return
+	await refresh_player_status_from_kernel()
+	await _refresh_shop_panel()
+	_show_message("Prodotto consumato: bisogni e inventario aggiornati dal kernel.")
+
+func _refresh_shop_panel() -> void:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return
+	var person_response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
+	var catalog_response: Dictionary = await simulation_client.call(
+		"request", "read_shop_catalog",
+		{"actor_id": PLAYER_PERSON_ID, "business_id": "business-market"}
+	)
+	if not bool(person_response.get("ok", false)) or not bool(catalog_response.get("ok", false)):
+		return
+	_shop_catalog = catalog_response.get("result", {})
+	_update_shop_panel(person_response.get("result", {}))
 
 func dispatch_kernel_player_activity(action: String) -> bool:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):

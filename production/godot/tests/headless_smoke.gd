@@ -399,6 +399,64 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	var moved_to_market: bool = await game_scene.call("sync_player_presence", Vector3(-17.0, 0.25, -8.0))
 	var market_presence: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var catalog_response: Dictionary = await client.request("read_shop_catalog", {
+		"actor_id": PLAYER_PERSON_ID, "business_id": "business-market"
+	})
+	if not bool(catalog_response.get("ok", false)):
+		_fail("Il catalogo Market non è disponibile tramite SimulationBridge.")
+		client.queue_free()
+		return false
+	var catalog: Dictionary = catalog_response.get("result", {})
+	if not bool(catalog.get("is_open", false)):
+		_fail("Il Market dovrebbe essere aperto alle 07:00 del tempo iniziale.")
+		client.queue_free()
+		return false
+	var groceries: Dictionary = {}
+	for product_value in catalog.get("products", []):
+		var product: Dictionary = product_value
+		if str(product.get("product_id", "")) == "product-groceries":
+			groceries = product
+			break
+	if int(groceries.get("unit_price_cents", 0)) != 300 or int(groceries.get("stock_quantity", 0)) != 80:
+		_fail("Prezzo o stock del Market non corrispondono al catalogo kernel.")
+		client.queue_free()
+		return false
+	var money_before_purchase: int = int(market_presence.get("result", {}).get("money_cents", 0))
+	var buy_receipt: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-buy-groceries",
+		"actor_id": PLAYER_PERSON_ID,
+		"action": "purchase_product",
+		"target_id": "business-market",
+		"arguments": {"product_id": "product-groceries", "quantity": 1}
+	})
+	if not bool(buy_receipt.get("ok", false)) or str(buy_receipt.get("result", {}).get("status", "")) != "completed":
+		_fail("Acquisto generi alimentari non completato dal kernel.")
+		client.queue_free()
+		return false
+	var after_buy: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var bought_person: Dictionary = after_buy.get("result", {})
+	if int(bought_person.get("money_cents", -1)) != money_before_purchase - 300 or int(bought_person.get("inventory", {}).get("product-groceries", 0)) != 1:
+		_fail("Saldo o inventario non sono stati aggiornati atomicamente dopo l'acquisto.")
+		client.queue_free()
+		return false
+	var hunger_before_meal: int = int(bought_person.get("needs", {}).get("hunger", 0))
+	var consume_receipt: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-consume-groceries",
+		"actor_id": PLAYER_PERSON_ID,
+		"action": "consume_product",
+		"target_id": "product-groceries",
+		"arguments": {"quantity": 1}
+	})
+	if not bool(consume_receipt.get("ok", false)) or str(consume_receipt.get("result", {}).get("status", "")) != "completed":
+		_fail("Consumo generi alimentari non completato dal kernel.")
+		client.queue_free()
+		return false
+	var after_meal: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var fed_person: Dictionary = after_meal.get("result", {})
+	if int(fed_person.get("needs", {}).get("hunger", 100)) != maxi(0, hunger_before_meal - 20) or int(fed_person.get("inventory", {}).get("product-groceries", -1)) != 0:
+		_fail("Consumo non ha aggiornato bisogno fame e inventario una sola volta.")
+		client.queue_free()
+		return false
 	if not moved_to_market or str(market_presence.get("result", {}).get("location_id", "")) != "node-market":
 		_fail("La presenza del protagonista non segue il nodo di quartiere più vicino.")
 		client.queue_free()
