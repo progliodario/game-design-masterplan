@@ -635,6 +635,7 @@ func _update_shop_panel(person_model: Dictionary = {}) -> void:
 		int(groceries.get("stock_quantity", 0)),
 		owned
 	)
+	hud.call("set_shop_products", products, inventory, bool(_shop_catalog.get("is_open", false)))
 
 func _purchase_shop_product(product_id: String) -> void:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):

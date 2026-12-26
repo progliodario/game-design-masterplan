@@ -10,7 +10,7 @@ class DistrictScenarioTests(unittest.TestCase):
         self.assertEqual(len(world.buildings),4)
         self.assertEqual(len(world.jobs),2)
         self.assertEqual(len(world.businesses),4)
-        self.assertEqual(len(world.products),2)
+        self.assertEqual(len(world.products),3)
         world._validate_references()
     def test_demo_day_updates_schedules_and_work_income(self):
         world=build_demo_world()
@@ -47,6 +47,12 @@ class DistrictScenarioTests(unittest.TestCase):
         world.consume_product("resident-marta","product-groceries",2)
         self.assertEqual(world.people["resident-marta"].inventory["product-groceries"],1)
         self.assertEqual(world.people["resident-marta"].needs["hunger"],max(0,hunger_before-40))
+        water_sale=world.sell_product("business-market","resident-marta","product-water",2)
+        self.assertEqual(water_sale.amount_cents,300)
+        thirst_before=world.people["resident-marta"].needs["thirst"]
+        world.consume_product("resident-marta","product-water")
+        self.assertEqual(world.people["resident-marta"].inventory["product-water"],1)
+        self.assertEqual(world.people["resident-marta"].needs["thirst"],max(0,thirst_before-30))
 
     def test_demo_businesses_pay_operating_costs_at_midnight(self):
         world=build_demo_world()

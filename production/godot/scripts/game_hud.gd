@@ -29,6 +29,7 @@ var _pause_overlay: ColorRect
 var _shop_button: Button
 var _shop_panel: PanelContainer
 var _shop_status_label: Label
+var _shop_product_list: VBoxContainer
 var _shop_buy_button: Button
 var _shop_consume_button: Button
 var _shop_job_status_label: Label
@@ -441,8 +442,8 @@ func _build_shop_panel(root: Control) -> void:
 	_shop_panel = PanelContainer.new()
 	_shop_panel.name = "ShopPanel"
 	_shop_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_shop_panel.position = Vector2(-210.0, -104.0)
-	_shop_panel.custom_minimum_size = Vector2(440.0, 390.0)
+	_shop_panel.position = Vector2(-230.0, -210.0)
+	_shop_panel.custom_minimum_size = Vector2(460.0, 430.0)
 	_shop_panel.visible = false
 	_shop_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_shop_panel.z_index = 30
@@ -466,14 +467,10 @@ func _build_shop_panel(root: Control) -> void:
 	_shop_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_shop_status_label.add_theme_color_override("font_color", Color(0.9, 0.95, 0.97))
 	stack.add_child(_shop_status_label)
-	_shop_buy_button = _menu_button("Compra generi alimentari")
-	_shop_buy_button.name = "ShopBuyGroceries"
-	_shop_buy_button.pressed.connect(func() -> void: shop_purchase_requested.emit("product-groceries"))
-	stack.add_child(_shop_buy_button)
-	_shop_consume_button = _menu_button("Consuma un prodotto")
-	_shop_consume_button.name = "ShopConsumeGroceries"
-	_shop_consume_button.pressed.connect(func() -> void: shop_consume_requested.emit("product-groceries"))
-	stack.add_child(_shop_consume_button)
+	_shop_product_list = VBoxContainer.new()
+	_shop_product_list.name = "ShopProductList"
+	_shop_product_list.add_theme_constant_override("separation", 6)
+	stack.add_child(_shop_product_list)
 	_shop_job_status_label = Label.new()
 	_shop_job_status_label.name = "ShopJobStatus"
 	_shop_job_status_label.text = "Opportunità di lavoro: assistente Market · €12,50/ora."
@@ -513,6 +510,60 @@ func set_shop_available(value: bool) -> void:
 	if not value:
 		set_shop_panel_visible(false)
 
+func set_shop_products(products: Array, inventory: Dictionary, is_open: bool) -> void:
+	if _shop_product_list == null:
+		return
+	for child in _shop_product_list.get_children():
+		child.queue_free()
+	_shop_buy_button = null
+	_shop_consume_button = null
+	for product_value in products:
+		if typeof(product_value) != TYPE_DICTIONARY:
+			continue
+		var product: Dictionary = product_value
+		var product_id := str(product.get("product_id", ""))
+		if product_id.is_empty():
+			continue
+		var owned := int(inventory.get(product_id, 0))
+		var stock := int(product.get("stock_quantity", 0))
+		var price := int(product.get("unit_price_cents", 0))
+		var row := HBoxContainer.new()
+		row.name = "ShopProduct_" + product_id.replace("-", "_")
+		row.add_theme_constant_override("separation", 6)
+		_shop_product_list.add_child(row)
+		var details := Label.new()
+		details.text = "%s  €%.2f\nStock %d · Posseduti %d" % [str(product.get("name", product_id)), float(price) / 100.0, stock, owned]
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.custom_minimum_size = Vector2(0.0, 42.0)
+		details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		details.add_theme_font_size_override("font_size", 12)
+		row.add_child(details)
+		var buy := _menu_button("Compra")
+		buy.name = "ShopBuyGroceries" if product_id == "product-groceries" else "ShopBuy_" + product_id.replace("-", "_")
+		buy.custom_minimum_size = Vector2(72.0, 40.0)
+		buy.disabled = not is_open or stock <= 0
+		buy.pressed.connect(_on_product_purchase.bind(product_id))
+		row.add_child(buy)
+		if str(product.get("category", "")) == "food":
+			var consume := _menu_button("Usa")
+			consume.name = "ShopConsumeGroceries" if product_id == "product-groceries" else "ShopConsume_" + product_id.replace("-", "_")
+			consume.custom_minimum_size = Vector2(68.0, 40.0)
+			consume.disabled = owned <= 0
+			consume.pressed.connect(_on_product_consume.bind(product_id))
+			row.add_child(consume)
+		if product_id == "product-groceries":
+			_shop_buy_button = buy
+			_shop_consume_button = row.get_node_or_null("ShopConsumeGroceries") as Button
+
+
+func _on_product_purchase(product_id: String) -> void:
+	shop_purchase_requested.emit(product_id)
+
+
+func _on_product_consume(product_id: String) -> void:
+	shop_consume_requested.emit(product_id)
+
+
 func set_shop_catalog(is_open: bool, product_name: String, price_cents: int, stock: int, owned: int) -> void:
 	if _shop_status_label == null:
 		return
@@ -524,8 +575,6 @@ func set_shop_catalog(is_open: bool, product_name: String, price_cents: int, sto
 		stock,
 		owned
 	]
-	_shop_buy_button.disabled = not is_open or stock <= 0
-	_shop_consume_button.disabled = owned <= 0
 
 func set_shop_employment(job_id: String, active_tasks: Array) -> void:
 	if _shop_job_status_label == null:
