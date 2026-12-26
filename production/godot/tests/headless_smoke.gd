@@ -495,7 +495,8 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Prezzo o stock del Market non corrispondono al catalogo kernel.")
 		client.queue_free()
 		return false
-	var money_before_purchase: int = int(market_presence.get("result", {}).get("money_cents", 0))
+	var before_purchase_response: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var money_before_purchase: int = int(before_purchase_response.get("result", {}).get("money_cents", 0))
 	var buy_receipt: Dictionary = await client.request("dispatch_command", {
 		"command_id": "smoke-player-buy-groceries",
 		"actor_id": PLAYER_PERSON_ID,
