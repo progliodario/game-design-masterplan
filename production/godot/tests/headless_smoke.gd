@@ -513,18 +513,6 @@ func _run_sidecar_smoke() -> bool:
 		"command_id": "smoke-player-progress-market-task-1", "actor_id": PLAYER_PERSON_ID,
 		"action": "advance_work_task", "target_id": work_task_id, "arguments": {"minutes": 30}
 	})
-	var task_pause: Dictionary = await client.request("dispatch_command", {
-		"command_id": "smoke-player-pause-market-task", "actor_id": PLAYER_PERSON_ID,
-		"action": "pause_work_task", "target_id": work_task_id, "arguments": {}
-	})
-	var task_resume: Dictionary = await client.request("dispatch_command", {
-		"command_id": "smoke-player-resume-market-task", "actor_id": PLAYER_PERSON_ID,
-		"action": "resume_work_task", "target_id": work_task_id, "arguments": {}
-	})
-	var task_progress_two: Dictionary = await client.request("dispatch_command", {
-		"command_id": "smoke-player-progress-market-task-2", "actor_id": PLAYER_PERSON_ID,
-		"action": "advance_work_task", "target_id": work_task_id, "arguments": {"minutes": 30}
-	})
 	var task_save_ok: bool = await game_scene.call("_save_kernel_slot", "slot-3")
 	var task_progress_before_restore: Dictionary = await client.request("dispatch_command", {
 		"command_id": "smoke-player-progress-before-restore", "actor_id": PLAYER_PERSON_ID,
@@ -539,6 +527,18 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Save/load kernel durante WorkTask attivo non ripristina progressi e saldo senza avanzamento spurio.")
 		client.queue_free()
 		return false
+	var task_pause: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-pause-market-task", "actor_id": PLAYER_PERSON_ID,
+		"action": "pause_work_task", "target_id": work_task_id, "arguments": {}
+	})
+	var task_resume: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-resume-market-task", "actor_id": PLAYER_PERSON_ID,
+		"action": "resume_work_task", "target_id": work_task_id, "arguments": {}
+	})
+	var task_progress_two: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-progress-market-task-2", "actor_id": PLAYER_PERSON_ID,
+		"action": "advance_work_task", "target_id": work_task_id, "arguments": {"minutes": 30}
+	})
 	if not bool(task_progress_one.get("result", {}).get("success", false)) or not bool(task_pause.get("result", {}).get("success", false)) or not bool(task_resume.get("result", {}).get("success", false)) or not bool(task_progress_two.get("result", {}).get("success", false)):
 		_fail("Il WorkTask non rispetta progressione, pausa e ripresa.")
 		client.queue_free()
