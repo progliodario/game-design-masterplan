@@ -556,10 +556,10 @@ func set_shop_employment(job_id: String, active_tasks: Array) -> void:
 			_shop_work_button.visible = true
 			_shop_work_button.text = "Lavora altri 15 min"
 			_shop_work_button.disabled = false
-		_shop_work_toggle_button.visible = true
-		_shop_work_toggle_button.text = "Metti in pausa"
 		else:
 			_shop_work_submit_button.visible = true
+		_shop_work_toggle_button.visible = true
+		_shop_work_toggle_button.text = "Metti in pausa"
 	elif status == "paused":
 		_shop_work_toggle_button.visible = true
 		_shop_work_toggle_button.text = "Riprendi turno"
