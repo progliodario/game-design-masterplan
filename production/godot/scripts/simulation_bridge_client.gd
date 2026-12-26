@@ -2,7 +2,7 @@ extends Node
 
 const PROTOCOL_VERSION: int = 1
 const CONTRACT_VERSION: int = 1
-const API_REVISION: int = 13
+const API_REVISION: int = 14
 const MAX_REQUEST_BYTES: int = 256 * 1024
 const MAX_RESPONSE_BYTES: int = 4 * 1024 * 1024
 const CONNECT_TIMEOUT_MS: int = 5000
