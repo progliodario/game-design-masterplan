@@ -513,12 +513,12 @@ func _run_sidecar_smoke() -> bool:
 		"command_id": "smoke-player-progress-market-task-1", "actor_id": PLAYER_PERSON_ID,
 		"action": "advance_work_task", "target_id": work_task_id, "arguments": {"minutes": 30}
 	})
-	var task_save_ok: bool = await game_scene.call("_save_kernel_slot", "slot-3")
+	var task_save_ok: bool = await game_scene.call("save_game", "slot-3")
 	var task_progress_before_restore: Dictionary = await client.request("dispatch_command", {
 		"command_id": "smoke-player-progress-before-restore", "actor_id": PLAYER_PERSON_ID,
 		"action": "advance_work_task", "target_id": work_task_id, "arguments": {"minutes": 15}
 	})
-	var task_load_ok: bool = await game_scene.call("_load_kernel_slot", "slot-3")
+	var task_load_ok: bool = await game_scene.call("load_game", "slot-3")
 	var restored_player_response: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	var restored_player: Dictionary = restored_player_response.get("result", {})
 	var restored_tasks: Array = restored_player.get("active_work_tasks", [])

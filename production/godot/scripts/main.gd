@@ -958,9 +958,12 @@ func save_game(slot_id: String = "slot-1") -> bool:
 	file.store_string(JSON.stringify(data))
 	file.flush()
 	file.close()
-	_show_message("Partita salvata.")
 	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
-		call_deferred("_save_kernel_slot", slot_id)
+		var kernel_saved: bool = await _save_kernel_slot(slot_id)
+		if not kernel_saved:
+			_show_message("Salvataggio incompleto: la copia locale è stata scritta, ma il mondo simulato non è stato salvato.")
+			return false
+	_show_message("Partita salvata.")
 	return true
 
 func load_game(slot_id: String = "slot-1") -> bool:
@@ -996,19 +999,22 @@ func load_game(slot_id: String = "slot-1") -> bool:
 	if typeof(data.get("door_open")) != TYPE_BOOL:
 		_show_message("Stato della porta nel salvataggio non valido.")
 		return false
+	var kernel_connected: bool = simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar"))
+	if kernel_connected and not await _load_kernel_slot(slot_id):
+		_show_message("Caricamento incompleto: il mondo simulato non è stato ripristinato.")
+		return false
 	player.global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
 	player.rotation.y = float(data["player_yaw"])
 	door.call("set_open", bool(data["door_open"]), false)
-	_restore_player_needs(
-		data.get("player_needs", {}),
-		data.get("player_money", 50),
-		data.get("work_shift_active", false),
-		data.get("work_shift_minutes", 0),
-		data.get("completed_shifts", 0)
-	)
+	if not kernel_connected:
+		_restore_player_needs(
+			data.get("player_needs", {}),
+			data.get("player_money", 50),
+			data.get("work_shift_active", false),
+			data.get("work_shift_minutes", 0),
+			data.get("completed_shifts", 0)
+		)
 	_show_message("Partita caricata.")
-	if simulation_client != null and bool(simulation_client.call("is_connected_to_sidecar")):
-		call_deferred("_load_kernel_slot", slot_id)
 	return true
 
 
@@ -1019,11 +1025,11 @@ func _host_save_path(slot_id: String) -> String:
 
 
 func _save_selected_slot(slot_id: String) -> void:
-	save_game(slot_id)
+	await save_game(slot_id)
 
 
 func _load_selected_slot(slot_id: String) -> void:
-	load_game(slot_id)
+	await load_game(slot_id)
 
 
 func _save_kernel_slot(slot_id: String = "slot-1") -> bool:
@@ -1035,7 +1041,7 @@ func _save_kernel_slot(slot_id: String = "slot-1") -> bool:
 	if not bool(response.get("ok", false)):
 		_show_message("Salvataggio simulazione non riuscito: " + str(response.get("error", {}).get("message", "errore sconosciuto")))
 		return false
-	_show_message("Mondo e partita salvati.")
+	_show_message("Mondo simulato salvato.")
 	return true
 
 
