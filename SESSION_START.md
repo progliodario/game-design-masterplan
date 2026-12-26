@@ -46,9 +46,9 @@
 
 ## Ancora incompleto
 
-- Player kernel authority is broad but not complete: stable identity, presence, needs/energy, Market purchases/consumption and API revision 15 employment/WorkTask/payroll are integrated. Godot #124 verified public active-WorkTask save/load round-trip on Linux and Windows; Android arm64 APK and same-SHA CPython AAR #79 also passed on d66855c. Full transform/appearance unification, cross-store crash recovery, wider inventory/storage and complete relationships remain open.
+- Player kernel authority is broad but not complete: stable identity, presence, needs/energy, Market purchases/consumption and API revision 15 employment/WorkTask/payroll are integrated. The atomic SaveStore envelope v2 now stores kernel world plus player transform/door in one checksummed record; legacy host migration and exact-SHA acceptance remain under verification. Wider inventory/storage, appearance and complete relationships remain open.
 - Market and work gameplay passed Godot #124 Linux/Windows smoke, including groceries purchase/consumption, WorkTask payroll and active-task save/load through public Godot save/load. Windows export, Android arm64 APK and same-SHA CPython AAR #79 passed. Physical Android device acceptance remains open.
-- The source inventory is 584 (519 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #660, Fast #238 and CodeQL #671 passed on exact docs HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b (Ubuntu 584, Windows 583 + one intentional skip).
+- The source inventory is 585 (520 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #660, Fast #238 and CodeQL #671 passed on exact docs HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b (Ubuntu 584, Windows 583 + one intentional skip).
 - Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.
 - Android: CPython embedded runtime/AAR #79 and integrated arm64 APK export Godot #124 passed on same gameplay SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. Physical device/emulator acceptance (startup, commands, SaveStore, lifecycle, visual rendering and performance) remains open.
 - Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.

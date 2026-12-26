@@ -119,9 +119,9 @@
     "Kernel-authoritative player need updates (`adjust_needs`) with atomic validation, clamping, energy projection, command replay protection and a Godot HUD read from `read_person`; connected sleep/shower/relax actions use it. Paid meals and work shifts are intentionally gated pending ledger and Job/WorkTask integration."
   ],
   "not_yet_complete": [
-    "Player kernel authority is broad but not complete: stable identity, presence, needs/energy, Market purchases/consumption and API revision 14 employment/WorkTask/payroll are integrated. Godot #124 verified public active-WorkTask save/load round-trip on Linux and Windows; Android arm64 APK and same-SHA CPython AAR #79 also passed on d66855c. Full transform/appearance unification, cross-store crash recovery, wider inventory/storage and complete relationships remain open.",
+    "Player kernel authority is broad but not complete: stable identity, presence, needs/energy, Market purchases/consumption and API revision 15 employment/WorkTask/payroll are integrated. The atomic SaveStore envelope v2 now stores kernel world plus player transform/door in one checksummed record; legacy host migration and exact-SHA acceptance remain under verification. Wider inventory/storage, appearance and complete relationships remain open.",
     "Market and work gameplay passed Godot #124 Linux/Windows smoke, including groceries purchase/consumption, WorkTask payroll and active-task save/load through public Godot save/load. Windows export, Android arm64 APK and same-SHA CPython AAR #79 passed. Physical Android device acceptance remains open.",
-    "The source inventory is 584 (519 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #660, Fast #238 and CodeQL #671 passed on exact docs HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b (Ubuntu 584, Windows 583 + one intentional skip).",
+    "The source inventory is 585 (520 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #660, Fast #238 and CodeQL #671 passed on exact docs HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b (Ubuntu 584, Windows 583 + one intentional skip).",
     "Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.",
     "Android: CPython embedded runtime/AAR #79 and integrated arm64 APK export Godot #124 passed on same gameplay SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. Physical device/emulator acceptance (startup, commands, SaveStore, lifecycle, visual rendering and performance) remains open.",
     "Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.",
@@ -130,8 +130,8 @@
     "Scope contenuti release 1.0, matrice requisiti completa, migrazioni/recovery finali e release qualification ancora aperti."
   ],
   "next_priorities": [
-    "Close exact-SHA Godot and reference CI gates for atomic SimulationPersistence envelope v2 and host-save migration; fix any regressions before expanding the unified record.",
-    "Extend the unified record to inventory/storage and remaining protagonist state; add crash-boundary recovery tests and explicit legacy migration coverage.",
+    "Chiudere i gate CI esatti per SaveStore envelope v2 e migrazione host legacy; correggere ogni regressione prima di ampliare il record unico.",
+    "Estendere il record unificato a inventario/storage e stato residuo del protagonista; verificare i confini crash e la migrazione legacy.",
     "Estendere acceptance del Market/Work HUD a fondi insufficienti, stock esaurito, capacità, errori di bridge, retry idempotente, annullamento e restore.",
     "Ampliare inventario/storage multi-prodotto e relazioni persistenti del protagonista, con UI e comandi kernel reali.",
     "Ampliare presence oltre route-node starter con aree, interni, siti e passaggi espliciti, mantenendo ownership e travel invariants.",
@@ -477,7 +477,7 @@
     "project_path": "production/godot/",
     "engine": "Godot 4.8-stable Standard/GDScript",
     "decision": "DEC-047 provisional",
-    "implementation_status": "Godot 4.8 3D prototype with kernel-authoritative player Person, needs, wallet/Market and API14 employment/WorkTask/payroll UI. Godot #124 passed Linux headless gameplay/save-load/SimulationBridge smoke (including active WorkTask save/load through public save_game/load_game), Windows development export and Android arm64 debug APK export on SHA d66855c8abe21b72da2b82104e72f5a11a5dd696; CPython runtime/AAR #79 passed same SHA. Fast #238, full reference matrix #660 (584 tests, all 10 jobs) and CodeQL #671 passed on exact verified docs checkpoint 40a384739743cd1ee20265bfbf61e82721f40a3b. Physical device acceptance, cross-store crash recovery and unified transform/appearance persistence remain open.",
+    "implementation_status": "Godot 4.8 3D prototype with kernel-authoritative player Person, needs, wallet/Market and API15 employment/WorkTask/payroll UI. Godot #124 passed Linux headless gameplay/save-load/SimulationBridge smoke (including active WorkTask save/load through public save_game/load_game), Windows development export and Android arm64 debug APK export on SHA d66855c8abe21b72da2b82104e72f5a11a5dd696; CPython runtime/AAR #79 passed same SHA. Fast #238, full reference matrix #660 (584 tests, all 10 jobs) and CodeQL #671 passed on exact verified docs checkpoint 40a384739743cd1ee20265bfbf61e82721f40a3b. Physical device acceptance, cross-store crash recovery and unified transform/appearance persistence remain open.",
     "features": [
       "Procedural district, plaza, park, residential exterior and playable home interior",
       "Third-person CharacterBody3D movement/camera/collision and keyboard/touch controls",
@@ -527,7 +527,7 @@
       "full_reference_evidence_sha": "40a384739743cd1ee20265bfbf61e82721f40a3b"
     },
     "explicit_limitations": [
-      "Host-local player state and kernel SimulationPersistence are not yet one authoritative save record.",
+      "Cross-store crash recovery across SaveStore and host filesystem operations remains to be qualified; player transform and door state now share the checksummed kernel record.",
       "Vertical slice, final content scope, full player commerce/social, large world streaming and LOD remain incomplete.",
       "Physical Android/Windows acceptance, frame-time/memory/thermal profiling and GUI playtest remain open.",
       "Android horizontal visual corruption remains undiagnosed pending device/GPU/logcat/renderer comparison.",
