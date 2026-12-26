@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Visione finale: simulatore di vita 3D open world moderno, ampio e sistemico; la vertical slice è un gate intermedio, non il prodotto finale. Prototipo Godot 4.8 con distretto, casa/interior, player umanoide, controlli desktop/touch, HUD, clock/day-night, interazioni e Luca kernel-backed. Il protagonista ha Person persistente, presence, needs, wallet/Market e WorkTask/payroll autorevoli. Il ciclo lavoro include contratto, turno da 60 minuti, avanzamento, pausa/ripresa, submission e pagamento. Godot #122 ha superato Linux gameplay/save-load/SimulationBridge smoke, Windows export e Android arm64 APK sullo SHA e52b4d2; CPython AAR #77 è riuscito sullo stesso SHA. Il nuovo commit d66855c include scrittura host temporanea/finalizzazione dopo salvataggio kernel e handler F5/F9 asincroni: Fast #235 e CodeQL #668 pass, Godot #124 è ancora in corso (Linux/Windows pass, Android APK attende AAR #79). Device acceptance resta aperta.",
+    "design": "Visione finale: simulatore di vita 3D open world moderno, ampio e sistemico; la vertical slice è un gate intermedio, non il prodotto finale. Prototipo Godot 4.8 con distretto, casa/interior, player umanoide, controlli desktop/touch, HUD, clock/day-night, interazioni e Luca kernel-backed. Il protagonista ha Person persistente, presence, needs, wallet/Market e WorkTask/payroll autorevoli. Godot #124 e CPython AAR #79 sono passati sullo SHA d66855c: Linux gameplay/save/load smoke, Windows export e Android arm64 APK. Fast #238, full reference matrix #660 (584 test) e CodeQL #671 sono passati sullo SHA corrente 40a3847. Device acceptance, recovery cross-store e persistenza completa transform/appearance restano aperte.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Godot #122 passed Linux headless gameplay/save-load/SimulationBridge smoke (including public save_game/load_game round-trip during an active WorkTask), Windows development export and Android arm64 debug APK export on exact SHA e52b4d21de9ac530ef6e0c4ad70184bacd2f480b; CPython runtime/AAR #77 passed on same SHA. On current HEAD d66855c8abe21b72da2b82104e72f5a11a5dd696, Fast #235 passed Ubuntu/Windows and CodeQL #668 passed; Godot #124 Linux gameplay smoke and Windows export passed, Android APK is waiting for same-commit CPython AAR #79. Full reference matrix #655 (584 tests) remains paired with CodeQL #659 on SHA a92db9c70f742677e7f65f4366d34cc32effb8c3, not current HEAD. Physical Android device acceptance remains open.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Godot #124 passed Linux headless gameplay/save-load/SimulationBridge smoke, Windows development export and Android arm64 debug APK export on exact SHA d66855c8abe21b72da2b82104e72f5a11a5dd696; CPython runtime/AAR #79 passed same SHA. Active WorkTask save/load is covered through public save_game/load_game, restoring 30/60 minutes and unchanged balance. Current documentation HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b has Fast #238, full reference matrix #660 (584 tests, all 10 jobs) and CodeQL #671 passed on the exact same SHA. Physical Android device acceptance, cross-store crash recovery and full transform/appearance persistence remain open.",
     "platforms": [
       "Windows",
       "Android"
@@ -29,7 +29,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 14,
-      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 14 exposes player Person, presence, needs, Market and idempotent employment/WorkTask commands: accept_job, create_work_task, start_work_task, advance_work_task, pause_work_task, resume_work_task, submit_work_task, complete_work_task. read_person includes detached active task summaries. Godot Market HUD supports contract acceptance and 60-minute paid work loop. Godot #122 Linux/Windows smoke, Windows export and Android arm64 APK export passed on e52b4d2; CPython runtime/AAR #77 passed same SHA. Its smoke includes public save_game/load_game during an active WorkTask, checking restored 30/60-minute progress and unchanged balance. Current HEAD d66855c adds staged host-save write/finalization after kernel save and routes F5/F9 through awaited handlers; Fast #235 and CodeQL #668 pass, Godot #124 Linux/Windows pass and Android APK awaits AAR #79. Full matrix #655 (584 tests) and CodeQL #659 are paired on older SHA a92db9c.",
+      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 14 exposes player Person, presence, needs, Market and idempotent employment/WorkTask commands: accept_job, create_work_task, start_work_task, advance_work_task, pause_work_task, resume_work_task, submit_work_task, complete_work_task. read_person includes detached active task summaries. Godot Market HUD supports contract acceptance and 60-minute paid work loop. Godot #124 and CPython runtime/AAR #79 passed on exact SHA d66855c8abe21b72da2b82104e72f5a11a5dd696: Linux active-WorkTask save/load smoke, Windows export and Android arm64 APK export. Current documentation HEAD 40a3847 has Fast #238, full reference matrix #660 (584 tests) and CodeQL #671 all pass on the same SHA. The reference suite is still a separate kernel-source gate; physical Android device acceptance and cross-store crash recovery remain open.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -55,7 +55,7 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "Player stable Person, presence, needs, Market purchases/consumption and employment/WorkTask payroll are integrated into Godot. Godot #122 verified Linux/Windows gameplay/save-load/SimulationBridge smoke and Windows export, plus Android arm64 APK export on SHA e52b4d2; CPython runtime/AAR #77 passed same SHA. Active WorkTask save/load through public Godot save_game/load_game is included in that smoke. Current HEAD d66855c stages host save data in a temporary file until kernel SaveStore succeeds and uses awaited F5/F9 handlers; Fast #235 and CodeQL #668 passed, Godot #124 Linux/Windows passed and Android export waits for same-SHA AAR #79. Device acceptance, full save-state unification and wider inventory/relationships remain open."
+      "production_adapter": "Player stable Person, presence, needs, Market purchases/consumption and employment/WorkTask payroll are integrated into Godot. Godot #124 Linux/Windows gameplay smoke, Windows export and Android arm64 APK export plus CPython runtime/AAR #79 passed on exact SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. The smoke verifies active WorkTask save/load through public Godot methods (30/60 minutes, unchanged balance). Current docs HEAD 40a3847 has Fast #238, full matrix #660 (584 tests) and CodeQL #671 passed exact-SHA. Physical Android device acceptance, crash recovery between SaveStore and host rename, and full transform/appearance unification remain open."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation."
@@ -119,19 +119,18 @@
     "Kernel-authoritative player need updates (`adjust_needs`) with atomic validation, clamping, energy projection, command replay protection and a Godot HUD read from `read_person`; connected sleep/shower/relax actions use it. Paid meals and work shifts are intentionally gated pending ledger and Job/WorkTask integration."
   ],
   "not_yet_complete": [
-    "Player kernel authority is broad but not complete: stable identity, presence, needs/energy, Market purchases/consumption and API revision 14 employment/WorkTask/payroll are integrated. Godot #122 verified public active-WorkTask save/load round-trip on Linux; Windows/Android export also passed on exact SHA e52b4d2. Current HEAD d66855c adds staged host-save finalization after kernel save and awaited F5/F9; Fast #235/CodeQL #668 pass, Godot #124 Linux/Windows pass and Android APK waits for AAR #79. Full transform/appearance unification, wider inventory/storage and complete relationships remain open.",
-    "Market and work gameplay passed Godot #122 Linux/Windows smoke on SHA e52b4d2, including groceries purchase/consumption, WorkTask payroll and active-task save/load through public Godot save/load. Windows export, Android arm64 APK and same-SHA CPython AAR #77 passed. Physical Android device acceptance remains open.",
-    "The source inventory is 584 (519 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #655, Fast #226 and CodeQL #659 passed on SHA a92db9c70f742677e7f65f4366d34cc32effb8c3. Fast #235 and CodeQL #668 passed on current HEAD d66855c; no newer full reference matrix has run because reference source was not changed.",
+    "Player kernel authority is broad but not complete: stable identity, presence, needs/energy, Market purchases/consumption and API revision 14 employment/WorkTask/payroll are integrated. Godot #124 verified public active-WorkTask save/load round-trip on Linux and Windows; Android arm64 APK and same-SHA CPython AAR #79 also passed on d66855c. Full transform/appearance unification, cross-store crash recovery, wider inventory/storage and complete relationships remain open.",
+    "Market and work gameplay passed Godot #124 Linux/Windows smoke, including groceries purchase/consumption, WorkTask payroll and active-task save/load through public Godot save/load. Windows export, Android arm64 APK and same-SHA CPython AAR #79 passed. Physical Android device acceptance remains open.",
+    "The source inventory is 584 (519 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #660, Fast #238 and CodeQL #671 passed on exact docs HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b (Ubuntu 584, Windows 583 + one intentional skip).",
     "Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.",
-    "Android: same-SHA CPython AAR #77 and integrated APK export #122 passed on SHA e52b4d2. Current HEAD d66855c AAR #79 and Godot #124 APK export are still in progress; physical device/emulator acceptance (startup, commands, SaveStore, lifecycle, visual rendering and performance) remains open.",
+    "Android: CPython embedded runtime/AAR #79 and integrated arm64 APK export Godot #124 passed on same gameplay SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. Physical device/emulator acceptance (startup, commands, SaveStore, lifecycle, visual rendering and performance) remains open.",
     "Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.",
     "GUI playtest Windows, install/upgrade acceptance, profiler Windows/Android e test termici/memoria su hardware nominato ancora aperti.",
     "Qualità finale: creatore protagonista esteso, animazioni/audio/UI/accessibilità/localizzazione, asset con licenza, streaming regionale e simulation LOD.",
     "Scope contenuti release 1.0, matrice requisiti completa, migrazioni/recovery finali e release qualification ancora aperti."
   ],
   "next_priorities": [
-    "Chiudere e registrare Godot #124 e CPython AAR #79 sullo SHA d66855c; se il workflow è completato, allineare il record exact-SHA e ripetere soltanto ciò che è fallito.",
-    "Rendere la persistenza host/kernel robusta anche in caso di crash tra commit SaveStore e rename host; definire un recovery marker o una singola authority record e testare backup/recovery.",
+    "Affrontare la finestra crash tra SaveStore kernel e rename host: introdurre recovery marker/journal e backup verificabili oppure migrare a un singolo record kernel-authoritative per posizione/porta/player.",
     "Unificare posizione, orientamento, porta, identità, bisogni, wallet, inventario e WorkTask attraverso SimulationPersistence; mantenere migrazione v1 esplicita e nessuna doppia authority.",
     "Estendere acceptance del Market/Work HUD a fondi insufficienti, stock esaurito, capacità, errori di bridge, retry idempotente, annullamento e restore.",
     "Ampliare inventario/storage multi-prodotto e relazioni persistenti del protagonista, con UI e comandi kernel reali.",
@@ -360,38 +359,38 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-26T09:00:00Z",
-    "main_head": "d66855c8abe21b72da2b82104e72f5a11a5dd696",
+    "checked_at_utc": "2026-12-26T09:30:00Z",
+    "main_head": "40a384739743cd1ee20265bfbf61e82721f40a3b",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "fast_validation_run_id": 51926372101,
-    "fast_validation_run_number": 235,
+    "fast_validation_run_id": 51927551056,
+    "fast_validation_run_number": 238,
     "fast_validation_conclusion": "success",
-    "fast_validation_evidence_sha": "d66855c8abe21b72da2b82104e72f5a11a5dd696",
+    "fast_validation_evidence_sha": "40a384739743cd1ee20265bfbf61e82721f40a3b",
     "fast_validation_failure": "Both OS jobs stopped in validate_project_integrity.py because README current executable status was stale relative to project-state exact-SHA baseline; targeted tests did not run.",
-    "full_reference_run_id": 51893190744,
-    "full_reference_run_number": 656,
-    "full_reference_conclusion": "failure",
-    "full_reference_test_total": 0,
-    "full_reference_evidence_sha": "c82ef13abe6cce657927c1b4df79232c2ca9f921",
-    "codeql_run_id": 51926372144,
-    "codeql_run_number": 668,
+    "full_reference_run_id": 51927551075,
+    "full_reference_run_number": 660,
+    "full_reference_conclusion": "success",
+    "full_reference_test_total": 584,
+    "full_reference_evidence_sha": "40a384739743cd1ee20265bfbf61e82721f40a3b",
+    "codeql_run_id": 51927551034,
+    "codeql_run_number": 671,
     "codeql_status": "success",
-    "codeql_evidence_sha": "d66855c8abe21b72da2b82104e72f5a11a5dd696",
+    "codeql_evidence_sha": "40a384739743cd1ee20265bfbf61e82721f40a3b",
     "last_verified_codeql_run_id": 51777613600,
     "last_verified_codeql_run_number": 602,
     "last_verified_codeql_evidence_sha": "25a7ee99b3c02c8f0332252ba21a69410cf21cc9",
     "godot_run_id": 51926372186,
     "godot_run_number": 124,
-    "godot_status": "in_progress",
+    "godot_status": "success",
     "godot_evidence_sha": "d66855c8abe21b72da2b82104e72f5a11a5dd696",
     "android_runtime_run_id": 51926372175,
     "android_runtime_run_number": 79,
-    "android_runtime_status": "pending",
+    "android_runtime_status": "success",
     "android_runtime_evidence_sha": "d66855c8abe21b72da2b82104e72f5a11a5dd696",
-    "note": "Current main HEAD d66855c8abe21b72da2b82104e72f5a11a5dd696. Fast #235 passed Ubuntu/Windows and CodeQL #668 passed on this exact SHA. Godot #124 Linux headless active-WorkTask save/load smoke and Windows export passed; Android arm64 APK job is waiting for same-commit CPython AAR #79, which is pending/in progress. Prior Godot #122 and CPython #77 both passed on exact SHA e52b4d21de9ac530ef6e0c4ad70184bacd2f480b, including active WorkTask save/load through public Godot save_game/load_game. Reference full matrix #655 (584 tests) + Fast #226 + CodeQL #659 remain paired on older reference source SHA a92db9c70f742677e7f65f4366d34cc32effb8c3; no reference kernel source changed since."
+    "note": "Current main HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b: Fast #238, full reference matrix #660 (584 tests, 10/10 jobs) and CodeQL #671 all passed on this exact SHA. Godot #124 and CPython AAR #79 passed on same gameplay SHA d66855c8abe21b72da2b82104e72f5a11a5dd696: Linux active-WorkTask public save/load smoke, Windows export and Android arm64 APK export. Android physical device acceptance, cross-store crash recovery and full transform/appearance unification remain open."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -478,7 +477,7 @@
     "project_path": "production/godot/",
     "engine": "Godot 4.8-stable Standard/GDScript",
     "decision": "DEC-047 provisional",
-    "implementation_status": "Godot 4.8 3D prototype with kernel-authoritative player Person, needs, wallet/Market and API14 employment/WorkTask/payroll UI. Godot #122 passed Linux headless gameplay/save-load/SimulationBridge smoke (including active WorkTask save/load through public save_game/load_game), Windows development export and Android arm64 debug APK export on SHA e52b4d21de9ac530ef6e0c4ad70184bacd2f480b; CPython runtime/AAR #77 passed same SHA. Current HEAD d66855c adds staged host-save writes and awaited keyboard save/load handlers; Fast #235 and CodeQL #668 pass, Godot #124 Linux/Windows pass and Android APK awaits AAR #79. Physical device acceptance and unified transform/appearance persistence remain open.",
+    "implementation_status": "Godot 4.8 3D prototype with kernel-authoritative player Person, needs, wallet/Market and API14 employment/WorkTask/payroll UI. Godot #124 passed Linux headless gameplay/save-load/SimulationBridge smoke (including active WorkTask save/load through public save_game/load_game), Windows development export and Android arm64 debug APK export on SHA d66855c8abe21b72da2b82104e72f5a11a5dd696; CPython runtime/AAR #79 passed same SHA. Fast #238, full reference matrix #660 (584 tests, all 10 jobs) and CodeQL #671 passed on exact docs HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b. Physical device acceptance, cross-store crash recovery and unified transform/appearance persistence remain open.",
     "features": [
       "Procedural district, plaza, park, residential exterior and playable home interior",
       "Third-person CharacterBody3D movement/camera/collision and keyboard/touch controls",
@@ -492,16 +491,16 @@
     "validation": {
       "last_godot_workflow": 124,
       "last_godot_sha": "d66855c8abe21b72da2b82104e72f5a11a5dd696",
-      "last_godot_conclusion": "in_progress",
+      "last_godot_conclusion": "success",
       "last_failure": null,
-      "fix_in_current_batch": "On HEAD d66855c, F5/F9 now route through awaited save/load handlers. save_game stages the host projection in a .pending file, checks write errors, awaits kernel SaveStore, then finalizes the host file by rename; failure paths clean up the temporary file and do not report success. Fast #235 and CodeQL #668 passed. Godot #124 Linux headless active-WorkTask save/load smoke and Windows export passed; Android APK waits for same-commit CPython AAR #79. Prior Godot #122 and CPython #77 passed all Linux/Windows/Android export jobs on exact SHA e52b4d2.",
-      "android_apk_job": "Godot #122 passed on SHA e52b4d2 with same-SHA CPython AAR #77; Godot #124 on current HEAD d66855c is in progress waiting for same-SHA AAR #79.",
-      "android_cpython_runtime_job": "CPython runtime/AAR #77 passed on SHA e52b4d21de9ac530ef6e0c4ad70184bacd2f480b. Current HEAD d66855c CPython #79 is pending/in progress; no same-SHA APK claim until both complete.",
+      "fix_in_current_batch": "Godot #124 and CPython AAR #79 passed all Linux/Windows/Android export jobs on exact gameplay SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. Linux headless smoke includes public save_game/load_game during an active WorkTask: save at 30/60, advance temporarily, restore to 30/60 with unchanged balance. Windows development export and Android arm64 debug APK export passed. On docs HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b, Fast #238, full reference matrix #660 (584 tests, 10/10 jobs) and CodeQL #671 passed exact SHA.",
+      "android_apk_job": "success Godot #124 on SHA d66855c8abe21b72da2b82104e72f5a11a5dd696, using same-SHA CPython AAR #79.",
+      "android_cpython_runtime_job": "success CPython runtime/AAR #79 on SHA d66855c8abe21b72da2b82104e72f5a11a5dd696; Android arm64 runtime/plugin AAR built and consumed by Godot #124.",
       "android_device_acceptance": "open; no physical device or emulator session evidence yet.",
-      "latest_godot_note": "Godot #122 exact gameplay SHA e52b4d21de9ac530ef6e0c4ad70184bacd2f480b: Linux headless gameplay/save-load/SimulationBridge smoke passed, including public save_game/load_game round-trip during active WorkTask (restore 30/60 minutes and unchanged balance); Windows development export and Android arm64 debug APK export passed; CPython runtime/AAR #77 passed same SHA. Current HEAD d66855c: Fast #235 and CodeQL #668 passed; Godot #124 Linux headless smoke and Windows export passed, Android APK job waits for same-commit AAR #79. No Android physical device acceptance is claimed.",
+      "latest_godot_note": "Godot #124 exact gameplay SHA d66855c8abe21b72da2b82104e72f5a11a5dd696: Linux headless gameplay/save-load/SimulationBridge smoke passed, including public save_game/load_game active WorkTask round-trip (restores 30/60 minutes and unchanged balance); Windows development export and Android arm64 debug APK export passed. CPython runtime/AAR #79 passed on same SHA. Fast #238, full reference matrix #660 (584 tests across all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs) and CodeQL #671 passed on docs HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b. No physical Android device acceptance is claimed.",
       "android_runtime_workflow": 79,
       "android_runtime_sha": "d66855c8abe21b72da2b82104e72f5a11a5dd696",
-      "android_runtime_conclusion": "pending",
+      "android_runtime_conclusion": "success",
       "android_runtime_failure": null,
       "last_android_runtime_successful_workflow": 39,
       "last_android_runtime_successful_sha": "fdfd651629243684f6ac766a453d87cae14fe477",
@@ -509,18 +508,23 @@
       "android_runtime_run_number": 79,
       "godot_run_id": 51926372186,
       "godot_run_number": 124,
-      "godot_status": "in_progress",
+      "godot_status": "success",
       "godot_evidence_sha": "d66855c8abe21b72da2b82104e72f5a11a5dd696",
       "android_apk_run_id": 51926372186,
-      "android_apk_status": "in_progress",
-      "fast_run_id": 51926372101,
-      "fast_run_number": 235,
+      "android_apk_status": "success",
+      "fast_run_id": 51927551056,
+      "fast_run_number": 238,
       "fast_status": "success",
-      "fast_evidence_sha": "d66855c8abe21b72da2b82104e72f5a11a5dd696",
-      "codeql_run_id": 51926372144,
-      "codeql_run_number": 668,
+      "fast_evidence_sha": "40a384739743cd1ee20265bfbf61e82721f40a3b",
+      "codeql_run_id": 51927551034,
+      "codeql_run_number": 671,
       "codeql_status": "success",
-      "codeql_evidence_sha": "d66855c8abe21b72da2b82104e72f5a11a5dd696"
+      "codeql_evidence_sha": "40a384739743cd1ee20265bfbf61e82721f40a3b",
+      "full_reference_run_id": 51927551075,
+      "full_reference_run_number": 660,
+      "full_reference_status": "success",
+      "full_reference_test_total": 584,
+      "full_reference_evidence_sha": "40a384739743cd1ee20265bfbf61e82721f40a3b"
     },
     "explicit_limitations": [
       "Host-local player state and kernel SimulationPersistence are not yet one authoritative save record.",

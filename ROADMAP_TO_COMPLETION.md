@@ -15,13 +15,12 @@ DEC-038 delega le decisioni interne all'agente. Hardware, accesso esterno e prov
 ## 2. Stato operativo
 
 Checkpoint live 2026-12-26:
-- HEAD `d66855c8abe21b72da2b82104e72f5a11a5dd696`; Godot 4.8 Standard/GDScript provisional (DEC-047).
+- Repository HEAD `40a384739743cd1ee20265bfbf61e82721f40a3b`; Godot 4.8 Standard/GDScript provisional (DEC-047).
 - Il prototipo contiene distretto/casa, player, touch/HUD, clock/day-night, interazioni e Luca kernel-backed.
 - Il protagonista ha Person kernel-authoritative, presence, needs, wallet/Market e API14 WorkTask/payroll.
-- Godot #122 + CPython AAR #77 passano tutti i job Linux/Windows/Android export sullo SHA `e52b4d21de9ac530ef6e0c4ad70184bacd2f480b`. Il smoke include salvataggio/ripristino via API pubbliche Godot durante un WorkTask attivo (30/60 minuti, saldo invariato).
-- Sul HEAD d66855c: Fast #235 e CodeQL #668 pass; Godot #124 Linux smoke e Windows export pass; Android APK attende same-SHA CPython AAR #79.
-- La full matrix #655 (584 test), Fast #226 e CodeQL #659 sono paired sullo SHA reference `a92db9c70f742677e7f65f4366d34cc32effb8c3`; non attribuire questa matrice al HEAD corrente.
-- Il nuovo save host usa staging .pending e rename dopo SaveStore kernel, ma le due scritture non sono transazionali: la finestra crash tra commit kernel e rename host resta da chiudere con recovery o authority singola.
+- Godot #124 + CPython AAR #79 passano tutti i job Linux/Windows/Android export sullo SHA gameplay `d66855c8abe21b72da2b82104e72f5a11a5dd696`. Lo smoke include salvataggio/ripristino via API pubbliche Godot durante WorkTask attivo (30/60 minuti, saldo invariato).
+- Fast #238, full reference matrix #660 (584 test, 10/10 job) e CodeQL #671 sono passati sullo stesso repository SHA `40a384739743cd1ee20265bfbf61e82721f40a3b`.
+- Il salvataggio host usa staging .pending e rename dopo SaveStore kernel, ma le due scritture non sono transazionali: la finestra crash tra commit kernel e rename host resta da chiudere con recovery o authority singola.
 
 ## 3. Fasi e criteri di uscita
 
@@ -36,11 +35,11 @@ Checkpoint live 2026-12-26:
 - Android arm64 Gradle export con AAR/asset embedded sullo stesso SHA; su HEAD d66855c chiudere #124/#79.
 - Registrare i job separatamente: APK pass non implica gameplay smoke pass.
 
-**Exit:** tutti i job di build e smoke richiesti passano sullo stesso SHA. Il gioco resta un prototipo, non una slice completa.
+**Exit:** Godot #124 + CPython #79 hanno passato Linux smoke, Windows export e Android arm64 APK sullo stesso gameplay SHA. Restano acceptance fisica e verifica del nuovo protocollo host/kernel su HEAD corrente. Il gioco resta un prototipo, non una slice completa.
 
 ### Fase B — Un solo protagonista autorevole
 
-**Il player Person/needs/Market/WorkTask è già integrato; il prossimo gate è una sola persistenza autorevole, non un altro contatore host-side.**
+**Il player Person/needs/Market/WorkTask è già integrato e il round-trip del task attivo è verificato; il prossimo gate è una persistenza cross-store crash-safe e una sola authority.**
 - Creare/identificare il player come `Person` persistente con stable ID.
 - Collegare posizione/location, bisogni e tempo alla persona kernel.
 - Collegare wallet, ledger, spese, salari e turni al command path kernel esistente o estenderlo con un contratto minimo testato.

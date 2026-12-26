@@ -17,10 +17,9 @@
 
 ## Acceptance exact-SHA verificata
 
-- Godot workflow [#122](https://github.com/progliodario/game-design-masterplan/actions/runs/51925118401), gameplay SHA `e52b4d21de9ac530ef6e0c4ad70184bacd2f480b`: Linux headless gameplay/save-load/SimulationBridge smoke passed, including public `save_game`/`load_game` round-trip during active WorkTask (restore 30/60 minutes and unchanged balance); Windows development export and Android arm64 debug APK export passed.
-- CPython Android runtime/AAR workflow [#77](https://github.com/progliodario/game-design-masterplan/actions/runs/51925118443) passed on the same SHA.
-- Current HEAD `d66855c8abe21b72da2b82104e72f5a11a5dd696`: Fast [#235](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372101) and CodeQL [#668](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372144) passed. Godot [#124](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372186) Linux smoke and Windows export passed; Android APK awaits same-SHA CPython AAR [#79](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372175).
-- Reference full matrix #655 (584 tests), Fast #226 and CodeQL #659 passed on separate reference source SHA `a92db9c70f742677e7f65f4366d34cc32effb8c3`.
+- Godot workflow [#124](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372186), gameplay SHA `d66855c8abe21b72da2b82104e72f5a11a5dd696`: Linux headless gameplay/save-load/SimulationBridge smoke passed, including public `save_game`/`load_game` round-trip during active WorkTask (restore 30/60 minutes and unchanged balance); Windows development export and Android arm64 debug APK export passed.
+- CPython Android runtime/AAR workflow [#79](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372175) passed on the same SHA.
+- Current repository HEAD `40a384739743cd1ee20265bfbf61e82721f40a3b`: Fast [#238](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551056), reference full matrix [#660](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551075) (584 tests, 10/10 jobs) and CodeQL [#671](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551034) passed on the same SHA.
 - APK export is not proof of installation, runtime command bridge, SaveStore lifecycle, save/load, rendering or performance on a physical Android device.
 
 ## Architettura e limiti
