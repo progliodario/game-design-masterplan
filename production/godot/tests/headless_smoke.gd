@@ -419,6 +419,33 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Market panel visible=%s status_exists=%s status=%s message=%s." % [str(market_panel.visible), str(market_status != null), market_status.text if market_status != null else "missing", str(market_message_label.text if market_message_label != null else "no message")])
 		client.queue_free()
 		return false
+	var water_buy_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/ShopPanel/ShopStack/ShopProductList/ShopProduct_product_water/ShopBuy_product_water") as Button
+	if water_buy_button == null or water_buy_button.disabled:
+		_fail("Il catalogo Market multi-prodotto non espone l'acquisto dell'acqua disponibile.")
+		client.queue_free()
+		return false
+	var water_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var water_money_before: int = int(water_before.get("result", {}).get("money_cents", 0))
+	await game_scene.call("_purchase_shop_product", "product-water")
+	var water_after_buy: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var water_bought_person: Dictionary = water_after_buy.get("result", {})
+	if int(water_bought_person.get("money_cents", -1)) != water_money_before - 150 or int(water_bought_person.get("inventory", {}).get("product-water", 0)) != 1:
+		_fail("Acquisto acqua non aggiorna saldo e inventario tramite il flusso gameplay.")
+		client.queue_free()
+		return false
+	var water_consume_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/ShopPanel/ShopStack/ShopProductList/ShopProduct_product_water/ShopConsume_product_water") as Button
+	if water_consume_button == null or water_consume_button.disabled:
+		_fail("L'azione di consumo acqua non si abilita dopo l'acquisto.")
+		client.queue_free()
+		return false
+	var thirst_before_water: int = int(water_bought_person.get("needs", {}).get("thirst", 0))
+	await game_scene.call("_consume_shop_product", "product-water")
+	var water_after_consume: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var water_fed_person: Dictionary = water_after_consume.get("result", {})
+	if int(water_fed_person.get("needs", {}).get("thirst", 100)) != maxi(0, thirst_before_water - 30) or int(water_fed_person.get("inventory", {}).get("product-water", -1)) != 0:
+		_fail("Consumo acqua non aggiorna sete e inventario una sola volta.")
+		client.queue_free()
+		return false
 	var catalog_response: Dictionary = await client.request("read_shop_catalog", {
 		"actor_id": PLAYER_PERSON_ID, "business_id": "business-market"
 	})
