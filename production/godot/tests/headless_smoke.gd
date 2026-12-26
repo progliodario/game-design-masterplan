@@ -525,6 +525,20 @@ func _run_sidecar_smoke() -> bool:
 		"command_id": "smoke-player-progress-market-task-2", "actor_id": PLAYER_PERSON_ID,
 		"action": "advance_work_task", "target_id": work_task_id, "arguments": {"minutes": 30}
 	})
+	var task_save_ok: bool = await game_scene.call("_save_kernel_slot", "slot-3")
+	var task_progress_before_restore: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-progress-before-restore", "actor_id": PLAYER_PERSON_ID,
+		"action": "advance_work_task", "target_id": work_task_id, "arguments": {"minutes": 15}
+	})
+	var task_load_ok: bool = await game_scene.call("_load_kernel_slot", "slot-3")
+	var restored_player_response: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var restored_player: Dictionary = restored_player_response.get("result", {})
+	var restored_tasks: Array = restored_player.get("active_work_tasks", [])
+	var restored_task: Dictionary = restored_tasks[0] if not restored_tasks.is_empty() else {}
+	if not task_save_ok or not bool(task_progress_before_restore.get("result", {}).get("success", false)) or not task_load_ok or not bool(restored_player_response.get("ok", false)) or str(restored_task.get("status", "")) != "in_progress" or int(restored_task.get("elapsed_minutes", -1)) != 30 or int(restored_player.get("money_cents", -1)) != job_money_before:
+		_fail("Save/load kernel durante WorkTask attivo non ripristina progressi e saldo senza avanzamento spurio.")
+		client.queue_free()
+		return false
 	if not bool(task_progress_one.get("result", {}).get("success", false)) or not bool(task_pause.get("result", {}).get("success", false)) or not bool(task_resume.get("result", {}).get("success", false)) or not bool(task_progress_two.get("result", {}).get("success", false)):
 		_fail("Il WorkTask non rispetta progressione, pausa e ripresa.")
 		client.queue_free()
