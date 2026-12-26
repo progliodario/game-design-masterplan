@@ -19,7 +19,7 @@
 
 - Godot workflow [#124](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372186), gameplay SHA `d66855c8abe21b72da2b82104e72f5a11a5dd696`: Linux headless gameplay/save-load/SimulationBridge smoke passed, including public `save_game`/`load_game` round-trip during active WorkTask (restore 30/60 minutes and unchanged balance); Windows development export and Android arm64 debug APK export passed.
 - CPython Android runtime/AAR workflow [#79](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372175) passed on the same SHA.
-- Current repository HEAD `40a384739743cd1ee20265bfbf61e82721f40a3b`: Fast [#238](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551056), reference full matrix [#660](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551075) (584 tests, 10/10 jobs) and CodeQL [#671](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551034) passed on the same SHA.
+- Latest fully verified repository checkpoint `40a384739743cd1ee20265bfbf61e82721f40a3b`: Fast [#238](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551056), reference full matrix [#660](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551075) (584 tests, 10/10 jobs) and CodeQL [#671](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551034) passed on the same SHA.
 - APK export is not proof of installation, runtime command bridge, SaveStore lifecycle, save/load, rendering or performance on a physical Android device.
 
 ## Architettura e limiti

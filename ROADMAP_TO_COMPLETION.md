@@ -15,7 +15,7 @@ DEC-038 delega le decisioni interne all'agente. Hardware, accesso esterno e prov
 ## 2. Stato operativo
 
 Checkpoint live 2026-12-26:
-- Repository HEAD `40a384739743cd1ee20265bfbf61e82721f40a3b`; Godot 4.8 Standard/GDScript provisional (DEC-047).
+- Latest fully verified repository checkpoint `40a384739743cd1ee20265bfbf61e82721f40a3b`; Godot 4.8 Standard/GDScript provisional (DEC-047).
 - Il prototipo contiene distretto/casa, player, touch/HUD, clock/day-night, interazioni e Luca kernel-backed.
 - Il protagonista ha Person kernel-authoritative, presence, needs, wallet/Market e API14 WorkTask/payroll.
 - Godot #124 + CPython AAR #79 passano tutti i job Linux/Windows/Android export sullo SHA gameplay `d66855c8abe21b72da2b82104e72f5a11a5dd696`. Lo smoke include salvataggio/ripristino via API pubbliche Godot durante WorkTask attivo (30/60 minuti, saldo invariato).

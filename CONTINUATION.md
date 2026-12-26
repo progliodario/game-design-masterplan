@@ -10,7 +10,7 @@ Costruire il simulatore di vita 3D open world descritto in `PROJECT_COMPASS.md`.
 
 ## Stato verificato al checkpoint
 
-- Repository: `progliodario/game-design-masterplan`, branch `main`; Current docs HEAD `40a384739743cd1ee20265bfbf61e82721f40a3b`; gameplay evidence SHA `d66855c8abe21b72da2b82104e72f5a11a5dd696`.
+- Repository: `progliodario/game-design-masterplan`, branch `main`; Latest fully verified docs checkpoint `40a384739743cd1ee20265bfbf61e82721f40a3b`; subsequent commits are documentation/state reconciliation only. Gameplay evidence SHA `d66855c8abe21b72da2b82104e72f5a11a5dd696`.
 - Motore: Godot 4.8 Standard/GDScript provvisorio (DEC-047); Windows + Android; single-player/offline first; budget €0; decisioni tecniche interne delegate, nessuna richiesta di approvazione.
 - Prototipo: distretto/casa, player humanoid/camera/movement/touch, HUD, clock/day-night, interazioni e Luca con schedule/route kernel-backed.
 - Protagonista: Person kernel persistente distinta `player-protagonist`, presence, needs/energy, wallet/ledger, Market e WorkTask API revision 14. Il Market espone contratto assistente, turno 60 minuti, avanzamento, pausa/ripresa, submission e payroll exactly-once.
