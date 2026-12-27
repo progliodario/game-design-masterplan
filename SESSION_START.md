@@ -1,6 +1,6 @@
 # SESSION START — LIFE SIMULATION WORLD
 
- > Brief operativo compatto generato da `python scripts/project_snapshot.py --write`. La repository è la memoria durevole; prima di modificare controllare comunque GitHub live.
+> Brief operativo compatto generato da `python scripts/project_snapshot.py --write`. La repository è la memoria durevole; prima di modificare controllare comunque GitHub live.
 
 ## Identità e vincoli non negoziabili
 
