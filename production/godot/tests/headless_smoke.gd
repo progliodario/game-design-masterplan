@@ -732,6 +732,20 @@ func _run_sidecar_smoke() -> bool:
 			_fail("Il prelievo dalla dispensa non ripristina l'inventario kernel del protagonista.")
 			client.queue_free()
 			return false
+		var pantry_meal_seed: bool = await game_scene.call("_store_pantry_product", "product-apple")
+		if not pantry_meal_seed:
+			_fail("Impossibile riporre la mela di prova per il pasto domestico.")
+			client.queue_free()
+			return false
+		var pantry_meal_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+		var pantry_hunger_before: int = int(pantry_meal_before.get("result", {}).get("needs", {}).get("hunger", 0))
+		await game_scene.call("_consume_player_meal")
+		var pantry_meal_after: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+		var pantry_meal_contents: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
+		if int(pantry_meal_after.get("result", {}).get("needs", {}).get("hunger", 100)) != maxi(0, pantry_hunger_before - 12) or int(pantry_meal_after.get("result", {}).get("inventory", {}).get("product-apple", -1)) != 0 or not pantry_meal_contents.get("result", {}).get("items", []).is_empty():
+			_fail("La cucina non preleva e consuma correttamente un alimento conservato nella dispensa.")
+			client.queue_free()
+			return false
 	if not returned_home:
 		_fail("Il protagonista non riesce a registrare il rientro alla residenza.")
 		client.queue_free()

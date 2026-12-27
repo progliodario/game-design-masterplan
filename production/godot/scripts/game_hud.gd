@@ -98,7 +98,7 @@ func _build_interface() -> void:
 	if _mobile_ui:
 		_help_label.text = "Trascina a destra per guardarti intorno · Pad a sinistra · Azioni a destra"
 	else:
-		_help_label.text = "WASD: muovi · SHIFT: corri · SPAZIO: salta · E: interagisci · B: negozio · ESC: pausa"
+		_help_label.text = "WASD: muovi · SHIFT: corri · SPAZIO: salta · E: interagisci · B: Market · I: zaino · P: dispensa · ESC: pausa"
 	_help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_help_label.add_theme_color_override("font_color", Color(0.76, 0.86, 0.91))
 	_help_label.add_theme_font_size_override("font_size", 12)
