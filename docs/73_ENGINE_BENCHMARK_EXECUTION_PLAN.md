@@ -186,4 +186,8 @@ If physical evidence is unavailable, the agent may make a provisional technical 
 
 ## Bootstrap state after DEC-047 / Stato del bootstrap dopo DEC-047
 
-A Godot 4.8 project now exists at production/godot/. It is a compact procedural first-gameplay increment, not a completed benchmark fixture or vertical slice. A CI workflow downloads the official standard editor and runs headless import plus a gameplay/save-load smoke script. Until those jobs execute successfully on the exact commit, the project build and smoke outcome remain NOT RUN/UNVERIFIED. Windows packaging, Android packaging, frame-time, memory, streaming, sustained thermals and physical storage qualification remain UNMEASURED.
+A real Godot 4.8 production project exists at production/godot/. The gameplay baseline is verified on SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Godot #163 passed Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 packaged development export with CPython/sidecar lifecycle and Android arm64 debug APK export. CPython Android AAR/runtime #118 passed on the same SHA and was consumed by the APK job.
+
+Later repository-only evidence: Fast #289 and CodeQL #722 passed on exact repository SHA fd636ba23972f860120c58436176ca7ae4b5a8b2. The complete reference matrix #676 (585 tests/10 jobs) and CodeQL #719 passed on predecessor SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65. Do not treat these as benchmarks or acceptance for the current documentation HEAD.
+
+The project is a functioning development prototype, not a completed benchmark fixture, vertical slice or release candidate. Physical Windows GUI and Android device/emulator acceptance, install/upgrade, frame-time, CPU/GPU, memory, streaming, sustained thermals, battery and physical storage qualification remain UNMEASURED. An Android horizontal-banding report remains undiagnosed until reproduced with the exact APK, device/GPU/OS and logs.

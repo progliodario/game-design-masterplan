@@ -99,7 +99,7 @@ Graphics must scale. A universal 1080p/60 fps guarantee cannot be made for every
 
 Windows and Android are the initial priorities. The first release is single-player. Multiplayer is a future possibility, not part of the initial scope. Internal systems should not make future networking impossible, but multiplayer complexity should not be paid for during the first phase.
 
-The spending target is zero euros: prefer free tools, original or compatible licensed assets, local/offline services, and no mandatory subscriptions. No paid asset or service without explicit approval. Zero spending does not mean zero resources: existing hardware, development time, storage and real-device testing remain necessary.
+The spending target is zero euros: use free tools, original or compatible licensed assets and local/offline services. No paid asset, service or subscription is authorized; do not create an approval gate or spend money. Zero spending does not mean zero resources: existing hardware, development time, storage and real-device testing remain necessary.
 
 ## 12. Saving and persistence
 
@@ -113,9 +113,16 @@ Simulation must be separated from rendering. Distant NPCs cannot all run full an
 
 ## 14. Development roadmap
 
-Discovery → technical spike → core prototype → vertical slice → simulation expansion → world expansion → alpha → beta → release candidate.
+The canonical, ordered execution path is [ROADMAP_TO_COMPLETION.md](../ROADMAP_TO_COMPLETION.md). Progress is outcome-first:
 
-The first vertical slice is a small but dense district with movement, interaction, explorable buildings, persistent NPCs, work or income, relationships, transport, weather, day/night and reliable save/load. It proves technology and systems; it does not redefine the intended final scope.
+1. Turn the existing player loop into understandable gameplay: contextual social choices/relationships, complete inventory/storage UX, a coherent day and onboarding.
+2. Qualify persistence, recovery, migration and idempotency before scaling.
+3. Complete the dense-district vertical slice as an integrated end-to-end proof.
+4. Expand that experience into a connected region with multiple neighborhoods, an urban core, residential/peripheral areas and reachable natural/rural space.
+5. Deepen selected life paths: careers, education, relationships/family/care, housing/economy, mobility and consequences.
+6. Alpha/content lock, beta, Windows/Android acceptance and regional release 1.0.
+
+The vertical slice is not the final product. Release 1.0 must not be reduced to one district, and no arbitrary area, population or profession counts are promised before profiling. Q01–Q40 remain the accepted baseline; every omission must be explicitly DEFERRED or REJECTED with rationale. Advancement means a player-visible and verifiable outcome, not a growing list of systems or documents.
 
 No delivery date is promised until hardware, production capacity and content scale are known.
 
@@ -125,8 +132,17 @@ No delivery date is promised until hardware, production capacity and content sca
 
 ## 16. Open decisions
 
-The next questionnaire covers real or fictional geography, starting scale, age and life cycle, time flow, death, medical and legal realism, sensuality detail, relationships and family, economy, careers, transport, inputs, reference hardware, modding and system priorities. Recommended defaults are provided so the project can keep moving unless the owner overrides them.
+These are **measurable unknowns to resolve through prototypes, data and profiling**, not owner-approval gates for internal decisions delegated under DEC-038:
 
+- Minimum/recommended Windows hardware and Android device/GPU profiles: define through real target testing.
+- Exact region size, building density, population and NPC LOD distribution: derive from travel times, streaming, frame time and memory measurements.
+- Time acceleration and need cadence: tune for meaningful choice without punitive routine grinding.
+- Autosave cadence/retention, number of slots and recovery policy: close after fault injection and lifecycle tests.
+- Frame-time p50/p95/p99, memory, storage, thermals and battery limits: define per named hardware profile.
+- Character creator scope, deep-career count, institutions and release content: choose around complete life paths and trace Q01–Q40; explicitly DEFER/REJECT exclusions.
+- Art direction, animation, audio, accessibility, localization and adult-content scope: define through the slice and content lock, retaining adult-only participation and explicit, specific, current and revocable consent.
+
+The delegated agent chooses internal parameters when evidence is sufficient, records assumptions and uncertainty, and never invents results. Missing hardware or external access leaves only the corresponding physical acceptance OPEN; independent work continues.
 
 ## 17. Owner-approved clarifications — questionnaire Q01–Q40
 

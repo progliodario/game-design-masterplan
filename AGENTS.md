@@ -130,7 +130,7 @@ At the end of each substantial work session:
 
 ## Android APK and new-session handoff — mandatory
 
-- The owner expects every new session to continue autonomously toward release 1.0. Repository files are the only durable memory: read \`SESSION_START.md\`, this file and \`project-state.json\`, then live-check HEAD and exact-SHA workflow jobs. Do not ask the owner to repeat the project goal or the already delegated autonomy.
+- The owner expects every new session to continue autonomously toward release 1.0. Repository files are the only durable memory: read SESSION_START.md, PROJECT_COMPASS.md, AGENTS.md and project-state.json, then live-check HEAD and exact-SHA GitHub Actions. Do not rely on chat history; do not ask the owner to repeat the project goal or already delegated autonomy.
 - For Android, distinguish three separate gates: (1) CPython/JNI AAR build, (2) signed integrated APK containing the AAR's native libraries and Python/kernel assets, and (3) interpreter/plugin runtime on a real device. Never describe gate 1 as gate 2 or gate 2 as gate 3.
 - Do not tell the owner to install an older offline APK as the integrated game. Give an installable artifact only after the current same-commit Android workflow succeeds and verify its artifact belongs to that exact SHA.
 - The current Android export uses Godot 4.8 Gradle templates. The template installer patches only \`android.jetifier.ignorelist=LifeSimulationAndroidKernel\`; preserve Jetifier for other dependencies. Python strings must contain actual CR/LF characters, not literal backslash sequences. Tests must cover insertion, existing patterns, idempotency, duplicate-property rejection and ZIP preservation.

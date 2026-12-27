@@ -4,6 +4,8 @@
 
 > Working title. Il titolo definitivo non è stato deciso. La visione completa e la mappa di progetto sono in [PROJECT_COMPASS.md](PROJECT_COMPASS.md).
 
+**Obiettivo release 1.0:** una regione offline e single-player realmente esplorabile, con più quartieri collegati (centro urbano, aree residenziali/periferiche e una zona naturale/rurale raggiungibile), percorsi di vita giocabili, NPC persistenti, economia quotidiana, due modalità di mobilità effettive e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non la release.
+
 ## Inizia da qui
 
 - [PROJECT_COMPASS.md](PROJECT_COMPASS.md) — visione finale, confini tra visione/slice/release 1.0, architettura, stato e mappa di tutte le fonti.
@@ -16,19 +18,18 @@
 
 ## Current executable status
 
-- **Production project:** Godot 4.8 Standard/GDScript in `production/godot/`. Il prototipo comprende distretto/casa, movimento/camera/touch, interazioni, HUD, clock/day-night, NPC Luca kernel-backed e protagonista `player-protagonist` con needs, economia, Market e WorkTask/payroll autorevoli.
+- **Production project:** Godot 4.8 Standard/GDScript in production/godot. Il prototipo comprende distretto/casa, movimento/camera/touch, interazioni, HUD, clock/day-night, NPC Luca kernel-backed e protagonista player-protagonist con needs, economia, Market e WorkTask/payroll autorevoli.
 - **Player gameplay:** API revision 16; inventario personale, peso/capacità, dispensa domestica con trasferimenti singoli e bulk, pasti da dispensa come fallback e saluto sociale kernel-backed con Luca.
-- **Exact-SHA production acceptance:** Godot [#163](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407691) e CPython Android [#118](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407782) sono passati sul commit `0c392a0e78bcbdd23e2452947acbc1ed5952adb7`: Linux headless gameplay/save-load/SimulationBridge smoke, Windows x86_64 packaged development export con sidecar CPython, Android arm64 debug APK export e AAR integrato.
-- **Exact-SHA fast/security:** Fast [#283](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407682) e CodeQL [#716](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407741) pass sullo stesso commit `0c392a0e78bcbdd23e2452947acbc1ed5952adb7`.
-- **Latest repository verification:** full matrix [#676](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180726) (585 test, 10 job: Ubuntu 585 pass; Windows 584 pass + uno skip intenzionale), Fast [#286](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180690) e CodeQL [#719](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180727) sono passati tutti sullo stesso exact SHA `df99985db4d8ee2d5373ed409b05fb7885dd0e65`.
+- **Gameplay build evidence:** Godot [#163](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407691) e CPython Android [#118](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407782) sono passati sul gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux headless gameplay/save-load/SimulationBridge smoke, Windows x86_64 packaged development export con sidecar CPython, Android arm64 debug APK export con AAR integrato.
+- **Repository checks:** Fast [#289](https://github.com/progliodario/game-design-masterplan/actions/runs/52174683357) e CodeQL [#722](https://github.com/progliodario/game-design-masterplan/actions/runs/52174683393) sono passati sul checkpoint di repository fd636ba23972f860120c58436176ca7ae4b5a8b2. La full reference matrix [#676](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180726) (585 test, 10 job) e CodeQL [#719](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180727) sono passati sul precedente SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65. Queste prove sono distinte e non certificano automaticamente i successivi commit documentali.
 - **Save/persistence:** SaveStore envelope v2 contiene kernel world e player position/yaw/door in un unico record checksummed; migrazione host v1 mantenuta. Fault-injection/power-loss recovery, full appearance/object transforms e crash recovery end-to-end restano aperti.
 - **Platform limits:** AAR e APK export non equivalgono a runtime acceptance su telefono. Physical Android device/emulator acceptance, Windows GUI playtest, install/upgrade e profiling frame-time/memoria/termiche non sono stati eseguiti. Le bande orizzontali Android precedentemente segnalate non sono diagnosticate senza riproduzione e logcat.
 
-**585 test cases in the current suite; CI expects 585 Ubuntu passes and 584 Windows passes plus one platform-appropriate skip**
+**585 test cases in the current suite; CI expects 585 Ubuntu passes and 584 Windows passes plus one platform-appropriate skip.**
 
 ## Ordine di lavoro
 
-La sequenza corrente è: ampliare UI sociale e relazioni kernel-backed → completare inventario/storage multi-container e casi limite → integrare una giornata quotidiana coerente → qualificare crash recovery e persistenza residua → vertical slice → espansione mondo/sistemi → qualificazione e release 1.0. Vedere `docs/28_IMPLEMENTATION_BACKLOG.md` e `ROADMAP_TO_COMPLETION.md`.
+La sequenza vincolante è: (1) scelte sociali contestuali e feedback relazionale kernel-backed; (2) UX inventario/storage multi-container con quantità, peso/capacità, permessi ed errori; (3) giornata coerente con onboarding e feedback; (4) fault injection e recovery SaveStore v2; (5) vertical slice integrata; (6) espansione regionale; (7) profondità dei percorsi di vita; (8) alpha/content lock, acceptance e release 1.0. Vedere docs/28_IMPLEMENTATION_BACKLOG.md e ROADMAP_TO_COMPLETION.md.
 
 ## Build, test e contenuti
 

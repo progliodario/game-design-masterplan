@@ -83,7 +83,7 @@ Requirements marked APPROVED below reflect an explicit user preference, not proo
 | REQ-SAVE-001 | Periodic autosave | Configurable interval and event-triggered safe points. | APPROVED |
 | REQ-SAVE-002 | Multiple manual saves | Multiple named/numbered slots. | APPROVED |
 | REQ-SAVE-003 | Save integrity | Atomic writes, backup, migration and corruption tests. | PROPOSED |
-| REQ-COST-001 | €0 spending target | No paid service, asset or subscription without explicit owner approval. | APPROVED |
+| REQ-COST-001 | €0 spending target | No paid service, asset or subscription is authorized; use a free alternative or document the limitation. Do not request approval to spend. | APPROVED |
 | REQ-COST-002 | Free/open tools preferred | Engine and tool choice considers license, capability and maintenance. | PROPOSED |
 
 ## 8. Documentation and governance

@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Exact current HEAD 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Godot workflow #163 passed Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 development export with packaged CPython/sidecar lifecycle, and Android arm64 debug APK export. CPython Android runtime/AAR #118 passed on the same SHA and was consumed by the APK workflow. Fast #283 and CodeQL #716 also passed on the same exact SHA. Gameplay smoke covers pantry bulk deposit/retrieval, three consecutive meals from pantry stock, social greeting/co-location, SaveStore/legacy migration and player state. This is a verified development prototype, not an integrated vertical slice or release candidate. Physical device acceptance, crash/power-loss recovery, full inventory/storage/appearance persistence and full social dialogue remain open.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Last gameplay-verification SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Godot #163 passed Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 packaged development export with CPython/sidecar lifecycle and Android arm64 debug APK export. CPython Android runtime/AAR #118 passed on the same SHA and was consumed by the APK workflow. The smoke covers pantry bulk deposit/retrieval, pantry-backed meals, social greeting/co-location, SaveStore/legacy migration and player state. This is a verified development prototype, not an integrated vertical slice or release candidate. It is not the current documentation HEAD. Physical device acceptance, crash/power-loss recovery, full inventory/storage/appearance persistence and full social dialogue remain open.",
     "platforms": [
       "Windows",
       "Android"
@@ -57,7 +57,7 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "Player stable Person, presence, needs, Market purchases/consumption and employment/WorkTask payroll are integrated into Godot. Godot #124 Linux/Windows gameplay smoke, Windows export and Android arm64 APK export plus CPython runtime/AAR #79 passed on exact SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. The smoke verifies active WorkTask save/load through public Godot methods (30/60 minutes, unchanged balance). Current docs HEAD 40a3847 has Fast #238, full matrix #660 (584 tests) and CodeQL #671 passed exact-SHA. Physical Android device acceptance, crash recovery between SaveStore and host rename, and full transform/appearance unification remain open. A new API revision 15 and SaveStore envelope v2 now include player transform and door state in the same checksummed kernel record; legacy host JSON migration is implemented but latest Godot acceptance is pending."
+      "production_adapter": "Godot production adapter on API revision 16 integrates player Person, presence, kernel needs, wallet/ledger, Market purchases/consumption, WorkTask/payroll, personal inventory, home pantry single/bulk transfers, pantry-backed meals and player-originated Luca greeting. Godot #163 and CPython Android runtime/AAR #118 passed on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; Fast #283 and CodeQL #716 also passed on that gameplay SHA. Fast #289 and CodeQL #722 later passed on documentation/repository SHA fd636ba23972f860120c58436176ca7ae4b5a8b2. Device acceptance, full contextual dialogue, complete multi-container UX and end-to-end crash recovery remain open."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation.",
@@ -516,11 +516,11 @@
       "last_godot_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
       "last_godot_conclusion": "success",
       "last_failure": null,
-      "fix_in_current_batch": "Exact-SHA Godot #163 and CPython Android #118 passed on 0c392a0e78bcbdd23e2452947acbc1ed5952adb7. Linux headless smoke passed pantry single/bulk UI and kernel round-trip, three consecutive pantry-backed meals, player↔Luca greeting/co-location/social need consequence, player/save/migration paths. Windows x86_64 development export passed including packaged CPython/sidecar lifecycle; Android arm64 debug APK export passed using same-SHA CPython AAR. Fast #283 and CodeQL #716 also passed exact-SHA. No physical-device test was run.",
+      "fix_in_current_batch": "Godot #163 and CPython Android #118 passed on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux headless smoke covers pantry transfers/meals, kernel-backed player↔Luca greeting/co-location and persistence; Windows packaged export/sidecar lifecycle and Android arm64 APK export passed with the same-SHA CPython AAR. Fast #289 and CodeQL #722 passed on later repository checkpoint fd636ba23972f860120c58436176ca7ae4b5a8b2. The subsequent documentation-only roadmap revision is not gameplay acceptance.",
       "android_apk_job": "success Godot #163 on exact SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; Android arm64 debug APK export passed.",
       "android_cpython_runtime_job": "success CPython Android runtime/AAR #118 on exact SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; same-SHA AAR was consumed by Godot #163 Android APK job.",
       "android_device_acceptance": "open; no physical Android device/emulator acceptance evidence.",
-      "latest_godot_note": "Godot #163 exact SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 packaged development export and Android arm64 debug APK export all passed. Smoke includes pantry bulk round-trip, three pantry meals and social greeting/co-location. CPython runtime/AAR #118, Fast #283 and CodeQL #716 passed same SHA. Device runtime, lifecycle, visual rendering, performance and thermal acceptance are not proven.",
+      "latest_godot_note": "Godot #163 exact SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 packaged development export and Android arm64 debug APK export all passed. Smoke includes pantry bulk round-trip, pantry meals and social greeting/co-location. CPython runtime/AAR #118 passed the same SHA. Device runtime, lifecycle, visual rendering, performance and thermal acceptance are not proven.",
       "android_runtime_workflow": 118,
       "android_runtime_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
       "android_runtime_conclusion": "success",
@@ -535,14 +535,14 @@
       "godot_evidence_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
       "android_apk_run_id": 52172407691,
       "android_apk_status": "success",
-      "fast_run_id": 52174180690,
-      "fast_run_number": 286,
+      "fast_run_id": 52174683357,
+      "fast_run_number": 289,
       "fast_status": "success",
-      "fast_evidence_sha": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
-      "codeql_run_id": 52174180727,
-      "codeql_run_number": 719,
+      "fast_evidence_sha": "fd636ba23972f860120c58436176ca7ae4b5a8b2",
+      "codeql_run_id": 52174683393,
+      "codeql_run_number": 722,
       "codeql_status": "success",
-      "codeql_evidence_sha": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
+      "codeql_evidence_sha": "fd636ba23972f860120c58436176ca7ae4b5a8b2",
       "full_reference_run_id": 52174180726,
       "full_reference_run_number": 676,
       "full_reference_status": "success",
@@ -558,8 +558,8 @@
       "latest_codeql_run_number": 716,
       "latest_exact_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
       "latest_exact_sha_status": "Godot #163, CPython Android #118, Fast #283 and CodeQL #716 all success",
-      "latest_repo_verification_sha": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
-      "latest_repo_verification": "Fast #286, full reference matrix #676 (585 tests, 10 jobs), CodeQL #719 all passed exact-SHA."
+      "latest_repo_verification_sha": "fd636ba23972f860120c58436176ca7ae4b5a8b2",
+      "latest_repo_verification": "Fast #289 and CodeQL #722 passed exact-SHA on fd636ba23972f860120c58436176ca7ae4b5a8b2. Full reference matrix #676 (585 tests, 10 jobs) and CodeQL #719 passed on the preceding SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65."
     },
     "explicit_limitations": [
       "SaveStore envelope v2 combines kernel world and player position/yaw/door in one checksummed record; legacy v1 host migration is implemented, but fault-injection/power-loss and full cross-store crash recovery are not yet qualified.",

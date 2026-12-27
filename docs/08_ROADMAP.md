@@ -8,7 +8,7 @@ Visione, risposte Q01–Q40, requisiti, decision log e principi di simulazione s
 
 ## 2. Phase 1 — Production foundation and gameplay prototype
 
-Godot 4.8 Standard/GDScript è selezionato provvisoriamente con DEC-047. È presente un progetto 3D reale con distretto, controller, camera, interazioni, HUD, NPC e un primo percorso SimulationBridge. Il prototype deve superare import, gameplay smoke e packaging sullo SHA corrente prima di essere esteso.
+Godot 4.8 Standard/GDScript è selezionato provvisoriamente con DEC-047. Il prototipo 3D integra player Person e needs kernel-authoritative, wallet/ledger, Market, WorkTask/payroll, inventario/dispensa single/bulk, pasti da dispensa e saluto sociale kernel-backed. Godot #163 e CPython Android #118 hanno verificato smoke Linux, export Windows packaged e APK Android sul gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7. Questo è un prototipo funzionante, non una vertical slice; acceptance fisica e profiling restano aperti.
 
 ## 3. Phase 2 — Integrated vertical slice
 
@@ -20,10 +20,13 @@ Aumentare gradualmente professioni, servizi, famiglie, relazioni, proprietà, ve
 
 ## 5. Phase 4 — World scale and simulation scalability
 
-Implementare streaming regionale, procedural content validato, population LOD, persistenza degli stati scaricati e strumenti di authoring/diagnostica. Le regioni devono mantenere identità e continuità dopo unload/reload.
+Espandere a una regione 1.0 con più quartieri collegati: core urbano, aree residenziali/periferiche e ambiente naturale/rurale raggiungibile. Implementare streaming regionale, procedural content validato, population LOD, persistenza degli stati scaricati e strumenti di authoring/diagnostica. Le regioni devono mantenere identità e continuità dopo unload/reload; scala e densità sono fissate da misure, non da numeri arbitrari.
 
 ## 6. Phase 5 — Release 1.0 qualification
 
-Chiudere scope e matrice requisiti, build Windows/Android, acceptance fisica, prestazioni, stabilità, accessibilità, localizzazione, licenze, migrazioni e recovery. Prestazioni e compatibilità vengono dichiarate solo per hardware effettivamente misurato.
+Chiudere scope regionale e matrice Q01–Q40; ogni requisito 1.0 deve risultare INCLUDED, DEFERRED o REJECTED con motivazione. Verificare build Windows/Android, install/upgrade, acceptance fisica, prestazioni, stabilità, accessibilità, localizzazione, licenze, migrazioni e recovery. Prestazioni e compatibilità vengono dichiarate solo per hardware effettivamente misurato.
 
 **Nota:** la vertical slice non sostituisce la visione finale e le sue esclusioni non diventano automaticamente esclusioni permanenti della release 1.0.
+
+
+Release 1.0 is a connected, explorable region and a complete offline single-player life-simulation experience; the district slice is an intermediate proof. See the canonical roadmap for its gate-by-gate acceptance contract.

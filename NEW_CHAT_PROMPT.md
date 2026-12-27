@@ -3,11 +3,11 @@
 Continua il progetto reale:
 https://github.com/progliodario/game-design-masterplan
 
-## Avvio
+## Avvio e fonti
 
-Leggi in quest'ordine: SESSION_START.md, PROJECT_COMPASS.md, AGENTS.md e project-state.json. Poi riconcilia live HEAD, branch, PR aperte e workflow exact-SHA. Segui ROADMAP_TO_COMPLETION.md e docs/28_IMPLEMENTATION_BACKLOG.md; apri solo le specifiche/codice/test necessari al primo task aperto e non bloccato. Non rileggere tutti i documenti numerati e non ricostruire lo stato dalla cronologia della chat.
+Leggi README.md, SESSION_START.md, PROJECT_COMPASS.md, AGENTS.md, project-state.json e CONTINUATION.md; questo file NEW_CHAT_PROMPT.md contiene le istruzioni riutilizzabili. Usa il Decision Log per distinguere decisioni PROPOSED da quelle APPROVED; la cronologia della chat non è una fonte durevole. Dopo la lettura riconcilia live HEAD, branch, PR aperte e workflow GitHub Actions sullo SHA esatto.
 
-## Identità e obiettivo
+## Obiettivo di prodotto
 
 LIFE SIMULATION WORLD è un simulatore di vita 3D open world contemporaneo, persistente e single-player. Il giocatore costruisce liberamente la propria vita e il mondo continua a funzionare autonomamente. La visione approvata e la baseline Q01–Q40 restano valide.
 
@@ -26,6 +26,10 @@ La vertical slice è una prova intermedia in un quartiere denso, non il prodotto
 - Godot smoke, export Windows, AAR Android, APK export, device acceptance e performance profiling sono prove distinte.
 - Nessun hardware o accesso mancante blocca lavoro indipendente. Store publication, azioni legali/account e credenziali restano fuori delega.
 
+## Metodo di sviluppo e verifica
+
+Inizia dal primo task aperto e non bloccato nel backlog; non riaprire decisioni APPROVED senza nuove prove. Le sessioni di sviluppo devono produrre outcome giocabili, non solo sistemi reference o documenti. Mantieni i controlli proporzionati al rischio, registra SHA, output e limiti di ogni prova. Non confondere il motore con la simulazione, il package con il runtime o una prova automatica con acceptance umana. Segui sempre la politica dei branch, il budget e i target piattaforme descritti nel repository.
+
 ## Prossimo lavoro
 
-P1: scelte sociali contestuali e feedback relazionale kernel-backed; UX inventario/storage completa; giornata coerente e onboarding. Poi P2: fault injection/recovery SaveStore v2, multi-slot/autosave, migrazione e idempotenza. Quindi vertical slice, espansione regionale, profondità dei percorsi di vita, alpha/content lock, beta e 1.0. Consulta sempre il backlog aggiornato e non assumere che un sistema reference-only sia già giocabile.
+P1: scelte sociali contestuali e feedback relazionale kernel-backed; UX inventario/storage completa; giornata coerente e onboarding. Poi P2: fault injection/recovery SaveStore v2, multi-slot/autosave, migrazione e idempotenza. Quindi vertical slice, espansione regionale, profondità dei percorsi di vita, alpha/content lock, beta e 1.0.

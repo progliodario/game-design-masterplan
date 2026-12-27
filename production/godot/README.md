@@ -12,14 +12,17 @@
 - Interazioni: porta, sofa, kitchen, shower, bed, job board, Market e Luca.
 - Ambiente: clock kernel proiettato su daylight/night, sole e lampioni; parco con vegetazione/landmark.
 - HUD: clock/NPC/needs status, prompt, feedback, pausa, menu multi-slot e Market con acquisto/consumo e contratto/turno di lavoro; controlli touch responsive.
-- Player: Person kernel-authoritative con stable ID, presenza, needs/energy, wallet/ledger, inventario, Market e WorkTask. Il ciclo assistente Market copre accettazione, task 60 minuti, progressione a tranche, pausa/ripresa, submission e payroll exactly-once.
-- Save: Godot #122 verifica via API pubbliche `save_game`/`load_game` il round-trip del kernel durante WorkTask attivo (30/60 minuti e saldo invariato). HEAD d66855c mette il file host in staging .pending, attende SaveStore e finalizza con rename; resta una finestra di crash tra le due scritture e la piena unificazione di transform/door/player.
+- Player: Person kernel-authoritative con stable ID, presenza, needs/energy, wallet/ledger, inventario, Market e WorkTask. Il ciclo assistente Market copre accettazione, task da 60 minuti, progressione a tranche, pausa/ripresa, submission e payroll exactly-once. Sono disponibili dispensa domestica, trasferimenti singoli/bulk e pasti che consumano provviste della dispensa.
+- Social: saluto player→Luca kernel-backed con co-location e conseguenza sul bisogno sociale nel percorso smoke. È il punto di partenza, non un sistema completo di dialoghi/scelte e relazioni.
+- Save: SaveStore envelope v2 contiene kernel world e player position/yaw/door in un unico record checksummed; migrazione host v1 implementata. Fault-injection/power-loss recovery, multi-slot/autosave recovery qualification completa e persistenza totale di appearance/trasformazioni oggetti restano aperte.
 
 ## Acceptance exact-SHA verificata
 
-- Godot workflow [#124](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372186), gameplay SHA `d66855c8abe21b72da2b82104e72f5a11a5dd696`: Linux headless gameplay/save-load/SimulationBridge smoke passed, including public `save_game`/`load_game` round-trip during active WorkTask (restore 30/60 minutes and unchanged balance); Windows development export and Android arm64 debug APK export passed.
-- CPython Android runtime/AAR workflow [#79](https://github.com/progliodario/game-design-masterplan/actions/runs/51926372175) passed on the same SHA.
-- Latest fully verified repository checkpoint `40a384739743cd1ee20265bfbf61e82721f40a3b`: Fast [#238](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551056), reference full matrix [#660](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551075) (584 tests, 10/10 jobs) and CodeQL [#671](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551034) passed on the same SHA.
+- Godot workflow [#163](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407691), gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux headless gameplay/save-load/SimulationBridge smoke passed, including pantry bulk transfer and pantry-backed meals, player↔Luca greeting/co-location/social need consequence and player/save/migration paths; Windows x86_64 packaged development export/CPython sidecar lifecycle and Android arm64 debug APK export passed.
+- CPython Android runtime/AAR workflow [#118](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407782) passed on the same gameplay SHA; its AAR was consumed by the APK job.
+- Fast [#289](https://github.com/progliodario/game-design-masterplan/actions/runs/52174683357) and CodeQL [#722](https://github.com/progliodario/game-design-masterplan/actions/runs/52174683393) passed on repository checkpoint fd636ba23972f860120c58436176ca7ae4b5a8b2.
+- Full reference matrix [#676](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180726), 585 tests across 10 jobs, and CodeQL [#719](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180727) passed on predecessor SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65.
+- These workflow results are distinct exact-SHA evidence. Documentation commits after those checkpoints require new repository validation; none of the runs proves physical device runtime or performance.
 - APK export is not proof of installation, runtime command bridge, SaveStore lifecycle, save/load, rendering or performance on a physical Android device.
 
 ## Architettura e limiti
@@ -28,11 +31,9 @@
 
 Il mondo demo contiene Ada, Luca e Marta; il sidecar aggiunge una Person distinta `player-protagonist`, preservata da SaveStore e reintegrata nei vecchi slot. Il client Godot mappa la posizione alla route anchor più vicina e invia `register_presence`; prima del comando sociale a Luca aggiorna la presenza del vero attore. Needs, wallet, job shift e transform visuale restano separati: devono essere collegati con una migrazione esplicita, senza duplicare la simulazione.
 
-## Checkpoint exact-SHA corrente — 2026-12-25
+## Checkpoint storico — 2026-12-25 (superato)
 
-- CodeQL #604 è passato sullo SHA `f928f375cf4cedc18ec73f78f8f48a4dc27fe02c` (Python + GitHub Actions).
-- Fast #171 e reference matrix #643 sullo stesso SHA si sono fermati al controllo `SESSION_START.md`: inventario sorgente 578, mentre `project-state.json` dichiarava 576. Nessuna suite è stata eseguita da quei due run; inventario e snapshot sono ora riallineati.
-- Godot smoke #83 è pending e Android embedded CPython #38 è in progress sullo SHA f928f375. Non dichiarare APK Android o device acceptance pass.
+I run e gli SHA riportati nel vecchio checkpoint di questa data sono conservati nel log storico sottostante e non rappresentano lo stato corrente. Per la baseline tecnica e le prove recenti usare le sezioni “Stato attuale” e “Acceptance exact-SHA verificata” e verificare sempre il commit corrente su GitHub.
 
 ## Stato delle verifiche storiche — checkpoint 2026-12-25
 
@@ -66,18 +67,15 @@ La pipeline di release prototipale è `.github/workflows/godot-game-smoke.yml`. 
 
 ## Priorità di implementazione
 
-1. Far passare import/smoke su SHA corrente.
-2. Unificare il protagonista con una Person kernel-authoritative (identity, needs, wallet, ledger, work, inventory, relationship).
-3. Portare acquisti/inventario e social gameplay nel bridge già esistente.
-4. Integrare giornata quotidiana e più NPC/luoghi senza duplicare regole.
-5. Aumentare qualità 3D, animazione, audio e UI, quindi streaming/LOD.
-6. Eseguire acceptance Android sullo stesso APK integrato e su device; profilare fisicamente i target.
+1. Scelte di dialogo contestuali player↔Luca e feedback relazionale letto dal kernel; includere precondizioni, outcome e rifiuto senza logica di dominio locale.
+2. UX inventario/storage completa su più prodotti e contenitori: quantità, peso/capacità, permessi, trasferimenti singoli/bulk, errori comprensibili e round-trip.
+3. Giornata coerente che integri riposo, igiene, pasti, socialità, spostamenti, lavoro, Market e clock; onboarding e feedback su desktop/touch.
+4. Fault injection/recovery SaveStore v2, ultimo slot valido, multi-slot/autosave, force-stop/restart, migrazione e idempotenza; persistenza appearance/oggetti.
+5. Vertical slice integrata in quartiere denso; poi regione multi-quartiere 1.0, streaming/LOD e NPC persistenti.
+6. Profiling e acceptance Windows/Android su hardware nominato; animazioni, audio, UI, accessibilità e localizzazione evolvono con la produzione.
 
-Le bande orizzontali frammentate viste in uno screenshot Android restano un difetto non diagnosticato: raccogliere modello/GPU/OS, SHA APK, logcat e confrontare renderer Mobile/Compatibility prima di attribuirne la causa.
+Le bande orizzontali frammentate viste in uno screenshot Android restano un difetto non diagnosticato: raccogliere modello/GPU/OS, SHA APK e logcat prima di attribuirne la causa.
 
+## Old workflow checkpoint — 2026-12-25 (archived)
 
-## Latest exact-SHA workflow checkpoint — 2026-12-25
-
-- Godot workflow [#76](https://github.com/progliodario/game-design-masterplan/actions/runs/51720875376) is queued on HEAD `007e61b6e6f5535bc59a3b229a67ab6ff7b8d391`; import/gameplay smoke Linux, Windows export and Android APK results remain pending. The indentation correction in `main.gd::_build_house()` is included, but not yet verified by a completed smoke.
-- Android embedded CPython workflow [#31](https://github.com/progliodario/game-design-masterplan/actions/runs/51720875392) is in progress on the same HEAD. The preceding run #30 failed dependency resolution because Maven Central returned HTTP 429 for `com.google.code.findbugs:jsr305:3.0.2`; this is a repository rate limit, not proof of a source compile defect or runtime failure. Device acceptance remains open.
-- Reference CI [#641](https://github.com/progliodario/game-design-masterplan/actions/runs/51720313874), Fast validation [#155](https://github.com/progliodario/game-design-masterplan/actions/runs/51720313914) and CodeQL [#588](https://github.com/progliodario/game-design-masterplan/actions/runs/51720313845) passed on exact SHA `06467f6c869883b4018d4b8add541b8ae9a9a1e6`; the reference matrix ran 576 tests.
+The old queued/in-progress SHA and workflow references below have been superseded. They are retained only in repository history; use the current evidence and limitations above and reconcile GitHub Actions at the exact current HEAD.
