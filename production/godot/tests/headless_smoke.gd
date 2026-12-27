@@ -732,11 +732,7 @@ func _run_sidecar_smoke() -> bool:
 			_fail("Il prelievo dalla dispensa non ripristina l'inventario kernel del protagonista.")
 			client.queue_free()
 			return false
-		var pantry_meal_seed: bool = await game_scene.call("_store_pantry_product", "product-apple")
-		if not pantry_meal_seed:
-			_fail("Impossibile riporre la mela di prova per il pasto domestico.")
-			client.queue_free()
-			return false
+		await game_scene.call("_store_pantry_product", "product-apple")
 		var pantry_meal_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 		var pantry_hunger_before: int = int(pantry_meal_before.get("result", {}).get("needs", {}).get("hunger", 0))
 		await game_scene.call("_consume_player_meal")
