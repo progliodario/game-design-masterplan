@@ -633,13 +633,12 @@ func set_player_inventory(items: Array, carried_weight_grams: int, capacity_gram
 			weight.text = "%d g cad." % int(item.get("weight_grams", 0))
 			weight.add_theme_color_override("font_color", Color(0.72, 0.84, 0.87))
 			row.add_child(weight)
-			if _pantry_button != null and _pantry_button.visible:
-				var store_item := _menu_button("Riponi")
-				store_item.name = "InventoryStore_" + product_id.replace("-", "_")
-				store_item.custom_minimum_size = Vector2(76.0, 36.0)
-				store_item.disabled = int(item.get("quantity", 0)) <= 0
-				store_item.pressed.connect(func() -> void: pantry_store_requested.emit(product_id))
-				row.add_child(store_item)
+			var store_item := _menu_button("Riponi")
+			store_item.name = "InventoryStore_" + product_id.replace("-", "_")
+			store_item.custom_minimum_size = Vector2(76.0, 36.0)
+			store_item.disabled = _pantry_button == null or not _pantry_button.visible or int(item.get("quantity", 0)) <= 0
+			store_item.pressed.connect(func() -> void: pantry_store_requested.emit(product_id))
+			row.add_child(store_item)
 			if str(item.get("category", "")) == "food":
 				var use_item := _menu_button("Usa")
 				use_item.name = "InventoryUse_" + product_id.replace("-", "_")
