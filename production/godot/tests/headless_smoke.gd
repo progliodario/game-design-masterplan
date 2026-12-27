@@ -713,9 +713,14 @@ func _run_sidecar_smoke() -> bool:
 			client.queue_free()
 			return false
 		await game_scene.call("_store_pantry_product", "product-apple")
-		var pantry_take_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/PantryPanel/PantryStack/ScrollContainer/PantryItems/PantryItem_product_apple/PantryTake_product_apple") as Button
+		var pantry_take_button: Button = game_scene.find_child("PantryTake_product_apple", true, false) as Button
 		if pantry_take_button == null:
-			_fail("La UI dispensa non espone il prelievo dell'oggetto depositato.")
+			var pantry_list_debug: Node = game_scene.find_child("PantryItems", true, false)
+			var pantry_children: PackedStringArray = []
+			if pantry_list_debug != null:
+				for pantry_child in pantry_list_debug.get_children():
+					pantry_children.append(str(pantry_child.name))
+			_fail("La UI dispensa non espone il prelievo dell'oggetto depositato. Righe=%s." % [", ".join(pantry_children)])
 			client.queue_free()
 			return false
 		var stored_pantry: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
