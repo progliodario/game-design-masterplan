@@ -25,7 +25,7 @@
 - Python: 3.11–3.15.
 - CI: [run #682](https://github.com/progliodario/game-design-masterplan/actions/runs/52184669035) — success; SHA verificato `31385d13b0e921e9b2af7f25025ca2f0a3c42eac`.
 - CodeQL: [run #726](https://github.com/progliodario/game-design-masterplan/actions/runs/52184669013) — success; SHA `31385d13b0e921e9b2af7f25025ca2f0a3c42eac` (analisi completata non significa triage degli alert).
-- Questa matrice da 585 test è precedente ai 3 nuovi test social-context; il nuovo inventario 588 richiede una matrice aggiornata. Confrontare sempre run e HEAD live.
+- Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
 
