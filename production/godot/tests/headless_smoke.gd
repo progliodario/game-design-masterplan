@@ -703,13 +703,13 @@ func _run_sidecar_smoke() -> bool:
 		var pantry_hud: Node = game_scene.get("hud") as Node
 		pantry_hud.call("set_pantry_panel_visible", true)
 		var pantry_panel: Control = game_scene.get_node_or_null("GameHUD/HUDRoot/PantryPanel") as Control
-		var pantry_store_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventoryScroll/InventoryItems/InventoryStore_product_apple") as Button
+		var pantry_store_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventoryScroll/InventoryItems/InventoryItem_product_apple/InventoryStore_product_apple") as Button
 		if pantry_panel == null or not pantry_panel.visible:
 			_fail("Pannello dispensa non visibile dopo l'apertura contestuale.")
 			client.queue_free()
 			return false
 		if pantry_store_button == null or pantry_store_button.disabled:
-			_fail("Pulsante deposito non disponibile: button=%s, disabled=%s, inventory=%s." % [str(pantry_store_button != null), str(pantry_store_button.disabled if pantry_store_button != null else true), str(game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventoryScroll/InventoryItems").get_children().map(func(child): return child.name) if game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventoryScroll/InventoryItems") != null else [])])
+			_fail("La riga inventario non espone un pulsante Riponi attivo.")
 			client.queue_free()
 			return false
 		await game_scene.call("_store_pantry_product", "product-apple")
