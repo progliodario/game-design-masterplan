@@ -258,6 +258,7 @@ func _layout_interface() -> void:
 	_hud_root.offset_top = 0.0
 	_hud_root.offset_right = 0.0
 	_hud_root.offset_bottom = 0.0
+	_hud_root.size = viewport_size
 	_safe_insets = _safe_area_insets(viewport_size)
 	var compact_mobile: bool = _mobile_ui and viewport_size.y < 520.0
 	var usable_width: float = viewport_size.x - _safe_insets.x - _safe_insets.z
