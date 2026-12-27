@@ -391,6 +391,36 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Il read model energia residua non corrisponde al bisogno energy.")
 		client.queue_free()
 		return false
+	var sleep_ok: bool = await game_scene.call("dispatch_kernel_player_activity", "sleep")
+	if not sleep_ok:
+		_fail("Il riposo non ha prodotto una ricevuta kernel completata.")
+		client.queue_free()
+		return false
+	var after_sleep_response: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	if not bool(after_sleep_response.get("ok", false)):
+		_fail("Lettura dei bisogni dopo il riposo non riuscita.")
+		client.queue_free()
+		return false
+	var after_sleep_needs: Dictionary = after_sleep_response.get("result", {}).get("needs", {})
+	if int(after_sleep_needs.get("energy", -1)) != maxi(0, int(needs_after.get("energy", 0)) - 48) or int(after_sleep_needs.get("hunger", -1)) != mini(100, int(needs_after.get("hunger", 0)) + 3) or int(after_sleep_needs.get("hygiene", -1)) != mini(100, int(needs_after.get("hygiene", 0)) + 2):
+		_fail("Il riposo non applica correttamente recupero energia e costi di fame/igiene.")
+		client.queue_free()
+		return false
+	var relax_ok: bool = await game_scene.call("dispatch_kernel_player_activity", "relax")
+	if not relax_ok:
+		_fail("Il relax non ha prodotto una ricevuta kernel completata.")
+		client.queue_free()
+		return false
+	var after_relax_response: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	if not bool(after_relax_response.get("ok", false)):
+		_fail("Lettura dei bisogni dopo il relax non riuscita.")
+		client.queue_free()
+		return false
+	var after_relax_needs: Dictionary = after_relax_response.get("result", {}).get("needs", {})
+	if int(after_relax_needs.get("stress", -1)) != maxi(0, int(after_sleep_needs.get("stress", 0)) - 24) or int(after_relax_needs.get("social", -1)) != maxi(0, int(after_sleep_needs.get("social", 0)) - 8):
+		_fail("Il relax non riduce stress e bisogno sociale nel kernel.")
+		client.queue_free()
+		return false
 	var status_ok: bool = await game_scene.call("refresh_player_status_from_kernel")
 	var player_status_label: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/StatusPanel/StatusStack/PlayerStatus") as Label
 	if not status_ok or player_status_label == null or not player_status_label.text.contains("Energia"):
