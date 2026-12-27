@@ -684,6 +684,32 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	var returned_home: bool = await game_scene.call("sync_player_presence", Vector3(0.0, 0.25, 0.5))
+	if returned_home:
+		await game_scene.call("refresh_player_status_from_kernel")
+		var pantry_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/PantryButton") as Button
+		if pantry_button == null or not pantry_button.visible:
+			_fail("La dispensa non compare quando il protagonista rientra a casa.")
+			client.queue_free()
+			return false
+		await game_scene.call("_store_pantry_product", "product-apple")
+		var stored_pantry: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
+		var stored_player: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+		var pantry_items: Array = stored_pantry.get("result", {}).get("items", [])
+		var stored_apple_quantity: int = 0
+		for pantry_item in pantry_items:
+			if str(pantry_item.get("product_id", "")) == "product-apple":
+				stored_apple_quantity = int(pantry_item.get("quantity", 0))
+		if stored_apple_quantity != 1 or int(stored_player.get("result", {}).get("inventory", {}).get("product-apple", -1)) != 0:
+			_fail("Il deposito in dispensa non trasferisce l'oggetto dal player al container kernel.")
+			client.queue_free()
+			return false
+		await game_scene.call("_take_pantry_product", "product-apple")
+		var retrieved_pantry: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
+		var retrieved_player: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+		if not retrieved_pantry.get("result", {}).get("items", []).is_empty() or int(retrieved_player.get("result", {}).get("inventory", {}).get("product-apple", 0)) != 1:
+			_fail("Il prelievo dalla dispensa non ripristina l'inventario kernel del protagonista.")
+			client.queue_free()
+			return false
 	if not returned_home:
 		_fail("Il protagonista non riesce a registrare il rientro alla residenza.")
 		client.queue_free()
