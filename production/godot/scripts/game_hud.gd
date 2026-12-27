@@ -8,8 +8,8 @@ signal shop_purchase_requested(product_id: String)
 signal shop_consume_requested(product_id: String)
 signal inventory_consume_requested(product_id: String)
 signal pantry_requested
-signal pantry_store_requested(product_id: String)
-signal pantry_take_requested(product_id: String)
+signal pantry_store_requested(product_id: String, quantity: int)
+signal pantry_take_requested(product_id: String, quantity: int)
 signal shop_job_requested
 signal shop_work_requested
 signal shop_work_progress_requested
@@ -636,7 +636,16 @@ func set_player_inventory(items: Array, carried_weight_grams: int, capacity_gram
 			store_item.name = "InventoryStore_" + product_id.replace("-", "_")
 			store_item.custom_minimum_size = Vector2(76.0, 36.0)
 			store_item.disabled = _pantry_button == null or not _pantry_button.visible or int(item.get("quantity", 0)) <= 0
-			store_item.pressed.connect(func() -> void: pantry_store_requested.emit(product_id))
+			store_item.pressed.connect(func() -> void: pantry_store_requested.emit(product_id, 1))
+			var store_all_quantity: int = int(item.get("quantity", 0))
+			if store_all_quantity > 1:
+				var store_all := _menu_button("Tutti")
+				store_all.name = "InventoryStoreAll_" + product_id.replace("-", "_")
+				store_all.custom_minimum_size = Vector2(62.0, 36.0)
+				store_all.disabled = store_item.disabled
+				store_all.tooltip_text = "Riponi tutti gli esemplari disponibili"
+				store_all.pressed.connect(func() -> void: pantry_store_requested.emit(product_id, store_all_quantity))
+				row.add_child(store_all)
 			row.add_child(store_item)
 			if str(item.get("category", "")) == "food":
 				var use_item := _menu_button("Usa")
@@ -688,8 +697,16 @@ func set_pantry_contents(items: Array, stored_weight_grams: int, capacity_grams:
 		var take := _menu_button("Prendi")
 		take.name = "PantryTake_" + product_id.replace("-", "_")
 		take.custom_minimum_size = Vector2(76.0, 36.0)
-		take.pressed.connect(func() -> void: pantry_take_requested.emit(product_id))
+		take.pressed.connect(func() -> void: pantry_take_requested.emit(product_id, 1))
 		row.add_child(take)
+		var take_all_quantity: int = int(item.get("quantity", 0))
+		if take_all_quantity > 1:
+			var take_all := _menu_button("Tutti")
+			take_all.name = "PantryTakeAll_" + product_id.replace("-", "_")
+			take_all.custom_minimum_size = Vector2(62.0, 36.0)
+			take_all.tooltip_text = "Preleva tutti gli esemplari conservati"
+			take_all.pressed.connect(func() -> void: pantry_take_requested.emit(product_id, take_all_quantity))
+			row.add_child(take_all)
 
 func _build_pantry_panel(root: Control) -> void:
 	_pantry_button = _menu_button("DISPENSA  [P]")

@@ -637,7 +637,10 @@ func _refresh_pantry_panel() -> void:
 	if hud != null and is_instance_valid(hud):
 		hud.call("set_pantry_contents", pantry.get("items", []), int(pantry.get("stored_weight_grams", 0)), int(pantry.get("capacity_grams", 50000)))
 
-func _transfer_pantry_product(action: String, product_id: String) -> bool:
+func _transfer_pantry_product(action: String, product_id: String, quantity: int = 1) -> bool:
+	if quantity <= 0:
+		_show_message("La quantità deve essere maggiore di zero.")
+		return false
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
 		return false
 	var person_response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
@@ -649,7 +652,7 @@ func _transfer_pantry_product(action: String, product_id: String) -> bool:
 		"command_id": "godot-pantry-%s-%d-%d" % [action, Time.get_ticks_usec(), _shop_command_sequence],
 		"actor_id": PLAYER_PERSON_ID, "action": action,
 		"target_id": "container-player-pantry",
-		"arguments": {"product_id": product_id, "quantity": 1}
+		"arguments": {"product_id": product_id, "quantity": quantity}
 	})
 	if not bool(response.get("ok", false)):
 		_show_message("Trasferimento non riuscito: " + str(response.get("error", {}).get("message", "errore kernel")))
@@ -660,14 +663,14 @@ func _transfer_pantry_product(action: String, product_id: String) -> bool:
 		return false
 	await refresh_player_status_from_kernel()
 	await _refresh_pantry_panel()
-	_show_message("Dispensa aggiornata: " + ("oggetto riposto." if action == "store_product" else "oggetto recuperato."))
+	_show_message("Dispensa aggiornata: %d %s." % [quantity, "riposti" if action == "store_product" else "prelevati"])
 	return true
 
-func _store_pantry_product(product_id: String) -> void:
-	await _transfer_pantry_product("store_product", product_id)
+func _store_pantry_product(product_id: String, quantity: int = 1) -> void:
+	await _transfer_pantry_product("store_product", product_id, quantity)
 
-func _take_pantry_product(product_id: String) -> void:
-	await _transfer_pantry_product("take_product", product_id)
+func _take_pantry_product(product_id: String, quantity: int = 1) -> void:
+	await _transfer_pantry_product("take_product", product_id, quantity)
 
 func _open_shop() -> void:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):

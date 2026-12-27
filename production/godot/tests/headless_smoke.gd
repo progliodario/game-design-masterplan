@@ -524,7 +524,7 @@ func _run_sidecar_smoke() -> bool:
 	var pantry_seed_purchase: Dictionary = await client.request("dispatch_command", {
 		"command_id": "smoke-player-buy-pantry-seed", "actor_id": PLAYER_PERSON_ID,
 		"action": "purchase_product", "target_id": "business-market",
-		"arguments": {"product_id": "product-apple", "quantity": 1}
+		"arguments": {"product_id": "product-apple", "quantity": 3}
 	})
 	if not bool(pantry_seed_purchase.get("ok", false)) or not bool(pantry_seed_purchase.get("result", {}).get("success", false)):
 		_fail("Impossibile preparare un prodotto di prova per il round-trip dispensa.")
@@ -734,15 +734,16 @@ func _run_sidecar_smoke() -> bool:
 		pantry_hud.call("set_pantry_panel_visible", true)
 		var pantry_panel: Control = game_scene.get_node_or_null("GameHUD/HUDRoot/PantryPanel") as Control
 		var pantry_store_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventoryScroll/InventoryItems/InventoryItem_product_apple/InventoryStore_product_apple") as Button
+		var pantry_store_all_button: Button = game_scene.find_child("InventoryStoreAll_product_apple", true, false) as Button
 		if pantry_panel == null or not pantry_panel.visible:
 			_fail("Pannello dispensa non visibile dopo l'apertura contestuale.")
 			client.queue_free()
 			return false
-		if pantry_store_button == null or pantry_store_button.disabled:
-			_fail("La riga inventario non espone un pulsante Riponi attivo.")
+		if pantry_store_button == null or pantry_store_button.disabled or pantry_store_all_button == null or pantry_store_all_button.disabled:
+			_fail("La riga inventario non espone i controlli di deposito singolo e multiplo.")
 			client.queue_free()
 			return false
-		await game_scene.call("_store_pantry_product", "product-apple")
+		pantry_store_all_button.pressed.emit()
 		var pantry_take_button: Button = game_scene.find_child("PantryTake_product_apple", true, false) as Button
 		if pantry_take_button == null:
 			var pantry_list_debug: Node = game_scene.find_child("PantryItems", true, false)
@@ -760,18 +761,23 @@ func _run_sidecar_smoke() -> bool:
 		for pantry_item in pantry_items:
 			if str(pantry_item.get("product_id", "")) == "product-apple":
 				stored_apple_quantity = int(pantry_item.get("quantity", 0))
-		if stored_apple_quantity != 1 or int(stored_player.get("result", {}).get("inventory", {}).get("product-apple", -1)) != 0:
+		if stored_apple_quantity != 3 or int(stored_player.get("result", {}).get("inventory", {}).get("product-apple", -1)) != 0:
 			_fail("Il deposito in dispensa non trasferisce l'oggetto dal player al container kernel.")
 			client.queue_free()
 			return false
-		await game_scene.call("_take_pantry_product", "product-apple")
-		var retrieved_pantry: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
-		var retrieved_player: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
-		if not retrieved_pantry.get("result", {}).get("items", []).is_empty() or int(retrieved_player.get("result", {}).get("inventory", {}).get("product-apple", 0)) != 1:
-			_fail("Il prelievo dalla dispensa non ripristina l'inventario kernel del protagonista.")
+		var pantry_take_all_button: Button = game_scene.find_child("PantryTakeAll_product_apple", true, false) as Button
+		if pantry_take_all_button == null:
+			_fail("La dispensa non espone il prelievo multiplo.")
 			client.queue_free()
 			return false
-		await game_scene.call("_store_pantry_product", "product-apple")
+		pantry_take_all_button.pressed.emit()
+		var retrieved_pantry: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
+		var retrieved_player: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+		if not retrieved_pantry.get("result", {}).get("items", []).is_empty() or int(retrieved_player.get("result", {}).get("inventory", {}).get("product-apple", 0)) != 3:
+			_fail("Il prelievo multiplo dalla dispensa non ripristina tutti gli esemplari nell'inventario kernel.")
+			client.queue_free()
+			return false
+		await game_scene.call("_store_pantry_product", "product-apple", 1)
 		var pantry_meal_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 		var pantry_hunger_before: int = int(pantry_meal_before.get("result", {}).get("needs", {}).get("hunger", 0))
 		await game_scene.call("_consume_player_meal")
