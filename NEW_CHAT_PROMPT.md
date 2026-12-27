@@ -10,6 +10,7 @@ Leggi soltanto:
 2. `PROJECT_COMPASS.md` per visione, distinzione tra slice e release 1.0, architettura e mappa della repository.
 3. `AGENTS.md` per regole operative.
 4. `project-state.json` per stato strutturato.
+5. `CONTINUATION.md` e `ROADMAP_TO_COMPLETION.md` per il prossimo task e l'ordine dei gate, dopo aver riconciliato lo stato live.
 
 Non ricostruire il contesto dalla cronologia della chat e non leggere l'intera repository. Non occorre rileggere i 76 documenti numerati: apri soltanto quello pertinente al task scelto. `CONTINUATION.md` è il passaggio operativo breve, `README.md` è l'indice, `ROADMAP_TO_COMPLETION.md` stabilisce la sequenza.
 
@@ -32,14 +33,14 @@ L'obiettivo non è un semplice gioco in un quartiere: è un simulatore di vita 3
 
 ## Esecuzione
 
-1. Verifica una volta HEAD, branch, PR aperte e i workflow/CodeQL recenti; confronta gli SHA completi e i singoli job rilevanti.
+1. Verifica una volta HEAD, branch, PR aperte e i workflow/CodeQL recenti; confronta gli SHA completi e i singoli job rilevanti. Se i file di handoff sono stale rispetto a GitHub, correggili prima di iniziare.
 2. Segui `ROADMAP_TO_COMPLETION.md` e `docs/28_IMPLEMENTATION_BACKLOG.md`; scegli il primo task non completato e non bloccato.
 3. Leggi la specifica, il codice e i test pertinenti, non tutti i documenti.
 4. Implementa un batch coerente nel gioco reale; aggiungi acceptance/regressioni soltanto per rischio e comportamento.
 5. Per Godot usa import + gameplay smoke + export del target interessato; per modifiche localizzate usa test mirati; full reference matrix soltanto per gate ad alto rischio e release.
 6. Aggiorna `project-state.json`, `CONTINUATION.md`, `SESSION_START.md` tramite `scripts/project_snapshot.py --write`; verifica `--check` e `scripts/validate_project_integrity.py`.
 7. Revisiona il diff e committa su `main` con expected SHA. Controlla CI e CodeQL sul commit esatto.
-8. Se hardware/prove esterne mancano, segna soltanto quel gate come OPEN e continua un task indipendente.
+8. Se hardware/prove esterne mancano, segna soltanto quel gate come OPEN e continua un task indipendente. Non trattare un export APK/AAR come prova di runtime su dispositivo.
 
 Mantieni distinti OPEN, PROPOSED, APPROVED, IMPLEMENTED, VERIFIED, DEFERRED e BLOCKED. La repository è la memoria durevole; nessuna richiesta di ripetere obiettivi, risposte o vincoli già registrati. La verifica iniziale deve essere compatta: non serve ricontrollare tutta la repository dettagliatamente.
 

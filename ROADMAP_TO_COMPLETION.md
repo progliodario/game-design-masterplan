@@ -14,13 +14,18 @@ DEC-038 delega le decisioni interne all'agente. Hardware, accesso esterno e prov
 
 ## 2. Stato operativo
 
-Checkpoint live 2026-12-26:
-- Latest fully verified repository checkpoint `40a384739743cd1ee20265bfbf61e82721f40a3b`; Godot 4.8 Standard/GDScript provisional (DEC-047).
-- Il prototipo contiene distretto/casa, player, touch/HUD, clock/day-night, interazioni e Luca kernel-backed.
-- Il protagonista ha Person kernel-authoritative, presence, needs, wallet/Market e API14 WorkTask/payroll.
-- Godot #124 + CPython AAR #79 passano tutti i job Linux/Windows/Android export sullo SHA gameplay `d66855c8abe21b72da2b82104e72f5a11a5dd696`. Lo smoke include salvataggio/ripristino via API pubbliche Godot durante WorkTask attivo (30/60 minuti, saldo invariato).
-- Fast #238, full reference matrix #660 (584 test, 10/10 job) e CodeQL #671 sono passati sullo stesso repository SHA `40a384739743cd1ee20265bfbf61e82721f40a3b`.
-- Il salvataggio host usa staging .pending e rename dopo SaveStore kernel, ma le due scritture non sono transazionali: la finestra crash tra commit kernel e rename host resta da chiudere con recovery o authority singola.
+Checkpoint live 2026-12-27, exact HEAD `0c392a0e78bcbdd23e2452947acbc1ed5952adb7`:
+- Godot 4.8 Standard/GDScript è la selezione provvisoria DEC-047; target Windows + Android, single-player/offline first, budget €0.
+- Prototipo 3D: distretto/casa, player e Luca, movement/camera/touch, HUD, clock/day-night e interazioni.
+- Player Person kernel-authoritative: presence, needs, wallet/ledger, Market, WorkTask/payroll; SimulationBridge API revision 16.
+- Inventario personale e dispensa domestica sono integrati. La dispensa supporta trasferimenti singoli e bulk; la cucina consuma il cibo conservato se non c'è cibo nello zaino.
+- Social greeting player→Luca passa dal kernel; smoke verifica co-location e conseguenza sul bisogno sociale. Non equivale ancora a un sistema completo di dialogo.
+- **Godot #163** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407691) sullo SHA esatto: Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 packaged development export con CPython/sidecar lifecycle, Android arm64 debug APK export.
+- **CPython Android #118** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407782) sullo stesso SHA; AAR arm64 consumato dal job APK.
+- **Fast #283** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407682) e **CodeQL #716** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407741) sullo stesso SHA.
+- Full reference matrix #660 (584 test: Ubuntu 584 pass, Windows 583 pass + uno skip intenzionale) resta baseline sul predecessore `40a384739743cd1ee20265bfbf61e82721f40a3b`; non è stata rilanciata perché il batch non modifica il kernel Python.
+- SaveStore envelope v2 racchiude kernel world e player position/yaw/door in un unico record checksummed; migrazione host v1 presente. Crash/power-loss recovery, appearance e trasformazioni complete restano da qualificare.
+- La vertical slice integrata e la release 1.0 non sono completate. Nessun test su dispositivo fisico è implicato dagli export CI.
 
 ## 3. Fasi e criteri di uscita
 
@@ -35,25 +40,26 @@ Checkpoint live 2026-12-26:
 - Android arm64 Gradle export con AAR/asset embedded sullo stesso SHA; su HEAD d66855c chiudere #124/#79.
 - Registrare i job separatamente: APK pass non implica gameplay smoke pass.
 
-**Exit:** Godot #124 + CPython #79 hanno passato Linux smoke, Windows export e Android arm64 APK sullo stesso gameplay SHA. Restano acceptance fisica e verifica del nuovo protocollo host/kernel su HEAD corrente. Il gioco resta un prototipo, non una slice completa.
+**Exit tecnico CI raggiunto sul checkpoint corrente:** Godot #163 + CPython #118 hanno passato Linux gameplay smoke, Windows packaged export/sidecar lifecycle e Android arm64 APK sullo stesso SHA; Fast #283 e CodeQL #716 sono passati sul medesimo commit. Resta separata e aperta l'acceptance su device fisico; il gioco resta un prototipo, non una slice completa.
 
 ### Fase B — Un solo protagonista autorevole
 
-**Il player Person/needs/Market/WorkTask è già integrato e il round-trip del task attivo è verificato; il prossimo gate è una persistenza cross-store crash-safe e una sola authority.**
+**Il player Person/needs/Market/WorkTask e l'inventario/dispensa sono integrati; envelope v2 unifica kernel world e player transform/door in un record checksummed. Il prossimo gate è la qualificazione crash-recovery e l'estensione coerente ai dati residui.**
 - Creare/identificare il player come `Person` persistente con stable ID.
 - Collegare posizione/location, bisogni e tempo alla persona kernel.
 - Collegare wallet, ledger, spese, salari e turni al command path kernel esistente o estenderlo con un contratto minimo testato.
 - Collegare lavoro e attività a Job/WorkTask e transazioni, non a un contatore locale.
-- Salvare/caricare identità, posizione, orientamento, porta, needs, wallet, inventory e WorkTask tramite SimulationPersistence/SaveStore; eliminare la doppia scrittura non coordinata o fornire recovery marker/backup.
+- Estendere e qualificare salvataggio/caricamento di identità, posizione, orientamento, porta, needs, wallet, inventory, storage e WorkTask tramite SimulationPersistence/SaveStore; fault-injection per recovery e migrazione host v1.
 - Migrare i salvataggi host v1 in modo compatibile e non duplicare bilanci o progressi.
 
 **Exit:** stesso person ID e stato economico/needs/job sopravvivono a save/load; un comando ripetuto non duplica gli effetti; HUD legge il read model del player kernel.
 
 ### Fase C — Ciclo quotidiano integrato
 
-- Negozi, prodotti, prezzi, stock, acquisto e inventario del giocatore.
-- Consumo prodotti e attività domestiche attraverso regole kernel.
-- Almeno un percorso di lavoro con task, prerequisiti, durata, interruzione, completamento e pagamento.
+- Market, prodotti, prezzi, stock, acquisto, inventario personale e dispensa domestica con trasferimenti singoli/multipli sono già integrati nel prototipo e coperti dallo smoke.
+- Estendere edge case di stock, fondi, capacità, errori bridge, retry e restore.
+- Collegare consumo e attività domestiche attraverso regole kernel; la cucina già usa la dispensa come fallback.
+- Rendere più completo il loop lavoro/attività con prerequisiti, durata, interruzione, completamento e pagamento.
 - Una seconda attività remunerata o alternativa di vita.
 - Spese ricorrenti essenziali, abitazione e accesso agli oggetti/servizi.
 - Feedback leggibile e opportunità contestuali, non solo un menu di comandi.
@@ -62,7 +68,9 @@ Checkpoint live 2026-12-26:
 
 ### Fase D — Società e NPC
 
-- Player social commands e relazioni asimmetriche persistenti.
+- Il saluto player→Luca è già kernel-backed e smoke-tested per co-location e conseguenze sul bisogno sociale.
+- Estendere UI e scelte contestuali ad altre azioni sociali kernel-supported, mostrando esiti e read model delle relazioni.
+- Relazioni asimmetriche persistenti e continuità dopo save/load.
 - Dialogo contestuale scritto/strutturato; memoria e conoscenza non onnisciente.
 - Più NPC con schedule, bisogni, lavoro, viaggio e obiettivi distinti.
 - Interazioni sociali ed eventi che cambiano fiducia, familiarità, affinità e memoria.
