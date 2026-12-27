@@ -1,8 +1,8 @@
 # Engine simulation bridge contract / Contratto del bridge di simulazione
 
-**Status:** Python reference façade v1.14/API revision 14 IMPLEMENTED; Windows loopback sidecar + Godot client and Windows packaged sidecar lifecycle have passed earlier exact-SHA smoke. The Godot host/player integration remains partial. Godot workflow #76 is queued on HEAD `007e61b6e6f5535bc59a3b229a67ab6ff7b8d391`; Linux gameplay smoke, Windows export and Android APK results are pending. Android embedded runtime workflow #31 is in progress on the same SHA, following workflow #30's Maven Central HTTP 429 dependency failure (`jsr305:3.0.2`). The player is not yet a kernel Person and Android device/runtime acceptance is OPEN.
-**Scope:** an engine-neutral command/read/persistence boundary over the Python reference kernel, with concrete Godot desktop and Android host adapters in development. It is not a completed player integration, vertical slice or final engine qualification.
+**Current status — 2026-12-27:** Python reference façade and production BridgeApplication are implemented at SimulationBridge contract v1 / API revision 16. A Godot 4.8 client connects to the Windows packaged CPython sidecar and Android plugin-v2 Kotlin/JNI embedded CPython 3.13 runtime. The host now creates/preserves a stable protagonist Person, synchronizes coarse presence, reads authoritative needs/economy, dispatches social and work commands, consumes products, transfers pantry inventory, and saves through kernel-owned SimulationPersistence/SaveStore. Godot workflow #163 and CPython Android workflow #118 passed on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; later repository checks Fast #289 and CodeQL #722 passed on repository SHA fd636ba23972f860120c58436176ca7ae4b5a8b2. Newer documentation-only commits are not implied by those older gameplay results.
 
+**Scope:** this document defines the engine-neutral command/read/persistence boundary and its production Godot desktop/Android adapters. A functioning development prototype and packaging smoke exist, but the complete vertical slice, full contextual dialogue/relationship UX, broad multi-container UX, crash/power-loss recovery qualification, physical device acceptance, performance and release 1.0 are still open. AAR/APK export is not physical-device runtime acceptance.
 ## 1. Purpose and decision boundary / Scopo e perimetro decisionale
 
 The reference kernel already owns the authoritative world clock, entities, domain rules, event history and versioned snapshots. A future 3D host needs a narrow interface that does not make engine objects authoritative or couple simulation rules to a particular engine.
@@ -60,32 +60,37 @@ Rendering and UI threads should consume detached DTOs/snapshots and enqueue futu
 
 ## 6. Persistence boundary / Confine della persistenza
 
-SaveStore remains the only reference-prototype slot/envelope implementation. Its checksums, generation selection, backup recovery, locking and migrations must not be bypassed by an engine adapter. Snapshot schema v28 belongs to kernel persistence; bridge contract version 1 and API revision 12 are separate interface identifiers.
+SaveStore remains the only save-envelope, checksum, generation, backup/recovery, locking and migration implementation. The kernel-owned SimulationPersistence service exposes save/load/list/delete/autosave through the bridge; the host must not parse, rewrite or bypass the envelope.
 
-At the v1.2 milestone, the façade exposed five allowlisted gameplay commands and detached person/nearby read models, but no save, load or slot-enumeration operations. Reference v1.3 subsequently added the kernel-owned SimulationPersistence port described below. The host must continue to use that port rather than serialize actor state into a competing save format. A persisted host cursor is not needed to preserve simulation correctness; after load, consumers can re-read the event log or rebuild presentation from a snapshot.
+The current kernel snapshot schema is v28; the host contract version remains 1, while the implementation handshake/API revision is **16**. Keep these identifiers distinct. API revision describes the allowlisted host façade; snapshot schema describes durable kernel state; transport protocol version describes the wire format.
+
+The Godot host saves the kernel world and detached presentation state through SimulationPersistence/SaveStore. SaveStore envelope v2 groups kernel world and protagonist presentation transform (position/yaw/door) in a checksummed record and migrates legacy host v1 data. Fault injection, crash/power-loss recovery qualification, full appearance/object-transform persistence and physical storage lifecycle remain open. No second host-owned domain save format may be introduced.
+
+A read/write command must be idempotent where retry is possible. The kernel event log records command receipts; restored snapshots rebuild the receipt cache. After load, the host re-reads person/storage/read models rather than assuming old UI state is authoritative.
 
 ## 7. Explicit non-goals / Cosa non fa
 
-- No Unreal/Godot selection, engine project, plugin, C++ binding or packaged build.
-- No player controller, camera, physics, animation, audio, UI or renderer integration.
-- No arbitrary domain mutation API: the current API revision 13 exposes ten validated commands and one read-only shop-catalog method (`interact`, `travel`, `social_interaction`, `share_memory`, `observe_event`, `infer_memory`, `contest_memory`, `purchase_product`, `consume_product`, `share_memory_many` and the read-only `read_shop_catalog` method). The kernel retains authority over inventory, money, schedules, relationships and all domain preconditions.
-- No new time-scale, pause, autosave or creative gameplay decision.
-- No Windows/Android performance, memory, thermal or compatibility claim.
-- No claim that the playable vertical slice or production engine-to-simulation integration is complete.
+- No arbitrary domain mutation API: the host may invoke only the methods advertised by the versioned handshake and the validated command allowlist. It must not bypass domain preconditions or directly mutate kernel models.
+- No domain rules duplicated in GDScript: needs decay, money, payroll, stock, inventory, relationships, presence, NPC schedule and causal events remain kernel-authoritative.
+- No claim that the current playable prototype is a complete vertical slice, region-scale world or release candidate.
+- No claim of physical Windows GUI acceptance, Android device/emulator acceptance, install/upgrade acceptance or sustained performance/thermal/battery qualification without named hardware and exact build evidence.
+- No inference that reference-kernel tests alone prove Godot UI correctness or a packaged host runtime.
+- Multiplayer, network-hosted simulation and mandatory paid services are outside the current offline single-player 1.0 architecture.
 
 ## 8. Acceptance and regression coverage / Accettazione e test
 
-The reference tests verify contract versioning, constructor validation, authoritative clock reads, strict whole-minute inputs, exact advancement receipts, zero-minute no-op behaviour, bounded event pagination, cursor validation, gap detection, detached event payloads and snapshots, cursor continuity after restore, serialized concurrent advancement, validated allowlisted commands, idempotent retry receipts, detached person/nearby reads, access-aware interaction options and stable pagination cursors. The complete reference suite, repository integrity validator and deterministic district smoke test remain mandatory.
+Reference tests verify contract versioning, constructor validation, authoritative clock reads, strict whole-minute inputs, exact advancement receipts, zero-minute no-op behaviour, bounded event pagination, cursor validation/gap detection, detached payloads/snapshots, cursor continuity after restore, serialized concurrent advancement, validated allowlisted commands, idempotent retry receipts, detached person/nearby reads, access-aware interaction options and stable pagination cursors. The full reference matrix, repository integrity validator and deterministic district smoke protect the kernel/repository layer.
 
-A production adapter is a separate task and must additionally prove:
-1. equivalent command ordering on its simulation executor;
-2. no live kernel-model references crossing into render/UI code;
-3. stable entity identity across actor unload/reload and snapshot rebuild;
-4. correct event consumption under pause, backlog and scene transitions;
-5. save/load through the kernel persistence service;
-6. a reproducible Windows and Android packaged vertical slice under the benchmark plan in [document 73](73_ENGINE_BENCHMARK_EXECUTION_PLAN.md).
+Production acceptance is separate:
+1. Godot headless import/gameplay/save-load/bridge smoke on the exact gameplay SHA.
+2. Windows x86_64 packaged export with CPython/sidecar launch, authenticated handshake, request flow and clean shutdown/restart.
+3. Android arm64 AAR build, APK integration and package inspection on a shared SHA.
+4. Physical Android device/emulator runtime: plugin registration, CPython initialization, bridge handshake, clock/person/social/SaveStore calls, touch, pause/resume and process recreation.
+5. Windows GUI playtest on a named PC and ordinary player journey without developer tools.
+6. Storage fault-injection/recovery and platform lifecycle tests.
+7. Performance/soak with frame-time p50/p95/p99, spikes, CPU/GPU, RAM/VRAM, load/stream, thermals and battery on named hardware.
 
-
+Godot #163 and CPython Android #118 passed the first three build/smoke/packaging scopes on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7. They do not prove the remaining device, GUI, storage, slice or performance acceptance.
 
 ## 9. Host command port and compact person reads / Porta comandi e letture compatte
 
@@ -121,8 +126,7 @@ Entities are sorted by stable typed key (`interactable:<id>`, then `person:<id>`
 
 ## 11. Persistence port milestone
 
-The v1.3 kernel-owned persistence port detailed in §12 is implemented in the Python reference. The production engine adapter, packaged host and platform storage qualification remain open and owner/benchmark-gated.
-
+The v1.3 kernel-owned persistence port is implemented in the Python reference and is used by the production Godot host. Save/load/list/delete/autosave are dispatched through the shared BridgeApplication; the host never manipulates the SaveStore envelope directly. Packaging and CI smoke are established, while physical storage lifecycle and crash/power-loss recovery remain separate open gates. This is an implemented host integration, not an owner- or benchmark-approval gate.
 
 ## 12. Kernel-owned persistence service / Servizio di persistenza del kernel
 
@@ -197,114 +201,76 @@ This is structural provenance reconciliation only. Distinct event roots are not 
 The v1.13 memory read model resolves source roots with an explicit iterative depth-first traversal rather than Python call-stack recursion. A valid chain of inference/contestation references can be much deeper than the bounded eight-hop communication lineage, so recursion depth is not a safe proxy for evidence-graph depth. The traversal preserves the existing ordered, deduplicated root output and fail-closed handling of unknown, malformed, dangling and cyclic references. A per-read memo table reuses resolved roots when multiple memory records converge on the same evidence subgraph. The cache is request-local and is neither persisted nor exposed in the DTO; no event or save-schema format changes.
 
 
-## 24. Godot production host bootstrap and Windows development export (DEC-047)
+## 24. Godot production host bootstrap and Windows development export (DEC-047) — historical milestone
 
-The production host lives under `production/godot/`. Its player, camera, environment, presentation actors, HUD and reusable contextual interactions are Godot-side systems. The compact home exposes an interactive door, sofa, kitchen counter and bed. The Python reference kernel remains authoritative for simulation-domain state, event semantics, time, commands and SaveStore persistence. The current NPC waypoint routine and local JSON save file are explicitly temporary prototype behaviours; they are not the integrated SimulationBridge or kernel persistence adapter.
+This section records the initial Godot/Windows bootstrap decision, not the current implementation state. The production project now lives under production/godot/. Godot owns scenes, rendering, input, camera, collision, animation, audio and UI, while the kernel owns authoritative simulation and persistence.
 
-The Windows Desktop x86_64 debug preset and GitHub Actions export workflow are verified on exact source SHA `9733c46f1e31bf22674be999f2b59bb28d304d62`: Godot 4.8 imports the project, passes gameplay/save-load/SimulationBridge smoke on Linux and Windows, exports `LIFE_SIMULATION_WORLD.exe`, starts the exported executable headlessly, writes BUILD-INFO with SHA-256 and uploads a 34,847,797-byte ZIP artifact (artifact ID `17765514888`). This is an unsigned development build; no manual GUI play, install/upgrade, Android package/device, physical performance or thermal qualification is claimed.
+The original Windows x86_64 preset/export demonstrated that Godot 4.8 could import the project and package an executable. Those early artifacts and SHA values are historical evidence only. For the later integrated prototype, use the current evidence summary in §27 and the exact-SHA workflow records; do not treat early exports as current-build or platform acceptance.
 
-Next adapter work must expose bounded clock/person/nearby/activity reads and dispatch validated bridge commands through an explicit local transport boundary. Engine nodes must retain stable domain IDs separately from temporary actor instances; the renderer must not advance authoritative time or synthesize domain outcomes. Save/load must move to the kernel-owned `SimulationPersistence` port rather than extending the prototype JSON file. The next implementation should prototype a local Windows sidecar using the existing Python kernel and standard-library transport, with explicit lifecycle, version handshake, message size limits, timeouts, detached JSON DTOs, command idempotency and fail-closed error handling; Android transport remains a separate packaging/architecture task.
+The initial local sidecar direction was retained: bounded JSON, authenticated loopback transport, explicit lifecycle, version handshake, detached DTOs, command idempotency and fail-closed errors. It has since been integrated into the packaged Windows host.
 
+## 25. Windows CPython sidecar — historical implementation milestone
 
-## 25. First local sidecar transport prototype
+The first Windows sidecar implementation lives at production/godot/tools/simulation_sidecar.py. It binds only to IPv4 loopback (127.0.0.1), authenticates a per-session token, accepts bounded UTF-8 JSON-lines requests (256 KiB) and returns bounded JSON responses (4 MiB). Each request carries an ID, method, params and token. It introduced protocol v1 / contract v1 and the versioned API handshake.
 
-A first transport implementation lives at `production/godot/tools/simulation_sidecar.py`. It binds only to IPv4 loopback (`127.0.0.1`), requires a per-session token compared in constant time, accepts bounded UTF-8 JSON-lines requests (256 KiB) and returns bounded JSON responses (4 MiB). Each request carries an ID, method, params and token. The `hello` handshake reports protocol version 1, SimulationBridge contract version 1, API revision 13 and snapshot schema v28.
+That initial milestone proved the transport protocol and local save/load/command path on Windows. The packaged host has since added automatic CPython sidecar startup, ready-file validation, shutdown/restart and NPC/player integration. The Android runtime uses in-process Kotlin/JNI rather than this TCP transport. The early artifact sizes, SHA values, workflow numbers and claims that runtime packaging was still absent are historical; see §27 for the current supported surface and exact-SHA evidence.
 
-The allowlist exposes clock read/whole-minute advancement, bounded event pages, detached snapshot/person/nearby/activity/memory reads, validated idempotent command dispatch, and slot save/load/list/delete/autosave through `SimulationPersistence`. Calls are serialized by the host adapter; the bridge remains the kernel's own serialized boundary and SaveStore remains the only persistence implementation. Errors are returned as typed transport/domain failures without leaking tracebacks. The server refuses non-loopback bind addresses and non-loopback peers.
+## 26. Android embedded-kernel host architecture (DEC-048) — selected architecture and historical milestones
 
-Nine focused protocol regressions cover handshake, token rejection, whole-minute clock advancement, bounded nearby reads, idempotent command receipts, kernel-owned save/load, loopback-only bind enforcement, invalid-JSON recovery and request-size rejection. All nine passed in fast targeted validation #60 on Ubuntu and Windows (510 kernel tests per OS). The Godot `StreamPeerTCP` client now connects to the sidecar and has passed an end-to-end smoke on Linux and Windows: version/token handshake, clock read/advance, nearby read, kernel-owned SaveStore round-trip and idempotent command receipt. The CI workflow starts the sidecar externally for this test. The packaged game still does not bundle an embeddable Python runtime, automatically launch/monitor/restart/shutdown the sidecar, or bind NPC gameplay to kernel read models. Android transport remains a separate architecture/package gate. The Windows follow-up is now verified on exact SHA `bedc1ad5a2fd498726004b117f0955527f3265d9`: the exported game bundles official CPython 3.14.11 embeddable runtime (SHA-256 `516a66eb4ac3e0ae7d3ec16ae637f7857b4e7e50bfd7655a66a3c483cfbc8c47`), reference package and sidecar, launches it, validates ready-file/token handshake and gracefully shuts it down. Workflow #18 uploaded a 47,991,110-byte ZIP artifact (ID `17766333255`). Ongoing health monitoring/restart is not implemented. Next, bind NPC/gameplay to kernel read models and replace the local JSON prototype save with SaveStore. Do not start a parallel authoritative simulation clock or duplicate domain rules in GDScript.
+Android runs the same authoritative Python kernel as Windows, without a desktop subprocess or remote simulation service. The selected zero-cost architecture embeds CPython 3.13 in the Godot Android application:
 
+- Godot 4.8 Android plugin v2 packages a Gradle/AAR library and native dependencies.
+- A Kotlin singleton plus JNI initializes isolated CPython 3.13 and imports the shared BridgeApplication(..., transport="in-process").
+- Runtime assets are extracted into app-private storage; no shared/external storage permission is required.
+- GDScript calls initializeRuntime(), request(method, paramsJson) and shutdownRuntime(); the bridge serializes bounded detached JSON requests under the GIL/native mutex.
+- SaveStore remains the only save-envelope/checksum/recovery/migration implementation.
+- No Termux/Pydroid prerequisite, remote kernel service or GDScript domain-rule reimplementation is permitted.
 
-## 26. Android embedded-kernel host architecture (DEC-048)
+The first native CPython, AAR and plugin-v2 build milestones below are historical evidence of the architecture being assembled. The integrated AAR/APK packaging path has since passed CI on the later gameplay SHA recorded in §27. These milestones do not prove runtime acceptance on a physical Android device.
 
-### Decision and boundary
-
-Android must run the same authoritative Python kernel as Windows, but it must not assume a desktop process model. The current Android APK is a valid Godot arm64 debug export and remains explicitly **offline** until this section is implemented. Do not launch `python.exe`, use Termux/Pydroid as an external prerequisite, contact a remote simulation server, or duplicate kernel domain rules in GDScript.
-
-The selected zero-cost architecture is embedded CPython 3.13 inside the Godot Android application:
-
-- Godot 4.8 Android plugin v2 packages a Gradle/AAR library and its native dependencies.
-- A GDExtension C++ host owns one embedded CPython interpreter and one serialized worker.
-- CPython's Android arm64 `libpython`, required native standard-library modules, standard library and the existing `lifesim` source package ship inside the APK.
-- Runtime assets are extracted atomically into the application's private data directory; no shared/external storage permission is required.
-- The worker initializes CPython once, imports `SimulationBridge` and `SimulationPersistence`, and owns all Python object references and the GIL.
-- GDScript submits only bounded, versioned requests. Responses are detached JSON-compatible values/signals; Python pointers never cross into the scene tree, renderer or UI.
-- The allowlist and semantics remain identical to desktop protocol v1 / contract v1 / API revision 13. The transport is in-process, not TCP, but request IDs, serialized ordering, size limits, timeouts, error codes and idempotent command receipts remain equivalent.
-- SaveStore remains the sole save-envelope, checksum, recovery and migration implementation. Its files live in the app-private data directory.
-
-### Native and scripting boundary
-
-Implement an `AndroidKernelHost` GDExtension class with:
-
-1. `start(runtime_path, data_path)`: validate bundled runtime manifest/hash, extract versioned assets safely, initialize CPython in isolated mode and import the kernel.
-2. `submit(request_id, method, params_json)`: reject unknown methods, invalid IDs, malformed JSON, requests above 256 KiB and queue depth above 64; enqueue without blocking the main thread.
-3. A single worker thread that owns the Python interpreter and processes one request at a time. Use explicit GIL ownership and never execute arbitrary Python source.
-4. A response signal carrying request ID, success/error and detached JSON. Cap encoded responses at 4 MiB.
-5. `shutdown()`: stop accepting work, drain or cancel queued work deterministically, release Python references and finalize the interpreter only when safe. If interpreter finalization proves unsafe on Android, keep the interpreter alive until process exit and document that lifecycle choice rather than risking a native crash.
-
-GDScript should expose the same async `request(method, params)` surface currently used by `simulation_bridge_client.gd`; Windows continues using the packaged loopback sidecar. Select the backend by platform without changing gameplay callers.
-
-### Build and acceptance gates
-
-1. Pin CPython 3.13 source/toolchain and NDK revision; build arm64 shared runtime and only the native modules required by the kernel/SaveStore.
-2. Build the GDExtension against Godot 4.8-compatible `godot-cpp`; package it and CPython libraries in a plugin-v2 AAR. Enable Gradle Android export only for this preset.
-3. Add a manifest of runtime file names, versions and SHA-256 digests; verify before extraction and never overwrite unrelated user data.
-4. CI must inspect the APK for the plugin classes, GDExtension library, `libpython`, standard library payload and required Python extension modules. Validate ABI dependencies with NDK tooling.
-5. Runtime smoke must prove interpreter initialization, kernel import, API revision handshake, read_clock, read_person, read_nearby, validated dispatch/idempotent receipt, SaveStore save/list/load, app pause/resume and clean shutdown or documented process-lifetime retention.
-6. Only after a successful emulator/device smoke may Android be marked kernel-connected. Physical performance, thermal and memory qualification remain separate gates.
-
-### Alternatives rejected
-
-- Desktop subprocess sidecar: no bundled executable process model on Android and not equivalent to Windows `OS.create_process`.
-- External Python app or Termux: breaks standalone distribution and adds user setup.
-- Remote kernel service: violates offline-first single-player architecture and introduces network/service/privacy/availability dependencies.
-- GDScript reimplementation: duplicates authoritative domain rules and risks behavioral drift.
-- Paid embedding SDK: prohibited by the zero-spend policy.
-
-### Evidence and limitations
-
-The official Python Android guide describes embedded mode with `libpython`, standard-library and application assets, private extraction and the embedding API. Godot's v2 Android plugin system supports native libraries and GDExtension through Gradle/AAR packaging. These documents establish a supported architectural route, **not** a successful build or runtime proof for this project. The Android transport remains OPEN until the acceptance gates above pass.
-
-
-### Native CPython arm64 build proof — 2026-12-24
-
-Workflow #3 [Android embedded CPython runtime build](https://github.com/progliodario/game-design-masterplan/actions/runs/51648689334) passed on source SHA `ce2a8aa65007f414a46d6fceb48a08160db4a11b`. Artifact `17794011132` (80,461,617 bytes) contains CPython 3.13.18 built for `aarch64-linux-android` with NDK 27.3.13750724/API 21. Independent artifact inspection verified:
-
-- `libpython3.13.so` is ELF64/AArch64 and targets Android 21; its dynamic dependencies are Android system libraries.
-- `Python.h` and the Python 3.13 standard library are present.
-- `fcntl`, `_hashlib`, `_ssl` and `zlib` extension modules are present.
-- Bundled native libraries and the SHA-256 inventory verify.
-
-This proves only native CPython build/package layout. The GDExtension, Gradle AAR, in-process interpreter initialization, bridge acceptance and physical-device runtime remain OPEN.
-
-
-### Godot Android plugin v2 Kotlin/JNI implementation — 2026-12-24
-
-DEC-049 selects a Godot Android plugin v2 Kotlin singleton plus JNI host for the in-process CPython runtime (no GDExtension and no local TCP listener). GDScript calls only `initializeRuntime()`, `request(method, paramsJson)` and `shutdownRuntime()`. Kotlin creates a per-process random session token, extracts the versioned CPython stdlib and exact `simulation_host.py`/`lifesim` sources into app-private storage, and invokes native initialization. JNI configures isolated CPython 3.13, imports the shared `BridgeApplication(..., transport="in-process")`, and serializes allowlisted detached JSON requests under the GIL/native mutex. The first implementation uses bounded synchronous calls; frame-time qualification on device must determine whether a background request worker is required.
-
-The first debug AAR build passed in Android workflow #6 on source SHA `cd480f8957314c052427eaf13104e28415a1f91d`, artifact `17801079771` (23,981,185 bytes), SHA-256 `2165a58e471dc50f541b9ccbb53e1ef20c625b1cb2c7f934cfa369804741f513`. Independent ZIP/ELF inspection verified `libpython3.13.so` and `liblifesim_android.so` as ELF64/AArch64, JNI dependency on libpython, Android plugin v2 manifest metadata, CPython standard library, fcntl/_hashlib/_ssl/zlib extension modules, and the shared dispatcher/kernel source. This is native build and AAR package evidence only; it is not proof of interpreter initialization inside the exported APK. The next gate builds debug and release AARs on the same commit, includes them in the Android APK, and verifies the APK package contents; emulator/physical-device handshake, clock, social-command and SaveStore acceptance remain mandatory.
-
+The Kotlin/JNI bridge currently uses bounded synchronous calls. Whether it needs a background request worker must be decided by frame-time and stall measurements on target devices, not by assumption. Any later change must preserve serialized ordering, request bounds, idempotency, private-data handling and clean process-lifetime behavior.
 
 ## 27. Current production integration status / Stato dell'integrazione
 
-The production game now has a Godot 4.8 project, a GDScript client, a shared transport-neutral `BridgeApplication`, a Windows loopback sidecar path and an Android plugin-v2 Kotlin/JNI CPython 3.13 path. The Windows packaged host has previously verified process startup, authenticated ready handshake, bridge calls and shutdown. The Android CPython runtime/plugin and same-commit integrated APK packaging have passed CI build jobs; this is packaging evidence, not proof of a complete on-device session.
+### Implemented host and transport
 
-The production NPC Luca is attached to a kernel person/read model and follows the kernel schedule/route graph and `active_journey`; a subset of social commands is dispatched as `resident-ada` in the reference world. The currently controlled Godot protagonist is **not yet** a kernel Person. Player needs, wallet and timed work reward remain host-side prototype data. The game save stores the kernel world through `SimulationPersistence` but some player presentation state remains in a separate host save. These boundaries must be unified before the vertical-slice integration gate.
+The production game contains a Godot 4.8 project, GDScript SimulationBridgeClient, a shared transport-neutral BridgeApplication, a Windows loopback CPython sidecar and an Android plugin-v2 Kotlin/JNI embedded CPython 3.13 path. The Windows host launches the packaged sidecar, validates an authenticated ready-file handshake, serializes requests, supports restart and shuts down the process. Android initializes the embedded runtime through the plugin singleton and uses the same method/contract/API handshake; its transport is in-process, not TCP.
 
-The latest previous Godot workflow (#57, source SHA `697df2c100f499829cbf6a15fa2368329a18162c`) had Linux and Windows gameplay smoke failures caused by an incorrectly unindented call in `main.gd::_build_house()`; the same workflow's Android APK job passed and CPython runtime workflow #29 passed. The indentation correction is in the subsequent repository batch, but the result is not VERIFIED until a new exact-SHA import/smoke/export run passes.
+The host advertises bridge contract version 1 and **API revision 16**; the kernel world snapshot schema is v28. The host RPC surface includes hello, clock read/advance, event pages, detached snapshot/person/nearby/shop/storage/activity/memory reads, validated command dispatch, SaveStore-backed save/load/list/delete/autosave and shutdown. Domain commands are allowlisted and idempotent where retries can occur.
 
-The owner-provided Android screenshot showing `Kernel CPython Android collegato.` is session-specific partial runtime evidence without an APK SHA or full acceptance record. Physical device tests must still cover singleton registration, CPython startup, handshake, clock/person/social/SaveStore, touch, pause/resume and process recreation. No FPS/thermal claim is made.
+### Authoritative protagonist and gameplay state
 
+The player is a stable kernel Person with ID player-protagonist; host bootstrap seeds it once and legacy slot backfill preserves existing identity/state. The Godot host maps world position to validated route-node anchors and issues idempotent coarse register_presence updates when the zone changes. This is a coarse district-location adapter, not continuous world-coordinate pathfinding or full physical perception.
 
-## 28. Player identity and coarse presence registration
+The kernel owns player needs, energy projection, wallet/ledger, Market stock/pricing/opening hours, purchases/consumption, employment/WorkTask lifecycle, payroll and inventory/storage. The current Godot-connected gameplay paths include:
+- reading the player Person/read model into the HUD;
+- needs/activity commands through allowlisted adjust_needs and kernel clock advancement;
+- Market product purchase and consumption with authoritative stock/funds/carry checks;
+- job acceptance, WorkTask creation/progression/pause/resume/submission and ledger-backed exactly-once payroll;
+- personal inventory and a home pantry, including access-checked container reads and single/bulk store_product / take_product transfers with quantity/weight/capacity enforcement;
+- meal consumption from carried food, falling back to available pantry stock;
+- contextual player-to-Luca social dispatch with same-location precondition and kernel-owned outcome.
 
-The production SimulationBridge host seeds a separate stable protagonist identity (`player-protagonist`) and backfills it once when loading legacy world slots that predate the player Person. Existing saved protagonist data is never replaced. The Godot host maps the player transform to the nearest known route-node anchor in the starter district and dispatches the idempotent `register_presence` command only when the coarse location changes.
+Offline local needs/work are fallback-only when the bridge is not connected; they are not a second authority in connected mode.
 
-`register_presence` requires an existing person, a known route-node ID and no active kernel journey. It updates `Person.location_id` through a World domain method and emits `person.location_changed`; repeated reports for the same location are no-ops, while the bridge command receipt remains idempotent across retries and restored snapshots. The player-to-NPC in-person social command first synchronizes the actual player actor position, then relies on the kernel's existing same-location precondition. This is a coarse district-zone mapping, not continuous world-coordinate simulation, pathfinding or proof of sensory perception. The anchor map/range remains an engine presentation adapter and must evolve with the district's navigable regions.
+### NPC, social and memory integration
 
+Luca is bound to the kernel person/read model, route graph and active_journey; its routine/summary is refreshed from kernel reads. The reference kernel supports deterministic social actions including greet, small talk, compliment, offer help, argue, apologize, ask a favor, invite and decline, with directional relationship consequences and memory/event provenance. The current Godot NPC interaction auto-selects a small subset (greet, small talk, compliment) rather than presenting a full player choice menu. It sends a kernel command and reports whether the domain action succeeded or was refused, then refreshes the kernel read model.
 
-## 29. Player needs activity commands
+This means a kernel-backed greeting/social-action path exists, but a proper contextual dialogue panel, player-selected alternatives, before/after relationship readout and authored branching conversation remain OPEN. Do not describe the current UX as a complete dialogue system. Explicit intimacy/consent flows remain governed by the kernel's adult/consent checks and are not implied by relationship status.
 
-The player uses the kernel's existing need fields and Person.energy projection. The idempotent adjust_needs command accepts a non-empty map of known need IDs to signed integer deltas, applies all validation before mutating, clamps each result to 0–100, emits needs.changed only for actual changes, and keeps Person.energy = 100 - Person.needs[energy]. Command IDs and receipts make retries replay-safe.
+### Persistence and qualification
 
-The production Godot host reads read_person to render the player's money and need/energy state in the HUD. Connected-world sleep, shower and relax actions dispatch adjust_needs deltas; the kernel's hourly world advance remains the only connected-time needs decay. Paid meals remain unavailable in connected mode until purchase and wallet are wired to the authoritative ledger. Work shifts remain unavailable until the player is connected to Job/WorkTask and exactly-once payroll. The older host-side needs/work implementation remains only as an offline fallback and is not authoritative when the sidecar is connected.
+SaveStore envelope v2 stores the kernel world and protagonist presentation transform (position/yaw/door) in a checksummed record; legacy host v1 migration exists. The host uses kernel-owned SimulationPersistence. Fault-injection across write/replace/backup, crash/power-loss recovery qualification, complete multi-slot/autosave lifecycle, and remaining appearance/object-transform persistence remain OPEN.
+
+Godot workflow #163 and CPython Android runtime/AAR workflow #118 passed on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux headless gameplay/save-load/SimulationBridge smoke, Windows x86_64 packaged development export/sidecar lifecycle and Android arm64 debug APK export with the AAR integrated. Fast #289 and CodeQL #722 passed on later repository checkpoint SHA fd636ba23972f860120c58436176ca7ae4b5a8b2; full reference matrix #676 (585 tests / 10 jobs) and CodeQL #719 passed on predecessor SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65. These old results are not evidence on subsequent documentation commits.
+
+### Explicitly unverified
+
+- Android runtime on named physical device/emulator, actual touch behavior, pause/resume, process death/restore, install/upgrade and visual rendering;
+- Windows GUI playtest, install/upgrade and ordinary player-session acceptance;
+- SaveStore crash/power-loss qualification on simulated failure matrix and physical storage lifecycle;
+- frame-time p50/p95/p99 and worst spikes, CPU/GPU, RAM/VRAM, loading/streaming, Android sustained thermals and battery;
+- complete vertical slice, regional map, NPC population continuity beyond starter anchors, full contextual dialogue/relationship UX, broad multi-container UX, full appearance persistence and release 1.0.
+
+A previous Android horizontal-banding report remains undiagnosed until it can be reproduced with exact APK SHA, device/GPU/OS, scene/settings and logcat. AAR/APK export is not device runtime acceptance. A headless smoke is not human GUI acceptance. A reference-kernel test is not a packaged-gameplay test.
