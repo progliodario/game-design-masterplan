@@ -152,7 +152,7 @@ After all hard gates are measured, score each candidate from 1–5 for:
 - license, total cost and zero-spend compatibility;
 - time and complexity to deliver the same vertical-slice scope.
 
-Add evidence references beside every score. Do not assign arbitrary weighted totals yet; weights are an owner-level product/engineering decision. Any mandatory gate FAIL or UNMEASURED blocks selection regardless of score.
+Add evidence references beside every score. Do not assign arbitrary weighted totals before the workload and target profiles are measurable; the delegated agent sets and documents weights under DEC-038 from the approved product priorities, including rationale and sensitivity analysis. Missing measurements remain UNMEASURED, never fabricated. Any mandatory gate FAIL or UNMEASURED blocks selection regardless of score.
 
 ## 9. Required benchmark report
 
