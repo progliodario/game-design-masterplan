@@ -169,18 +169,16 @@ La proposta è documentata in [Technical Architecture](07_TECHNICAL_ARCHITECTURE
 
 ## 14. Roadmap di sviluppo
 
-1. **Discovery:** completare i requisiti essenziali, definire il perimetro e le domande ancora aperte.
-2. **Technical spike:** validare motore, rendering, streaming, salvataggi e Android.
-3. **Core prototype:** movimento, interazione, tempo, un piccolo ambiente, primi NPC autonomi.
-4. **Vertical slice:** un quartiere funzionante con abitazioni, servizi, relazioni, lavoro, trasporti, meteo e salvataggi.
-5. **Simulation expansion:** economia, salute, istruzione, proprietà, giustizia, famiglia e sistemi aggiuntivi.
-6. **World expansion:** altre regioni, biomi, città e contenuti procedurali.
-7. **Alpha:** contenuti principali presenti e integrazione completa.
-8. **Beta:** stabilità, prestazioni, accessibilità, localizzazione e bilanciamento.
-9. **Release candidate:** verifica di tutti i requisiti di rilascio.
+La roadmap canonica e ordinata è [ROADMAP_TO_COMPLETION.md](../ROADMAP_TO_COMPLETION.md). La progressione è outcome-first:
 
-Nessuna data di consegna è promessa finché non sono noti hardware, capacità produttiva e quantità di contenuti.
+1. Rendere il loop player già avviato realmente giocabile: scelte sociali/relazioni, inventario/storage completo, giornata coerente e onboarding.
+2. Qualificare persistenza, recovery, migrazioni e idempotenza prima di scalare.
+3. Chiudere la vertical slice in un quartiere denso come prova end-to-end intermedia.
+4. Espandere la stessa esperienza a una regione con più quartieri collegati, core urbano, aree residenziali/periferiche e zona naturale/rurale.
+5. Approfondire i percorsi di vita (carriere selezionate, studio, relazioni/famiglia/cura, abitazione/economia, mobilità e conseguenze).
+6. Alpha/content lock, beta, acceptance Windows/Android e release 1.0 regionale.
 
+La vertical slice non è il gioco finale. La 1.0 non deve ridursi a un solo quartiere e non promette superfici, popolazioni o cataloghi numerici senza profiling. Q01–Q40 restano baseline: ogni esclusione deve essere tracciata come DEFERRED/REJECTED con motivazione. Il criterio di avanzamento è sempre un outcome percepibile e verificabile, non il numero di sistemi o documenti aggiunti.
 ## 15. Criteri di qualità
 
 “Perfetto” viene trattato come obiettivo di qualità, non come garanzia impossibile. Il gioco dovrà essere verificato per:
@@ -196,11 +194,17 @@ Nessuna data di consegna è promessa finché non sono noti hardware, capacità p
 
 ## 16. Decisioni ancora necessarie
 
-Il prossimo questionario affronta in particolare: geografia reale o immaginaria, scala iniziale, età e ciclo di vita, ritmo del tempo, morte, grado di realismo medico e legale, dettaglio della sensualità, relazioni e famiglia, economia, professioni, mezzi di trasporto, input, hardware di riferimento, modding e priorità dei sistemi.
+Queste sono **questioni misurabili da risolvere con prototipi, dati o profiling**, non approvazioni da richiedere al proprietario per decisioni interne coperte da DEC-038:
 
-Le proposte predefinite sono indicate nel questionario; il progetto può avanzare usando quelle proposte, salvo correzione del proprietario.
+- Hardware minimo/raccomandato Windows e device/GPU Android: definire con test e disponibilità di device reali.
+- Dimensioni esatte della regione, densità di edifici, popolazione e NPC per LOD: derivare da tempi di viaggio, streaming, frame-time e memoria.
+- Rapporto di accelerazione del tempo e ritmo dei bisogni: misurare la qualità del loop e l'assenza di grind punitivo.
+- Frequenza/retention autosave, numero di slot, costi e politica di recovery: chiudere dopo fault injection e test lifecycle.
+- Budget frame-time p50/p95/p99, memoria, storage, termiche e batteria: definire per profilo hardware identificato, non in astratto.
+- Ampiezza effettiva del creator, profondità delle carriere, istituzioni e contenuti 1.0: scegliere sulla base dei percorsi di vita che risultano completi e dei requisiti Q01–Q40; dichiarare DEFERRED/REJECTED ogni esclusione.
+- Specifica artistica, animazioni, audio, accessibilità, localizzazione e livello dei contenuti adulti: concretizzare attraverso vertical slice e content lock, mantenendo adultità e consenso esplicito, specifico, attuale e revocabile.
 
-
+Il delegato decide autonomamente i parametri interni quando le prove sono sufficienti; registra ipotesi e incertezze e non inventa risultati. Hardware o risorse esterne mancanti lasciano OPEN solo la relativa acceptance fisica, non bloccano lavoro indipendente.
 ## 17. Precisazioni approvate dal proprietario — questionario Q01–Q40
 
 Il proprietario ha accettato tutte le proposte del questionario Q01–Q40, con le precisazioni aggiuntive seguenti. Le proposte accettate diventano la baseline di design; i parametri quantitativi che richiedono prototipi o hardware restano misurabili e non si inventano.

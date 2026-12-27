@@ -4,16 +4,13 @@ These instructions apply to every automated assistant, coding agent and human co
 
 ## Mandatory fast start
 
-Before planning or editing, read only:
-1. SESSION_START.md — generated compact state and next task
-2. PROJECT_COMPASS.md — product vision, scope boundaries and repository map
-3. This AGENTS.md — permanent execution, safety and verification rules
-4. project-state.json — concise machine-readable status and evidence
+At the start of every new session, read only these four fast-start sources in this order:
+1. SESSION_START.md — generated, compact status and priorities.
+2. PROJECT_COMPASS.md — product promise, scope boundaries, architecture and source map.
+3. AGENTS.md — permanent execution, safety, testing and repository rules.
+4. project-state.json — machine-readable state, evidence, priorities and handoff.
 
-Do not read every numbered document, the full README or the historical handoff. After one live GitHub reconciliation, follow ROADMAP_TO_COMPLETION.md and the first unfinished, unblocked task. Open CONTINUATION.md only for a concrete task-specific handoff gap. Read a decision, requirement, architecture, specification, implementation or test file only when the selected task depends on it. PROJECT_COMPASS.md is the orientation layer; it does not replace code/tests as implementation evidence.
-
-The repository is the durable project memory. Do not rely on chat history being available.
-
+Then reconcile live GitHub HEAD, branch, open PRs and exact-SHA workflows. Read ROADMAP_TO_COMPLETION.md and docs/28_IMPLEMENTATION_BACKLOG.md to choose the first open/unblocked task. Read only the task-specific requirements, decisions, specs, source code and tests. Do not reconstruct state from chat history or scan all numbered documents.
 ## Product context and repository navigation
 
 - The approved end-state is the large, modern, realistic 3D open-world life simulator described in `PROJECT_COMPASS.md`, `docs/01_MASTERPLAN_IT.md` and the accepted Q01–Q40 baseline. Do not let the current compact prototype redefine that vision.
@@ -143,17 +140,11 @@ At the end of each substantial work session:
 
 ## Session execution protocol — DEC-051 (mandatory)
 
-The owner has explicitly reported that sessions have spent too long inspecting, polling, planning and documenting while making too little actual game progress. This protocol overrides conflicting older process wording.
+1. Reconcile live repository state once and verify exact-SHA evidence.
+2. Choose the earliest open, unblocked production task from the roadmap/backlog.
+3. Batch compatible work into a player-visible outcome; keep a runnable production build.
+4. Test only the changed risk surface; use broader suites at meaningful gates.
+5. Commit directly to main with an expected-SHA lease, then verify the exact commit and record truthful evidence.
+6. Keep state, handoff and generated snapshot synchronized when the task or verified evidence changes.
 
-**Default unit of work: one production-game implementation batch per user request/session.** Do not turn a continuation request into another status-reporting exercise.
-
-1. **One compact reconnaissance pass.** Read the three fast-start files, then make one batched live check of HEAD, branches/PRs and recent relevant workflows. Reuse results already obtained in the current session. Do not fetch the same file/job/log twice unless a new result or failure makes it necessary.
-2. **Choose and build immediately.** Select the highest-value unblocked player-facing task from the roadmap. Inspect only the relevant scene/script/assets/tests. Start editing production files in the same work cycle; do not produce a long analysis, speculative design plan, or documentation-only commit when an implementation task is available.
-3. **Batch by playable outcome.** Prefer one coherent increment spanning the required scene, script, assets and interaction rather than many tiny commits. Aim for at least 70% of work in production gameplay/content/builds until the vertical slice is real.
-4. **Bound tool and CI overhead.** No repeated status polling loops. Trigger the relevant workflow once, inspect its jobs once when completed or after a meaningful wait, and if it is still queued/running, record that fact and move on; never sit waiting or poll repeatedly in the same response. Do not repeatedly query old run IDs or download logs unless diagnosing a new failure. Never wait for scheduled CI to continue independent implementation.
-5. **Test only the changed risk surface.** Run the smallest useful compile/import/scene smoke/acceptance check. Run broader suites only for cross-cutting/high-risk changes or release gates. Do not run full Python reference suites for ordinary Godot presentation/gameplay work.
-6. **Documentation is supporting work.** Update state/handoff/snapshot only when implementation or a real blocker changes. Do not create commits whose only purpose is restating known plans, duplicating old chronology, or refreshing documents without a material state change. Keep the current handoff short and replace obsolete status rather than appending another long timeline.
-7. **No fake autonomy or waiting.** Tools run only while a session is actively executing; do not imply that work continues in the background after a reply. Complete a useful bounded batch before replying. If an external device is needed, mark only that proof blocked and implement the best independent production task now.
-8. **Every response must report output, not effort.** State concrete production files/features changed, the commit, the exact tests actually run and their outcomes, and the next implementation task. If no production code changed, state the specific external/tool blocker plainly; do not disguise planning or documentation as gameplay progress.
-
-A useful session ends with a changed playable artifact or a precise, evidence-backed external blocker plus an independent production task already advanced. A queue of CI runs is not progress by itself.
+The production-game default remains at least 70% of engineering effort until the vertical slice exists. **Exception by explicit task intent:** when the owner directly asks for a comprehensive roadmap, product-scope, architecture or repository-documentation realignment, that requested alignment is the primary deliverable for that session. Update all affected canonical sources together, preserve requirement traceability, regenerate the session snapshot and validate document integrity. This exception does not turn documentation into the default work for later sessions; resume production gameplay afterward.

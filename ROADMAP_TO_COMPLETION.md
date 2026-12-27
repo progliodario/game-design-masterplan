@@ -1,147 +1,117 @@
 # Roadmap operativa verso LIFE SIMULATION WORLD 1.0
 
-> **Fonte di verità per l'ordine dei lavori.** La visione completa e la distinzione tra visione finale, vertical slice e release 1.0 sono in [PROJECT_COMPASS.md](PROJECT_COMPASS.md). Questa roadmap descrive dipendenze e gate: non riduce la visione al distretto di prova.
+> **Fonte canonica dell'ordine di sviluppo.** La visione e i confini di prodotto sono in [PROJECT_COMPASS.md](PROJECT_COMPASS.md); i task eseguibili sono in [docs/28_IMPLEMENTATION_BACKLOG.md](docs/28_IMPLEMENTATION_BACKLOG.md); le prove richieste sono in [docs/29_VALIDATION_MATRIX.md](docs/29_VALIDATION_MATRIX.md). Questa roadmap non sostituisce né restringe il masterplan o la baseline approvata Q01–Q40.
 
-## 1. Regole di continuità
+## 1. Strategia di prodotto
 
-1. Leggere `SESSION_START.md`, `AGENTS.md`, `project-state.json` e [PROJECT_COMPASS.md](PROJECT_COMPASS.md). Non rileggere tutta la repository.
-2. Verificare live HEAD, branch, PR, workflow e job sullo SHA esatto.
-3. Partire dal primo task di produzione non completato e non bloccato.
-4. Leggere solo il backlog, requisito, decisione, specifica, codice e test necessari a quel task.
-5. Implementare un batch giocabile, eseguire verifiche proporzionate, aggiornare stato/handoff e committare direttamente su `main`.
+Costruire prima un'esperienza di vita quotidiana completa, credibile e persistente in uno spazio contenuto; dimostrarla come vertical slice; quindi espandere la stessa esperienza a una **regione giocabile**, non fermarsi a un solo quartiere. La crescita del mondo deve seguire sistemi giocabili, contenuti e misure reali, non un elenco di feature isolate.
 
-DEC-038 delega le decisioni interne all'agente. Hardware, accesso esterno e prove fisiche mancanti sono limiti reali, non motivi per fermare il lavoro indipendente.
+Principi vincolanti:
 
-## 2. Stato operativo
+1. **Outcome-first:** ogni batch deve produrre una nuova scelta, attività, conseguenza o miglioramento percepibile dal giocatore. I soli modelli dati, placeholder e documenti non contano come gameplay completato.
+2. **Una sola simulazione autorevole:** Python kernel e SimulationBridge governano regole, identità, denaro, bisogni, relazioni, inventario, lavoro, eventi e persistenza. Godot presenta il mondo, raccoglie input e rende leggibili gli esiti; non replica la logica di dominio.
+3. **La slice non è il prodotto:** la vertical slice prova densità e integrazione in un quartiere; la 1.0 deve offrire un'esperienza regionale con più ambienti collegati.
+4. **Nessuna riduzione silenziosa:** Q01–Q40 e le decisioni approvate restano baseline. Una voce non inclusa in 1.0 deve essere esplicitamente marcata DEFERRED o REJECTED, con motivazione e impatto.
+5. **Qualità fin dall'inizio:** usabilità, prestazioni, accessibilità, presentazione, audio e robustezza dei salvataggi si verificano durante prototipo e slice, non soltanto alla beta.
+6. **Decisioni autonome:** DEC-038 delega le decisioni interne. Non introdurre owner gate; restano esterni soltanto limiti reali come hardware non disponibile, spesa vietata, credenziali e pubblicazione/account.
 
-Checkpoint gameplay verificato 2026-12-27:
-- Ultimo gameplay SHA: `0c392a0e78bcbdd23e2452947acbc1ed5952adb7`; successivo checkpoint documentale/integrità: `df99985db4d8ee2d5373ed409b05fb7885dd0e65`. Riconciliare sempre il live HEAD prima di modificare.
-- Godot 4.8 Standard/GDScript è la selezione provvisoria DEC-047; target Windows + Android, single-player/offline first, budget €0.
-- Prototipo 3D: distretto/casa, player e Luca, movement/camera/touch, HUD, clock/day-night e interazioni.
-- Player Person kernel-authoritative: presence, needs, wallet/ledger, Market, WorkTask/payroll; SimulationBridge API revision 16.
-- Inventario personale e dispensa domestica sono integrati. La dispensa supporta trasferimenti singoli e bulk; la cucina consuma il cibo conservato se non c'è cibo nello zaino.
-- Social greeting player→Luca passa dal kernel; smoke verifica co-location e conseguenza sul bisogno sociale. Non equivale ancora a un sistema completo di dialogo.
-- **Godot #163** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407691) sul gameplay SHA esatto: Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 packaged development export con CPython/sidecar lifecycle, Android arm64 debug APK export.
-- **CPython Android #118** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407782) sullo stesso gameplay SHA; AAR arm64 consumato dal job APK.
-- **Fast #283** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407682) e **CodeQL #716** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407741) sul gameplay SHA.
-- Sul checkpoint documentale/integrità `df99985db4d8ee2d5373ed409b05fb7885dd0e65`, **Fast #286**, **full reference matrix #676** (585 test, 10 job: Ubuntu 585 pass; Windows 584 pass + uno skip intenzionale) e **CodeQL #719** sono tutti PASS sullo stesso SHA.
-- SaveStore envelope v2 racchiude kernel world e player position/yaw/door in un unico record checksummed; migrazione host v1 presente. Crash/power-loss recovery, appearance e trasformazioni complete restano da qualificare.
-- La vertical slice integrata e la release 1.0 non sono completate. Nessun test su dispositivo fisico è implicato dagli export CI.
+## 2. Baseline verificata e limiti attuali
 
-## 3. Fasi e criteri di uscita
+Riconciliazione live del 27 dicembre 2026:
+- main HEAD: **fd636ba23972f860120c58436176ca7ae4b5a8b2**; unico branch main; zero PR aperte.
+- Fast targeted validation #289 e CodeQL #722: PASS sullo SHA esatto fd636ba23972f860120c58436176ca7ae4b5a8b2.
+- Full reference matrix #676: 585 test, 10 job, PASS sul precedente SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65 (Ubuntu 585 pass; Windows 584 pass + uno skip intenzionale per filesystem case-insensitive). CodeQL #719 è PASS sullo stesso SHA. Queste prove non vanno attribuite automaticamente al HEAD successivo.
+- Godot #163 e CPython Android #118: PASS sul gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: gameplay/save-load/SimulationBridge smoke Linux, export Windows x86_64 con sidecar e APK Android arm64; l'AAR CPython è stato consumato dall'export APK.
+- Questi risultati dimostrano prototipo, smoke e packaging. **Non** dimostrano un'intera vertical slice, runtime su telefono fisico, GUI Windows accettata, prestazioni sostenute, termiche, batteria, install/upgrade o recovery a seguito di interruzione reale.
 
-### Fase A — Stabilizzare persistenza e build del prototipo di produzione
+Funzioni player già integrate: Person persistente, presence, bisogni kernel-authoritative, wallet/ledger, Market e consumi, WorkTask/payroll idempotente, inventario personale, dispensa domestica con trasferimenti singoli e bulk, pasti da dispensa e saluto player→Luca con co-location e conseguenza sociale verificati dallo smoke.
 
-**Obiettivo:** un progetto Godot che importa, lancia il gameplay smoke e mantiene il loop già realizzato.
+Restano aperti: scelte sociali e feedback relazionale ricchi; UX multi-container completa; giornata coerente senza debug; recovery/fault injection SaveStore v2; persistenza completa di appearance/trasformazioni; espansione di presence/interiors e continuità NPC; vertical slice; mondo regionale; acceptance e profiling su hardware reale. La precedente anomalia grafica Android a bande resta non diagnosticata finché non esistono riproduzione, SHA APK, device/GPU/OS e logcat.
 
-- Correggere errori GDScript e regressioni introdotti negli ultimi batch.
-- Godot 4.8 headless editor import su Linux e Windows.
-- Gameplay/save-load/SimulationBridge smoke su Linux e Windows.
-- Windows x86_64 development export e lifecycle bundled CPython/sidecar.
-- Android arm64 Gradle export con AAR/asset embedded sullo stesso SHA; su HEAD d66855c chiudere #124/#79.
-- Registrare i job separatamente: APK pass non implica gameplay smoke pass.
+## 3. Contratto minimo della release 1.0
 
-**Exit tecnico CI raggiunto sul checkpoint corrente:** Godot #163 + CPython #118 hanno passato Linux gameplay smoke, Windows packaged export/sidecar lifecycle e Android arm64 APK sullo stesso SHA; Fast #283 e CodeQL #716 sono passati sul medesimo commit. Resta separata e aperta l'acceptance su device fisico; il gioco resta un prototipo, non una slice completa.
+La prima release deve essere un gioco distribuibile, offline e single-player, su Windows e Android, con una **regione coerente e realmente esplorabile** che includa almeno:
 
-### Fase B — Un solo protagonista autorevole
+- più quartieri collegati: un nucleo urbano denso, aree residenziali/periferiche e una zona naturale o rurale raggiungibile;
+- interni, luoghi pubblici, servizi, negozi e luoghi di lavoro con accessi e affordance significativi;
+- più percorsi di vita utilizzabili: lavoro e reddito, studio/formazione, relazioni, abitazione/economia, esplorazione e tempo libero;
+- società persistente: NPC nominati e popolazione di sfondo, routine autonome, dialogo contestuale, relazioni multidimensionali e una prima rete di famiglia/cura;
+- economia quotidiana coerente: acquisti, consumi, inventario/archiviazione, compensi, costi abitativi e servizi;
+- tempo, giorno/notte e meteo, con effetti verificabili su alcune attività; conseguenze sociali, economiche e di accesso;
+- almeno due modalità di mobilità effettivamente giocabili, non soltanto selezioni decorative o dati nel kernel;
+- slot di salvataggio multipli, autosave, migrazione e recupero qualificati, senza perdere o duplicare lo stato autorevole;
+- direzione artistica coerente, animazioni contestuali, audio ambientale, UI leggibile, accessibilità e localizzazione essenziali;
+- contenuti adulti solo tra personaggi adulti e con consenso esplicito, specifico, attuale e revocabile.
 
-**Il player Person/needs/Market/WorkTask e l'inventario/dispensa sono integrati; envelope v2 unifica kernel world e player transform/door in un record checksummed. Il prossimo gate è la qualificazione crash-recovery e l'estensione coerente ai dati residui.**
-- Creare/identificare il player come `Person` persistente con stable ID.
-- Collegare posizione/location, bisogni e tempo alla persona kernel.
-- Collegare wallet, ledger, spese, salari e turni al command path kernel esistente o estenderlo con un contratto minimo testato.
-- Collegare lavoro e attività a Job/WorkTask e transazioni, non a un contatore locale.
-- Estendere e qualificare salvataggio/caricamento di identità, posizione, orientamento, porta, needs, wallet, inventory, storage e WorkTask tramite SimulationPersistence/SaveStore; fault-injection per recovery e migrazione host v1.
-- Migrare i salvataggi host v1 in modo compatibile e non duplicare bilanci o progressi.
+Il perimetro regionale è una soglia di esperienza, non un numero arbitrario di km², edifici o NPC. Le quantità saranno derivate da densità, tempi di viaggio, streaming/LOD e profiling su hardware identificato. In 1.0 alcune carriere saranno simulate in profondità; le altre potranno avere copertura data-driven più leggera. Il traguardo di centinaia di professioni e l'estensione planetaria restano ambizioni di lungo periodo, non promesse quantitative non misurate. Nessuna esclusione può contraddire i requisiti accettati senza una decisione tracciata.
 
-**Exit:** stesso person ID e stato economico/needs/job sopravvivono a save/load; un comando ripetuto non duplica gli effetti; HUD legge il read model del player kernel.
+Multiplayer, servizi online persistenti e account cloud restano DEFERRED: non sono necessari per la promessa single-player offline della 1.0.
 
-### Fase C — Ciclo quotidiano integrato
+## 4. Gate ordinati
 
-- Market, prodotti, prezzi, stock, acquisto, inventario personale e dispensa domestica con trasferimenti singoli/multipli sono già integrati nel prototipo e coperti dallo smoke.
-- Estendere edge case di stock, fondi, capacità, errori bridge, retry e restore.
-- Collegare consumo e attività domestiche attraverso regole kernel; la cucina già usa la dispensa come fallback.
-- Rendere più completo il loop lavoro/attività con prerequisiti, durata, interruzione, completamento e pagamento.
-- Una seconda attività remunerata o alternativa di vita.
-- Spese ricorrenti essenziali, abitazione e accesso agli oggetti/servizi.
-- Feedback leggibile e opportunità contestuali, non solo un menu di comandi.
+### Gate 0 — Baseline riproducibile del prototipo (raggiunto nei limiti dichiarati)
 
-**Exit:** giornata breve giocabile senza tool developer, con azioni, costi, progressi ed eventi persistenti.
+Mantenere import Godot, scene e build riproducibili; preservare il player/kernel loop già dimostrato. Le evidenze #163/#118 sono baseline gameplay/packaging su SHA precedente; Fast #289 e CodeQL #722 attestano il checkpoint documentale fd636. Non promuovere il prototipo a vertical slice.
 
-### Fase D — Società e NPC
+### Gate 1 — Vita quotidiana giocabile e leggibile (prossimo gate di produzione)
 
-- Il saluto player→Luca è già kernel-backed e smoke-tested per co-location e conseguenze sul bisogno sociale.
-- Estendere UI e scelte contestuali ad altre azioni sociali kernel-supported, mostrando esiti e read model delle relazioni.
-- Relazioni asimmetriche persistenti e continuità dopo save/load.
-- Dialogo contestuale scritto/strutturato; memoria e conoscenza non onnisciente.
-- Più NPC con schedule, bisogni, lavoro, viaggio e obiettivi distinti.
-- Interazioni sociali ed eventi che cambiano fiducia, familiarità, affinità e memoria.
-- Famiglie, household e caregiving distinti; consenso adulto per interazioni intime.
-- Nessun NPC deve dipendere dal player per continuare la propria routine.
+Consegnare, in batch coerenti:
+- interazioni sociali contestuali con scelte reali, precondizioni, esiti e possibilità di rifiuto; leggere le relazioni dal kernel e mostrare feedback prima/dopo senza inventare incrementi locali;
+- inventario/storage con più prodotti e contenitori, quantità, peso/capacità, permessi, errori comprensibili, trasferimenti e round-trip verificabili;
+- integrazione di pasti, riposo, igiene, lavoro, Market, clock e interazioni in una giornata con obiettivi liberi e conseguenze persistenti;
+- onboarding, feedback di azione, stato e affordance chiari su touch e desktop.
 
-**Exit:** incontro e scelta sociale modificano il mondo e restano coerenti dopo tempo, uscita e caricamento.
+**Exit:** il giocatore può comprendere cosa può fare, scegliere tra alternative, vedere l'esito reale e completare un ciclo quotidiano coerente senza menu debug. Il kernel resta l'autorità.
 
-### Fase E — Vertical slice integrata
+### Gate 2 — Persistenza affidabile prima della scala
 
-Ampliare il distretto esistente, non ricostruirlo:
-- blocchi, facciate, edifici pubblici, retail/service, workplace, case e interni distinti;
-- interazione contestuale, accesso, proprietà e stato degli oggetti;
-- cast di 12–20 NPC nominati come target di slice, più popolazione di sfondo astratta se il budget lo consente;
-- routine, lavoro, acquisti, inventario, relazioni, giorno/notte, meteo e mobilità;
-- salvataggi multipli, autosave, chiusura/riavvio, migrazione e recovery;
-- animazioni, audio, UI, accessibilità e localizzazione essenziali.
+- Fault injection su ogni fase rilevante di SaveStore envelope v2, scrittura, sostituzione, backup e ripristino.
+- Verificare che un'interruzione non cancelli l'ultimo slot valido e che il recupero non dichiari successo senza dati durevoli.
+- Multi-slot, autosave, riavvio, force-stop, migrazione host v1 e idempotenza delle azioni ritentate.
+- Estendere la persistenza a appearance e trasformazioni degli oggetti senza spezzare l'atomicità mondo/player.
 
-**Exit:** giornata coerente, senza debug menu, che dimostra insieme movimento, NPC autonomi, lavoro/reddito, acquisto, relazione, ambiente e persistenza.
+**Exit:** test ripetibili dimostrano che il salvataggio valido precedente resta recuperabile dopo interruzioni simulate; migrazione, caricamento e retry non duplicano denaro, lavoro, oggetti o relazioni. La qualifica fisica di storage resta separata.
 
-### Fase F — Espansione sistemi e mondo
+### Gate 3 — Vertical slice integrata
 
-Dopo la slice: più quartieri e tipologie di insediamento, regioni, biomi e generazione modulare; streaming regionale e simulazione LOD; professioni, proprietà, imprese, trasporti, salute, fasi della vita, famiglie, legge e conseguenze. Ogni feature di release deve avere un uso giocabile integrato, non soltanto un modello dati.
+Un singolo quartiere denso deve dimostrare un giorno significativo dall'inizio alla fine: player controllabile, luoghi/interiori, NPC autonomi, dialogo e conseguenze, lavoro/reddito, acquisti/consumo, inventario/storage, tempo/meteo, mobilità, save/load e presentazione coerente. Applicare la [specifica della vertical slice](docs/13_VERTICAL_SLICE_SPEC.md).
 
-### Fase G — Qualificazione e release 1.0
+**Exit:** percorso end-to-end ripetibile su build Windows e Android; test smoke automatici e sessione umana senza strumenti developer; misure prestazionali associate a hardware nominato; nessun blocker critico di progressione o corruzione nota.
 
-- Matrice requisiti: ogni requisito incluso è VERIFIED, gli esclusi sono esplicitamente DEFERRED/REJECTED e motivati.
-- Build Windows e Android riproducibili, installabili e aggiornabili.
-- Acceptance fisica Windows e Android, inclusi POCO F7 e profili minimi supportati.
-- Profiling sustained: frame-time p50/p95/p99, CPU/GPU, memoria, streaming, termiche Android, storage e batteria.
-- Soak test, crash triage, save migration/recovery, accessibilità, localizzazione, sicurezza e privacy.
-- Asset manifest completo e revisione licenze; nessun asset di provenienza incerta.
-- Release notes, istruzioni utente, supporto ai salvataggi e rollback.
+### Gate 4 — Espansione a regione
 
-**Exit:** gioco coerente e distribuibile sui target, scope 1.0 documentato, nessun blocker critico, tutte le prove richieste riferite alle build finali. La pubblicazione su store resta azione dell'intestatario dell'account.
+Espandere l'area senza perdere la densità della slice: più quartieri collegati, core urbano, aree residenziali/periferiche e ambiente naturale/rurale. Introdurre streaming, LOD di simulazione, interni, mobilità e persistenza NPC fuori dall'area attiva. Le transizioni devono conservare identità, routine, relazioni, economia e stato degli oggetti.
 
-## 4. Criteri universali di completamento
+**Exit:** viaggi e attività attraversano le aree in modo continuo; uscire e rientrare non resetta la società; i limiti di densità sono dimostrati su profili hardware reali.
 
-Un task diventa:
-- **PROPOSED:** idea non adottata;
-- **APPROVED:** decisione di design/tecnica adottata;
-- **IMPLEMENTED:** codice/contenuto presente ma non ancora sufficientemente verificato;
-- **VERIFIED:** criterio di accettazione ripetibile superato su evidenza identificata;
-- **DEFERRED:** rinviato esplicitamente senza essere considerato risolto;
-- **OPEN/BLOCKED:** prova o decisione mancante.
+### Gate 5 — Profondità dei sistemi e percorsi di vita
 
-Una funzione non è VERIFIED perché esiste un documento, perché il Python kernel la implementa o perché il packaging dell'applicazione è riuscito.
+Approfondire professioni, studio/formazione, skill, relazioni/famiglia/cura, abitazioni, spese, imprese, servizi, mobilità, ambiente e conseguenze. Selezionare pochi percorsi profondi e rappresentare il resto tramite dati e simulazioni aggregate coerenti; nessuna professione è “completa” solo perché esiste un record.
 
-## 5. Regole di selezione e test
+**Exit:** i percorsi selezionati producono cicli di gioco completi, progressione e conseguenze; le aree più leggere restano credibili e non interrompono la simulazione.
 
-- Priorità al codice di produzione che rende il gioco più giocabile; almeno 70% dell'effort sul gioco reale fino alla vertical slice.
-- Batch coerenti; niente commit solo documentali se esiste un task gameplay pronto.
-- Modifica localizzata: parse/compile + test mirato.
-- Modifica Godot: headless import + gameplay smoke + export rilevante.
-- Modifica bridge/kernel/persistenza ad alto rischio: suite completa e matrice cross-platform al gate.
-- Modifica documentale: snapshot freshness + integrity validator.
-- Nessun polling ripetuto; annotare CI queued/running e continuare.
-- Non dichiarare una prova su device, prestazioni, termiche o UI manuale senza hardware/evidenza.
+### Gate 6 — Alpha e content lock
 
-## 6. Fonti autorevoli
+Mappare ogni requisito Q01–Q40 e ogni requisito derivato a una decisione, implementazione e prova. Classificare ciascuna voce 1.0 come INCLUDED, DEFERRED o REJECTED con motivazione, impatto e dipendenze. Chiudere licenze/provenienza, catalogo asset, UI, audio, accessibilità, localizzazione e profili hardware. Nessuna feature approvata deve sparire per omissione.
 
-- Visione, scope e architettura: `PROJECT_COMPASS.md`.
-- Regole operative: `AGENTS.md`.
-- Stato compatto e prioritario: `SESSION_START.md`.
-- Stato strutturato ed evidenze: `project-state.json`.
-- Decisioni: `docs/06_DECISION_LOG.md`.
-- Requisiti: `docs/05_REQUIREMENTS.md`, `docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md`.
-- Specifica slice: `docs/13_VERTICAL_SLICE_SPEC.md`.
-- Backlog: `docs/28_IMPLEMENTATION_BACKLOG.md`.
-- Matrice: `docs/29_VALIDATION_MATRIX.md`.
-- Implementazione del bridge: `docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md`.
-- Handoff: `CONTINUATION.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.
-- I singoli documenti numerati 1–76 sono specifiche di dettaglio da aprire soltanto quando il task le richiede.
+### Gate 7 — Beta, release candidate e 1.0
+
+Verificare install/upgrade e sessioni prolungate su Windows e Android; salvataggi/migrazioni/recovery; input; prestazioni sustained (frame-time p50/p95/p99 e spike, CPU/GPU, RAM/VRAM, caricamento/streaming, termiche e batteria Android); compatibilità; accessibilità; localizzazione; audio; licenze; sicurezza/privacy e documentazione utente.
+
+**Exit:** scope 1.0 regionale documentato, criteri inclusi superati sulle build candidate, nessun blocker critico noto, rollback e release notes pronti. Pubblicazione su store e azioni dell'account restano del proprietario.
+
+## 5. Regole di avanzamento e stato
+
+- Un gate si chiude solo con prove riferite a commit/build e criteri specifici; il design APPROVED non equivale a IMPLEMENTED o VERIFIED.
+- In mancanza di hardware si continua tutto il lavoro indipendente e si lascia OPEN la sola qualifica fisica.
+- Il profiling parte dal prototipo e cresce con la scala: non si rimanda la scoperta dei colli di bottiglia alla beta.
+- Per cambi documentali: snapshot e integrity validator; per Godot: import/build e smoke pertinenti; per bridge/persistenza ad alto rischio: test mirati e matrice completa al gate.
+- DEC-046 mantiene almeno il 70% dell'effort sul gioco reale fino alla vertical slice. Una richiesta esplicita del proprietario di riallineare roadmap/architettura/documentazione rende quel lavoro il deliverable primario della sessione; terminato il riallineamento, il default torna al gameplay.
+
+## 6. Fonti canoniche
+
+- Visione/scope: [PROJECT_COMPASS.md](PROJECT_COMPASS.md), [docs/01_MASTERPLAN_IT.md](docs/01_MASTERPLAN_IT.md), [Q01–Q40](docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md).
+- Decisioni: [docs/06_DECISION_LOG.md](docs/06_DECISION_LOG.md).
+- Task: [docs/28_IMPLEMENTATION_BACKLOG.md](docs/28_IMPLEMENTATION_BACKLOG.md).
+- Accettazione: [docs/29_VALIDATION_MATRIX.md](docs/29_VALIDATION_MATRIX.md), [docs/13_VERTICAL_SLICE_SPEC.md](docs/13_VERTICAL_SLICE_SPEC.md).
+- Stato e ripresa: [project-state.json](project-state.json), [SESSION_START.md](SESSION_START.md), [CONTINUATION.md](CONTINUATION.md), [AGENTS.md](AGENTS.md).

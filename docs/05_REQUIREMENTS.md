@@ -93,8 +93,10 @@ Requirements marked APPROVED below reflect an explicit user preference, not proo
 | REQ-DOC-001 | Italian documentation | Detailed, maintained source of truth. | APPROVED |
 | REQ-DOC-002 | English documentation | Equivalent technical and design coverage. | APPROVED |
 | REQ-GOV-001 | Traceability | Every major design feature maps to a requirement, decision and test. | APPROVED |
-| REQ-GOV-002 | Owner control | Creative proposals require explicit acceptance before being treated as final. | APPROVED |
+| REQ-GOV-002 | Governance and delegated decision authority | The owner's explicit requirements and Q01–Q40 define the product baseline. Internal technical, architectural, creative and prioritization decisions within DEC-038 may be adopted autonomously by the agent when rationale, alternatives, risks, reversibility and validation are recorded. Decisions outside that delegation and external account/legal/store actions remain owner-controlled. | APPROVED |
 | REQ-GOV-003 | Quality process | Roadmap includes prototyping, automated tests, profiling and regression. | APPROVED |
+
+DEC-038 is the standing governance rule for internal decisions. This requirement preserves the owner's product baseline and external authority; it does not create an approval gate for choices already delegated to the agent.
 
 ## 9. Unresolved measurable criteria
 

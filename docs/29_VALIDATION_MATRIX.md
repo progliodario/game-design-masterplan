@@ -1,79 +1,114 @@
 # Production Validation Matrix — matrice di accettazione
 
-**Purpose:** misurare il gioco reale e i confini di simulazione. La suite del kernel di riferimento non sostituisce l'accettazione del progetto Godot.
+Questa matrice distingue implementazione, prove automatiche, packaging e accettazione reale. I workflow vanno attribuiti sempre allo SHA esatto; nessun export equivale a runtime fisico o performance.
 
 ## 1. Livelli di prova
 
-| Livello | Che cosa prova | Che cosa non prova |
-|---|---|---|
-| Unit/reference tests | Regole di dominio Python | UI, grafica o input reali Godot |
-| Godot headless import | Parsing, caricamento risorse e inizializzazione | Playtest manuale o prestazioni |
-| Godot gameplay smoke | Comportamenti automatizzati selezionati su Linux/Windows CI | Esperienza completa o device fisico |
-| Windows packaged export | Creazione e avvio del pacchetto target | Installazione/GUI/playtest su PC dell'utente |
-| Android CPython/AAR build | Librerie native e plugin compilati | APK integrato o runtime in app |
-| Android integrated APK | AAR, librerie, kernel e asset presenti nell'APK esatto | Inizializzazione CPython o gameplay su telefono |
-| Android device acceptance | Plugin/runtime, comandi, persistenza, input e lifecycle sul device identificato | Qualifica prestazionale prolungata, salvo misurazione specifica |
-| Performance qualification | Frame-time, memoria, termiche, streaming su hardware nominato | Compatibilità universale con altri device |
+| Livello | Prova | Dimostra | Non dimostra |
+|---|---|---|---|
+| Domain/reference | Test Python mirati o matrice completa | Regole kernel, invarianti e regressioni coperte | UI o integrazione completa Godot |
+| Repository integrity | Snapshot --check, validator, link/manifest checks | Coerenza documentale e strutturale | Gameplay |
+| Godot import/smoke | Headless import e percorsi automatizzati | Scene/script importati, percorso smoke e save/load coperti | GUI e fruibilità manuale |
+| Windows package | Export x86_64 con runtime/sidecar incluso | Artefatto costruito e lifecycle automatizzato coperto | Avvio su PC reale, controller o prestazioni |
+| Android CPython AAR | Build AAR/ABI e inventory controllata | Runtime nativo e packaging AAR | AAR caricato su device |
+| Android APK export | Gradle export con AAR dello stesso SHA | APK assemblato con dipendenze attese | Install, runtime, touch reale, rendering o termiche |
+| Android device/emulator acceptance | Installare APK identificato su device/emulatore nominato; avvio, bridge, input, lifecycle e salvataggi | Runtime su quel target e percorsi esercitati | Prestazioni prolungate se non misurate separatamente |
+| Windows GUI acceptance | Installare/avviare build identificata su PC nominato; giocare senza debug tooling | Usabilità/compatibilità manuale su quel profilo | Altri hardware |
+| Performance/soak | Profiling ripetibile e sessioni prolungate su hardware identificato | Frame-time, memoria, termiche, batteria, stabilità misurati | Qualsiasi target non testato |
 
 ## 2. Smoke gameplay minimo
 
-- Bootstrap: player, humanoid/animation, NPC, door, HUD e scena caricati.
-- Movimento: input, collisioni, salto, sprint, camera e movimento effettivo.
-- Touch: layout safe-area/aspect, pad direzionale, look drag, jump/sprint/interact/pause; rilascio input su focus-loss.
-- Mondo: distretto, collisioni, interni e porte; giorno/notte e luci.
-- Interazioni: porta, cucina, doccia, letto, divano, job board e NPC; esito e feedback corretti.
-- NPC: identity, schedule, route graph/allowed modes, active journey, label e social command.
-- Simulazione: clock senza doppio tick; read model e comandi detached/idempotenti.
-- Persistenza: multi-slot, stato host e kernel, restore isolato, invalid slot rejection, SaveStore/autosave/recovery.
-- Android: handshake, clock/person/nearby/social, SaveStore, pausa/ripresa, terminazione processo e riavvio.
+- Import Godot 4.8 su Linux/Windows e avvio scena di produzione.
+- Movimento, camera, collisioni, input tastiera/mouse e touch, interazione/porta.
+- Clock/day-night e routine kernel-backed di un NPC.
+- Person player, needs, presence, Market/ledger, WorkTask/payroll.
+- Inventario, deposito/prelievo pantry single/bulk, pasti da provviste, errori di capacità/permesso.
+- Interazione sociale co-locata e outcome letto dal kernel.
+- Save/load slot, migrazione coperta e replay idempotente nei percorsi disponibili.
 
-Ogni smoke dichiara build, SHA, piattaforma, passi, expected/actual, log e risultato.
+Lo smoke non accetta automaticamente una slice: serve una sessione end-to-end senza debug tools e con esito comprensibile.
 
-## 3. Matrice Windows
+## 3. Gate P1 — Scelte sociali, inventario e giornata
 
-- Godot editor import Linux/Windows CI.
-- Windows x86_64 export unsigned development.
-- Avvio del pacchetto, CPython 3.14.11, sidecar ready-file/token, clock/nearby/command/save/load, shutdown/restart.
-- Manual GUI: movement/camera/interactions, window/resolution, mouse capture, pause/resume.
-- Install/upgrade, clean profile, long session, storage exhaustion, save recovery.
-- Benchmark su hardware minimo/raccomandato e POI.
+**Sociale**
+- Ogni opzione presentata è valida nel contesto o spiega perché non lo è.
+- Una scelta invia un comando bridge allowlisted; co-location, permessi, consenso e precondizioni sono verificati dal dominio.
+- Esiti positivi, neutri e rifiuti sono rappresentati; niente punteggi o incrementi relazionali inventati in GDScript.
+- Prima/dopo deriva da read model kernel; ripetere una richiesta non duplica gli effetti.
+- La UI comunica outcome e ragione senza promettere informazioni che l'NPC non possiede.
 
-## 4. Matrice Android
+**Inventario/storage**
+- Visualizzare più prodotti e contenitori accessibili; quantità, unità, peso e capacità.
+- Deposito/prelievo singolo e multiplo; permessi e ownership rispettati.
+- Fondi/capacità/quantità non validi generano errori visibili e non lasciano stato parziale incoerente.
+- Round-trip save/load conserva quantità e proprietà; retry idempotente non duplica oggetti.
 
-- CPython 3.13 arm64 runtime build e plugin v2 Kotlin/JNI AAR.
-- Gradle export APK dallo stesso commit e assert delle librerie native/stdlib/kernel assets.
-- Installazione e avvio su emulatore/device; verifica singleton, runtime init, handshake e API parity.
-- Player touch: movement/look/jump/sprint/interact, resize/orientation/safe areas.
-- Clock, person, social command, needs, wallet, inventory, SaveStore slot round-trip.
-- Pause/resume, force-stop/process death, relaunch, memory/storage e thermal soak.
-- POCO F7 high reference; device minimo e mid-tier vanno identificati e testati separatamente.
+**Giornata**
+- Percorso ripetibile che include casa, spostamento, interazione/NPC, lavoro, reddito, Market/acquisto, consumo o deposito, clock e save/load.
+- Gli esiti sono persistenti e la routine NPC non dipende dal menu aperto o dalla presenza del player.
+- Bisogni creano trade-off comprensibili senza diventare grind punitivo.
 
-Build/packaging e device runtime sono gate differenti. Lo screenshot con “Kernel CPython Android collegato” è evidenza parziale di una sessione, non identificazione dell'APK né acceptance completa.
+## 4. Matrice Windows
 
-## 5. Integrità della simulazione
+| Area | Acceptance |
+|---|---|
+| Install/update | Installazione pulita, avvio, aggiornamento sopra build precedente e preservazione/migrazione salvataggi |
+| Input/UI | Mouse/tastiera e controller se supportato; UI leggibile a risoluzioni/profili diversi |
+| Gameplay | Sessione ordinaria, interazioni, NPC, lavoro, acquisti, inventario, socialità e salvataggi |
+| Runtime | Sidecar CPython, handshake, timeout/error path, chiusura e riavvio |
+| Robustezza | Soak, crash/restart, slot/migrazione, nessun blocco critico |
 
-- Stable IDs univoci e referenze non dangling.
-- Actor Godot ricostruibile da stable domain IDs.
-- Tutte le operazioni finanziarie atomiche, ledger reconciliato e retry idempotenti.
-- Nessun doppio tick needs/clock per frame o trasporto.
-- NPC senza omniscienza e conoscenza con provenance.
-- Inventory/capacity/stock/household/property coerenti.
-- Eventi causali per cambiamenti importanti.
-- Access/consent/work preconditions prima della mutazione.
-- Salvataggi vecchi migrabili senza duplicare denaro, item, persone o transazioni.
+La build CI Windows #163 è un export packaged e lifecycle smoke, non acceptance GUI su PC reale.
+
+## 5. Matrice Android
+
+| Area | Acceptance |
+|---|---|
+| Package | APK arm64 contiene plugin/AAR/runtime corrispondente allo stesso commit |
+| Install/update | Installazione, upgrade, preservazione/migrazione save e spazio app-private |
+| Runtime | Plugin singleton, CPython init, handshake SimulationBridge, read/write comandi |
+| Input/UI | Touch, tastiera/controller se supportati, layout/notch/orientamento e back/pause |
+| Lifecycle | Pause/resume, rotazione se abilitata, background/foreground, process death e restore |
+| Visual | Rendering del mondo/ombre/texture/UI senza bande o corruzioni riproducibili |
+| Robustezza | SaveStore, errori storage, sessione prolungata, termiche e batteria |
+
+AAR, APK e runtime/device sono gate distinti. Godot #163 + CPython #118 attestano l'export/packaging sullo SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; nessuna acceptance fisica viene inferita.
 
 ## 6. Persistenza e recovery
 
-Test corpus: fresh world, player identity, NPC/social changes, work in progress, transaction in progress, inventory, property, changed objects, active journey, multiple slots, older schema, interrupted/corrupt save, low storage.
+- Verificare envelope v2, checksum, atomicità, backup, journal e lock cross-process.
+- Fault-injection prima/durante/dopo scrittura, flush, sostituzione e cleanup; simulare crash e riavvio.
+- Il record valido precedente deve restare recuperabile; nessuna cancellazione preventiva dell'unica copia buona.
+- Corruzione/incompatibilità deve produrre errore e recovery espliciti, mai un falso “salvato”.
+- Migrare fixture host v1; verificare più slot e autosave.
+- Ripetere comandi con stessa idempotency key prima e dopo load; nessuna duplicazione di denaro, salari, consumi o trasferimenti.
+- Estendere test a appearance e trasformazioni oggetti persistenti.
 
-Accettazione: un errore non distrugge l'ultimo stato valido; slot manuali sono isolati; autosave rotation e backup sono ricostruibili; l'interfaccia comunica l'esito reale del salvataggio.
+La simulazione dei crash in CI non sostituisce la qualifica di storage e lifecycle su device reale.
 
-## 7. Performance, qualità visiva e contenuti
+## 7. Vertical slice e 1.0
 
-Registrare p50/p95/p99 frame-time, worst spikes, CPU/GPU frame-time, RAM, VRAM, asset footprint, streaming stalls, load/save time, temperature/throttling e battery where available. 60 fps richiede 16.67 ms/frame sustained; 30 fps 33.33 ms.
+**Vertical slice:** un giorno end-to-end in quartiere denso; NPC autonomi; scelte sociali e conseguenze; lavoro/reddito, acquisti/consumi, inventario/storage; giorno/notte, meteo, accessi e almeno due modalità di mobilità giocabili; salvataggio e ripresa; UI/audio/animazioni coerenti.
 
-Ogni asset release ha ID, sorgente, autore, licenza, attribuzione, piattaforme, import settings e stato review. La grafica target è 3D ad alta qualità e scalabile; primitive meshes sono blockout/procedural placeholder finché non sono sostituite e revisionate.
+**Release 1.0:** regione con più quartieri collegati (core urbano, residenziale/periferico e zona naturale/rurale), percorsi di vita multipli, società persistente, economia/abitazione/servizi, famiglia/cura introduttive, due modalità di mobilità, meteo e conseguenze, salvataggi qualificati, presentazione e supporto Windows/Android. Ogni requisito Q01–Q40 deve risultare incluso e provato, differito o rifiutato con motivazione.
 
-## 8. Evidenza e promozione stato
+## 8. Performance, qualità e contenuti
 
-`IMPLEMENTED` significa codice presente. `VERIFIED` significa test/acceptance ripetibile superato sullo SHA/build dichiarato. Per performance/device serve hardware nominato e report misurato. Il completamento di CI o CodeQL non equivale a zero vulnerabilità né a triage degli alert. Un test su SHA precedente non certifica quello successivo.
+Registrare almeno:
+- frame-time p50/p95/p99 e worst spikes; FPS medio da solo non basta;
+- CPU/GPU e colli di bottiglia; RAM/VRAM e picchi durante streaming;
+- tempi di avvio, caricamento, salvataggio, ripristino e cambio area;
+- Android: frequenze, termiche, throttling, consumo batteria e memoria durante soak;
+- densità NPC/oggetti e impostazioni grafiche per profilo hardware.
+
+Ogni report indica device/CPU/GPU/RAM, OS/driver, build SHA, renderer, risoluzione, scena, durata, impostazioni, metodo e raw results. Non inventare target raggiunti. Accessibilità, leggibilità, localizzazione, audio e licenze sono acceptance di prodotto, non polish facoltativo di fine progetto.
+
+## 9. Stato delle evidenze
+
+- Prototipo gameplay: Godot #163 PASS sullo SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7.
+- CPython Android AAR: #118 PASS sul medesimo SHA; consumato dal job APK.
+- Repository: Fast #289 e CodeQL #722 PASS sul HEAD precedente alla presente revisione, fd636ba23972f860120c58436176ca7ae4b5a8b2.
+- Full reference matrix #676 (585 test/10 job) e CodeQL #719 PASS su df99985db4d8ee2d5373ed409b05fb7885dd0e65.
+- Windows GUI, device Android, install/upgrade, lifecycle fisico, performance/soak e recovery storage fisico: OPEN.
+
+IMPLEMENTED significa codice presente; VERIFIED significa criterio ripetibile superato su SHA/build dichiarato. CI e CodeQL non provano zero vulnerabilità né la qualità manuale. Un test su SHA precedente non certifica quello successivo.

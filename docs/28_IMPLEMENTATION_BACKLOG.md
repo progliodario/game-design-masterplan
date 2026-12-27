@@ -1,87 +1,96 @@
 # Implementation Backlog — registro operativo
 
-> La visione e il significato della release 1.0 sono definiti in [PROJECT_COMPASS.md](../PROJECT_COMPASS.md); la sequenza dei gate è in [ROADMAP_TO_COMPLETION.md](../ROADMAP_TO_COMPLETION.md). Questo backlog elenca il prossimo lavoro implementabile, non ogni sistema della visione.
+> Il backlog contiene attività di produzione e criteri di uscita. La direzione 1.0 è in [PROJECT_COMPASS.md](../PROJECT_COMPASS.md); l'ordine e le dipendenze sono in [ROADMAP_TO_COMPLETION.md](../ROADMAP_TO_COMPLETION.md). Non confondere design APPROVED, codice IMPLEMENTED e prova VERIFIED.
 
-## 1. Regole
+## 1. Regole di lavoro
 
-- Main-only; commit diretti su `main` con expected SHA. Nessun branch/PR.
-- Produzione Godot e contenuti giocabili prima di ulteriori feature reference-only.
-- Kernel Python = autorità dei dati e regole; Godot = input, mondo visivo, rendering e interazione.
-- Un solo player Person kernel-authoritative. Non accettare portafogli o bisogni duplicati come architettura finale.
-- Ogni task indica un risultato di gameplay e una prova; non aumentare i conteggi test senza valore.
-- Non confondere design APPROVED con implementazione VERIFIED.
+- Default production-first DEC-046: almeno il 70% dell'effort sul gioco reale fino alla vertical slice.
+- Batch per outcome giocabili, non per numero di file/sistemi. Il reference kernel si amplia soltanto per un blocco gameplay concreto.
+- DEC-038 permette di decidere e modificare scope/priorità interne senza chiedere approvazioni.
+- Ogni task ha un criterio di accettazione visibile al giocatore e una prova ripetibile.
+- Hardware mancante non blocca attività indipendenti e non autorizza prove inventate.
 
-## 2. P0 — Stabilizzazione del prototipo (prima priorità)
+## 2. P0 — Baseline e regressioni del prototipo (mantenimento)
 
-| ID | Task | Stato / dipendenza | Accettazione |
+| ID | Task | Stato / prova | Residuo |
 |---|---|---|---|
-| P0-001 | Correggere parse error in `main.gd::_build_house` (tre chiamate interazione non indentate) | **Completato e verificato:** Godot #117 Linux/Windows gameplay/save-load/sidecar e Android APK export pass | Il workflow exact-SHA include parse-check esplicito e acceptance gameplay. |
-| P0-002 | Godot 4.8 Windows export, Android arm64 APK e CPython runtime/AAR sullo SHA corrente | **VERIFIED:** Godot #163 e CPython #118 PASS sullo SHA `0c392a0e78bcbdd23e2452947acbc1ed5952adb7`; Fast #283 e CodeQL #716 PASS sullo stesso SHA. | Linux gameplay smoke, Windows packaged sidecar lifecycle e Android arm64 APK export; device acceptance separata e ancora OPEN. |
-| P0-003 | Regressioni player movement/touch, humanoid/animation, home interactions, day-night, Luca social e slot persistence | **VERIFIED per i percorsi coperti:** Godot #163 exact-SHA smoke | Include pantry bulk round-trip, tre pasti da dispensa, social greeting/co-location, SaveStore e migrazione; non sostituisce GUI/device playtest. |
+| P0-001 | Godot 4.8 project import, build e avvio scene | **VERIFIED per i job coperti** da Godot #163 sullo SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7 | Mantenere smoke dopo cambi scena/controller/bridge. |
+| P0-002 | Windows x86_64 packaged development export + CPython/sidecar lifecycle | **VERIFIED CI** con Godot #163 sullo stesso gameplay SHA | Windows GUI acceptance/install/upgrade su PC reale ancora OPEN. |
+| P0-003 | Android arm64 debug APK e CPython AAR integrato | **VERIFIED packaging CI**: CPython #118 AAR consumato da Godot #163 sullo stesso gameplay SHA | Runtime/lifecycle su emulatore o device, install/upgrade e visual rendering fisico OPEN. |
+| P0-004 | Movimento/camera/touch, casa, interazioni, day-night, Luca, player/save/load, pantry e social greeting | **VERIFIED nei percorsi smoke coperti** da Godot #163 | Non equivale a GUI acceptance né a slice completa; preservare regressioni. |
+| P0-005 | Documentazione e integrità del checkpoint precedente | Fast #289 + CodeQL #722 PASS sul HEAD live fd636ba23972f860120c58436176ca7ae4b5a8b2; full matrix #676 / CodeQL #719 PASS sul precedente SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65 | La nuova revisione documentale richiede nuova Fast/CodeQL sul commit creato. |
 
-## 3. P1 — Protagonista e dati autorevoli (critical path)
+## 3. P1 — Rendere la giornata giocabile e comprensibile (prossimo lavoro)
 
-| ID | Task | Risultato giocabile | Prova |
-|---|---|---|---|
-| P1-001 | Creare un'identità Person stabile per il player e conservarne lo stable ID | **IMPLEMENTED; identità/read model verificati:** bootstrap stabile `player-protagonist`, backfill legacy-slot e read_person sono integrati; Godot #163 exact-SHA smoke esercita il player kernel e gli slot/save-load. | Estendere presenza e transizioni a più aree/interiori; transform/appearance completi restano in P1-006. |
-| P1-002 | Completare il player command/read-model path per needs, location, money e activity | **Kernel-authoritative e integrato:** Person, needs, presence, Market, inventory, WorkTask/payroll e storage API16 sono esposti tramite bridge/read model. Godot #163 exact-SHA smoke copre i percorsi player inclusi; Fast #286, full matrix #676 e CodeQL #719 pass sul checkpoint df99985. Device acceptance aperta. | Precondizioni, ownership, idempotenza, 0–100 clamping, energia coerente, nessun side effect duplicato; completare exact-SHA matrix e smoke multi-platform. |
-| P1-003 | Collegare wallet e pagamenti al ledger kernel | Acquisti e payroll WorkTask passano dal ledger kernel; spese ricorrenti/housing e ulteriori scenari economici restano aperti | Riconciliazione, fondi insufficienti, retry e reload. |
-| P1-004 | Sostituire needs/decay locale con needs kernel | **IMPLEMENTED:** HUD e attività collegate leggono/aggiornano needs kernel; smoke copre pasti e conseguenze sociali. | Estendere acceptance su tick, pausa, tempo offline/load e assenza di decrementi duplicati. |
-| P1-005 | Collegare lavoro player a Job/WorkTask | **API16 e UI Market implementate:** contratto, task 60 min, progressione, pausa/ripresa, submission e payroll exactly-once. Il precedente smoke #124 aveva verificato il task attivo; il gate corrente #163 passa Linux/Windows/Android sullo SHA 0c392a0e, con AAR #118. | Estendere acceptance a fallimenti/annullamento, retry idempotente dopo restore e salvataggi su più slot; device acceptance Android separata. |
-| P1-006 | Unificare save/load del player e mondo attraverso SimulationPersistence | **IMPLEMENTED, crash qualification OPEN:** SaveStore envelope v2 memorizza kernel world + player position/yaw/door in un record checksummed; migrazione host v1 mantenuta. Godot #163 passa smoke/save/load. | Fault injection su interruzioni, recovery end-to-end, multi-slot, inventory/storage completo e appearance/object transforms. |
+| ID | Task | Criterio di completamento |
+|---|---|---|
+| P1-001 | Dialogo contestuale player↔Luca | UI presenta alternative distinte e contestuali; ogni scelta invia il comando kernel corretto; precondizioni, rifiuto e outcome sono visualizzati; nessun effetto relazionale simulato localmente. |
+| P1-002 | Feedback relazionale | Leggere prima/dopo dal read model autorevole; mostrare cambiamenti reali e loro ragione in modo comprensibile; co-location/accesso rispettati; retry idempotente. |
+| P1-003 | Ampliare il set di azioni sociali | Implementare soltanto azioni già supportate dal kernel o aggiungere il minimo contratto indispensabile con test; varietà reale, non pulsanti cosmetici. |
+| P1-004 | Inventario multi-prodotto e multi-container | Consultare container accessibili; trasferimenti singoli e bulk con quantità, peso/capacità, permessi, validazione atomica e feedback di errore; verificare round-trip e assenza di duplicazioni. |
+| P1-005 | Giornata domestica/lavorativa coerente | Pasti, riposo, igiene, socialità, spostamento, turno, Market e clock si incastrano in una giornata; bisogni e denaro restano kernel-authoritative e non diventano un ciclo punitivo. |
+| P1-006 | UX e onboarding | Nuovo giocatore comprende movimento, interazione, obiettivi liberi, stato/feedback e salvataggi su touch e desktop; niente debug menu necessario al percorso. |
 
-## 4. P2 — Economia e giornata giocabile
+**Gate P1:** una sessione breve permette di scegliere attività, interagire socialmente, lavorare, acquistare/consumare, gestire provviste e vedere conseguenze persistenti con UI comprensibile.
 
-| ID | Task | Risultato giocabile | Prova |
-|---|---|---|---|
-| P2-001 | Negozi contestuali: catalogo, prezzi, apertura, stock e acquisto | **VERIFIED nel Godot #163 exact-SHA smoke:** catalogo kernel, UI Market, acquisto/consumo groceries, saldo e inventario. | Estendere acceptance a fondi insufficienti, peso, stock esaurito, retry e save/load su tutti i target. |
-| P2-002 | Inventario personale, peso/consumo e dispensa | **IMPLEMENTED e smoke-tested:** pannello zaino, peso/capacità, deposito/prelievo singolo e bulk, pasto fallback da dispensa; Godot #163 exact-SHA. | Estendere multi-container, edge case, error feedback, restore e ciclo completo degli oggetti. |
-| P2-003 | Collegare cucina/doccia/letto/divano alle azioni di dominio | **Parziale e kernel-backed:** sleep/shower/relax usano needs kernel; cucina consuma da zaino o dispensa, incluso fallback testato in Godot #163. | Estendere interazioni contestuali e feedback, verificare outcome/needs e mantenere le regole nel kernel. |
-| P2-004 | Task di lavoro per almeno una professione | **IMPLEMENTED:** contratto, WorkTask 60 min, progressione, pausa/ripresa, submission e payroll exactly-once; save/load task attivo coperto dal precedente smoke #124. | Estendere fallimenti/annullamento, retry dopo restore e progressione skill nel gameplay. |
-| P2-005 | Spese ricorrenti e housing essenziale | Il denaro sostiene una vita, non solo un contatore | Ledger, arrears e salvataggio coerente. |
+## 4. P2 — Persistenza, continuità e recovery (prima della scala)
 
-## 5. P3 — Relazioni e società
+| ID | Task | Criterio di completamento |
+|---|---|---|
+| P2-001 | Fault injection SaveStore envelope v2 | Interrompere ogni passaggio rilevante di scrittura/sostituzione/backup; il precedente record valido non viene distrutto; recovery deterministico e diagnostica esplicita. |
+| P2-002 | Multi-slot, autosave e retry | Testare creazione, sostituzione, rotazione, cancellazione e caricamento slot; autosave concorrenti controllati; force-stop simulato; nessun falso successo. |
+| P2-003 | Migrazione host v1 e compatibilità | Fixture legacy rappresentative; migrazione ripetibile; rollback/backup; errori non distruttivi. |
+| P2-004 | Idempotenza dopo restore | Ripetere comandi con lo stesso idempotency key dopo save/load: nessun doppio pagamento, lavoro, consumo o trasferimento. |
+| P2-005 | Appearance e trasformazioni oggetti | Salvare/ripristinare aspetto protagonista e transform degli oggetti persistenti senza introdurre una seconda autorità o rompere l'atomicità. |
 
-| ID | Task | Risultato giocabile | Prova |
-|---|---|---|---|
-| P3-001 | Azioni sociali player via SimulationBridge | **IMPLEMENTED in forma iniziale:** saluto player→Luca kernel-backed, co-location e social need consequence verificati in Godot #163. | Estendere UI contestuale a più azioni kernel-supported, esiti direzionali e feedback leggibile. |
-| P3-002 | Relazioni persistenti del player | **OPEN:** collegare read model e valori direzionali alle schermate/feedback di gioco. | Save/load, asimmetria, cambiamento per azione e continuità. |
-| P3-003 | Conversazione contestuale e interfaccia contatti | NPC reagiscono a contesto, conoscenza e storia | No-omniscience, memoria e localizzazione. |
-| P3-004 | Aumentare il cast e autonomia | NPC distinti per bisogni, agenda e obiettivi | Continuità di identità, routine e LOD. |
+**Gate P2:** l'ultimo slot valido resta leggibile dopo interruzioni simulate; migrazione e retry non alterano il saldo o duplicano effetti. La prova su storage fisico resta un gate separato.
 
-## 6. P4 — Vertical slice visiva e di contenuto
+## 5. P3 — Vertical slice
 
-- Integrare più edifici, negozi, servizi, workplace, spazi pubblici e interni con accessi differenti.
-- Rendere il protagonista personalizzabile e completare i modelli umanoidi/rig/animazioni prioritari.
-- Aggiungere audio, ambience indoor/outdoor, feedback, UI per inventario, finanze, mappa, telefono e relazioni.
-- Collegare meteo e trasporti al gameplay, includendo almeno una mobilità non pedonale visibile.
-- Ampliare il quartiere con NPC, eventi, oggetti e conseguenze persistenti.
-- Completare autosave rotation, slot UI, error messages, recovery e migrazioni.
+- Un quartiere denso con spazi pubblici, residenze, negozi/servizi, workplace e interni significativi.
+- Player personalizzabile al livello previsto dalla slice; cast persistente e background agents con LOD.
+- NPC con routine autonome, schedule e risposta a interruzioni; continuità uscendo/rientrando.
+- Ciclo completo: esplora → scegli → svolgi attività → ottieni conseguenza → salva/ricarica.
+- Lavoro/reddito, acquisti/consumi, inventario/storage, relazioni, tempo/meteo e almeno due modalità di mobilità giocabili.
+- Direzione artistica coerente, animazioni contestuali, audio, UI e controlli Windows/touch.
+- Sessione end-to-end ripetibile senza debug tooling, su build Windows e Android.
 
-**Gate slice:** un giorno breve giocabile senza debug tool; movement, almeno un interno, un NPC autonomo, lavoro/reddito, acquisto/consumo, relazione, tempo/meteo, mobilità e save/load funzionano insieme.
+**Gate P3:** [docs/13_VERTICAL_SLICE_SPEC.md](13_VERTICAL_SLICE_SPEC.md) e [docs/29_VALIDATION_MATRIX.md](29_VALIDATION_MATRIX.md) superati.
 
-## 7. P5 — Qualificazione piattaforme e release
+## 6. P4 — Regione giocabile per la 1.0
 
-- Android: AAR build → integrated APK exact-SHA → runtime/device acceptance; sono tre gate separati.
-- Windows: packaged build, avvio GUI, controlli, installazione/aggiornamento, lungo periodo.
-- Profiling su hardware nominato; frame-time percentiles, CPU/GPU, memoria, termiche, storage e batteria.
-- Accessibilità, localizzazione IT/EN, asset provenance/licensing, security/privacy, crash/recovery.
-- Scope release 1.0 mappato uno-a-uno sui requisiti; esclusioni motivate esplicitamente.
+- Connettere più quartieri, nucleo urbano, aree residenziali/periferiche e un ambiente naturale/rurale raggiungibile.
+- Streaming e LOD spaziale/simulativo con limiti misurati; NPC lontani persistono tramite stato aggregato senza reset.
+- Interni, servizi, accessi e viaggi coerenti tra quartieri; seconda modalità di mobilità pienamente giocabile mantenuta.
+- Espandere la densità e la varietà senza sacrificare tempi di frame/load o continuità.
 
-## 8. Sistemi già presenti nel reference kernel
+**Gate P4:** la regione è esplorabile con viaggi continui e stato persistente; dimensioni e popolazione derivano da profiling, non da numeri arbitrari.
 
-La reference documenta e testa un ampio insieme di regole: persone/identità, clock/eventi, needs e routine NPC, commutes e percorsi, relazioni/famiglie/consenso, lavoro/task/skills, ledger e business, prodotti/inventario/trasferimenti/storage, leases/household/utility, meteo e transizioni, veicoli/fuel/wear/repairs, trasporto pubblico/tariffe/pass, access control e incidenti, SaveStore e SimulationPersistence, memoria NPC con provenienza e dipendenza delle prove.
+## 7. P5 — Profondità dei percorsi di vita
 
-**Regola:** prima di aggiungere un sistema nel kernel, verificare se esiste già. La priorità è esporre in modo sicuro la parte necessaria al gameplay e costruire la rappresentazione 3D/UX. Il codice e i test hanno precedenza rispetto a questa lista riepilogativa.
+- Diverse carriere approfondite con progressione, skill, orari, prerequisiti, retribuzione e interruzioni; ulteriori professioni data-driven/aggregate.
+- Studio/formazione e apprendimento; relazioni asimmetriche, famiglie diverse, cura e household distinti.
+- Abitazione, spese, beni, proprietà e attività economiche; opportunità, costi e conseguenze.
+- Meteo, ambiente, trasporti, accesso pubblico/privato e conseguenze sociali/economiche/legali.
+- Creator e personalizzazione, animazioni, audio e contenuti secondo baseline approvata; contenuti adulti solo per adulti consenzienti.
 
-## 9. Non-blocker esterni da mantenere tracciati
+## 8. P6 — Alpha, beta e release 1.0
 
-- POCO F7: target Android high-reference, non baseline di prestazioni superate.
-- Windows reference hardware: ancora da definire.
-- Bande orizzontali Android: riproduzione, logcat e renderer/device comparison necessari prima di attribuire causa.
-- GUI Windows e acceptance fisica Android: non deducibili da headless CI o APK export.
-- Licenze e provenienza: nessun asset di terzi va promosso a release senza record verificato.
+- Tracciabilità di Q01–Q40 e dei requisiti derivati: ogni elemento 1.0 INCLUDED, DEFERRED o REJECTED con motivazione.
+- Windows/Android install/upgrade, GUI/device acceptance, lifecycle, soak e recovery.
+- Profiling frame-time p50/p95/p99 e picchi, CPU/GPU, RAM/VRAM, storage, streaming, termiche e batteria Android.
+- Accessibilità, localizzazione, audio, licenze/provenienza, privacy/sicurezza, crash triage, supporto e release notes.
 
-## 10. Criterio di completamento
+## 9. Sistemi già disponibili nel reference kernel
 
-Ogni elemento ha una sola etichetta operativa: OPEN, BLOCKED, PROPOSED, APPROVED, IMPLEMENTED, VERIFIED o DEFERRED. Il passaggio a VERIFIED richiede codice presente, prova identificata sullo SHA/build appropriato, documentazione coerente e limiti residui espliciti.
+Clock/event log, identità/person/NPC, bisogni, schedule/viaggi, relazioni/famiglie/consenso, lavoro/WorkTask, economia/ledger, inventory/storage, household/housing, meteo/traffico/veicoli/trasporto pubblico, accessi/conseguenze, SaveStore/SimulationPersistence, memoria/provenienza e content manifest. La presenza nel kernel non prova integrazione nel gioco: portare in produzione soltanto i contratti che sbloccano outcome di gameplay.
+
+## 10. Limiti esterni non bloccanti
+
+- Mancanza di un PC Windows di riferimento e di un device Android fisico per acceptance: registrare i dati mancanti, preparare script e continuare lavoro indipendente.
+- Anomalia visiva Android a bande non riproducibile senza SHA APK, device, OS/GPU e logcat.
+- Budget €0: usare asset originali/gratuiti con licenza tracciata; non introdurre dipendenze a pagamento.
+
+## 11. Stati e completamento
+
+Ogni task usa OPEN, BLOCKED, PROPOSED, APPROVED, IMPLEMENTED, VERIFIED o DEFERRED. VERIFIED richiede codice/contenuto presente, criterio ripetibile superato su SHA/build dichiarato e limiti residui espliciti. Un run su SHA precedente non certifica quello attuale. Le feature fuori scope 1.0 rimangono tracciate, non eliminate.

@@ -1,134 +1,142 @@
 # Vertical Slice Specification / Specifica della vertical slice
 
-**Status:** APPROVED INTERMEDIATE MILESTONE — scope baseline for the first integrated playable proof; not the final game or a reduction of the 1.0 vision.  
-**Purpose:** prove that the game's core promise works as one coherent simulation before expanding the world.
+**Status:** APPROVED INTERMEDIATE MILESTONE — prima prova integrata del prodotto; non è il gioco finale e non limita la release 1.0.  
+**Purpose:** dimostrare una giornata di vita giocabile in un quartiere compatto prima dell'espansione regionale.
 
-## 1. Product question / Domanda da dimostrare
+## 1. Domanda di prodotto
 
-Can a player enter a compact modern district, live through a meaningful portion of an ordinary day, interact with persistent people and places, make consequential choices, save, leave, reload, and find the world in a coherent updated state?
+Il giocatore può entrare in un quartiere moderno, scegliere come trascorrere una giornata, incontrare persone persistenti, svolgere attività significative, prendere decisioni con conseguenze, salvare, uscire e rientrare trovando uno stato coerente? Il mondo continua a funzionare anche senza il giocatore?
 
-La vertical slice non deve simulare tutto il mondo. Deve dimostrare che movimento, luoghi, persone, lavoro, relazioni, tempo, ambiente e persistenza funzionano insieme senza sembrare sistemi separati. Le esclusioni della slice sono temporanee e non significano che le feature siano state rimosse dalla visione finale. Il rilascio 1.0 avrà una propria matrice di scope e acceptance, più ampia della slice.
+La slice deve dimostrare l'integrazione di movimento, luoghi, NPC, lavoro, economia, relazioni, tempo, ambiente, mobilità e persistenza. Le esclusioni della slice sono temporanee: ogni omissione dalla release 1.0 richiederà una decisione esplicita e tracciata.
 
-## 2. Slice boundaries / Confini
+## 2. Confini
 
-### Included
-- One compact, dense, original district with a readable street layout.
-- A small set of public spaces, residences, shops/services and workplaces.
-- A mix of enterable interiors and exterior spaces.
-- One fully customizable player character at a practical prototype level.
-- A small cast of named persistent NPCs plus background population.
-- A working day/night clock and a limited but reactive weather set.
-- Walking and at least one additional transport mode, subject to prototype feasibility.
-- Basic interaction, inventory/property references and access rules.
-- A small set of jobs/tasks, wages, purchases and recurring expenses.
-- Relationship dimensions such as familiarity, trust, affinity and remembered events.
-- NPC schedules and simple autonomous goals.
-- Autosave, multiple manual slots and reload validation.
-- Windows and Android builds with separate quality profiles.
+### Incluso
+- Un quartiere originale compatto e denso, percorribile e leggibile.
+- Spazi pubblici, residenze, negozi/servizi, workplace e interni con interazioni reali.
+- Un protagonista personalizzabile per quanto previsto dal gate.
+- NPC nominati persistenti e popolazione di sfondo a LOD più economico.
+- Clock/day-night e un set limitato di meteo che cambia alcune attività.
+- Walking e almeno una seconda modalità di mobilità completamente giocabile.
+- Accessi pubblici/privati, inventario, contenitori e proprietà di base.
+- Lavoro/task, compenso, acquisti, consumi e costi essenziali.
+- Relazioni multidimensionali e dialoghi/scelte contestuali.
+- Routine NPC e obiettivi autonomi.
+- Più slot manuali, autosave, migrazione e recovery verificati.
+- Build Windows e Android con input e profili qualità separati.
 
-### Explicitly excluded from the first slice
-- A whole country or planet.
-- Hundreds of deeply simulated jobs.
-- Full life-cycle simulation across generations.
-- Complete legal, political, financial or healthcare institutions.
-- Online multiplayer, persistent servers or cloud accounts.
-- Every vehicle class, every interior type or every possible animation.
-- A promise of 1080p/60 fps on unprofiled hardware.
+### Escluso dalla slice, non automaticamente dalla 1.0
+- Intero paese/continente/pianeta e streaming regionale completo.
+- Centinaia di professioni tutte simulate in profondità.
+- Intero ciclo generazionale o ogni istituzione in profondità.
+- Multiplayer, server persistenti o account cloud.
+- Ogni classe di veicolo, interno e animazione.
+- Garanzia 1080p/60 su hardware non profilato.
 
-## 3. District composition / Composizione del quartiere
+## 3. Composizione del distretto
 
-The district should be small enough to profile but varied enough to test systems:
-- a residential block with different access permissions;
-- a commercial street with at least two service types;
-- a workplace with a basic task loop;
-- a public meeting place;
-- a transit connection or vehicle access point;
-- a small outdoor space affected by weather and time;
-- several interiors with different room acoustics and interaction affordances.
+- Blocco residenziale con accessi diversi.
+- Strada commerciale con almeno due tipologie di servizio.
+- Workplace con loop di attività e compenso.
+- Piazza/luogo pubblico d'incontro.
+- Connessione di trasporto o accesso a veicolo per il secondo modo di mobilità.
+- Area esterna influenzata da orario/meteo.
+- Interni con affordance, accesso e interazioni distinguibili.
 
-The layout is an original fictional place. Real-world city geography may inform plausibility, but no real private address or identifiable resident data is to be copied.
+Il luogo è fittizio. Non copiare indirizzi privati o dati di residenti reali.
 
-## 4. Player experience loop / Ciclo di gioco
+## 4. Loop del giocatore
 
-1. Choose or create a character.
-2. Enter the district and inspect available places, people and opportunities.
-3. Choose an activity: work, socialize, shop, explore, rest or pursue another available action.
-4. The world evaluates time, access, resources, skills, relationships and local context.
-5. NPCs continue their own routines and may react to the player's actions.
-6. Money, inventory, relationships, schedules and local state update.
-7. Save, exit, reload and verify continuity.
+1. Creare/selezionare un personaggio.
+2. Esplorare luoghi, persone e opportunità.
+3. Scegliere liberamente un'attività (lavoro, socialità, acquisti, esplorazione, riposo o altro).
+4. Il mondo valuta tempo, accessi, risorse, skill, relazioni e contesto.
+5. Gli NPC proseguono le proprie routine e reagiscono agli eventi.
+6. Denaro, inventario, relazioni, schedule e stato locale si aggiornano.
+7. Salvare, uscire, ricaricare e verificare la continuità.
 
-No mandatory quest chain is required. The prototype should expose opportunities through the world and its systems rather than a single prescribed storyline.
+Non è necessaria una catena di quest obbligatoria. Il mondo deve esporre opportunità e conseguenze.
 
-**Current production increment / Incremento di produzione corrente:** the home prototype now exposes meal, sleep, shower and relaxation activities that change player-owned hunger, energy, hygiene, fun and social needs; meals deduct €5 from a starter wallet. A district job board starts a 30-minute shift and awards €40 on completion. Needs decay with world time, including an offline fallback. This is a local host-side gameplay prototype only: player identity, wallet ledger and needs still require an authoritative SimulationBridge command/read-model contract before the vertical-slice integration gate.
+## 5. Quantità minime indicative della slice
 
-## 5. Minimum content quantities / Quantità minime indicative
+| Elemento | Target di slice |
+|---|---:|
+| Distretto | 1, compatto e denso |
+| Edifici accessibili | 8–12 |
+| Interni significativi | 4–6 |
+| NPC nominati e persistenti | 12–20 |
+| Agenti di sfondo | 30–60, con LOD/aggregazione |
+| Template lavoro/task | 3–5 |
+| Famiglie di interazioni | 5–8 |
+| Modalità di mobilità | 2 effettivamente giocabili |
+| Stati meteo | 3 |
+| Clock | giorno/notte |
+| Salvataggi | 2 slot manuali + autosave |
 
-These are prototype targets, not final-world promises:
-- 1 district;
-- 8–12 accessible building shells, with 4–6 interiors given meaningful interaction;
-- 12–20 named NPCs with persistent identity;
-- 30–60 background agents represented with cheaper simulation where needed;
-- 3–5 job/task templates;
-- 5–8 interaction families;
-- 2 transport approaches if the second can be implemented without destabilizing the build;
-- 3 weather states and a day/night cycle;
-- 2 manual save slots plus autosave.
+Sono obiettivi di produzione da validare con profiling, non impegni di densità per 1.0. Ridurre temporaneamente una quantità se serve a mantenere un percorso integrato stabile, registrando la deviazione e il piano di chiusura.
 
-Quantities may be reduced if quality, stability or platform profiling shows the slice is overloaded. A smaller reliable slice is preferable to a larger non-functional one.
+## 6. Dimostrazioni obbligatorie
 
-## 6. Required system demonstrations / Dimostrazioni richieste
-
-| System | Required proof |
+| Sistema | Prova richiesta |
 |---|---|
-| Movement and camera | Stable traversal, collision, interaction range and camera behaviour. |
-| World streaming | District cells load without obvious visible stalls. |
-| Interiors and access | Public, private and restricted access states are distinct and persistent. |
-| NPC identity | Named NPC state survives leaving the area and reloading. |
-| NPC autonomy | NPCs follow schedules and react to at least a few meaningful disruptions. |
-| Time and weather | Time advances independently of frame rate; weather affects presentation and selected activities. |
-| Work and economy | A task can produce income; a purchase or expense changes the balance. |
-| Relationships | Interaction history changes at least two relationship dimensions and can be saved. |
-| Consequences | A consequential action changes a persistent world or social state. |
-| Save/load | Manual and automatic saves recover a consistent state. |
-| Platform input | Keyboard/mouse and touch can invoke the same gameplay actions. |
+| Movimento/camera | Traversal, collisioni, range interazione e camera stabili. |
+| Streaming | Celle del distretto senza stalli visibili gravi e senza reset di stato. |
+| Interni/accessi | Spazi pubblici, privati e riservati distinguibili e coerenti. |
+| Identità NPC | NPC nominati restano gli stessi dopo uscita/riavvio. |
+| Autonomia NPC | Schedule e reazioni ad alcune interruzioni significative. |
+| Tempo/meteo | Clock indipendente dal frame rate; meteo influenza presentation e attività selezionate. |
+| Lavoro/economia | Un task produce reddito; acquisto/spesa cambia il saldo kernel. |
+| Relazioni | Scelte sociali influenzano almeno due dimensioni realmente lette dal kernel e persistono. |
+| Conseguenze | Un'azione produce un cambiamento persistente sociale/economico/accesso. |
+| Mobilità | Due modi diversi di spostamento sono controllabili e percorribili. |
+| Save/load | Slot/autosave recuperano stato coerente e senza duplicazioni. |
+| Input | Mouse/tastiera e touch invocano gli stessi outcome di gameplay. |
 
-## 7. Acceptance gates / Criteri di accettazione
+## 7. Stato attuale del prototipo
 
-The slice is accepted only when:
-- a complete short play session can be performed on Windows and Android;
-- the same core gameplay actions work through each platform's input layer;
-- a saved session reloads without losing or duplicating key entities;
-- NPCs do not reset to arbitrary default states after streaming;
-- no critical progression blocker or repeatable save corruption is known;
-- performance, memory and thermal behaviour are measured and reported on named devices;
-- major frame-time spikes and loading stalls are logged, not hidden by average FPS;
-- the prototype's limitations and deferred features are documented.
+Il prototipo non è più un semplice loop host-side con bisogni e denaro locali. Sono già integrati:
+- Person stabile del kernel per il protagonista e presence su route node validati;
+- needs kernel-authoritative e HUD letto dal read model Person;
+- wallet/ledger, Market, acquisto e consumo prodotti;
+- WorkTask da 60 minuti, avanzamento/pausa/ripresa/submission e payroll exactly-once;
+- inventario personale e dispensa domestica con trasferimenti singoli e bulk, access checks e quantità/peso/capacità nei percorsi esistenti;
+- pasti che consumano provviste della dispensa quando non ci sono alimenti nello zaino;
+- saluto player→Luca kernel-backed, con co-location e conseguenza sul bisogno sociale coperti dallo smoke.
 
-## 8. Test scenarios / Scenari di test
+La prova Godot #163 e CPython Android #118 è sullo SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux headless gameplay/save-load/bridge smoke, Windows packaged export/sidecar lifecycle e APK Android arm64 export. Questo non prova acceptance fisica né una giornata completa. Scelte di dialogo, feedback relazionale, UX multi-container, integrazione della giornata, crash recovery e persistenza completa restano aperti.
 
-**Scenario A — Ordinary day:** start at home, travel to a workplace, complete a task, receive income, buy an item, return home and save.
+## 8. Criteri di accettazione
 
-**Scenario B — Social continuity:** meet a named NPC, create a memorable interaction, leave the district, advance time, return and verify changed schedule/relationship state.
+La slice è accettata soltanto quando:
+- una sessione completa è giocabile su Windows e Android senza debug tooling;
+- i percorsi chiave e le due modalità di mobilità funzionano su entrambi i target;
+- NPC e stato economico/sociale persistono uscendo e rientrando;
+- save/load/recovery non perdono né duplicano entità, denaro o oggetti;
+- non sono noti blocker critici riproducibili di progressione o corruzione;
+- prestazioni, memoria e termiche sono misurate su hardware nominato;
+- frame-time spike e caricamenti sono registrati, non mascherati dall'FPS medio;
+- le feature differite e le esclusioni sono documentate.
 
-**Scenario C — Access and consequence:** attempt to enter a restricted space; verify that access rules, witnesses, ownership and any resulting response are coherent. This is a fictional systems test, not real-world instruction.
+## 9. Scenari di acceptance
 
-**Scenario D — Weather and time:** perform the same outdoor activity in different weather/time conditions and verify context-sensitive feedback.
+**A — Giornata ordinaria:** casa → viaggio → lavoro → compenso → Market → acquisto/consumo → ritorno → salvataggio e reload.
 
-**Scenario E — Save recovery:** save in a stable state, interrupt a subsequent session, reload the last known-good state and verify integrity.
+**B — Continuità sociale:** incontro, scelta contestuale (incluso eventuale rifiuto), esito relazionale letto dal kernel, tempo che passa, uscita e rientro.
 
-## 9. Milestone outputs / Deliverable
+**C — Accessi e conseguenze:** tentativo di accesso a uno spazio privato/riservato; permesso, testimoni e conseguenze coerenti.
 
-- packaged Windows build;
-- packaged Android build;
-- repeatable benchmark scene and test scripts;
-- district content inventory;
-- system demonstration checklist;
-- known-issues register;
-- performance report;
-- save/load test report;
-- recommendation to approve, revise or reduce the next milestone.
+**D — Tempo e meteo:** stessa attività in condizioni diverse con feedback contestuale verificabile.
 
-## 10. Decision rule
+**E — Recovery:** salvataggio valido, interruzione simulata del successivo aggiornamento, ripristino dell'ultimo record valido senza perdita o duplicazione.
 
-Do not expand the district merely because it looks good. Expand only after the core loop, persistence and target-device performance are demonstrated. If a feature threatens stability, isolate it behind a module boundary and defer it rather than weakening the whole slice.
+## 10. Deliverable
+
+- Build Windows e Android identificabili per SHA.
+- Scena benchmark e script di acceptance ripetibili.
+- Inventario contenuti/edifici/NPC e matrice sistemi.
+- Known issues, report prestazioni, report save/recovery.
+- Esito acceptance umano sui target fisici disponibili e limiti dichiarati.
+
+## 11. Regola di espansione
+
+Non espandere il quartiere solo perché visivamente piacevole. Prima chiudere loop, persistenza, usabilità e profili prestazionali. Dopo la slice si procede ai quartieri/ambienti regionali definiti dalla roadmap; non si considera il quartiere un surrogato della 1.0.
