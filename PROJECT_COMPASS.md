@@ -64,9 +64,9 @@ Multiplayer e servizi online persistenti sono DEFERRED; la 1.0 è offline-first/
 
 ### Produzione Godot
 
-Esiste un prototipo 3D con distretto/casa e interno, player umanoide, third-person controller/camera/collisioni, controlli tastiera e touch, HUD, clock/day-night, interazioni contestuali e NPC Luca con schedule/route kernel-backed. Il player è una Person persistente del kernel con presence e bisogni; sono integrati wallet/ledger, Market, acquisto/consumo, WorkTask e payroll exactly-once, inventario personale, dispensa con trasferimenti singoli/bulk, pasti che consumano provviste della dispensa e saluto player→Luca vincolato alla co-location con conseguenza sul bisogno sociale.
+Esiste un prototipo 3D con distretto/casa e interno, player umanoide, third-person controller/camera/collisioni, controlli tastiera e touch, HUD, clock/day-night, interazioni contestuali e NPC Luca con schedule/route kernel-backed. Il player è una Person persistente del kernel con presence e bisogni; sono integrati wallet/ledger, Market, acquisto/consumo, WorkTask e payroll exactly-once, inventario personale, dispensa con trasferimenti singoli/bulk, pasti che consumano provviste della dispensa e pannello di dialogo player→Luca con scelte selezionabili, precondizioni e relazioni direzionali lette dal kernel (API17).
 
-La UI sociale è ancora un saluto smoke-tested, non un sistema completo di dialoghi/scelte e relazioni. Inventario e dispensa funzionano nei percorsi attuali, non coprono l'intero ciclo multi-container. La giornata non è ancora una vertical slice end-to-end. SaveStore envelope v2 include kernel world e player position/yaw/door in un record checksummed e migra host v1, ma fault injection, power-loss/crash recovery completo, appearance e tutte le trasformazioni degli oggetti restano da qualificare.
+La UI sociale ora offre un primo dialogo player-selected con Luca, opzioni valutate dal kernel, feedback di rifiuto e confronto delle relazioni direzionali letto dal kernel; la verifica esatta di questo nuovo batch è in corso. Generalizzazione ad altri NPC, dialoghi ramificati e memoria contestuale restano da realizzare. Inventario e dispensa funzionano nei percorsi attuali, non coprono l'intero ciclo multi-container. La giornata non è ancora una vertical slice end-to-end. SaveStore envelope v2 include kernel world e player position/yaw/door in un record checksummed e migra host v1, ma fault injection, power-loss/crash recovery completo, appearance e tutte le trasformazioni degli oggetti restano da qualificare.
 
 ### Evidenza CI e limiti
 
@@ -81,7 +81,7 @@ Il prototipo è reale e avviabile nei target di sviluppo verificati, ma non è u
 
 ## 7. Prossimo ordine di lavoro
 
-La sequenza vincolante è in [ROADMAP_TO_COMPLETION.md](ROADMAP_TO_COMPLETION.md); il primo task concreto è in [docs/28_IMPLEMENTATION_BACKLOG.md](docs/28_IMPLEMENTATION_BACKLOG.md). Ordine: (1) dialogo/scelte e feedback relazionale kernel-backed; (2) UX inventario/storage completa; (3) giornata coerente e feedback/onboarding; (4) fault injection/recovery SaveStore v2 e persistenza residuale; (5) vertical slice; (6) espansione a regione; (7) profondità dei percorsi di vita; (8) alpha/beta/1.0 regionale.
+La sequenza vincolante è in [ROADMAP_TO_COMPLETION.md](ROADMAP_TO_COMPLETION.md); il primo task concreto è in [docs/28_IMPLEMENTATION_BACKLOG.md](docs/28_IMPLEMENTATION_BACKLOG.md). Ordine: (1) UX inventario/storage completa; (2) giornata coerente e feedback/onboarding; (3) generalizzare il dialogo kernel-backed da Luca agli altri NPC; (4) fault injection/recovery SaveStore v2 e persistenza residuale; (5) vertical slice; (6) espansione a regione; (7) profondità dei percorsi di vita; (8) alpha/beta/1.0 regionale.
 
 DEC-046 resta attivo: almeno il 70% dell'effort è rivolto al gioco giocabile fino alla slice. Le sessioni non devono ricadere in espansione reference-only, documentazione ripetitiva o polling della CI. Un'esplicita richiesta del proprietario di rivedere roadmap, scope o architettura rende quel riallineamento il deliverable della sessione; poi si torna all'implementazione.
 

@@ -13,7 +13,7 @@
 - Ambiente: clock kernel proiettato su daylight/night, sole e lampioni; parco con vegetazione/landmark.
 - HUD: clock/NPC/needs status, prompt, feedback, pausa, menu multi-slot e Market con acquisto/consumo e contratto/turno di lavoro; controlli touch responsive.
 - Player: Person kernel-authoritative con stable ID, presenza, needs/energy, wallet/ledger, inventario, Market e WorkTask. Il ciclo assistente Market copre accettazione, task da 60 minuti, progressione a tranche, pausa/ripresa, submission e payroll exactly-once. Sono disponibili dispensa domestica, trasferimenti singoli/bulk e pasti che consumano provviste della dispensa.
-- Social: saluto player→Luca kernel-backed con co-location e conseguenza sul bisogno sociale nel percorso smoke. È il punto di partenza, non un sistema completo di dialoghi/scelte e relazioni.
+- Social: pannello player→Luca con scelte selezionabili, precondizioni co-location/fiducia lette dal kernel, comandi idempotenti, esiti/rifiuti e confronto prima/dopo delle relazioni direzionali. È la prima integrazione player-facing API17; generalizzazione ad altri NPC e branching narrativo restano aperti.
 - Save: SaveStore envelope v2 contiene kernel world e player position/yaw/door in un unico record checksummed; migrazione host v1 implementata. Fault-injection/power-loss recovery, multi-slot/autosave recovery qualification completa e persistenza totale di appearance/trasformazioni oggetti restano aperte.
 
 ## Acceptance exact-SHA verificata
@@ -79,3 +79,8 @@ Le bande orizzontali frammentate viste in uno screenshot Android restano un dife
 ## Old workflow checkpoint — 2026-12-25 (archived)
 
 The old queued/in-progress SHA and workflow references below have been superseded. They are retained only in repository history; use the current evidence and limitations above and reconcile GitHub Actions at the exact current HEAD.
+
+
+## Player-selected social dialogue — API 17
+
+The Godot HUD builds a modal conversation panel with selectable social actions. The Python kernel supplies action availability and relationship read models; the GDScript host only displays options, sends the chosen action and renders the refreshed outcome. The modal pauses world simulation while preserving HUD input. The headless acceptance smoke now opens the real panel, selects the greet option, checks asymmetric relationship deltas via a fresh kernel read, validates visible feedback and closes/unpauses. This new smoke and the API-17 reference tests require exact-SHA CI validation; they are not yet claimed as passing.

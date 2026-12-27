@@ -21,11 +21,11 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**585 test cases in the current suite; CI expects 585 Ubuntu passes and 584 Windows passes plus one intentional case-filesystem skip on Windows**
+**588 test cases in the current suite; CI expects 585 Ubuntu passes and 584 Windows passes plus one intentional case-filesystem skip on Windows**
 
 Latest matched full-matrix/security baseline: full matrix [#682](https://github.com/progliodario/game-design-masterplan/actions/runs/52184669035) and CodeQL [#726](https://github.com/progliodario/game-design-masterplan/actions/runs/52184669013) both passed on `31385d13b0e921e9b2af7f25025ca2f0a3c42eac`. Later repository-only checks Fast [#295](https://github.com/progliodario/game-design-masterplan/actions/runs/52185125069) and CodeQL [#728](https://github.com/progliodario/game-design-masterplan/actions/runs/52185125120) passed on `a27f7af7bab7c4779b833802a1b723ea59362922`.
 
-**585 test functions in current source inventory (520 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** The full matrix #682 on 31385d13b0e921e9b2af7f25025ca2f0a3c42eac executed 585 tests across all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs: Ubuntu 585 passed; Windows 584 passed plus one intentional case-insensitive-filesystem skip. CodeQL completion does not imply zero alerts or completed alert triage.
+**588 test functions in current source inventory (523 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** The last full matrix #682 on 31385d13b0e921e9b2af7f25025ca2f0a3c42eac executed the then-current 585 tests across all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs: Ubuntu 585 passed; Windows 584 passed plus one intentional case-insensitive-filesystem skip. Three social-context tests were added afterward and are awaiting a new full-matrix run. CodeQL completion does not imply zero alerts or completed alert triage.
 
 ## Run tests
 ```bash

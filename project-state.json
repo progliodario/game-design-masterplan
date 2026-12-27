@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), diversi percorsi di vita, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Il prototipo Godot integra già player Person/kernel needs, Market/ledger, WorkTask/payroll, inventario/dispensa, pasti e saluto Luca; dialogo ricco, UX storage completa, giornata integrata, recovery e slice restano aperti.",
+    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), diversi percorsi di vita, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Il prototipo Godot integra player Person/kernel needs, Market/ledger, WorkTask/payroll, inventario/dispensa, pasti e ora un pannello di dialogo player↔Luca con scelte selezionabili e relazioni direzionali lette dal kernel; UX storage completa, giornata integrata, recovery e slice restano aperti.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Last gameplay-verification SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Godot #163 passed Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 packaged development export with CPython/sidecar lifecycle and Android arm64 debug APK export. CPython Android runtime/AAR #118 passed on the same SHA and was consumed by the APK workflow. The smoke covers pantry bulk deposit/retrieval, pantry-backed meals, social greeting/co-location, SaveStore/legacy migration and player state. This is a verified development prototype, not an integrated vertical slice or release candidate. It is not the current documentation HEAD. Physical device acceptance, crash/power-loss recovery, full inventory/storage/appearance persistence and full social dialogue remain open.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. Last fully verified gameplay/packaging baseline: Godot #163 and CPython Android #118 on SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7. Current implementation batch adds API17 social context reads, player-selected Luca dialogue and a headless acceptance scenario, with 3 new reference/kernel tests and a host test; the current 588-test inventory and new Godot path await exact-SHA CI. This remains a development prototype, not an integrated vertical slice or release candidate. Physical-device acceptance, recovery qualification, full multi-container inventory and full appearance persistence remain open.",
     "platforms": [
       "Windows",
       "Android"
@@ -28,8 +28,8 @@
     "paid_dependencies_require_owner_approval": false,
     "engine_simulation_bridge": {
       "contract_version": 1,
-      "api_revision": 16,
-      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 16 includes player Person, presence, needs, Market, idempotent employment/WorkTask, storage commands store_product/take_product and access-checked read_storage_container. Godot exposes personal inventory and a home pantry with single/bulk transfers; domestic meal consumption falls back to pantry stock when carried food is absent. Player-originated social greeting with Luca is kernel-backed and requires co-location. Godot #163 and CPython runtime/AAR #118 passed on exact SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7, alongside Fast #283 and CodeQL #716. No physical-device acceptance is implied.",
+      "api_revision": 17,
+      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 17 adds read_social_context with kernel-evaluated social options, co-location/reciprocal-trust preconditions and detached directional relationship read models. The Godot Luca dialogue panel now exposes player-selected actions, refuses unavailable options, dispatches validated idempotent commands and re-reads directional relationships after outcomes. This new gameplay batch is awaiting exact-SHA Godot/reference validation. Existing player Person, presence, needs, Market, WorkTask/payroll, storage commands and pantry-backed meals remain. Packaging tests and physical-device acceptance are separate.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -53,20 +53,21 @@
         "bounded detached shop catalog read model with authoritative opening hours, unit prices, stock, weight and need relief",
         "idempotent player employment and WorkTask lifecycle commands with actor ownership, compact active-task read model and ledger-backed exactly-once payroll (API revision 15)",
         "access-checked storage container read model (read_storage_container)",
-        "idempotent storage transfers (store_product, take_product)"
+        "idempotent storage transfers (store_product, take_product)",
+        "detached read_social_context for directional relationship dimensions and kernel-evaluated social choices with co-location and reciprocal-trust preconditions (API revision 17)"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "Godot production adapter on API revision 16 integrates player Person, presence, kernel needs, wallet/ledger, Market purchases/consumption, WorkTask/payroll, personal inventory, home pantry single/bulk transfers, pantry-backed meals and player-originated Luca greeting. Godot #163 and CPython Android runtime/AAR #118 passed on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; Fast #283 and CodeQL #716 also passed on that gameplay SHA. Fast #289 and CodeQL #722 later passed on documentation/repository SHA fd636ba23972f860120c58436176ca7ae4b5a8b2. Device acceptance, full contextual dialogue, complete multi-container UX and end-to-end crash recovery remain open."
+      "production_adapter": "Godot production adapter on API revision 17 integrates player Person, presence, kernel needs, wallet/ledger, Market purchases/consumption, WorkTask/payroll, personal inventory, home pantry single/bulk transfers and pantry-backed meals. A player-selected Luca social dialogue panel now reads context/options and before/after directional relationships from the kernel; local GDScript does not compute relationship thresholds or deltas. The new social flow and expanded smoke/tests are awaiting exact-SHA CI. Existing Godot #163 and CPython Android #118 evidence remains on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; documentation checks #295/#728 passed on a27f7af7bab7c4779b833802a1b723ea59362922."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation.",
-    "production_adapter": "Player stable Person, presence, needs, wallet/Market, employment/WorkTask/payroll, personal inventory, home pantry transfers and player-originated Luca social greeting are integrated into Godot. API revision 16 exposes storage commands and read_storage_container. Godot #163 on 0c392a0e78bcbdd23e2452947acbc1ed5952adb7 passed Linux gameplay/save/load/SimulationBridge smoke, Windows packaged development export and Android arm64 debug APK export; CPython Android runtime/AAR #118 passed on the same SHA. Fast #283 and CodeQL #716 passed on the same SHA. SaveStore envelope v2 stores kernel world plus player transform/yaw/door in one checksummed record and legacy host v1 migration is implemented. Physical device acceptance and end-to-end crash recovery remain open."
+    "production_adapter": "Player stable Person, presence, needs, wallet/Market, employment/WorkTask/payroll, personal inventory, home pantry transfers and player-originated Luca social greeting are integrated into Godot. API revision 17 adds kernel-evaluated social context and a player-choice dialogue panel with directional relationship before/after feedback; exact-SHA verification for this batch is pending. Godot #163 on 0c392a0e78bcbdd23e2452947acbc1ed5952adb7 passed Linux gameplay/save/load/SimulationBridge smoke, Windows packaged development export and Android arm64 debug APK export; CPython Android runtime/AAR #118 passed on the same SHA. SaveStore envelope v2 stores kernel world plus player transform/yaw/door in one checksummed record and legacy host v1 migration is implemented. Physical device acceptance and end-to-end crash recovery remain open."
   },
   "verified_reference_tests": {
-    "total": 585,
+    "total": 588,
     "modules": {
-      "kernel": 520,
+      "kernel": 523,
       "save-store": 43,
       "scenario": 22
     },
@@ -90,7 +91,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 585
     },
-    "note": "Current source inventory: 585 test functions (520 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #682 passed all 585 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 31385d13b0e921e9b2af7f25025ca2f0a3c42eac (Ubuntu 585 passed; Windows 584 passed plus one intentional case-insensitive-filesystem skip). CodeQL #726 passed on the same SHA. Latest Fast targeted validation #295 and CodeQL #728 passed on exact repository SHA a27f7af7bab7c4779b833802a1b723ea59362922. Godot #163 and CPython Android #118 passed on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; later Godot #164 / CPython #119 Android packaging attempts are separate and must be checked for final outcomes. Physical Android device acceptance and cross-store crash/power-loss recovery remain open.",
+    "note": "Current source inventory: 588 test functions (523 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest verified full matrix #682 passed 585 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 31385d13b0e921e9b2af7f25025ca2f0a3c42eac (Ubuntu 585 passed; Windows 584 passed plus one intentional case-insensitive-filesystem skip); CodeQL #726 passed on the same SHA. This predates the 3 new social-context kernel/bridge tests in the current inventory, so the current 588-test inventory needs a fresh exact-SHA full matrix. Later Fast #295 and CodeQL #728 passed on a27f7af7bab7c4779b833802a1b723ea59362922. Godot #163 and CPython Android #118 verified gameplay/packaging on 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; later packaging runs are separate evidence. Physical Android device acceptance and cross-store crash/power-loss recovery remain open.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 295,
@@ -120,11 +121,12 @@
     "NPC memory provenance, communication, observation, inference, contestation, lineage, root reconciliation and contextual source reliability.",
     "Content provenance/license manifest validator; catalogue intentionally empty pending real assets.",
     "Distinct protagonist Person bootstrap (player-protagonist) with legacy-slot backfill, persistent SaveStore identity and coarse presence registration through validated route-node IDs; player-originated Luca greeting is kernel-backed and covered by Godot #163 co-location/social-need smoke on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7.",
-    "Kernel-authoritative player needs, wallet/ledger, Market purchases/consumption, WorkTask/payroll, personal inventory, home pantry single/bulk transfers and pantry-backed meals are integrated into Godot and covered by Godot #163 gameplay smoke on SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; contextual dialogue choices, complete relationship UX and broader multi-container lifecycle remain open."
+    "Kernel-authoritative player needs, wallet/ledger, Market purchases/consumption, WorkTask/payroll, personal inventory, home pantry single/bulk transfers and pantry-backed meals are integrated into Godot and covered by Godot #163 gameplay smoke on SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; contextual dialogue choices, complete relationship UX and broader multi-container lifecycle remain open.",
+    "Player-selected Luca social dialogue panel (Godot) backed by SimulationBridge API revision 17 read_social_context: kernel computes action availability from co-location and reciprocal trust, returns detached directional relationship dimensions, validates each selected idempotent command and supplies actual before/after values for UI feedback; new kernel/bridge/host tests and Godot acceptance smoke are added, pending exact-SHA validation."
   ],
   "not_yet_complete": [
-    "Integrated vertical slice is not complete: a coherent day combining autonomous NPCs, player routine, contextual social choices, work, economy, inventory/storage, relationships, environment, mobility and robust persistence remains to be demonstrated end-to-end.",
-    "Contextual player↔NPC dialogue choices, grounded relationship feedback, positive/neutral/refused outcomes and longer-term social UX remain incomplete; only a kernel-backed co-located greeting is smoke-tested.",
+    "Integrated vertical slice is not complete: a coherent day combining autonomous NPCs, player routine, contextual social choices across the NPC population, work, economy, inventory/storage, relationships, environment, mobility and robust persistence remains to be demonstrated end-to-end.",
+    "Luca now has player-selected contextual social actions, kernel-evaluated preconditions, refusal outcomes and directional relationship readouts in the new API-17 batch; exact-SHA Godot/reference verification is pending. Generalize the dialogue/choice system to other NPCs, deepen authored conversation and contextual knowledge, and qualify longer-term relationship continuity.",
     "Personal inventory and the home pantry are playable and smoke-tested, including bulk transfers and pantry-backed meals; broader multi-container browsing, transfer edge cases and the full inventory lifecycle remain unfinished.",
     "SaveStore envelope v2 checksums kernel world plus player transform/yaw/door and supports legacy host v1 migration. Crash/power-loss fault injection, multi-slot/autosave recovery qualification and full appearance/object-transform persistence remain open.",
     "NPC presence/interior transitions and routine continuity beyond starter route nodes remain incomplete.",
@@ -134,9 +136,9 @@
     "Accessibility, localization, full audio/animation coverage, final asset licensing/content pass and release 1.0 qualification remain open."
   ],
   "next_priorities": [
-    "P1 — Expand player↔Luca into contextual social choices backed by kernel-supported actions and relationship read models; present preconditions, outcomes, refusal and meaningful feedback without local domain logic.",
-    "P1 — Complete inventory/storage UX across accessible containers: quantities, weight/capacity, permissions, single/bulk transfers, errors and persistent round-trip.",
+    "P1 — Complete inventory/storage UX across accessible containers: quantities, weight/capacity, permissions, single/bulk transfers, error feedback, cross-container movement and save/load round-trip without duplication.",
     "P1 — Integrate meals, rest, hygiene, social interaction, work, Market, movement and clock into a coherent, understandable daily loop with onboarding and clear feedback.",
+    "P1 — Generalize the new kernel-backed social dialogue flow from Luca to additional NPCs and contextual situations; deepen authored dialogue, memory-aware responses and relationship consequences without duplicating domain rules.",
     "P2 — Qualify SaveStore envelope v2 with fault injection, last-known-good recovery, multi-slot/autosave, force-stop/restart, legacy migration and retry idempotency; persist remaining appearance/object transforms.",
     "P3 — Close the integrated vertical slice: autonomous NPCs, meaningful choices, work/economy, environment, at least two playable mobility modes, UI/audio/animation and save/load.",
     "P4 — Expand the slice into a connected region with urban, residential/peripheral and natural/rural areas, streaming/LOD and persistent NPC state.",
@@ -427,14 +429,14 @@
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
     "release_target": "Release 1.0: gioco single-player offline Windows/Android con una regione realmente esplorabile composta da più quartieri collegati (core urbano, residenziale/periferico e zona naturale/rurale raggiungibile), percorsi di vita distinti, società persistente, economia quotidiana, mobilità almeno in due modalità giocabili, conseguenze, salvataggi multipli/autosave/recovery qualificati e qualità di prodotto. Q01–Q40 restano baseline: ogni esclusione deve essere DEFERRED/REJECTED e motivata.",
-    "current_stage": "Prototipo Godot 4.8 reale, ma non vertical slice. Player Person/kernel needs, presence, wallet/Market, WorkTask/payroll, inventory, pantry single/bulk, meals and player↔Luca greeting are integrated. Godot #163/CPython #118 prove gameplay smoke e packaging sullo SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7. Fast #289/CodeQL #722 PASS sul successivo checkpoint documentale fd636ba23972f860120c58436176ca7ae4b5a8b2. Full matrix #676/CodeQL #719 PASS su df99985db4d8ee2d5373ed409b05fb7885dd0e65. Social choices/relationship UX, multi-container UX, integrated day, SaveStore recovery, vertical slice and region-scale release remain open.",
+    "current_stage": "Prototipo Godot 4.8 reale, ma non vertical slice. Player Person/kernel needs, presence, wallet/Market, WorkTask/payroll, inventory, pantry single/bulk, meals and player↔Luca greeting are integrated. Godot #163/CPython #118 prove gameplay smoke e packaging sullo SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7. Fast #289/CodeQL #722 PASS sul successivo checkpoint documentale fd636ba23972f860120c58436176ca7ae4b5a8b2. Full matrix #676/CodeQL #719 PASS su df99985db4d8ee2d5373ed409b05fb7885dd0e65. Luca player-selected social choices/kernel relationship read model are implemented in a pending-verification gameplay batch; generalize to other NPCs, multi-container UX, integrated day, SaveStore recovery, vertical slice and region-scale release remain open.",
     "immediate_owner_gate": null,
     "unblocked_work_rule": "DEC-038 delega le decisioni interne. Hardware e prove fisiche mancanti sono gate empirici specifici; proseguire ogni task indipendente senza fabbricare prove.",
-    "immediate_agent_task": "Riprendere dal P1 di produzione: trasformare il saluto smoke-tested in scelte sociali contestuali e conseguenze/feedback relazionali lette dal kernel. Implementare soltanto azioni e read model realmente disponibili o il minimo contratto kernel necessario; preservare Market, WorkTask, needs, inventory e pantry.",
+    "immediate_agent_task": "Riprendere dal P1 inventario/storage: completare una vista multi-contenitore e trasferimenti tra zaino, dispensa e gli altri contenitori accessibili, con quantità, peso/capacità, permessi, errori comprensibili, round-trip e idempotenza. Preservare la nuova UI sociale kernel-backed di Luca e completare poi la giornata integrata.",
     "next_task_sequence": [
-      "P1 — Expand player↔Luca into contextual social choices backed by kernel-supported actions and relationship read models; present preconditions, outcomes, refusal and meaningful feedback without local domain logic.",
-      "P1 — Complete inventory/storage UX across accessible containers: quantities, weight/capacity, permissions, single/bulk transfers, errors and persistent round-trip.",
+      "P1 — Complete inventory/storage UX across accessible containers: quantities, weight/capacity, permissions, single/bulk transfers, error feedback, cross-container movement and save/load round-trip without duplication.",
       "P1 — Integrate meals, rest, hygiene, social interaction, work, Market, movement and clock into a coherent, understandable daily loop with onboarding and clear feedback.",
+      "P1 — Generalize the new kernel-backed social dialogue flow from Luca to additional NPCs and contextual situations; deepen authored dialogue, memory-aware responses and relationship consequences without duplicating domain rules.",
       "P2 — Qualify SaveStore envelope v2 with fault injection, last-known-good recovery, multi-slot/autosave, force-stop/restart, legacy migration and retry idempotency; persist remaining appearance/object transforms.",
       "P3 — Close the integrated vertical slice: autonomous NPCs, meaningful choices, work/economy, environment, at least two playable mobility modes, UI/audio/animation and save/load.",
       "P4 — Expand the slice into a connected region with urban, residential/peripheral and natural/rural areas, streaming/LOD and persistent NPC state.",
@@ -500,7 +502,7 @@
     "project_path": "production/godot/",
     "engine": "Godot 4.8-stable Standard/GDScript",
     "decision": "DEC-047 provisional",
-    "implementation_status": "Godot 4.8 3D development prototype. Current exact-SHA evidence 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Godot #163 passed Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 packaged development export and Android arm64 debug APK export; CPython Android runtime/AAR #118, Fast #283 and CodeQL #716 also passed on this exact SHA. Player Person, needs, wallet/Market, API16 WorkTask/payroll, personal inventory, home pantry (single and bulk store/take), pantry-backed meals and player-originated Luca greeting are integrated. The integrated vertical slice, physical device acceptance, cross-store crash/power-loss qualification, full inventory/storage and richer dialogue remain incomplete.",
+    "implementation_status": "Godot 4.8 3D development prototype. Verified gameplay baseline remains Godot #163/CPython Android #118 on SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7. Current implementation batch adds SimulationBridge API17 read_social_context, detached directional relationship read models, kernel-evaluated social option preconditions, player-selected Luca dialogue UI, validated dispatch, outcome/refusal feedback and relationship before/after readout, plus 3 kernel/bridge tests, one host transport test and Godot headless dialogue acceptance smoke. Current source inventory is 588 tests (523 kernel/bridge, 43 SaveStore, 22 scenarios); the last full matrix #682 verified the earlier 585-test inventory on 31385d13b0e921e9b2af7f25025ca2f0a3c42eac. The new batch awaits exact-SHA CI. Inventory multi-container UX, full daily loop, integrated vertical slice, physical device acceptance, crash/power-loss qualification and full transform/appearance persistence remain open.",
     "features": [
       "Procedural district, plaza, park, residential exterior and playable home interior",
       "Third-person CharacterBody3D movement/camera/collision and keyboard/touch controls",
@@ -588,6 +590,16 @@
           "evidence_sha": "a33cbe7b02438ada241b3af4ae751830c7d9c192",
           "status": "in_progress"
         }
+      },
+      "social_dialogue_api_revision": 17,
+      "social_dialogue_smoke": "Added headless end-to-end smoke: read kernel social context, open modal dialogue, select Saluta, verify asymmetric familiarity deltas from a fresh kernel read model, verify visible outcome/relationship summary and close/unpause. Exact-SHA outcome pending.",
+      "reference_test_inventory": {
+        "total": 588,
+        "kernel": 523,
+        "save_store": 43,
+        "scenario": 22,
+        "verified_full_matrix_total": 585,
+        "verified_full_matrix_sha": "31385d13b0e921e9b2af7f25025ca2f0a3c42eac"
       }
     },
     "explicit_limitations": [

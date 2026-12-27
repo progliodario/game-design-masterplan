@@ -241,7 +241,9 @@ func _input(event: InputEvent) -> void:
 		return
 	match event.physical_keycode:
 		KEY_ESCAPE:
-			if get_tree().paused:
+			if hud != null and bool(hud.call("is_social_dialogue_open")):
+				hud.call("close_social_dialogue")
+			elif get_tree().paused:
 				_resume_game()
 			else:
 				_pause_game()
@@ -573,7 +575,28 @@ func _create_hud() -> void:
 	hud.connect("shop_work_requested", Callable(self, "_start_or_advance_market_work"))
 	hud.connect("shop_work_toggle_requested", Callable(self, "_toggle_market_work"))
 	hud.connect("shop_work_submit_requested", Callable(self, "_submit_market_work"))
+	hud.connect("social_action_requested", Callable(self, "_dispatch_luca_social_action"))
+	hud.connect("social_dialogue_opened", Callable(self, "_pause_for_social_dialogue"))
+	hud.connect("social_dialogue_closed", Callable(self, "_close_social_dialogue"))
 	_refresh_player_status()
+
+func _dispatch_luca_social_action(action_id: String) -> void:
+	if npc == null or not is_instance_valid(npc):
+		return
+	await npc.call("dispatch_social_interaction", action_id, player)
+
+
+func _pause_for_social_dialogue() -> void:
+	get_tree().paused = true
+	if not OS.has_feature("android") and not OS.has_feature("ios"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _close_social_dialogue() -> void:
+	get_tree().paused = false
+	if not OS.has_feature("android") and not OS.has_feature("ios"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 
 func refresh_player_status_from_kernel() -> bool:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):

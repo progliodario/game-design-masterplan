@@ -19,13 +19,13 @@
 
 ## Ultima baseline tecnica verificata
 
-- Inventario suite attuale: **585** (520 kernel, 43 SaveStore, 22 scenari).
+- Inventario suite attuale: **588** (523 kernel, 43 SaveStore, 22 scenari).
 - Ultima suite CI registrata: **585 test** sul commit `31385d13b0e921e9b2af7f25025ca2f0a3c42eac`.
 - Ubuntu: 585 superati; Windows: 584 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
 - CI: [run #682](https://github.com/progliodario/game-design-masterplan/actions/runs/52184669035) — success; SHA verificato `31385d13b0e921e9b2af7f25025ca2f0a3c42eac`.
 - CodeQL: [run #726](https://github.com/progliodario/game-design-masterplan/actions/runs/52184669013) — success; SHA `31385d13b0e921e9b2af7f25025ca2f0a3c42eac` (analisi completata non significa triage degli alert).
-- Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
+- Questa matrice da 585 test è precedente ai 3 nuovi test social-context; il nuovo inventario 588 richiede una matrice aggiornata. Confrontare sempre run e HEAD live.
 
 ## Sistemi implementati — solo orientamento
 
@@ -43,11 +43,12 @@
 - Content provenance/license manifest validator; catalogue intentionally empty pending real assets.
 - Distinct protagonist Person bootstrap (player-protagonist) with legacy-slot backfill, persistent SaveStore identity and coarse presence registration through validated route-node IDs; player-originated Luca greeting is kernel-backed and covered by Godot #163 co-location/social-need smoke on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7.
 - Kernel-authoritative player needs, wallet/ledger, Market purchases/consumption, WorkTask/payroll, personal inventory, home pantry single/bulk transfers and pantry-backed meals are integrated into Godot and covered by Godot #163 gameplay smoke on SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; contextual dialogue choices, complete relationship UX and broader multi-container lifecycle remain open.
+- Player-selected Luca social dialogue panel (Godot) backed by SimulationBridge API revision 17 read_social_context: kernel computes action availability from co-location and reciprocal trust, returns detached directional relationship dimensions, validates each selected idempotent command and supplies actual before/after values for UI feedback; new kernel/bridge/host tests and Godot acceptance smoke are added, pending exact-SHA validation.
 
 ## Ancora incompleto
 
-- Integrated vertical slice is not complete: a coherent day combining autonomous NPCs, player routine, contextual social choices, work, economy, inventory/storage, relationships, environment, mobility and robust persistence remains to be demonstrated end-to-end.
-- Contextual player↔NPC dialogue choices, grounded relationship feedback, positive/neutral/refused outcomes and longer-term social UX remain incomplete; only a kernel-backed co-located greeting is smoke-tested.
+- Integrated vertical slice is not complete: a coherent day combining autonomous NPCs, player routine, contextual social choices across the NPC population, work, economy, inventory/storage, relationships, environment, mobility and robust persistence remains to be demonstrated end-to-end.
+- Luca now has player-selected contextual social actions, kernel-evaluated preconditions, refusal outcomes and directional relationship readouts in the new API-17 batch; exact-SHA Godot/reference verification is pending. Generalize the dialogue/choice system to other NPCs, deepen authored conversation and contextual knowledge, and qualify longer-term relationship continuity.
 - Personal inventory and the home pantry are playable and smoke-tested, including bulk transfers and pantry-backed meals; broader multi-container browsing, transfer edge cases and the full inventory lifecycle remain unfinished.
 - SaveStore envelope v2 checksums kernel world plus player transform/yaw/door and supports legacy host v1 migration. Crash/power-loss fault injection, multi-slot/autosave recovery qualification and full appearance/object-transform persistence remain open.
 - NPC presence/interior transitions and routine continuity beyond starter route nodes remain incomplete.
@@ -58,9 +59,9 @@
 
 ## Prossime priorità
 
-1. P1 — Expand player↔Luca into contextual social choices backed by kernel-supported actions and relationship read models; present preconditions, outcomes, refusal and meaningful feedback without local domain logic.
-2. P1 — Complete inventory/storage UX across accessible containers: quantities, weight/capacity, permissions, single/bulk transfers, errors and persistent round-trip.
-3. P1 — Integrate meals, rest, hygiene, social interaction, work, Market, movement and clock into a coherent, understandable daily loop with onboarding and clear feedback.
+1. P1 — Complete inventory/storage UX across accessible containers: quantities, weight/capacity, permissions, single/bulk transfers, error feedback, cross-container movement and save/load round-trip without duplication.
+2. P1 — Integrate meals, rest, hygiene, social interaction, work, Market, movement and clock into a coherent, understandable daily loop with onboarding and clear feedback.
+3. P1 — Generalize the new kernel-backed social dialogue flow from Luca to additional NPCs and contextual situations; deepen authored dialogue, memory-aware responses and relationship consequences without duplicating domain rules.
 4. P2 — Qualify SaveStore envelope v2 with fault injection, last-known-good recovery, multi-slot/autosave, force-stop/restart, legacy migration and retry idempotency; persist remaining appearance/object transforms.
 5. P3 — Close the integrated vertical slice: autonomous NPCs, meaningful choices, work/economy, environment, at least two playable mobility modes, UI/audio/animation and save/load.
 6. P4 — Expand the slice into a connected region with urban, residential/peripheral and natural/rural areas, streaming/LOD and persistent NPC state.

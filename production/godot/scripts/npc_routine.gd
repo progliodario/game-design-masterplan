@@ -3,7 +3,6 @@ extends CharacterBody3D
 const PLAYER_PERSON_ID: String = "player-protagonist"
 const WALK_SPEED: float = 1.65
 const ARRIVAL_DISTANCE: float = 0.42
-var _dialogue_index: int = 0
 var _simulation_client: Node
 var _route_anchors: Dictionary = {}
 var _route_nodes: Dictionary = {}
@@ -289,6 +288,38 @@ func set_offline_status() -> void:
 		hud.call("set_needs_status", "Bisogni di Luca: kernel offline")
 
 
+func open_social_dialogue(actor: Node) -> bool:
+	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
+		_show_social_feedback("Luca non è raggiungibile: simulazione non connessa.")
+		return false
+	if not actor is Node3D:
+		_show_social_feedback("Interazione non valida.")
+		return false
+	var scene_for_presence: Node = _get_gameplay_scene()
+	if scene_for_presence == null or not scene_for_presence.has_method("sync_player_presence"):
+		_show_social_feedback("Presenza del protagonista non disponibile.")
+		return false
+	var presence_synced: bool = await scene_for_presence.call("sync_player_presence", (actor as Node3D).global_position)
+	if not presence_synced:
+		_show_social_feedback("Avvicinati a un luogo riconosciuto del quartiere.")
+		return false
+	var context_response: Dictionary = await _simulation_client.call(
+		"request", "read_social_context",
+		{"actor_id": PLAYER_PERSON_ID, "target_id": "resident-luca", "channel": "in_person"}
+	)
+	if not bool(context_response.get("ok", false)):
+		_show_social_feedback("Contesto sociale non disponibile: " + str(context_response.get("error", {}).get("message", "errore kernel")))
+		return false
+	var context: Dictionary = context_response.get("result", {})
+	var scene: Node = _get_gameplay_scene()
+	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
+	if hud == null or not hud.has_method("open_social_dialogue"):
+		_show_social_feedback("Pannello conversazione non disponibile.")
+		return false
+	hud.call("open_social_dialogue", context)
+	return true
+
+
 func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
 		_show_social_feedback("Simulazione non connessa.")
@@ -304,6 +335,35 @@ func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 	if not presence_synced:
 		_show_social_feedback("Avvicinati a un luogo riconosciuto del quartiere.")
 		return false
+
+	var hud: Node = scene_for_presence.get_node_or_null("GameHUD")
+	var previous_context: Dictionary = hud.call("get_social_dialogue_context") if hud != null else {}
+	if hud != null and hud.has_method("set_social_dialogue_pending"):
+		hud.call("set_social_dialogue_pending", action_id)
+
+	var context_response: Dictionary = await _simulation_client.call(
+		"request", "read_social_context",
+		{"actor_id": PLAYER_PERSON_ID, "target_id": "resident-luca", "channel": "in_person"}
+	)
+	if not bool(context_response.get("ok", false)):
+		if hud != null:
+			hud.call("update_social_dialogue", previous_context, "Non è stato possibile aggiornare le condizioni della conversazione.", previous_context)
+		return false
+	var current_context: Dictionary = context_response.get("result", {})
+	var selected_option: Dictionary = {}
+	for option_value in current_context.get("options", []):
+		var option: Dictionary = option_value
+		if str(option.get("action_id", "")) == action_id:
+			selected_option = option
+			break
+	if selected_option.is_empty() or not bool(selected_option.get("available", false)):
+		var unavailable_message := "Questa scelta ora non è disponibile."
+		if str(selected_option.get("reason", "")) == "trust_required":
+			unavailable_message = "Luca non è ancora abbastanza in confidenza per questa richiesta."
+		if hud != null:
+			hud.call("update_social_dialogue", current_context, unavailable_message, previous_context)
+		return false
+
 	_social_command_sequence += 1
 	var command_id: String = "godot-player-luca-social-%d-%d" % [Time.get_ticks_usec(), _social_command_sequence]
 	var command: Dictionary = {
@@ -315,15 +375,45 @@ func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 	}
 	var response: Dictionary = await _simulation_client.call("request", "dispatch_command", command)
 	if not bool(response.get("ok", false)):
-		_show_social_feedback("Bridge: " + str(response.get("error", {}).get("message", "richiesta non riuscita")))
+		var bridge_message: String = "La richiesta non è riuscita: " + str(response.get("error", {}).get("message", "errore bridge"))
+		if hud != null:
+			hud.call("update_social_dialogue", current_context, bridge_message, previous_context)
+		else:
+			_show_social_feedback(bridge_message)
 		return false
+
 	var receipt: Dictionary = response.get("result", {})
-	var completed: bool = str(receipt.get("status", "")) == "completed" and bool(receipt.get("success", false))
-	var hud_message: String = "Luca: interazione sociale registrata." if completed else "Luca: " + str(receipt.get("error_message", "interazione non accettata"))
-	_show_social_feedback(hud_message)
-	if completed:
-		await refresh_kernel_status()
-	return completed
+	var completed: bool = str(receipt.get("status", "")) == "completed"
+	var accepted: bool = completed and bool(receipt.get("success", false))
+	var outcome: Dictionary = receipt.get("result", {})
+	var feedback: String
+	if accepted:
+		feedback = "Luca ha accolto la tua iniziativa."
+	elif completed and str(outcome.get("reason", "")) == "trust_required":
+		feedback = "Luca non se la sente: fiducia attuale %d/100, necessaria %d/100." % [
+			int(outcome.get("target_trust_before", selected_option.get("current_target_trust", 0))),
+			int(outcome.get("required_trust", selected_option.get("required_trust", 0)))
+		]
+	elif completed:
+		feedback = "Luca non ha accettato questa interazione."
+	else:
+		feedback = "La simulazione non ha completato la richiesta."
+
+	await refresh_kernel_status()
+	var after_context_response: Dictionary = await _simulation_client.call(
+		"request", "read_social_context",
+		{"actor_id": PLAYER_PERSON_ID, "target_id": "resident-luca", "channel": "in_person"}
+	)
+	if bool(after_context_response.get("ok", false)):
+		var after_context: Dictionary = after_context_response.get("result", {})
+		if hud != null:
+			hud.call("update_social_dialogue", after_context, feedback, previous_context)
+	else:
+		if hud != null:
+			hud.call("update_social_dialogue", current_context, feedback + " I rapporti aggiornati non sono al momento leggibili.", previous_context)
+		else:
+			_show_social_feedback(feedback)
+	return accepted
 
 func _get_gameplay_scene() -> Node:
 	var ancestor: Node = self
@@ -509,16 +599,8 @@ func get_interaction_label() -> String:
 	return "Parla con Luca"
 
 func interact(actor: Node) -> String:
-	var lines: Array[String] = [
-		"Ciao! Sto facendo un giro nel quartiere.",
-		"Qui la giornata scorre tranquilla. Tu che programmi hai?",
-		"Ci vediamo in giro!"
-	]
-	var actions: Array[String] = ["greet", "small_talk", "compliment"]
-	var action_id: String = actions[_dialogue_index % actions.size()]
-	var result := lines[_dialogue_index % lines.size()]
-	_dialogue_index += 1
-	if _simulation_client != null:
-		call_deferred("dispatch_social_interaction", action_id, actor)
-	return result
+	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
+		return "Luca è qui, ma la simulazione sociale non è connessa."
+	call_deferred("open_social_dialogue", actor)
+	return "Hai iniziato a parlare con Luca. Scegli come rispondere."
 

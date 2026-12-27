@@ -19,13 +19,13 @@
 ## Current executable status
 
 - **Production project:** Godot 4.8 Standard/GDScript in production/godot. Il prototipo comprende distretto/casa, movimento/camera/touch, interazioni, HUD, clock/day-night, NPC Luca kernel-backed e protagonista player-protagonist con needs, economia, Market e WorkTask/payroll autorevoli.
-- **Player gameplay:** API revision 16; inventario personale, peso/capacità, dispensa domestica con trasferimenti singoli e bulk, pasti da dispensa come fallback e saluto sociale kernel-backed con Luca.
+- **Player gameplay:** API revision 17; inventario personale, peso/capacità, dispensa domestica e pasti da dispensa. Il dialogo con Luca ora presenta scelte selezionabili, blocca opzioni fuori contesto e mostra esiti e rapporti direzionali letti dal kernel.
 - **Gameplay build evidence:** Godot [#163](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407691) e CPython Android [#118](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407782) sono passati sul gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux headless gameplay/save-load/SimulationBridge smoke, Windows x86_64 packaged development export con sidecar CPython, Android arm64 debug APK export con AAR integrato.
 - **Repository checks:** la full reference matrix [#682](https://github.com/progliodario/game-design-masterplan/actions/runs/52184669035) (585 test, 10 job) e CodeQL [#726](https://github.com/progliodario/game-design-masterplan/actions/runs/52184669013) sono passati sul medesimo SHA 31385d13b0e921e9b2af7f25025ca2f0a3c42eac. I controlli documentali successivi Fast [#295](https://github.com/progliodario/game-design-masterplan/actions/runs/52185125069) e CodeQL [#728](https://github.com/progliodario/game-design-masterplan/actions/runs/52185125120) sono passati sul successivo SHA a27f7af7bab7c4779b833802a1b723ea59362922. Le prove sono distinte: nessuna certifica automaticamente i commit successivi.
 - **Save/persistence:** SaveStore envelope v2 contiene kernel world e player position/yaw/door in un unico record checksummed; migrazione host v1 mantenuta. Fault-injection/power-loss recovery, full appearance/object transforms e crash recovery end-to-end restano aperti.
 - **Platform limits:** AAR e APK export non equivalgono a runtime acceptance su telefono. Physical Android device/emulator acceptance, Windows GUI playtest, install/upgrade e profiling frame-time/memoria/termiche non sono stati eseguiti. Le bande orizzontali Android precedentemente segnalate non sono diagnosticate senza riproduzione e logcat.
 
-**585 test cases in the current suite; CI expects 585 Ubuntu passes and 584 Windows passes plus one platform-appropriate skip**
+**588 test cases in the current suite; CI expects 585 Ubuntu passes and 584 Windows passes plus one platform-appropriate skip**
 
 ## Ordine di lavoro
 

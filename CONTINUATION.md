@@ -9,7 +9,7 @@ Questa nota registra la baseline verificata prima del batch documentale del 27 d
 - Fast #289 e CodeQL #722 PASS sullo SHA fd636ba23972f860120c58436176ca7ae4b5a8b2.
 - Full reference matrix #676: 585 test/10 job PASS; CodeQL #719 PASS sul precedente SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65.
 - Godot #163 e CPython Android #118 PASS sul gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux gameplay/save-load/bridge smoke, Windows packaged development export/sidecar lifecycle e Android arm64 AAR/APK export. Nessuna acceptance fisica è implicata.
-- Il prototipo integra player Person/kernel needs/presence, wallet/Market, WorkTask/payroll, inventario/dispensa single/bulk, pasti da dispensa e saluto player→Luca. Non è una vertical slice.
+- Il prototipo integra player Person/kernel needs/presence, wallet/Market, WorkTask/payroll, inventario/dispensa single/bulk, pasti da dispensa e il nuovo pannello player-selected player→Luca con read_social_context API17 e relazioni direzionali lette dal kernel. Il nuovo smoke e i test estesi sono in attesa di CI exact-SHA; non è una vertical slice.
 
 ## Direzione aggiornata
 
@@ -18,7 +18,7 @@ La release 1.0 deve essere regionale, non un singolo quartiere: più quartieri c
 ## Primo task non bloccato
 
 Riprendere dal P1 di produzione:
-1. Dialogo/scelte contestuali player↔Luca: leggere azioni sociali e relationship read model già disponibili; presentare scelte autentiche, precondizioni, outcome e rifiuto. Ogni effetto deve arrivare dal kernel; niente relationship delta locale in GDScript.
+1. Completare e verificare il batch API17 del dialogo Luca (pannello selezionabile, read model direzionale, refusal/outcome, smoke), poi generalizzarlo a più NPC.
 2. Inventario/storage: percorsi multi-prodotto e multi-container, quantità, peso/capacità, permessi, error feedback, round-trip e idempotenza.
 3. Giornata coerente: attività domestiche, socialità, spostamento, turno, Market, consumo e clock; feedback/onboarding su desktop e touch.
 

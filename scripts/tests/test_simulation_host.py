@@ -46,6 +46,21 @@ class SimulationHostTests(unittest.TestCase):
         self.assertEqual(simulation_sidecar.PROTOCOL_VERSION, PROTOCOL_VERSION)
         self.assertEqual(simulation_sidecar.API_REVISION, API_REVISION)
 
+    def test_social_context_is_available_through_the_shared_host_allowlist(self) -> None:
+        context = self.request("read_social_context", {
+            "actor_id": PLAYER_PERSON_ID,
+            "target_id": "resident-luca",
+            "channel": "in_person",
+        })
+        self.assertTrue(context["ok"])
+        self.assertTrue(context["result"]["co_located"])
+        self.assertEqual(context["result"]["actor"]["person_id"], PLAYER_PERSON_ID)
+        self.assertEqual(context["result"]["target"]["name"], "Luca")
+        self.assertTrue(next(
+            item for item in context["result"]["options"] if item["action_id"] == "greet"
+        )["available"])
+        self.assertIn("read_social_context", self.request("hello")["result"]["methods"])
+
     def test_player_person_is_seeded_and_survives_kernel_slot_round_trip(self) -> None:
         initial = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
         self.assertTrue(initial["ok"])

@@ -15,6 +15,9 @@ signal shop_work_requested
 signal shop_work_progress_requested
 signal shop_work_toggle_requested
 signal shop_work_submit_requested
+signal social_dialogue_opened
+signal social_dialogue_closed
+signal social_action_requested(action_id: String)
 
 var _slot_selector: OptionButton
 var _hud_root: Control
@@ -49,6 +52,13 @@ var _shop_job_button: Button
 var _shop_work_button: Button
 var _shop_work_toggle_button: Button
 var _shop_work_submit_button: Button
+var _social_dialogue_panel: PanelContainer
+var _social_dialogue_heading: Label
+var _social_relationship_label: Label
+var _social_options: VBoxContainer
+var _social_outcome_label: Label
+var _social_action_buttons: Array[Button] = []
+var _social_dialogue_context: Dictionary = {}
 var _touch_pad: GridContainer
 var _touch_actions: VBoxContainer
 var _mobile_ui: bool = false
@@ -192,6 +202,7 @@ func _build_interface() -> void:
 	_message_panel.add_child(_message_label)
 
 	_build_pause_menu(_hud_root)
+	_build_social_dialogue_panel(_hud_root)
 	_build_shop_panel(_hud_root)
 	_build_inventory_panel(_hud_root)
 	_build_pantry_panel(_hud_root)
@@ -336,6 +347,7 @@ func _layout_interface() -> void:
 			-message_width * 0.5,
 			-_controls_bottom_offset - 14.0 - 46.0 - 8.0 - message_height
 		)
+	_layout_social_dialogue_panel(viewport_size)
 
 func _safe_area_insets(viewport_size: Vector2) -> Vector4:
 	if not _mobile_ui:
@@ -439,6 +451,235 @@ func _menu_button(caption: String) -> Button:
 	button.focus_mode = Control.FOCUS_NONE
 	_style_button(button)
 	return button
+
+func _build_social_dialogue_panel(root: Control) -> void:
+	_social_dialogue_panel = PanelContainer.new()
+	_social_dialogue_panel.name = "SocialDialoguePanel"
+	_social_dialogue_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_social_dialogue_panel.position = Vector2.ZERO
+	_social_dialogue_panel.custom_minimum_size = Vector2(350.0, 540.0)
+	_social_dialogue_panel.visible = false
+	_social_dialogue_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_social_dialogue_panel.z_index = 45
+	_social_dialogue_panel.add_theme_stylebox_override(
+		"panel",
+		_make_panel_style(Color(0.018, 0.035, 0.052, 0.985), Color(0.93, 0.72, 0.36, 0.98), 18, 14)
+	)
+	root.add_child(_social_dialogue_panel)
+
+	var stack := VBoxContainer.new()
+	stack.name = "SocialDialogueStack"
+	stack.add_theme_constant_override("separation", 8)
+	_social_dialogue_panel.add_child(stack)
+
+	_social_dialogue_heading = Label.new()
+	_social_dialogue_heading.name = "SocialDialogueHeading"
+	_social_dialogue_heading.text = "CONVERSAZIONE"
+	_social_dialogue_heading.add_theme_color_override("font_color", Color(1.0, 0.9, 0.68))
+	_social_dialogue_heading.add_theme_font_size_override("font_size", 20)
+	stack.add_child(_social_dialogue_heading)
+
+	_social_relationship_label = Label.new()
+	_social_relationship_label.name = "SocialRelationships"
+	_social_relationship_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_social_relationship_label.add_theme_color_override("font_color", Color(0.86, 0.93, 0.96))
+	_social_relationship_label.add_theme_font_size_override("font_size", 12)
+	_social_relationship_label.custom_minimum_size = Vector2(0.0, 54.0)
+	stack.add_child(_social_relationship_label)
+
+	var options_scroll := ScrollContainer.new()
+	options_scroll.name = "SocialOptionsScroll"
+	options_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	options_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	options_scroll.custom_minimum_size = Vector2(0.0, 270.0)
+	stack.add_child(options_scroll)
+
+	_social_options = VBoxContainer.new()
+	_social_options.name = "SocialOptions"
+	_social_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_social_options.add_theme_constant_override("separation", 6)
+	options_scroll.add_child(_social_options)
+
+	_social_outcome_label = Label.new()
+	_social_outcome_label.name = "SocialDialogueOutcome"
+	_social_outcome_label.text = "Scegli come vuoi interagire."
+	_social_outcome_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_social_outcome_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.62))
+	_social_outcome_label.add_theme_font_size_override("font_size", 13)
+	stack.add_child(_social_outcome_label)
+
+	var close := _menu_button("Termina conversazione")
+	close.name = "SocialDialogueClose"
+	close.custom_minimum_size = Vector2(0.0, 44.0)
+	close.focus_mode = Control.FOCUS_ALL
+	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close.pressed.connect(close_social_dialogue)
+	stack.add_child(close)
+
+
+func _layout_social_dialogue_panel(viewport_size: Vector2) -> void:
+	if _social_dialogue_panel == null:
+		return
+	var width: float = minf(470.0, maxf(300.0, viewport_size.x - 24.0))
+	var height: float = minf(620.0, maxf(420.0, viewport_size.y - 32.0))
+	_social_dialogue_panel.custom_minimum_size = Vector2(width, height)
+	_social_dialogue_panel.size = Vector2(width, height)
+	_social_dialogue_panel.position = Vector2(
+		(viewport_size.x - width) * 0.5,
+		(viewport_size.y - height) * 0.5
+	)
+
+
+func open_social_dialogue(context: Dictionary) -> void:
+	set_shop_panel_visible(false)
+	set_inventory_panel_visible(false)
+	set_pantry_panel_visible(false)
+	_message_panel.visible = false
+	set_prompt("")
+	_social_dialogue_panel.visible = true
+	_render_social_dialogue(context, "Scegli come vuoi interagire.", {})
+	_layout_social_dialogue_panel(get_viewport().get_visible_rect().size)
+	social_dialogue_opened.emit()
+
+
+func update_social_dialogue(context: Dictionary, feedback: String, previous_context: Dictionary = {}) -> void:
+	if _social_dialogue_panel == null or not _social_dialogue_panel.visible:
+		return
+	_render_social_dialogue(context, feedback, previous_context)
+
+
+func get_social_dialogue_context() -> Dictionary:
+	return _social_dialogue_context.duplicate(true)
+
+
+func is_social_dialogue_open() -> bool:
+	return _social_dialogue_panel != null and _social_dialogue_panel.visible
+
+
+func set_social_dialogue_pending(action_id: String) -> void:
+	if _social_outcome_label != null:
+		_social_outcome_label.text = "Luca sta rispondendo..."
+	for button in _social_action_buttons:
+		button.disabled = true
+
+
+func close_social_dialogue() -> void:
+	if _social_dialogue_panel == null or not _social_dialogue_panel.visible:
+		return
+	_social_dialogue_panel.visible = false
+	_social_action_buttons.clear()
+	social_dialogue_closed.emit()
+
+
+func _render_social_dialogue(context: Dictionary, feedback: String, previous_context: Dictionary) -> void:
+	_social_dialogue_context = context.duplicate(true)
+	var actor: Dictionary = context.get("actor", {})
+	var target: Dictionary = context.get("target", {})
+	var actor_to_target: Dictionary = context.get("actor_to_target", {})
+	var target_to_actor: Dictionary = context.get("target_to_actor", {})
+	var actor_name: String = str(actor.get("name", "Tu"))
+	var target_name: String = str(target.get("name", "Persona"))
+	_social_dialogue_heading.text = "CONVERSAZIONE · " + target_name.to_upper()
+	var co_located: bool = bool(context.get("co_located", false))
+	var relation_text := "Fiducia: %s → %s %d/100 · %s → %s %d/100" % [
+		actor_name, target_name, int(actor_to_target.get("trust", 50)),
+		target_name, actor_name, int(target_to_actor.get("trust", 50))
+	]
+	relation_text += "\nFamiliarità: %d / %d · Affetto: %d / %d · Rispetto: %d / %d" % [
+		int(actor_to_target.get("familiarity", 0)), int(target_to_actor.get("familiarity", 0)),
+		int(actor_to_target.get("affection", 0)), int(target_to_actor.get("affection", 0)),
+		int(actor_to_target.get("respect", 0)), int(target_to_actor.get("respect", 0))
+	]
+	if not co_located:
+		relation_text += "\nNon siete nello stesso luogo: le scelte in presenza sono disabilitate."
+	_social_relationship_label.text = relation_text
+
+	var outcome_text := feedback
+	var relationship_changes := _describe_relationship_changes(previous_context, context, actor_name, target_name)
+	if not relationship_changes.is_empty() and not previous_context.is_empty():
+		outcome_text += "\nRapporti aggiornati dal kernel: " + relationship_changes
+	_social_outcome_label.text = outcome_text
+
+	for child in _social_options.get_children():
+		_social_options.remove_child(child)
+		child.queue_free()
+	_social_action_buttons.clear()
+	var presentation := {
+		"greet": ["Saluta", "Un saluto cordiale."],
+		"small_talk": ["Fai conversazione", "Scambia qualche parola."],
+		"compliment": ["Fai un complimento", "Riconosci qualcosa di positivo."],
+		"offer_help": ["Offri aiuto", "Proponi una mano concreta."],
+		"argue": ["Esprimi un dissenso", "Un confronto può creare tensione."],
+		"apologize": ["Chiedi scusa", "Riconosci un possibile torto."],
+		"ask_favor": ["Chiedi un favore", "Chiedi a Luca un aiuto concreto."],
+		"invite": ["Invita a fare qualcosa", "Proponi un'attività insieme."]
+	}
+	for option_value in context.get("options", []):
+		var option: Dictionary = option_value
+		var action_id: String = str(option.get("action_id", ""))
+		if not presentation.has(action_id):
+			continue
+		var descriptor: Array = presentation[action_id]
+		var label_text: String = str(descriptor[0])
+		var available: bool = bool(option.get("available", false))
+		var reason: String = str(option.get("reason", ""))
+		if not available and reason == "trust_required":
+			label_text += " · fiducia %d/%d" % [
+				int(option.get("current_target_trust", 0)),
+				int(option.get("required_trust", 0))
+			]
+		elif not available and reason == "not_colocated":
+			label_text += " · non qui"
+		var button := _menu_button(label_text)
+		button.name = "SocialAction_" + action_id
+		button.custom_minimum_size = Vector2(0.0, 44.0)
+		button.focus_mode = Control.FOCUS_ALL
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.disabled = not available
+		button.tooltip_text = str(descriptor[1])
+		if reason == "trust_required":
+			button.tooltip_text += " Fiducia necessaria: %d/100." % int(option.get("required_trust", 0))
+		elif reason == "not_colocated":
+			button.tooltip_text += " Devi essere nello stesso luogo."
+		button.pressed.connect(_on_social_action_pressed.bind(action_id))
+		_social_options.add_child(button)
+		_social_action_buttons.append(button)
+
+
+func _on_social_action_pressed(action_id: String) -> void:
+	for button in _social_action_buttons:
+		button.disabled = true
+	social_action_requested.emit(action_id)
+
+
+func _describe_relationship_changes(
+	previous_context: Dictionary, context: Dictionary, actor_name: String, target_name: String,
+) -> String:
+	if previous_context.is_empty():
+		return ""
+	var changes: PackedStringArray = []
+	var dimensions := {
+		"trust": "fiducia",
+		"respect": "rispetto",
+		"familiarity": "familiarità",
+		"affection": "affetto",
+		"romance": "romanticismo",
+		"rivalry": "rivalità",
+	}
+	for direction in ["actor_to_target", "target_to_actor"]:
+		var before_values: Dictionary = previous_context.get(direction, {})
+		var after_values: Dictionary = context.get(direction, {})
+		var arrow_text: String = actor_name + " → " + target_name if direction == "actor_to_target" else target_name + " → " + actor_name
+		for dimension in dimensions.keys():
+			var before_value: int = int(before_values.get(dimension, 0))
+			var after_value: int = int(after_values.get(dimension, before_value))
+			var delta: int = after_value - before_value
+			if delta == 0:
+				continue
+			var sign_text: String = "+" if delta > 0 else ""
+			changes.append("%s %s %s%d" % [arrow_text, dimensions[dimension], sign_text, delta])
+	return " · ".join(changes)
+
 
 func _build_shop_panel(root: Control) -> void:
 	_shop_button = Button.new()

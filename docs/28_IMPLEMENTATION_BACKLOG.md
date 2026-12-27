@@ -24,9 +24,9 @@
 
 | ID | Task | Criterio di completamento |
 |---|---|---|
-| P1-001 | Dialogo contestuale player↔Luca | UI presenta alternative distinte e contestuali; ogni scelta invia il comando kernel corretto; precondizioni, rifiuto e outcome sono visualizzati; nessun effetto relazionale simulato localmente. |
-| P1-002 | Feedback relazionale | Leggere prima/dopo dal read model autorevole; mostrare cambiamenti reali e loro ragione in modo comprensibile; co-location/accesso rispettati; retry idempotente. |
-| P1-003 | Ampliare il set di azioni sociali | Implementare soltanto azioni già supportate dal kernel o aggiungere il minimo contratto indispensabile con test; varietà reale, non pulsanti cosmetici. |
+| P1-001 | Dialogo contestuale player↔Luca | **Implementato nel batch API17, validazione exact-SHA pending:** pannello player-selected, opzioni/precondizioni kernel-backed, rifiuti spiegati, outcome e relazioni direzionali prima/dopo. Da generalizzare agli altri NPC e al dialogo contestuale/branching. |
+| P1-002 | Feedback relazionale | **Implementato per Luca nel batch API17, validazione pending:** leggere prima/dopo dal read model autorevole; mostrare cambiamenti direzionali reali e ragione dell'eventuale rifiuto; co-location/accesso rispettati; retry idempotente. Estendere il modello alla rete NPC. |
+| P1-003 | Generalizzare dialoghi e socialità a più NPC | Estendere il pannello al roster NPC, usando `read_social_context` per ogni coppia, profili/knowledge/memorie pertinenti e percorsi d'azione distinti; nessun effetto cosmetico o dominio locale in GDScript. |
 | P1-004 | Inventario multi-prodotto e multi-container | Consultare container accessibili; trasferimenti singoli e bulk con quantità, peso/capacità, permessi, validazione atomica e feedback di errore; verificare round-trip e assenza di duplicazioni. |
 | P1-005 | Giornata domestica/lavorativa coerente | Pasti, riposo, igiene, socialità, spostamento, turno, Market e clock si incastrano in una giornata; bisogni e denaro restano kernel-authoritative e non diventano un ciclo punitivo. |
 | P1-006 | UX e onboarding | Nuovo giocatore comprende movimento, interazione, obiettivi liberi, stato/feedback e salvataggi su touch e desktop; niente debug menu necessario al percorso. |

@@ -1563,6 +1563,23 @@ class KernelTests(unittest.TestCase):
         self.world.social_interaction("npc-1","npc-2","argue",channel="online")
         self.assertEqual(self.world.relationship_value("npc-1","npc-2","trust"),45)
         self.assertEqual(self.world.relationship_value("npc-2","npc-1","trust"),73)
+    def test_social_interaction_options_use_the_same_reciprocal_trust_preconditions(self):
+        actor=self.world.people["npc-1"]; target=self.world.people["npc-2"]
+        options=self.world.social_interaction_options("npc-1","npc-2","in_person")
+        self.assertFalse(options["co_located"])
+        self.assertFalse(next(item for item in options["options"] if item["action_id"]=="greet")["available"])
+        actor.location_id=target.location_id="same-place"
+        self.world.set_relationship("npc-2","npc-1","trust",10)
+        options=self.world.social_interaction_options("npc-1","npc-2","in_person")
+        apology=next(item for item in options["options"] if item["action_id"]=="apologize")
+        self.assertFalse(apology["available"])
+        self.assertEqual(apology["reason"],"trust_required")
+        self.assertEqual(apology["required_trust"],20)
+        self.assertEqual(apology["current_target_trust"],10)
+        self.world.set_relationship("npc-2","npc-1","trust",35)
+        options=self.world.social_interaction_options("npc-1","npc-2","in_person")
+        self.assertTrue(next(item for item in options["options"] if item["action_id"]=="apologize")["available"])
+
     def test_social_interaction_rejects_unknown_action_and_channel(self):
         with self.assertRaises(ValueError): self.world.social_interaction("npc-1","npc-2","unknown",channel="online")
         with self.assertRaises(ValueError): self.world.social_interaction("npc-1","npc-2","greet",channel="carrier_pigeon")
@@ -2676,6 +2693,38 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertNotEqual(self.world.people["player-1"].needs["hunger"],100)
         self.assertNotIn("bread",self.world.people["player-1"].inventory)
 
+    def test_read_social_context_is_directional_detached_and_uses_kernel_options(self):
+        self.world.people["player-1"].location_id = "plaza"
+        self.world.people["npc-1"].location_id = "plaza"
+        self.world.set_relationship("player-1", "npc-1", "trust", 68)
+        self.world.set_relationship("npc-1", "player-1", "trust", 12)
+        before_events = len(self.world.events)
+        context = self.bridge.read_social_context("player-1", "npc-1")
+        self.assertTrue(context["co_located"])
+        self.assertEqual(context["actor"]["name"], "Player")
+        self.assertEqual(context["target"]["name"], "Neighbour")
+        self.assertEqual(context["actor_to_target"]["trust"], 68)
+        self.assertEqual(context["target_to_actor"]["trust"], 12)
+        apology = next(item for item in context["options"] if item["action_id"] == "apologize")
+        self.assertFalse(apology["available"])
+        self.assertEqual(apology["reason"], "trust_required")
+        self.assertEqual(apology["current_target_trust"], 12)
+        context["actor_to_target"]["trust"] = 0
+        context["options"][0]["available"] = False
+        self.assertEqual(self.world.relationship_value("player-1", "npc-1", "trust"), 68)
+        self.assertEqual(len(self.world.events), before_events)
+
+    def test_read_social_context_disables_in_person_options_without_colocation(self):
+        context = self.bridge.read_social_context("player-1", "npc-1", "in_person")
+        self.assertFalse(context["co_located"])
+        greet = next(item for item in context["options"] if item["action_id"] == "greet")
+        self.assertFalse(greet["available"])
+        self.assertEqual(greet["reason"], "not_colocated")
+        with self.assertRaisesRegex(ValueError, "unknown person"):
+            self.bridge.read_social_context("player-1", "missing")
+        with self.assertRaisesRegex(ValueError, "unsupported social channel"):
+            self.bridge.read_social_context("player-1", "npc-1", "carrier_pigeon")
+
     def test_player_work_task_commands_enforce_ownership_and_pay_once_after_restore(self):
         self.world.add_business(Business("market", "Market", "retail", cash_cents=50000))
         self.world.add_job(Job("market-clerk", "Market assistant", "Market", 1200, business_id="market"))
@@ -3611,6 +3660,8 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.assertEqual(receipt.status,"completed")
         self.assertFalse(receipt.success)
         self.assertEqual(receipt.result["accepted"],False)
+        self.assertEqual(receipt.result["reason"],"trust_required")
+        self.assertEqual(receipt.result["required_trust"],20)
 
     def test_purchase_command_records_transaction_and_is_idempotent(self):
         self.world.add_product(Product("bread","Bread","food","loaf",100))

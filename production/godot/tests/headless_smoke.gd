@@ -364,6 +364,61 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	kernel_npc.call("set_simulation_client", client)
 	game_scene.set("simulation_client", client)
+	var player_actor: Node3D = game_scene.get("player") as Node3D
+	if player_actor == null:
+		_fail("Attore del protagonista non disponibile per il test sociale.")
+		client.queue_free()
+		return false
+	var dialogue_context_before: Dictionary = await client.request("read_social_context", {
+		"actor_id": PLAYER_PERSON_ID, "target_id": "resident-luca", "channel": "in_person"
+	})
+	if not bool(dialogue_context_before.get("ok", false)) or not bool(dialogue_context_before.get("result", {}).get("co_located", false)):
+		_fail("Il contesto sociale kernel non riconosce i due personaggi nello stesso luogo.")
+		client.queue_free()
+		return false
+	var initial_social_context: Dictionary = dialogue_context_before.get("result", {})
+	var familiarity_before: int = int(initial_social_context.get("actor_to_target", {}).get("familiarity", 0))
+	var reciprocal_before: int = int(initial_social_context.get("target_to_actor", {}).get("familiarity", 0))
+	var dialogue_opened: bool = await kernel_npc.call("open_social_dialogue", player_actor)
+	var social_panel: Control = game_scene.get_node_or_null("GameHUD/HUDRoot/SocialDialoguePanel") as Control
+	var greet_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/SocialDialoguePanel/SocialDialogueStack/SocialOptionsScroll/SocialOptions/SocialAction_greet") as Button
+	if not dialogue_opened or social_panel == null or not social_panel.visible or greet_button == null or greet_button.disabled or not get_tree().paused:
+		_fail("Il pannello conversazione non espone una scelta saluto valida o non sospende il gameplay.")
+		client.queue_free()
+		return false
+	greet_button.pressed.emit()
+	var social_outcome: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/SocialDialoguePanel/SocialDialogueStack/SocialDialogueOutcome") as Label
+	for wait_index in range(30):
+		await process_frame
+		if social_outcome != null and not social_outcome.text.contains("sta rispondendo"):
+			break
+	var dialogue_context_after: Dictionary = await client.request("read_social_context", {
+		"actor_id": PLAYER_PERSON_ID, "target_id": "resident-luca", "channel": "in_person"
+	})
+	if not bool(dialogue_context_after.get("ok", false)):
+		_fail("Il contesto relazionale non è leggibile dopo la scelta del giocatore.")
+		client.queue_free()
+		return false
+	var updated_social_context: Dictionary = dialogue_context_after.get("result", {})
+	if int(updated_social_context.get("actor_to_target", {}).get("familiarity", -1)) != familiarity_before + 2 or int(updated_social_context.get("target_to_actor", {}).get("familiarity", -1)) != reciprocal_before + 1:
+		_fail("La scelta Saluta non ha prodotto le variazioni relazionali direzionali previste dal kernel.")
+		client.queue_free()
+		return false
+	var relation_summary: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/SocialDialoguePanel/SocialDialogueStack/SocialRelationships") as Label
+	if social_outcome == null or not social_outcome.text.contains("Luca ha accolto") or relation_summary == null or not relation_summary.text.contains("Familiarità"):
+		_fail("La HUD non mostra l'esito reale e il riepilogo delle relazioni.")
+		client.queue_free()
+		return false
+	var close_dialogue: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/SocialDialoguePanel/SocialDialogueStack/SocialDialogueClose") as Button
+	if close_dialogue == null:
+		_fail("Il dialogo non espone un'azione per terminarlo.")
+		client.queue_free()
+		return false
+	close_dialogue.pressed.emit()
+	if social_panel.visible or get_tree().paused:
+		_fail("La chiusura del dialogo non ripristina il gameplay.")
+		client.queue_free()
+		return false
 	var needs_before: Dictionary = player_model.get("needs", {})
 	var hygiene_before: int = int(needs_before.get("hygiene", 0))
 	var energy_need_before: int = int(needs_before.get("energy", 0))
@@ -425,11 +480,6 @@ func _run_sidecar_smoke() -> bool:
 	var player_status_label: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/StatusPanel/StatusStack/PlayerStatus") as Label
 	if not status_ok or player_status_label == null or not player_status_label.text.contains("Energia"):
 		_fail("L'HUD non mostra il read model del protagonista letto dal kernel.")
-		client.queue_free()
-		return false
-	var player_actor: Node3D = game_scene.get("player") as Node3D
-	if player_actor == null:
-		_fail("Attore del protagonista non disponibile per il test di presenza.")
 		client.queue_free()
 		return false
 	var moved_to_market: bool = await game_scene.call("sync_player_presence", Vector3(-17.0, 0.25, -8.0))

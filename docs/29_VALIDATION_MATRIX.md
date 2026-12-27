@@ -31,7 +31,11 @@ Lo smoke non accetta automaticamente una slice: serve una sessione end-to-end se
 ## 3. Gate P1 — Scelte sociali, inventario e giornata
 
 **Sociale**
-- Ogni opzione presentata è valida nel contesto o spiega perché non lo è.
+- `read_social_context` restituisce DTO detached con relazioni direzionali e opzioni determinate dal kernel; lettura senza side effects.
+- Godot mostra un pannello selezionabile per Luca; la disponibilità riflette co-location e trust reciproca dal kernel, non logica GDScript.
+- La selezione viene rivalidata con una nuova lettura prima di inviare il comando; ricevute idempotenti e rifiuti di dominio restano distinti dagli errori di trasporto.
+- Lo smoke headless apre il pannello reale, sceglie Saluta, verifica le variazioni direzionali via read model, mostra feedback e chiude/riprende il mondo.
+- Il batch aggiunge 3 test kernel/bridge e un test host/API17; l'inventario attuale è 588 e attende matrice completa exact-SHA.
 - Una scelta invia un comando bridge allowlisted; co-location, permessi, consenso e precondizioni sono verificati dal dominio.
 - Esiti positivi, neutri e rifiuti sono rappresentati; niente punteggi o incrementi relazionali inventati in GDScript.
 - Prima/dopo deriva da read model kernel; ripetere una richiesta non duplica gli effetti.

@@ -14,7 +14,7 @@ import re
 from threading import RLock
 from typing import Any
 
-from .kernel import Event, Person, StorageContainer, World
+from .kernel import Event, Person, RELATIONSHIP_DIMENSIONS, StorageContainer, World
 
 
 @dataclass(frozen=True)
@@ -507,6 +507,40 @@ class SimulationBridge:
                 return False
             self.__world.add_person(person)
             return True
+
+    def read_social_context(
+        self, actor_id: str, target_id: str, channel: str = "in_person",
+    ) -> dict[str, Any]:
+        """Return detached directional relationships and kernel-evaluated social options."""
+        self._required_text(actor_id, "actor_id")
+        self._required_text(target_id, "target_id")
+        with self.__lock:
+            options = self.__world.social_interaction_options(actor_id, target_id, channel)
+            actor = self.__world.people[actor_id]
+            target = self.__world.people[target_id]
+            dimensions = RELATIONSHIP_DIMENSIONS
+            actor_to_target = {
+                dimension: self.__world.relationship_value(actor_id, target_id, dimension)
+                for dimension in dimensions
+            }
+            target_to_actor = {
+                dimension: self.__world.relationship_value(target_id, actor_id, dimension)
+                for dimension in dimensions
+            }
+            model = {
+                **options,
+                "actor": {
+                    "person_id": actor.person_id, "name": actor.name,
+                    "life_stage": actor.life_stage, "location_id": actor.location_id,
+                },
+                "target": {
+                    "person_id": target.person_id, "name": target.name,
+                    "life_stage": target.life_stage, "location_id": target.location_id,
+                },
+                "actor_to_target": actor_to_target,
+                "target_to_actor": target_to_actor,
+            }
+            return json.loads(json.dumps(model, ensure_ascii=False, allow_nan=False))
 
     def read_person(self, person_id: str) -> dict[str, Any]:
         """Return a compact detached host read model for one persistent person."""

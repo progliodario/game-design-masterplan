@@ -9,6 +9,18 @@ import math
 import re
 
 NEEDS=("hunger","thirst","hygiene","energy","stress","social")
+RELATIONSHIP_DIMENSIONS=("trust","respect","familiarity","affection","romance","rivalry")
+SOCIAL_ACTIONS={
+    "greet":{"threshold":0,"actor":{"familiarity":2},"target":{"familiarity":1,"trust":1},"social":3,"stress":0},
+    "small_talk":{"threshold":15,"actor":{"familiarity":4,"trust":1},"target":{"familiarity":3,"trust":1},"social":8,"stress":-2},
+    "compliment":{"threshold":0,"actor":{"affection":3,"respect":1},"target":{"affection":1,"respect":1},"social":4,"stress":-1},
+    "offer_help":{"threshold":0,"actor":{"trust":4,"respect":2},"target":{"trust":5,"respect":2},"social":5,"stress":-2},
+    "argue":{"threshold":0,"actor":{"trust":-5,"affection":-3},"target":{"trust":-7,"affection":-4},"social":0,"stress":8},
+    "apologize":{"threshold":20,"actor":{"trust":3,"affection":2},"target":{"trust":2},"social":3,"stress":-3},
+    "ask_favor":{"threshold":45,"actor":{"trust":1},"target":{"trust":1},"social":2,"stress":0},
+    "invite":{"threshold":25,"actor":{"familiarity":2,"affection":1},"target":{"familiarity":1},"social":4,"stress":-1},
+    "decline":{"threshold":0,"actor":{"trust":-1},"target":{"trust":-1},"social":0,"stress":1},
+}
 
 @dataclass(frozen=True)
 class Event:
@@ -2386,27 +2398,41 @@ class World:
         if need=="energy": person.energy=100-person.needs["energy"]
         self.emit("needs.adjusted",cause,(person_id,),{"need":need,"from":old,"to":person.needs[need]})
         return person.needs[need]
+    def social_interaction_options(self,actor_id,target_id,channel="in_person"):
+        actor=self._person(actor_id); target=self._person(target_id)
+        if actor_id==target_id: raise ValueError("social interaction requires two different people")
+        if channel not in ("in_person","phone","online"): raise ValueError("unsupported social channel")
+        co_located=(actor.location_id is not None and actor.location_id==target.location_id)
+        trust=self.relationship_value(target_id,actor_id,"trust")
+        options=[]
+        for action_id,action in SOCIAL_ACTIONS.items():
+            reason=None
+            if channel=="in_person" and not co_located:
+                reason="not_colocated"
+            elif trust<action["threshold"]:
+                reason="trust_required"
+            options.append({
+                "action_id":action_id,
+                "required_trust":action["threshold"],
+                "current_target_trust":trust,
+                "available":reason is None,
+                "reason":reason,
+            })
+        return {
+            "actor_id":actor_id,"target_id":target_id,"channel":channel,
+            "co_located":co_located,"options":options,
+        }
+
     def social_interaction(self,actor_id,target_id,action_id,channel="in_person"):
         actor=self._person(actor_id); target=self._person(target_id)
         if actor_id==target_id: raise ValueError("social interaction requires two different people")
         if channel not in ("in_person","phone","online"): raise ValueError("unsupported social channel")
         if channel=="in_person" and (actor.location_id is None or actor.location_id!=target.location_id):
             raise ValueError("in-person interaction requires both people at the same location")
-        actions={
-            "greet":{"threshold":0,"actor":{"familiarity":2},"target":{"familiarity":1,"trust":1},"social":3,"stress":0},
-            "small_talk":{"threshold":15,"actor":{"familiarity":4,"trust":1},"target":{"familiarity":3,"trust":1},"social":8,"stress":-2},
-            "compliment":{"threshold":0,"actor":{"affection":3,"respect":1},"target":{"affection":1,"respect":1},"social":4,"stress":-1},
-            "offer_help":{"threshold":0,"actor":{"trust":4,"respect":2},"target":{"trust":5,"respect":2},"social":5,"stress":-2},
-            "argue":{"threshold":0,"actor":{"trust":-5,"affection":-3},"target":{"trust":-7,"affection":-4},"social":0,"stress":8},
-            "apologize":{"threshold":20,"actor":{"trust":3,"affection":2},"target":{"trust":2},"social":3,"stress":-3},
-            "ask_favor":{"threshold":45,"actor":{"trust":1},"target":{"trust":1},"social":2,"stress":0},
-            "invite":{"threshold":25,"actor":{"familiarity":2,"affection":1},"target":{"familiarity":1},"social":4,"stress":-1},
-            "decline":{"threshold":0,"actor":{"trust":-1},"target":{"trust":-1},"social":0,"stress":1},
-        }
-        if action_id not in actions: raise ValueError("unknown social action")
-        action=actions[action_id]
+        if action_id not in SOCIAL_ACTIONS: raise ValueError("unknown social action")
+        action=SOCIAL_ACTIONS[action_id]
         trust=self.relationship_value(target_id,actor_id,"trust")
-        accepted=action_id in ("greet","argue","decline") or trust>=action["threshold"]
+        accepted=trust>=action["threshold"]
         actor_deltas=action["actor"] if accepted else {}
         target_deltas=action["target"] if accepted else {"trust":-1}
         for dimension,delta in actor_deltas.items():
@@ -2422,11 +2448,13 @@ class World:
         if stress_delta:
             self._adjust_need(actor_id,"stress",stress_delta,"social_interaction")
             self._adjust_need(target_id,"stress",stress_delta,"social_interaction")
+        reason=None if accepted else "trust_required"
         event=self.emit("social.interaction_resolved","social_interaction",(actor_id,target_id),
                         {"action_id":action_id,"channel":channel,"accepted":accepted,
-                         "target_trust_before":trust,"threshold":action["threshold"],
+                         "reason":reason,"target_trust_before":trust,"threshold":action["threshold"],
                          "actor_deltas":actor_deltas,"target_deltas":target_deltas})
-        return {"accepted":accepted,"event_id":event.event_id,"action_id":action_id,"channel":channel}
+        return {"accepted":accepted,"event_id":event.event_id,"action_id":action_id,"channel":channel,
+                "reason":reason,"target_trust_before":trust,"required_trust":action["threshold"]}
     def set_relationship(self,a,b,dimension,value):
         self._person(a); self._person(b)
         if (a==b or not isinstance(dimension,str) or not dimension.strip()
