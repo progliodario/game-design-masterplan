@@ -227,6 +227,7 @@ func _register_input_actions() -> void:
 	_bind_key("interact", KEY_E)
 	_bind_key("open_shop", KEY_B)
 	_bind_key("open_inventory", KEY_I)
+	_bind_key("open_pantry", KEY_P)
 
 func _bind_key(action: StringName, keycode: int) -> void:
 	if not InputMap.has_action(action):
@@ -253,6 +254,8 @@ func _input(event: InputEvent) -> void:
 		KEY_I:
 			if hud != null:
 				hud.call("set_inventory_panel_visible", true)
+		KEY_P:
+			call_deferred("_open_pantry")
 
 func _build_lighting() -> void:
 	_world_environment = WorldEnvironment.new()
@@ -563,6 +566,9 @@ func _create_hud() -> void:
 	hud.connect("shop_purchase_requested", Callable(self, "_purchase_shop_product"))
 	hud.connect("shop_consume_requested", Callable(self, "_consume_shop_product"))
 	hud.connect("inventory_consume_requested", Callable(self, "_consume_shop_product"))
+	hud.connect("pantry_requested", Callable(self, "_refresh_pantry_panel"))
+	hud.connect("pantry_store_requested", Callable(self, "_store_pantry_product"))
+	hud.connect("pantry_take_requested", Callable(self, "_take_pantry_product"))
 	hud.connect("shop_job_requested", Callable(self, "_accept_market_job"))
 	hud.connect("shop_work_requested", Callable(self, "_start_or_advance_market_work"))
 	hud.connect("shop_work_toggle_requested", Callable(self, "_toggle_market_work"))
@@ -581,6 +587,7 @@ func refresh_player_status_from_kernel() -> bool:
 	var needs: Dictionary = person_model.get("needs", {})
 	if hud != null and is_instance_valid(hud):
 		hud.call("set_shop_available", str(person_model.get("location_id", "")) == "node-market")
+		hud.call("set_pantry_available", str(person_model.get("location_id", "")) == "node-residence-a")
 	var money_euros: float = float(person_model.get("money_cents", 0)) / 100.0
 	var status: String = "€%.2f  ·  Fame %d  Sete %d  Igiene %d  Energia %d  Stress %d  Sociale %d" % [
 		money_euros,
@@ -601,6 +608,65 @@ func refresh_player_status_from_kernel() -> bool:
 		)
 	return true
 
+
+func _open_pantry() -> void:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		_show_message("La dispensa richiede la connessione alla simulazione.")
+		return
+	var person_response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
+	if not bool(person_response.get("ok", false)):
+		_show_message("Impossibile verificare la posizione del protagonista.")
+		return
+	if str(person_response.get("result", {}).get("location_id", "")) != "node-residence-a":
+		_show_message("La dispensa è accessibile soltanto a casa.")
+		return
+	await _refresh_pantry_panel()
+	if hud != null:
+		hud.call("set_pantry_panel_visible", true)
+
+func _refresh_pantry_panel() -> void:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return
+	var response: Dictionary = await simulation_client.call("request", "read_storage_container", {
+		"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"
+	})
+	if not bool(response.get("ok", false)):
+		_show_message("Dispensa non disponibile: " + str(response.get("error", {}).get("message", "errore kernel")))
+		return
+	var pantry: Dictionary = response.get("result", {})
+	if hud != null and is_instance_valid(hud):
+		hud.call("set_pantry_contents", pantry.get("items", []), int(pantry.get("stored_weight_grams", 0)), int(pantry.get("capacity_grams", 50000)))
+
+func _transfer_pantry_product(action: String, product_id: String) -> void:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return
+	var person_response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
+	if not bool(person_response.get("ok", false)) or str(person_response.get("result", {}).get("location_id", "")) != "node-residence-a":
+		_show_message("Devi essere a casa per usare la dispensa.")
+		return
+	_shop_command_sequence += 1
+	var response: Dictionary = await simulation_client.call("request", "dispatch_command", {
+		"command_id": "godot-pantry-%s-%d-%d" % [action, Time.get_ticks_usec(), _shop_command_sequence],
+		"actor_id": PLAYER_PERSON_ID, "action": action,
+		"target_id": "container-player-pantry",
+		"arguments": {"product_id": product_id, "quantity": 1}
+	})
+	if not bool(response.get("ok", false)):
+		_show_message("Trasferimento non riuscito: " + str(response.get("error", {}).get("message", "errore kernel")))
+		return
+	var receipt: Dictionary = response.get("result", {})
+	if str(receipt.get("status", "")) != "completed" or not bool(receipt.get("success", false)):
+		_show_message("Trasferimento rifiutato: " + str(receipt.get("error_message", "controlla quantità e capacità")))
+		return
+	await refresh_player_status_from_kernel()
+	await _refresh_pantry_panel()
+	_show_message("Dispensa aggiornata: " + ("oggetto riposto." if action == "store_product" else "oggetto recuperato."))
+
+func _store_pantry_product(product_id: String) -> void:
+	await _transfer_pantry_product("store_product", product_id)
+
+func _take_pantry_product(product_id: String) -> void:
+	await _transfer_pantry_product("take_product", product_id)
 
 func _open_shop() -> void:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):

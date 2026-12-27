@@ -7,6 +7,9 @@ signal shop_requested
 signal shop_purchase_requested(product_id: String)
 signal shop_consume_requested(product_id: String)
 signal inventory_consume_requested(product_id: String)
+signal pantry_requested
+signal pantry_store_requested(product_id: String)
+signal pantry_take_requested(product_id: String)
 signal shop_job_requested
 signal shop_work_requested
 signal shop_work_progress_requested
@@ -33,6 +36,10 @@ var _inventory_button: Button
 var _inventory_panel: PanelContainer
 var _inventory_summary_label: Label
 var _inventory_list: VBoxContainer
+var _pantry_button: Button
+var _pantry_panel: PanelContainer
+var _pantry_summary_label: Label
+var _pantry_list: VBoxContainer
 var _shop_status_label: Label
 var _shop_product_list: VBoxContainer
 var _shop_buy_button: Button
@@ -187,6 +194,7 @@ func _build_interface() -> void:
 	_build_pause_menu(_hud_root)
 	_build_shop_panel(_hud_root)
 	_build_inventory_panel(_hud_root)
+	_build_pantry_panel(_hud_root)
 	if _mobile_ui:
 		_build_touch_controls(_hud_root)
 
@@ -565,8 +573,22 @@ func _build_inventory_panel(root: Control) -> void:
 func set_inventory_panel_visible(value: bool) -> void:
 	if _inventory_panel != null:
 		_inventory_panel.visible = value
-	if value and _shop_panel != null:
-		_shop_panel.visible = false
+	if value:
+		if _shop_panel != null:
+			_shop_panel.visible = false
+		if _pantry_panel != null:
+			_pantry_panel.visible = false
+	_layout_interface()
+
+func set_pantry_panel_visible(value: bool) -> void:
+	if _pantry_panel != null:
+		_pantry_panel.visible = value
+	if value:
+		if _shop_panel != null:
+			_shop_panel.visible = false
+		if _inventory_panel != null:
+			_inventory_panel.visible = false
+		pantry_requested.emit()
 	_layout_interface()
 
 func set_player_inventory(items: Array, carried_weight_grams: int, capacity_grams: int) -> void:
@@ -620,6 +642,93 @@ func set_player_inventory(items: Array, carried_weight_grams: int, capacity_gram
 				row.add_child(use_item)
 	if touch_visibility_changed:
 		_layout_interface()
+
+func set_pantry_available(value: bool) -> void:
+	if _pantry_button != null:
+		_pantry_button.visible = value
+	var touch_pantry := get_node_or_null("HUDRoot/TouchActions/TouchPantry") as Button
+	if touch_pantry != null:
+		touch_pantry.visible = value
+	if not value and _pantry_panel != null:
+		_pantry_panel.visible = false
+
+func set_pantry_contents(items: Array, stored_weight_grams: int, capacity_grams: int) -> void:
+	if _pantry_list == null or _pantry_summary_label == null:
+		return
+	_pantry_summary_label.text = "Peso: %.2f / %.2f kg" % [float(stored_weight_grams) / 1000.0, float(maxi(1, capacity_grams)) / 1000.0]
+	for child in _pantry_list.get_children():
+		_pantry_list.remove_child(child)
+		child.queue_free()
+	if items.is_empty():
+		var empty := Label.new()
+		empty.text = "Dispensa vuota. Riponi qui gli oggetti dello zaino."
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_pantry_list.add_child(empty)
+		return
+	for item_value in items:
+		if typeof(item_value) != TYPE_DICTIONARY:
+			continue
+		var item: Dictionary = item_value
+		var product_id := str(item.get("product_id", ""))
+		if product_id.is_empty() or int(item.get("quantity", 0)) <= 0:
+			continue
+		var row := HBoxContainer.new()
+		row.name = "PantryItem_" + product_id.replace("-", "_")
+		_pantry_list.add_child(row)
+		var details := Label.new()
+		details.text = "%s  ×%d" % [str(item.get("name", product_id)), int(item.get("quantity", 0))]
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
+		row.add_child(details)
+		var take := _menu_button("Prendi")
+		take.name = "PantryTake_" + product_id.replace("-", "_")
+		take.custom_minimum_size = Vector2(76.0, 36.0)
+		take.pressed.connect(func() -> void: pantry_take_requested.emit(product_id))
+		row.add_child(take)
+
+func _build_pantry_panel(root: Control) -> void:
+	_pantry_button = _menu_button("DISPENSA  [P]")
+	_pantry_button.name = "PantryButton"
+	_pantry_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_pantry_button.position = Vector2(-190.0, 122.0)
+	_pantry_button.custom_minimum_size = Vector2(172.0, 44.0)
+	_pantry_button.visible = false
+	_pantry_button.pressed.connect(func() -> void: set_pantry_panel_visible(not _pantry_panel.visible))
+	root.add_child(_pantry_button)
+	_pantry_panel = PanelContainer.new()
+	_pantry_panel.name = "PantryPanel"
+	_pantry_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_pantry_panel.position = Vector2(-225.0, -180.0)
+	_pantry_panel.custom_minimum_size = Vector2(450.0, 360.0)
+	_pantry_panel.visible = false
+	_pantry_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pantry_panel.z_index = 32
+	_pantry_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.018, 0.035, 0.052, 0.98), Color(0.78, 0.65, 0.38, 0.95), 16, 16))
+	root.add_child(_pantry_panel)
+	var stack := VBoxContainer.new()
+	stack.name = "PantryStack"
+	stack.add_theme_constant_override("separation", 8)
+	_pantry_panel.add_child(stack)
+	var heading := Label.new()
+	heading.text = "DISPENSA DI CASA  ·  DEPOSITO PERSONALE"
+	heading.add_theme_color_override("font_color", Color(1.0, 0.88, 0.62))
+	stack.add_child(heading)
+	_pantry_summary_label = Label.new()
+	_pantry_summary_label.name = "PantrySummary"
+	_pantry_summary_label.text = "In attesa dei dati del kernel."
+	stack.add_child(_pantry_summary_label)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(0.0, 190.0)
+	stack.add_child(scroll)
+	_pantry_list = VBoxContainer.new()
+	_pantry_list.name = "PantryItems"
+	_pantry_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pantry_list.add_theme_constant_override("separation", 5)
+	scroll.add_child(_pantry_list)
+	var close := _menu_button("Chiudi dispensa")
+	close.pressed.connect(func() -> void: set_pantry_panel_visible(false))
+	stack.add_child(close)
 
 func set_shop_available(value: bool) -> void:
 	if _shop_button != null:
@@ -786,6 +895,11 @@ func _build_touch_controls(root: Control) -> void:
 		set_inventory_panel_visible(not _inventory_panel.visible)
 	)
 	_touch_actions.add_child(inventory)
+	var pantry := _menu_button("DISPENSA")
+	pantry.name = "TouchPantry"
+	pantry.visible = false
+	pantry.pressed.connect(func() -> void: set_pantry_panel_visible(not _pantry_panel.visible))
+	_touch_actions.add_child(pantry)
 	var shop := _menu_button("NEGOZIO")
 	shop.name = "TouchShop"
 	shop.visible = false
