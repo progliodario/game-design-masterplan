@@ -14,16 +14,17 @@ DEC-038 delega le decisioni interne all'agente. Hardware, accesso esterno e prov
 
 ## 2. Stato operativo
 
-Checkpoint live 2026-12-27, exact HEAD `0c392a0e78bcbdd23e2452947acbc1ed5952adb7`:
+Checkpoint gameplay verificato 2026-12-27:
+- Ultimo gameplay SHA: `0c392a0e78bcbdd23e2452947acbc1ed5952adb7`; successivo checkpoint documentale/integrità: `df99985db4d8ee2d5373ed409b05fb7885dd0e65`. Riconciliare sempre il live HEAD prima di modificare.
 - Godot 4.8 Standard/GDScript è la selezione provvisoria DEC-047; target Windows + Android, single-player/offline first, budget €0.
 - Prototipo 3D: distretto/casa, player e Luca, movement/camera/touch, HUD, clock/day-night e interazioni.
 - Player Person kernel-authoritative: presence, needs, wallet/ledger, Market, WorkTask/payroll; SimulationBridge API revision 16.
 - Inventario personale e dispensa domestica sono integrati. La dispensa supporta trasferimenti singoli e bulk; la cucina consuma il cibo conservato se non c'è cibo nello zaino.
 - Social greeting player→Luca passa dal kernel; smoke verifica co-location e conseguenza sul bisogno sociale. Non equivale ancora a un sistema completo di dialogo.
-- **Godot #163** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407691) sullo SHA esatto: Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 packaged development export con CPython/sidecar lifecycle, Android arm64 debug APK export.
-- **CPython Android #118** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407782) sullo stesso SHA; AAR arm64 consumato dal job APK.
-- **Fast #283** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407682) e **CodeQL #716** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407741) sullo stesso SHA.
-- Full reference matrix #660 (584 test: Ubuntu 584 pass, Windows 583 pass + uno skip intenzionale) resta baseline sul predecessore `40a384739743cd1ee20265bfbf61e82721f40a3b`; non è stata rilanciata perché il batch non modifica il kernel Python.
+- **Godot #163** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407691) sul gameplay SHA esatto: Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 packaged development export con CPython/sidecar lifecycle, Android arm64 debug APK export.
+- **CPython Android #118** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407782) sullo stesso gameplay SHA; AAR arm64 consumato dal job APK.
+- **Fast #283** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407682) e **CodeQL #716** [PASS](https://github.com/progliodario/game-design-masterplan/actions/runs/52172407741) sul gameplay SHA.
+- Sul checkpoint documentale/integrità `df99985db4d8ee2d5373ed409b05fb7885dd0e65`, **Fast #286**, **full reference matrix #676** (585 test, 10 job: Ubuntu 585 pass; Windows 584 pass + uno skip intenzionale) e **CodeQL #719** sono tutti PASS sullo stesso SHA.
 - SaveStore envelope v2 racchiude kernel world e player position/yaw/door in un unico record checksummed; migrazione host v1 presente. Crash/power-loss recovery, appearance e trasformazioni complete restano da qualificare.
 - La vertical slice integrata e la release 1.0 non sono completate. Nessun test su dispositivo fisico è implicato dagli export CI.
 
