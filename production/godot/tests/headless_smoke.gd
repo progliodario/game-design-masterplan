@@ -700,7 +700,20 @@ func _run_sidecar_smoke() -> bool:
 			_fail("La dispensa non compare quando il protagonista rientra a casa.")
 			client.queue_free()
 			return false
+		var pantry_hud: Node = game_scene.get("hud") as Node
+		pantry_hud.call("set_pantry_panel_visible", true)
+		var pantry_panel: Control = game_scene.get_node_or_null("GameHUD/HUDRoot/PantryPanel") as Control
+		var pantry_store_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventoryScroll/InventoryItems/InventoryStore_product_apple") as Button
+		if pantry_panel == null or not pantry_panel.visible or pantry_store_button == null or pantry_store_button.disabled:
+			_fail("La UI dispensa non espone il deposito degli oggetti trasportati.")
+			client.queue_free()
+			return false
 		await game_scene.call("_store_pantry_product", "product-apple")
+		var pantry_take_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/PantryPanel/PantryStack/ScrollContainer/PantryItems/PantryItem_product_apple/PantryTake_product_apple") as Button
+		if pantry_take_button == null:
+			_fail("La UI dispensa non espone il prelievo dell'oggetto depositato.")
+			client.queue_free()
+			return false
 		var stored_pantry: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
 		var stored_player: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 		var pantry_items: Array = stored_pantry.get("result", {}).get("items", [])
