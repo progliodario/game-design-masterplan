@@ -1,11 +1,11 @@
 # SESSION START — LIFE SIMULATION WORLD
 
-> Brief operativo compatto generato da python scripts/project_snapshot.py --write. La repository è la memoria durevole; prima di modificare controllare comunque GitHub live.
+> Brief operativo compatto generato da `python scripts/project_snapshot.py --write`. La repository è la memoria durevole; prima di modificare controllare comunque GitHub live.
 
 ## Identità e vincoli non negoziabili
 
-- Repository: [progliodario/game-design-masterplan](https://github.com/progliodario/game-design-masterplan); branch predefinito: main.
-- Politica branch: main-only; PR: direct-commits-to-main.
+- Repository: [`progliodario/game-design-masterplan`](https://github.com/progliodario/game-design-masterplan); branch predefinito: `main`.
+- Politica branch: `main-only`; PR: `direct-commits-to-main`.
 - Motore: **APPROVED**; Godot 4.8-stable (standard/GDScript) è **APPROVED (PROVISIONAL ENGINE SELECTION) under DEC-038/DEC-047 on 2026-12-24; final comparison and target-device qualification remain open**.
 - Piattaforme: Windows, Android; multiplayer: Deferred; single-player first.
 - Budget obiettivo: **€0**; dipendenze a pagamento non autorizzate.
@@ -15,16 +15,16 @@
 - Modalità permanente DEC-046: production-first; almeno il 70% dello sforzo al gioco reale finché esiste la vertical slice.
 - Non ampliare il reference kernel salvo blocchi gameplay concreti; batch di feature giocabili, test mirati e build smoke.
 - La scelta motore può essere PROVISIONAL e reversibile; benchmark fisici qualificano ma non bloccano il bootstrap.
-- Visione finale, confini vertical slice/release 1.0 e mappa repository: PROJECT_COMPASS.md; non rileggere i 76 documenti a ogni chat.
+- Visione finale, confini vertical slice/release 1.0 e mappa repository: `PROJECT_COMPASS.md`; non rileggere i 76 documenti a ogni chat.
 
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **585** (520 kernel, 43 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **585 test** sul commit df99985db4d8ee2d5373ed409b05fb7885dd0e65.
+- Ultima suite CI registrata: **585 test** sul commit `df99985db4d8ee2d5373ed409b05fb7885dd0e65`.
 - Ubuntu: 585 superati; Windows: 584 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #676](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180726) — success; SHA verificato df99985db4d8ee2d5373ed409b05fb7885dd0e65.
-- CodeQL: [run #719](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180727) — success; SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65 (analisi completata non significa triage degli alert).
+- CI: [run #676](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180726) — success; SHA verificato `df99985db4d8ee2d5373ed409b05fb7885dd0e65`.
+- CodeQL: [run #719](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180727) — success; SHA `df99985db4d8ee2d5373ed409b05fb7885dd0e65` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -69,28 +69,28 @@
 
 ## Ripresa rapida
 
-1. Leggere questo file, PROJECT_COMPASS.md, AGENTS.md e project-state.json.
+1. Leggere questo file, `PROJECT_COMPASS.md`, `AGENTS.md` e `project-state.json`.
 2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
-3. Dopo le verifiche live, seguire ROADMAP_TO_COMPLETION.md e iniziare dal primo task non completato.
-4. Aprire CONTINUATION.md solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.
+3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo task non completato.
+4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.
 5. DEC-038 elimina gli owner gate interni; se mancano hardware, accesso o prove fisiche, registrare il limite e proseguire con il task indipendente.
 6. Completare un batch di gameplay coerente; verificare con build/smoke e test mirati. Usare la suite reference completa soltanto per gate reference ad alto rischio.
 7. Committare direttamente su main con expected SHA e verificare CI e CodeQL sullo SHA esatto.
-8. Aggiornare project-state.json e CONTINUATION.md quando cambia il prossimo task; rigenerare questo file con python scripts/project_snapshot.py --write.
+8. Aggiornare `project-state.json` e `CONTINUATION.md` quando cambia il prossimo task; rigenerare questo file con `python scripts/project_snapshot.py --write`.
 9. Lasciare sempre il prossimo task non bloccato, senza ricostruire lo stato dalla cronologia della chat.
 
 ## Mappa delle fonti autorevoli
 
-- Visione, scope e mappa rapida del progetto: PROJECT_COMPASS.md.
-- Regole permanenti: AGENTS.md.
-- Stato strutturato, vincoli, prove e priorità: project-state.json.
-- Decisioni e stato proposta/approvazione: docs/06_DECISION_LOG.md.
-- Requisiti e baseline proprietario: docs/05_REQUIREMENTS.md, docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md.
-- Architettura e prove motore: docs/07_TECHNICAL_ARCHITECTURE.md, docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md, docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md, docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md.
-- Task e validazione: docs/28_IMPLEMENTATION_BACKLOG.md, docs/29_VALIDATION_MATRIX.md.
-- Codice/test prototipo: prototype/reference_sim/; report: docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md.
-- Ordine vincolante delle fasi e gate fino alla release 1.0: ROADMAP_TO_COMPLETION.md.
-- Handoff breve: CONTINUATION.md; archivio storico non operativo: CONTINUATION_HISTORY.md; prompt evergreen: NEW_CHAT_PROMPT.md.
+- Visione, scope e mappa rapida del progetto: `PROJECT_COMPASS.md`.
+- Regole permanenti: `AGENTS.md`.
+- Stato strutturato, vincoli, prove e priorità: `project-state.json`.
+- Decisioni e stato proposta/approvazione: `docs/06_DECISION_LOG.md`.
+- Requisiti e baseline proprietario: `docs/05_REQUIREMENTS.md`, `docs/12_ACCEPTED_QUESTIONNAIRE_BASELINE.md`.
+- Architettura e prove motore: `docs/07_TECHNICAL_ARCHITECTURE.md`, `docs/34_ENGINE_EVALUATION_AND_TECHNICAL_SPIKES.md`, `docs/73_ENGINE_BENCHMARK_EXECUTION_PLAN.md`, `docs/74_ENGINE_SIMULATION_BRIDGE_CONTRACT.md`.
+- Task e validazione: `docs/28_IMPLEMENTATION_BACKLOG.md`, `docs/29_VALIDATION_MATRIX.md`.
+- Codice/test prototipo: `prototype/reference_sim/`; report: `docs/36_REFERENCE_PROTOTYPE_TEST_REPORT.md`.
+- Ordine vincolante delle fasi e gate fino alla release 1.0: `ROADMAP_TO_COMPLETION.md`.
+- Handoff breve: `CONTINUATION.md`; archivio storico non operativo: `CONTINUATION_HISTORY.md`; prompt evergreen: `NEW_CHAT_PROMPT.md`.
 
 ## Verifica in base al rischio
 
@@ -101,7 +101,7 @@ python scripts/project_snapshot.py --check
 python scripts/validate_project_integrity.py
 ```
 
-Modifiche localizzate al reference: usare python scripts/run_targeted_tests.py --base BASE_SHA --head HEAD_SHA.
+Modifiche localizzate al reference: usare `python scripts/run_targeted_tests.py --base BASE_SHA --head HEAD_SHA`.
 Modifiche engine/gameplay: compilare il target interessato ed eseguire smoke/acceptance gameplay.
 Suite reference completa soltanto per cambi reference ad alto rischio, gate significativi o release:
 
