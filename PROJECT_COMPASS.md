@@ -60,7 +60,7 @@ Multiplayer e servizi online persistenti sono DEFERRED; la 1.0 è offline-first/
 - Decisioni tecniche/creative/priorità interne sono delegate con DEC-038; documentare motivazione, alternative, rischi, reversibilità e verifiche in [docs/06_DECISION_LOG.md](docs/06_DECISION_LOG.md).
 - Budget assoluto €0; niente asset, servizi, tool o dipendenze a pagamento.
 
-## 6. Stato reale — riconciliazione 27 dicembre 2026
+## 6. Stato reale — evidenze verificate al 27 dicembre 2026
 
 ### Produzione Godot
 
@@ -70,8 +70,8 @@ La UI sociale è ancora un saluto smoke-tested, non un sistema completo di dialo
 
 ### Evidenza CI e limiti
 
-- HEAD live main: fd636ba23972f860120c58436176ca7ae4b5a8b2; unico branch main, zero PR aperte.
-- Fast #289 e CodeQL #722: PASS sullo SHA esatto fd636ba23972f860120c58436176ca7ae4b5a8b2.
+- Ultimo checkpoint GitHub riconciliato prima della revisione documentale: main HEAD fd636ba23972f860120c58436176ca7ae4b5a8b2; in quel checkpoint solo branch main e zero PR aperte. I commit documentali successivi hanno avanzato main; verificarne sempre lo SHA esatto live.
+- Fast #289 e CodeQL #722: PASS sul checkpoint repository precedente alla revisione documentale, SHA fd636ba23972f860120c58436176ca7ae4b5a8b2.
 - Full matrix #676: 585 test/10 job e CodeQL #719: PASS sul precedente SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65.
 - Godot #163 e CPython Android #118: PASS sul gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7, inclusi Linux smoke, Windows packaged export/sidecar, Android AAR/APK export sullo stesso commit.
 - Non risultano prove fisiche di Android/emulatore o Windows GUI. Install/upgrade, lifecycle su device, frame-time p50/p95/p99, CPU/GPU, RAM/VRAM, termiche/batteria e soak restano OPEN.

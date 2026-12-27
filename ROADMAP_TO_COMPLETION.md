@@ -17,9 +17,9 @@ Principi vincolanti:
 
 ## 2. Baseline verificata e limiti attuali
 
-Riconciliazione live del 27 dicembre 2026:
+Ultimo checkpoint GitHub riconciliato prima del riallineamento documentale (27 dicembre 2026; non è lo SHA corrente dopo i commit di questa revisione):
 - main HEAD: **fd636ba23972f860120c58436176ca7ae4b5a8b2**; unico branch main; zero PR aperte.
-- Fast targeted validation #289 e CodeQL #722: PASS sullo SHA esatto fd636ba23972f860120c58436176ca7ae4b5a8b2.
+- Fast targeted validation #289 e CodeQL #722: PASS sullo SHA del checkpoint precedente fd636ba23972f860120c58436176ca7ae4b5a8b2.
 - Full reference matrix #676: 585 test, 10 job, PASS sul precedente SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65 (Ubuntu 585 pass; Windows 584 pass + uno skip intenzionale per filesystem case-insensitive). CodeQL #719 è PASS sullo stesso SHA. Queste prove non vanno attribuite automaticamente al HEAD successivo.
 - Godot #163 e CPython Android #118: PASS sul gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: gameplay/save-load/SimulationBridge smoke Linux, export Windows x86_64 con sidecar e APK Android arm64; l'AAR CPython è stato consumato dall'export APK.
 - Questi risultati dimostrano prototipo, smoke e packaging. **Non** dimostrano un'intera vertical slice, runtime su telefono fisico, GUI Windows accettata, prestazioni sostenute, termiche, batteria, install/upgrade o recovery a seguito di interruzione reale.
@@ -51,7 +51,7 @@ Multiplayer, servizi online persistenti e account cloud restano DEFERRED: non so
 
 ### Gate 0 — Baseline riproducibile del prototipo (raggiunto nei limiti dichiarati)
 
-Mantenere import Godot, scene e build riproducibili; preservare il player/kernel loop già dimostrato. Le evidenze #163/#118 sono baseline gameplay/packaging su SHA precedente; Fast #289 e CodeQL #722 attestano il checkpoint documentale fd636. Non promuovere il prototipo a vertical slice.
+Mantenere import Godot, scene e build riproducibili; preservare il player/kernel loop già dimostrato. Le evidenze #163/#118 sono baseline gameplay/packaging su SHA precedente; Fast #289 e CodeQL #722 attestano il checkpoint repository precedente all'attuale riallineamento documentale (fd636). Non promuovere il prototipo a vertical slice.
 
 ### Gate 1 — Vita quotidiana giocabile e leggibile (prossimo gate di produzione)
 

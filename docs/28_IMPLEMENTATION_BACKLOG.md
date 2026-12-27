@@ -18,7 +18,7 @@
 | P0-002 | Windows x86_64 packaged development export + CPython/sidecar lifecycle | **VERIFIED CI** con Godot #163 sullo stesso gameplay SHA | Windows GUI acceptance/install/upgrade su PC reale ancora OPEN. |
 | P0-003 | Android arm64 debug APK e CPython AAR integrato | **VERIFIED packaging CI**: CPython #118 AAR consumato da Godot #163 sullo stesso gameplay SHA | Runtime/lifecycle su emulatore o device, install/upgrade e visual rendering fisico OPEN. |
 | P0-004 | Movimento/camera/touch, casa, interazioni, day-night, Luca, player/save/load, pantry e social greeting | **VERIFIED nei percorsi smoke coperti** da Godot #163 | Non equivale a GUI acceptance né a slice completa; preservare regressioni. |
-| P0-005 | Documentazione e integrità del checkpoint precedente | Fast #289 + CodeQL #722 PASS sul HEAD live fd636ba23972f860120c58436176ca7ae4b5a8b2; full matrix #676 / CodeQL #719 PASS sul precedente SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65 | La nuova revisione documentale richiede nuova Fast/CodeQL sul commit creato. |
+| P0-005 | Documentazione e integrità del checkpoint precedente | Fast #289 + CodeQL #722 PASS sul checkpoint repository pre-revisione fd636ba23972f860120c58436176ca7ae4b5a8b2; full matrix #676 / CodeQL #719 PASS sul precedente SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65 | La nuova revisione documentale richiede nuova Fast/CodeQL sul commit creato. |
 
 ## 3. P1 — Rendere la giornata giocabile e comprensibile (prossimo lavoro)
 
