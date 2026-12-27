@@ -491,6 +491,15 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Consumo mela non aggiorna fame e inventario una sola volta.")
 		client.queue_free()
 		return false
+	var pantry_seed_purchase: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-buy-pantry-seed", "actor_id": PLAYER_PERSON_ID,
+		"action": "purchase_product", "target_id": "business-market",
+		"arguments": {"product_id": "product-apple", "quantity": 1}
+	})
+	if not bool(pantry_seed_purchase.get("ok", false)) or not bool(pantry_seed_purchase.get("result", {}).get("success", false)):
+		_fail("Impossibile preparare un prodotto di prova per il round-trip dispensa.")
+		client.queue_free()
+		return false
 	var catalog_response: Dictionary = await client.request("read_shop_catalog", {
 		"actor_id": PLAYER_PERSON_ID, "business_id": "business-market"
 	})
