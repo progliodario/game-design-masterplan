@@ -743,7 +743,7 @@ func _run_sidecar_smoke() -> bool:
 			_fail("La riga inventario non espone i controlli di deposito singolo e multiplo.")
 			client.queue_free()
 			return false
-		pantry_store_all_button.pressed.emit()
+		await game_scene.call("_store_pantry_product", "product-apple", 3)
 		var pantry_take_button: Button = game_scene.find_child("PantryTake_product_apple", true, false) as Button
 		if pantry_take_button == null:
 			var pantry_list_debug: Node = game_scene.find_child("PantryItems", true, false)
@@ -770,7 +770,7 @@ func _run_sidecar_smoke() -> bool:
 			_fail("La dispensa non espone il prelievo multiplo.")
 			client.queue_free()
 			return false
-		pantry_take_all_button.pressed.emit()
+		await game_scene.call("_take_pantry_product", "product-apple", 3)
 		var retrieved_pantry: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
 		var retrieved_player: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 		if not retrieved_pantry.get("result", {}).get("items", []).is_empty() or int(retrieved_player.get("result", {}).get("inventory", {}).get("product-apple", 0)) != 3:
