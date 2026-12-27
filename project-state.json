@@ -51,7 +51,9 @@
         "idempotent player presence command on validated district route nodes",
         "atomic signed player need deltas; HUD reads kernel Person model; connected sleep/shower/relax activities use the kernel",
         "bounded detached shop catalog read model with authoritative opening hours, unit prices, stock, weight and need relief",
-        "idempotent player employment and WorkTask lifecycle commands with actor ownership, compact active-task read model and ledger-backed exactly-once payroll (API revision 15)"
+        "idempotent player employment and WorkTask lifecycle commands with actor ownership, compact active-task read model and ledger-backed exactly-once payroll (API revision 15)",
+        "access-checked storage container read model (read_storage_container)",
+        "idempotent storage transfers (store_product, take_product)"
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
@@ -69,32 +71,32 @@
       "scenario": 22
     },
     "ubuntu": {
-      "passed": 584,
+      "passed": 585,
       "skipped": 0
     },
     "windows": {
-      "passed": 583,
+      "passed": 584,
       "skipped": 1,
       "skip_reason": "A test requiring two distinct filenames differing only by case is intentionally skipped on case-insensitive Windows filesystems."
     },
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 660,
-      "run_id": 51927551075,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51927551075",
-      "evidence_commit": "40a384739743cd1ee20265bfbf61e82721f40a3b",
+      "run_number": 676,
+      "run_id": 52174180726,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52174180726",
+      "evidence_commit": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
-      "test_total": 584
+      "test_total": 585
     },
-    "note": "Current source inventory: 585 test functions (520 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full reference matrix #660 passed all 584 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 40a384739743cd1ee20265bfbf61e82721f40a3b (Ubuntu 584 passed; Windows 583 passed plus one intentional case-insensitive-filesystem skip). CodeQL #671 completed Python and GitHub Actions on the same exact SHA; Fast #238 also passed on that SHA. Godot workflow #124 and Android CPython runtime #79 passed Linux/Windows gameplay and Android arm64 APK export on gameplay SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. Physical Android device acceptance and cross-store crash recovery remain open.",
+    "note": "Current source inventory: 585 test functions (520 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #676 passed all 585 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65 (Ubuntu 585 passed; Windows 584 passed plus one intentional case-insensitive-filesystem skip). CodeQL #719 and Fast #286 also passed on the same exact SHA. Godot #163 and CPython Android #118 passed on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7. Physical Android device acceptance and cross-store crash/power-loss recovery remain open.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
-      "run_number": 238,
-      "run_id": 51927551056,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51927551056",
-      "evidence_commit": "40a384739743cd1ee20265bfbf61e82721f40a3b",
+      "run_number": 286,
+      "run_id": 52174180690,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52174180690",
+      "evidence_commit": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
       "conclusion": "success",
       "matrix": "CPython 3.13 × ubuntu-latest/windows-latest",
       "selected_groups": [
@@ -199,24 +201,27 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 635,
-        "run_id": 51497274563,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51497274563",
-        "evidence_commit": "0c27720ae58099f250400fa07a403a51d2bba09b",
+        "run_number": 676,
+        "run_id": 52174180726,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52174180726",
+        "evidence_commit": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
         "conclusion": "success",
-        "matrix": "CPython 3.11–3.15 × Ubuntu/Windows (10 successful jobs)",
-        "test_total": 566
+        "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
+        "test_total": 585
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 283,
-        "run_id": 52172407682,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52172407682",
-        "evidence_commit": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
+        "run_number": 286,
+        "run_id": 52174180690,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52174180690",
+        "evidence_commit": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
         "status": "completed",
         "conclusion": "success",
         "matrix": "CPython 3.13 × ubuntu-latest/windows-latest",
-        "note": "Exact-SHA fast validation passed after gameplay batch; full reference matrix was not rerun because this batch changed Godot gameplay/UI and documentation, not reference-kernel source."
+        "selected_groups": [
+          "kernel",
+          "scripts"
+        ]
       }
     },
     "security_analysis": {
@@ -242,10 +247,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 671,
-        "run_id": 51927551034,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/51927551034",
-        "evidence_commit": "40a384739743cd1ee20265bfbf61e82721f40a3b",
+        "run_number": 719,
+        "run_id": 52174180727,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52174180727",
+        "evidence_commit": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -255,29 +260,29 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 716,
-        "run_id": 52172407741,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52172407741",
-        "evidence_commit": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
-        "status": "completed",
+        "run_number": 719,
+        "run_id": 52174180727,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52174180727",
+        "evidence_commit": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
         "conclusion": "success",
         "analyses": [
           "python",
           "actions"
-        ]
+        ],
+        "status": "completed"
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 716,
-        "run_id": 52172407741,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52172407741",
-        "evidence_commit": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
-        "status": "completed",
+        "run_number": 719,
+        "run_id": 52174180727,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52174180727",
+        "evidence_commit": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
         "conclusion": "success",
         "analyses": [
           "python",
           "actions"
-        ]
+        ],
+        "status": "completed"
       }
     },
     "verification_policy": "A successful run on the exact current main commit is required before claiming that commit is verified. CodeQL workflow success means analysis/upload completed; it does not by itself establish that the alerts view is empty or findings have been triaged.",
@@ -374,25 +379,25 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-27T21:23:52Z",
-    "main_head": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
+    "checked_at_utc": "2026-12-27T21:29:48Z",
+    "main_head": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "fast_validation_run_id": 52172407682,
-    "fast_validation_run_number": 283,
+    "fast_validation_run_id": 52174180690,
+    "fast_validation_run_number": 286,
     "fast_validation_conclusion": "success",
-    "fast_validation_evidence_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
-    "full_reference_run_id": 51927551075,
-    "full_reference_run_number": 660,
+    "fast_validation_evidence_sha": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
+    "full_reference_run_id": 52174180726,
+    "full_reference_run_number": 676,
     "full_reference_conclusion": "success",
-    "full_reference_test_total": 584,
-    "full_reference_evidence_sha": "40a384739743cd1ee20265bfbf61e82721f40a3b",
-    "codeql_run_id": 52172407741,
-    "codeql_run_number": 716,
+    "full_reference_test_total": 585,
+    "full_reference_evidence_sha": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
+    "codeql_run_id": 52174180727,
+    "codeql_run_number": 719,
     "codeql_status": "success",
-    "codeql_evidence_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
+    "codeql_evidence_sha": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
     "godot_run_id": 52172407691,
     "godot_run_number": 163,
     "godot_status": "success",
@@ -401,7 +406,7 @@
     "android_runtime_run_number": 118,
     "android_runtime_status": "success",
     "android_runtime_evidence_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
-    "note": "Live reconciliation on 2026-12-27T21:23:52Z: main-only branch, zero open PRs. Godot #163 (Linux smoke, Windows packaged export/sidecar lifecycle, Android arm64 APK), CPython Android #118, Fast #283 and CodeQL #716 all passed on exact HEAD 0c392a0e78bcbdd23e2452947acbc1ed5952adb7. Full reference matrix #660 (584 executed test cases, Ubuntu 584 pass, Windows 583 pass + one intentional skip) remains the prior reference-kernel baseline on 40a384739743cd1ee20265bfbf61e82721f40a3b; it was not rerun because this batch did not modify reference-kernel code. Physical device acceptance remains open."
+    "note": "Live reconciliation: HEAD df99985db4d8ee2d5373ed409b05fb7885dd0e65, main-only branch, zero open PRs. Fast #286, full reference matrix #676 (585 tests across 10 jobs) and CodeQL #719 all passed on exact SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65. Godot #163 and CPython Android #118 passed on exact gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux gameplay/save-load smoke, Windows packaged development export/sidecar lifecycle and Android arm64 APK/AAR. No physical device acceptance."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -409,9 +414,9 @@
     "local_markdown_links_verified": 139,
     "content_manifest_tests": 13,
     "content_schema_validator_parity": true,
-    "verified_commit": "06467f6c869883b4018d4b8add541b8ae9a9a1e6",
-    "ci_run_id": 51720313874,
-    "note": "Repository integrity, session snapshot freshness, script tests, and full 576-test reference matrix passed in CI #641 on exact SHA 06467f6c869883b4018d4b8add541b8ae9a9a1e6. Fast targeted validation #155 passed both Ubuntu and Windows on the same SHA. CodeQL #588 also succeeded on the same SHA."
+    "verified_commit": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
+    "ci_run_id": 52174180726,
+    "note": "Repository integrity, generated snapshot freshness, content/schema validation and full 585-test reference matrix passed in run #676 on exact SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65; Fast #286 and CodeQL #719 passed on the same SHA."
   },
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
@@ -527,19 +532,19 @@
       "godot_evidence_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
       "android_apk_run_id": 52172407691,
       "android_apk_status": "success",
-      "fast_run_id": 52172407682,
-      "fast_run_number": 283,
+      "fast_run_id": 52174180690,
+      "fast_run_number": 286,
       "fast_status": "success",
-      "fast_evidence_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
-      "codeql_run_id": 52172407741,
-      "codeql_run_number": 716,
+      "fast_evidence_sha": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
+      "codeql_run_id": 52174180727,
+      "codeql_run_number": 719,
       "codeql_status": "success",
-      "codeql_evidence_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
-      "full_reference_run_id": 51927551075,
-      "full_reference_run_number": 660,
+      "codeql_evidence_sha": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
+      "full_reference_run_id": 52174180726,
+      "full_reference_run_number": 676,
       "full_reference_status": "success",
-      "full_reference_test_total": 584,
-      "full_reference_evidence_sha": "40a384739743cd1ee20265bfbf61e82721f40a3b",
+      "full_reference_test_total": 585,
+      "full_reference_evidence_sha": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
       "last_android_runtime_run_id": 52172407782,
       "last_android_runtime_run_number": 118,
       "last_godot_run_id": 52172407691,
@@ -549,7 +554,9 @@
       "latest_codeql_run_id": 52172407741,
       "latest_codeql_run_number": 716,
       "latest_exact_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
-      "latest_exact_sha_status": "Godot #163, CPython Android #118, Fast #283 and CodeQL #716 all success"
+      "latest_exact_sha_status": "Godot #163, CPython Android #118, Fast #283 and CodeQL #716 all success",
+      "latest_repo_verification_sha": "df99985db4d8ee2d5373ed409b05fb7885dd0e65",
+      "latest_repo_verification": "Fast #286, full reference matrix #676 (585 tests, 10 jobs), CodeQL #719 all passed exact-SHA."
     },
     "explicit_limitations": [
       "SaveStore envelope v2 combines kernel world and player position/yaw/door in one checksummed record; legacy v1 host migration is implemented, but fault-injection/power-loss and full cross-store crash recovery are not yet qualified.",

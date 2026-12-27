@@ -1,6 +1,6 @@
 # SESSION START — LIFE SIMULATION WORLD
 
-> Brief operativo compatto generato da `python scripts/project_snapshot.py --write`. La repository è la memoria durevole; prima di modificare controllare comunque GitHub live.
+ > Brief operativo compatto generato da `python scripts/project_snapshot.py --write`. La repository è la memoria durevole; prima di modificare controllare comunque GitHub live.
 
 ## Identità e vincoli non negoziabili
 
@@ -20,11 +20,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **585** (520 kernel, 43 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **584 test** sul commit `40a384739743cd1ee20265bfbf61e82721f40a3b`.
-- Ubuntu: 584 superati; Windows: 583 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Ultima suite CI registrata: **585 test** sul commit `df99985db4d8ee2d5373ed409b05fb7885dd0e65`.
+- Ubuntu: 585 superati; Windows: 584 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #660](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551075) — success; SHA verificato `40a384739743cd1ee20265bfbf61e82721f40a3b`.
-- CodeQL: [run #671](https://github.com/progliodario/game-design-masterplan/actions/runs/51927551034) — success; SHA `40a384739743cd1ee20265bfbf61e82721f40a3b` (analisi completata non significa triage degli alert).
+- CI: [run #676](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180726) — success; SHA verificato `df99985db4d8ee2d5373ed409b05fb7885dd0e65`.
+- CodeQL: [run #719](https://github.com/progliodario/game-design-masterplan/actions/runs/52174180727) — success; SHA `df99985db4d8ee2d5373ed409b05fb7885dd0e65` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
