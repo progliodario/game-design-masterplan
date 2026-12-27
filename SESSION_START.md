@@ -46,26 +46,24 @@
 
 ## Ancora incompleto
 
-- Player kernel authority is broad but not complete: stable identity, presence, needs/energy, Market purchases/consumption and API revision 15 employment/WorkTask/payroll are integrated. The atomic SaveStore envelope v2 now stores kernel world plus player transform/door in one checksummed record; legacy host migration and exact-SHA acceptance remain under verification. Wider inventory/storage, appearance and complete relationships remain open.
-- Market and work gameplay passed Godot #124 Linux/Windows smoke, including groceries purchase/consumption, WorkTask payroll and active-task save/load through public Godot save/load. Windows export, Android arm64 APK and same-SHA CPython AAR #79 passed. Physical Android device acceptance remains open.
-- The source inventory is 585 (520 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #660, Fast #238 and CodeQL #671 passed on exact docs HEAD 40a384739743cd1ee20265bfbf61e82721f40a3b (Ubuntu 584, Windows 583 + one intentional skip).
-- Vertical slice integrata non completata: giornata coerente con player, NPC, negozi, acquisti, inventario, lavoro, relazioni, ambiente, mobilità e salvataggi.
-- Android: CPython embedded runtime/AAR #79 and integrated arm64 APK export Godot #124 passed on same gameplay SHA d66855c8abe21b72da2b82104e72f5a11a5dd696. Physical device/emulator acceptance (startup, commands, SaveStore, lifecycle, visual rendering and performance) remains open.
-- Bande orizzontali frammentate nello screenshot Android non diagnosticate; servono modello/OS/GPU, SHA APK, logcat e confronto renderer prima di attribuire causa.
-- GUI playtest Windows, install/upgrade acceptance, profiler Windows/Android e test termici/memoria su hardware nominato ancora aperti.
-- Qualità finale: creatore protagonista esteso, animazioni/audio/UI/accessibilità/localizzazione, asset con licenza, streaming regionale e simulation LOD.
-- Scope contenuti release 1.0, matrice requisiti completa, migrazioni/recovery finali e release qualification ancora aperti.
+- Integrated vertical slice is not complete: a coherent day combining autonomous NPCs, player routine, work, economy, inventory/storage, relationships, environment, mobility and persistence remains to be demonstrated end-to-end.
+- SaveStore envelope v2 atomically checksums kernel world plus player transform/yaw/door and supports legacy host v1 migration. Crash/power-loss fault injection and end-to-end recovery qualification remain open; complete appearance and all object transform persistence also remain open.
+- Personal inventory and home pantry are playable and smoke-tested, including bulk transfers and pantry-backed meals, but broad multi-container storage, transfer edge cases and a complete inventory lifecycle remain unfinished.
+- Player-originated Luca greeting is kernel-backed and tested for co-location and social-need consequences. Contextual dialogue choices, richer social actions, relationship feedback and long-term social UX remain incomplete.
+- Android AAR and APK export, Windows packaged development build, Linux gameplay smoke, Fast and CodeQL passed on exact SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; physical Android device/emulator and Windows GUI acceptance remain open.
+- Physical frame-time, CPU/GPU, memory, thermal, battery, install/upgrade and long-session profiling have not been performed; no performance claim is made.
+- Previously observed Android horizontal visual corruption remains undiagnosed until reproducible device/GPU/OS/logcat evidence is available.
+- Release 1.0 content scope, broad world streaming/LOD, full character creator, complete audio/accessibility/localization and final release qualification remain open.
 
 ## Prossime priorità
 
-1. Chiudere i gate CI esatti per SaveStore envelope v2 e migrazione host legacy; correggere ogni regressione prima di ampliare il record unico.
-2. Estendere il record unificato a inventario/storage e stato residuo del protagonista; verificare i confini crash e la migrazione legacy.
-3. Estendere acceptance del Market/Work HUD a fondi insufficienti, stock esaurito, capacità, errori di bridge, retry idempotente, annullamento e restore.
-4. Ampliare inventario/storage multi-prodotto e relazioni persistenti del protagonista, con UI e comandi kernel reali.
-5. Ampliare presence oltre route-node starter con aree, interni, siti e passaggi espliciti, mantenendo ownership e travel invariants.
-6. Completare una giornata integrata (routine NPC, lavoro, acquisti/consumo, relazione, clock/ambiente e salvataggio) e chiudere vertical slice secondo PROJECT_COMPASS.
-7. Completare Android device/emulator acceptance e Windows GUI playtest su hardware nominato; profiling e diagnostica grafica solo con evidenza riproducibile.
-8. Espandere qualità/content/streaming/LOD, accessibilità, audio e release qualification 1.0.
+1. Expand contextual player↔Luca social interaction UI from greeting to a small, meaningful set of kernel-supported actions; show grounded outcomes and relationship changes without duplicating domain logic.
+2. Complete personal inventory and storage UX: multi-product/multi-container browsing, quantities, weight/capacity, transfer failures, and persistence through existing kernel read models/commands.
+3. Connect domestic activities and contextual objects into a coherent daily loop: rest, hygiene, meals, social interaction, work, Market and clock.
+4. Qualify SaveStore envelope v2 with fault-injection/recovery tests for interrupted writes and legacy host v1 migration; extend player appearance/object transform persistence without weakening atomicity.
+5. Expand presence/interior transitions and NPC routine continuity beyond starter route nodes.
+6. Build and verify a full playable day with player and autonomous NPC routines, work, purchases/consumption, relationships, environment and save/load; then close vertical slice gates.
+7. Run physical Android/Windows acceptance and performance profiling only with real named hardware/evidence; finish accessibility, audio, localization, content/LOD and release 1.0 qualification.
 
 ## Ripresa rapida
 
