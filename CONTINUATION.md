@@ -6,8 +6,8 @@ Questa nota è aggiornata al checkpoint API19/player activity planner del 28 dic
 
 - Repository: progliodario/game-design-masterplan, branch main-only, direct commits, zero PR aperte al checkpoint.
 - Checkpoint codice gameplay API18: `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`; checkpoint repository verificato: `2a21e66d7c793db8eee61ce507d40676fe90a629`.
-- Full reference matrix #712 e CodeQL #767: 593 test/10 job PASS (Ubuntu 593; Windows 592 + uno skip intenzionale) sullo stesso SHA `3803ccb027f22df7ca7622a7689a1f79f9bb847c`. Fast #341 e CodeQL #774 PASS sullo SHA `0b0f33367bee8c528e5e98bc68e606311b9832c0`.
-- Godot #192 sullo SHA `0b0f33367bee8c528e5e98bc68e606311b9832c0`: Linux headless smoke, Windows x86_64 packaged export e Android arm64 APK PASS. CPython Android #150 ha prodotto l'AAR consumato dal medesimo APK.
+- Full reference matrix #716, Fast #345 e CodeQL #778: PASS sullo stesso SHA `ada82580a57813563279526ac900c2e0bdc1c4d6` (593 test/10 job; Ubuntu 593, Windows 592 + uno skip intenzionale).
+- Godot #193 sullo SHA `89c9a717d84b3566372fe4b8d8c5503fbac162d0`: Linux headless smoke, Windows x86_64 packaged export e Android arm64 APK PASS. CPython Android #151 ha prodotto l'AAR consumato dal medesimo APK. Il gameplay smoke dedicato #192 verifica il piano attività contestuale.
 - API18 integra storage multi-contenitore con permessi per edificio; API19 modella attività temporizzate kernel-owned. Il nuovo HUD espone il piano attività read-only del kernel, rivaluta la scelta al click e avvia l'attività senza duplicare regole. Godot #192 smoke verifica la doccia contestuale (10 minuti, sollievo singolo). Acceptance fisica Android/Windows e profiling restano aperti. Non è ancora una vertical slice.
 
 ## Direzione aggiornata
