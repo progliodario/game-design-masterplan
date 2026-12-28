@@ -21,6 +21,7 @@ signal shop_work_submit_requested
 signal social_dialogue_opened
 signal social_dialogue_closed
 signal social_action_requested(action_id: String)
+signal player_activity_requested
 
 var _slot_selector: OptionButton
 var _hud_root: Control
@@ -35,6 +36,7 @@ var _clock_label: Label
 var _npc_status_label: Label
 var _needs_label: Label
 var _player_status_label: Label
+var _player_activity_button: Button
 var _pause_overlay: ColorRect
 var _shop_button: Button
 var _shop_panel: PanelContainer
@@ -164,6 +166,16 @@ func _build_interface() -> void:
 	_player_status_label.add_theme_font_size_override("font_size", 12)
 	status_stack.add_child(_player_status_label)
 
+	_player_activity_button = Button.new()
+	_player_activity_button.name = "PlayerActivityButton"
+	_player_activity_button.text = "Attività consigliata · in attesa del kernel"
+	_player_activity_button.disabled = true
+	_player_activity_button.custom_minimum_size = Vector2(0.0, 30.0)
+	_player_activity_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_player_activity_button.add_theme_font_size_override("font_size", 12)
+	_player_activity_button.pressed.connect(func(): player_activity_requested.emit())
+	status_stack.add_child(_player_activity_button)
+
 	var crosshair := Label.new()
 	crosshair.name = "Crosshair"
 	crosshair.text = "·"
@@ -284,7 +296,7 @@ func _layout_interface() -> void:
 	var compact_mobile: bool = _mobile_ui and viewport_size.y < 520.0
 	var usable_width: float = viewport_size.x - _safe_insets.x - _safe_insets.z
 	var panel_width: float = minf(620.0, maxf(220.0, usable_width - 32.0))
-	var panel_height: float = 136.0 if compact_mobile else 164.0
+	var panel_height: float = 164.0 if compact_mobile else 196.0
 	_hud_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_hud_panel.position = Vector2(_safe_insets.x + 16.0, _safe_insets.y + 14.0)
 	_hud_panel.custom_minimum_size = Vector2.ZERO
@@ -296,6 +308,8 @@ func _layout_interface() -> void:
 	_npc_status_label.add_theme_font_size_override("font_size", 12 if compact_mobile else 13)
 	_needs_label.add_theme_font_size_override("font_size", 11 if compact_mobile else 12)
 	_player_status_label.add_theme_font_size_override("font_size", 10 if compact_mobile else 12)
+	_player_activity_button.add_theme_font_size_override("font_size", 10 if compact_mobile else 12)
+	_player_activity_button.custom_minimum_size = Vector2(0.0, 26.0 if compact_mobile else 30.0)
 	_npc_status_label.custom_minimum_size = Vector2(0.0, 22.0 if compact_mobile else 28.0)
 	_needs_label.custom_minimum_size = Vector2(0.0, 20.0 if compact_mobile else 22.0)
 	_player_status_label.custom_minimum_size = Vector2(0.0, 18.0)
@@ -1433,3 +1447,34 @@ func set_player_status(value: String) -> void:
 
 func get_player_status() -> String:
 	return _player_status_label.text if _player_status_label != null else ""
+
+func set_player_activity_plan(plan: Dictionary) -> void:
+	if _player_activity_button == null:
+		return
+	var selected: Dictionary = plan.get("selected", {})
+	if not selected.is_empty() and bool(selected.get("available", false)):
+		var action_id: String = str(selected.get("activity_id", ""))
+		var action_names := {
+			"eat": "Mangia", "drink": "Bevi", "shower": "Fai la doccia",
+			"sleep": "Dormi", "socialize": "Socializza", "rest": "Riposa"
+		}
+		var action_name: String = str(action_names.get(action_id, "Svolgi attività"))
+		var duration: int = int(selected.get("duration_minutes", 0))
+		_player_activity_button.text = "Consiglio kernel: %s · %d min" % [action_name, duration]
+		_player_activity_button.tooltip_text = "Attività scelta dal piano autorevole. Premi per avviarla; il kernel rivaluta le condizioni prima dell'esecuzione."
+		_player_activity_button.disabled = false
+		return
+	var status: String = str(plan.get("status", "no_action"))
+	var reason: String = str(plan.get("reason", ""))
+	if status == "blocked":
+		var blocked_labels := {
+			"activity_in_progress": "Attività già in corso",
+			"journey_in_progress": "Viaggio in corso",
+			"vehicle_in_use": "Veicolo in uso",
+			"work_in_progress": "Turno di lavoro in corso"
+		}
+		_player_activity_button.text = str(blocked_labels.get(reason, "Piano attività temporaneamente bloccato"))
+	else:
+		_player_activity_button.text = "Nessuna attività necessaria ora"
+	_player_activity_button.tooltip_text = "Il piano del kernel non ha individuato un'attività disponibile. I suggerimenti cambiano con bisogni, inventario e posizione."
+	_player_activity_button.disabled = true

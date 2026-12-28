@@ -1165,6 +1165,51 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 
+	var planner_home_ok: bool = await game_scene.call("sync_player_presence", Vector3(0.0, 0.25, 0.5))
+	if not planner_home_ok:
+		_fail("Impossibile raggiungere casa per verificare il piano attività contestuale.")
+		client.queue_free()
+		return false
+	var planner_need_adjustment: Dictionary = await client.request("dispatch_command", {
+		"command_id": "smoke-player-activity-planner-need", "actor_id": PLAYER_PERSON_ID,
+		"action": "adjust_needs", "arguments": {"changes": {"hygiene": 100}}
+	})
+	if not bool(planner_need_adjustment.get("ok", false)) or not bool(planner_need_adjustment.get("result", {}).get("success", false)):
+		_fail("Impossibile predisporre un bisogno elevato per il test del piano attività.")
+		client.queue_free()
+		return false
+	await game_scene.call("_refresh_player_activity_plan", true)
+	var activity_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/StatusPanel/StatusStack/PlayerActivityButton") as Button
+	if activity_button == null or activity_button.disabled or not activity_button.text.contains("Doccia"):
+		_fail("Il piano attività non espone il suggerimento kernel-backed per la doccia: %s" % str(activity_button.text if activity_button != null else "<missing>"))
+		client.queue_free()
+		return false
+	var planner_clock_before: Dictionary = await client.request("read_clock")
+	var planner_player_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var planner_hygiene_before: int = int(planner_player_before.get("result", {}).get("needs", {}).get("hygiene", 100))
+	activity_button.emit_signal("pressed")
+	var planner_activity_started: bool = false
+	var planner_activity_finished: bool = false
+	for planner_frame in range(1200):
+		await process_frame
+		if bool(game_scene.get("_world_time_action_in_progress")):
+			planner_activity_started = true
+		elif planner_activity_started:
+			planner_activity_finished = true
+			break
+	if not planner_activity_started or not planner_activity_finished:
+		_fail("Il pulsante del piano attività non ha completato la doccia kernel-backed.")
+		client.queue_free()
+		return false
+	var planner_clock_after: Dictionary = await client.request("read_clock")
+	var planner_player_after: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+	var planner_hygiene_after: int = int(planner_player_after.get("result", {}).get("needs", {}).get("hygiene", 100))
+	if _clock_delta_minutes(str(planner_clock_before.get("result", "")), str(planner_clock_after.get("result", ""))) != 10 or planner_hygiene_after >= planner_hygiene_before - 48 or planner_player_after.get("result", {}).get("current_activity") != null:
+		_fail("La doccia suggerita non ha consumato 10 minuti e ridotto il bisogno hygiene una sola volta.")
+		client.queue_free()
+		return false
+	await game_scene.call("_refresh_player_activity_plan", true)
+
 	var command: Dictionary = {
 		"command_id": "godot-sidecar-smoke-command",
 		"actor_id": PLAYER_PERSON_ID,

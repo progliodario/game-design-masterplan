@@ -32,6 +32,9 @@ var _shop_command_sequence: int = 0
 var _shop_catalog: Dictionary = {}
 var _world_time_action_in_progress: bool = false
 var _world_clock_tick_in_progress: bool = false
+var _last_kernel_clock_text: String = ""
+var _last_activity_plan_bucket: String = ""
+var _activity_plan_request_in_flight: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -113,6 +116,7 @@ func _start_simulation_sidecar() -> void:
 		await sync_player_presence(player.global_position)
 	await refresh_player_status_from_kernel()
 	await _refresh_kernel_clock_display()
+	await _refresh_player_activity_plan(true)
 	_show_message("Simulazione collegata.")
 	if npc != null:
 		await npc.call("refresh_kernel_status")
@@ -182,6 +186,7 @@ func _refresh_kernel_clock_display() -> bool:
 	if not bool(response.get("ok", false)):
 		return false
 	var clock_text: String = str(response.get("result", ""))
+	_last_kernel_clock_text = clock_text
 	if clock_text.length() < 16 or clock_text.substr(10, 1) != "T":
 		return false
 	if hud != null and is_instance_valid(hud):
@@ -214,6 +219,7 @@ func _advance_world_time_for_player_action(minutes: int) -> bool:
 		return false
 	var clock_ok: bool = await _refresh_kernel_clock_display()
 	var status_ok: bool = await refresh_player_status_from_kernel()
+	await _refresh_player_activity_plan(true)
 	if player != null and is_instance_valid(player):
 		await sync_player_presence(player.global_position)
 	if npc != null and is_instance_valid(npc):
@@ -635,9 +641,73 @@ func _create_hud() -> void:
 	hud.connect("shop_work_toggle_requested", Callable(self, "_toggle_market_work"))
 	hud.connect("shop_work_submit_requested", Callable(self, "_submit_market_work"))
 	hud.connect("social_action_requested", Callable(self, "_dispatch_luca_social_action"))
+	hud.connect("player_activity_requested", Callable(self, "_start_recommended_player_activity"))
 	hud.connect("social_dialogue_opened", Callable(self, "_pause_for_social_dialogue"))
 	hud.connect("social_dialogue_closed", Callable(self, "_close_social_dialogue"))
 	_refresh_player_status()
+
+func _refresh_player_activity_plan(force: bool = false) -> bool:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")) or hud == null or not is_instance_valid(hud):
+		return false
+	if _activity_plan_request_in_flight:
+		return false
+	var bucket: String = ""
+	if _last_kernel_clock_text.length() >= 16:
+		var minute: int = int(_last_kernel_clock_text.substr(14, 2))
+		bucket = _last_kernel_clock_text.substr(0, 14) + str(int(minute / 15))
+		if not force and (minute % 15 != 0 or bucket == _last_activity_plan_bucket):
+			return true
+	elif not force:
+		return false
+	_activity_plan_request_in_flight = true
+	var response: Dictionary = await simulation_client.call("request", "read_activity_plan", {"person_id": PLAYER_PERSON_ID})
+	_activity_plan_request_in_flight = false
+	if not bool(response.get("ok", false)):
+		return false
+	hud.call("set_player_activity_plan", response.get("result", {}))
+	if not bucket.is_empty():
+		_last_activity_plan_bucket = bucket
+	return true
+
+func _start_recommended_player_activity() -> void:
+	if _world_time_action_in_progress or simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return
+	var plan_response: Dictionary = await simulation_client.call("request", "read_activity_plan", {"person_id": PLAYER_PERSON_ID})
+	if not bool(plan_response.get("ok", false)):
+		_show_message("Piano attività non disponibile: riprova tra poco.")
+		return
+	var selected: Dictionary = plan_response.get("result", {}).get("selected", {})
+	if selected.is_empty() or not bool(selected.get("available", false)):
+		await _refresh_player_activity_plan(true)
+		_show_message("Nessuna attività è più disponibile: il kernel ha aggiornato il piano.")
+		return
+	var activity_id: String = str(selected.get("activity_id", ""))
+	var duration_minutes: int = int(selected.get("duration_minutes", 0))
+	if activity_id.is_empty() or duration_minutes <= 0:
+		_show_message("Il kernel ha restituito un'attività non valida.")
+		return
+	var arguments: Dictionary = {
+		"activity_id": activity_id,
+		"duration_minutes": duration_minutes,
+		"need_relief": selected.get("need_relief", {})
+	}
+	var product_id: String = str(selected.get("product_id", ""))
+	var target_person_id: String = str(selected.get("target_person_id", ""))
+	if not product_id.is_empty():
+		arguments["product_id"] = product_id
+	if not target_person_id.is_empty():
+		arguments["target_person_id"] = target_person_id
+	var receipt: Dictionary = await _dispatch_player_work_command("start_activity", "", arguments)
+	if receipt.is_empty():
+		await _refresh_player_activity_plan(true)
+		return
+	if not await _advance_world_time_for_player_action(duration_minutes):
+		_show_message("Attività interrotta: il tempo o la sincronizzazione non sono stati completati.")
+		return
+	await _refresh_player_activity_plan(true)
+	var action_names := {"eat": "Pasto", "drink": "Bevanda", "shower": "Doccia", "sleep": "Riposo", "socialize": "Socialità", "rest": "Pausa"}
+	_show_message("%s completato: %d minuti simulati. Bisogni e conseguenze aggiornati dal kernel." % [str(action_names.get(activity_id, "Attività")), duration_minutes])
+
 
 func _dispatch_luca_social_action(action_id: String) -> void:
 	if npc == null or not is_instance_valid(npc):
@@ -696,6 +766,7 @@ func refresh_player_status_from_kernel() -> bool:
 			int(person_model.get("carried_weight_grams", 0)),
 			int(person_model.get("carry_capacity_grams", 20000))
 		)
+	await _refresh_player_activity_plan(false)
 	return true
 
 
