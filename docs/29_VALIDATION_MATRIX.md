@@ -2,7 +2,7 @@
 
 Questa matrice distingue implementazione, prove automatiche, packaging e accettazione reale. I workflow vanno attribuiti sempre allo SHA esatto; nessun export equivale a runtime fisico o performance.
 
-- API19 timed player actions: start_activity, duration, completion-time need relief/product consumption, home precondition for sleep/shower, current_activity sleep/rest hourly recovery, and serialized clock advancement. Godot #192 headless smoke verifies the contextual planner end-to-end: read-only kernel suggestion, HUD button availability, fresh plan re-read at activation, shower start, exactly 10 simulated minutes, hygiene relief once and cleared current_activity. Windows packaged export also passed; Android APK awaits same-SHA CPython AAR #150.
+- API19 timed player actions: start_activity, duration, completion-time need relief/product consumption, home precondition for sleep/shower, current_activity sleep/rest hourly recovery, and serialized clock advancement. Godot #192 headless smoke verifies the contextual planner end-to-end: read-only kernel suggestion, HUD button availability, fresh plan re-read at activation, shower start, exactly 10 simulated minutes, hygiene relief once and cleared current_activity. Windows packaged export and Android APK export both passed; CPython AAR #150 was consumed on the same SHA. Physical-device acceptance remains open.
 
 ## 1. Livelli di prova
 

@@ -21,8 +21,8 @@ Ultimo checkpoint live riconciliato: 28 dicembre 2026.
 - main HEAD al checkpoint gameplay: `0b0f33367bee8c528e5e98bc68e606311b9832c0`; unico branch `main`, zero PR aperte.
 - Full reference matrix #712 e CodeQL #767: 593 test, 10 job e analisi di sicurezza PASS sullo stesso SHA `3803ccb027f22df7ca7622a7689a1f79f9bb847c` (Ubuntu 593; Windows 592 + uno skip intenzionale per filesystem case-insensitive). Il reference kernel non è cambiato nel successivo batch UI.
 - Fast #341 e CodeQL #774: PASS sullo SHA esatto `0b0f33367bee8c528e5e98bc68e606311b9832c0`.
-- Godot #192 sul medesimo SHA: Linux headless gameplay/save-load/SimulationBridge smoke e Windows x86_64 packaged export PASS. Il nuovo smoke include il piano attività contestuale, l'attivazione della doccia e la verifica di 10 minuti simulati con sollievo applicato una sola volta. Android APK attende il CPython AAR #150 sullo stesso SHA.
-- CPython Android #150 è ancora in build al momento di questo checkpoint; non dichiarare l'APK API19 superato finché Godot #192 non conclude il relativo job.
+- Godot #192 sul medesimo SHA: Linux headless gameplay/save-load/SimulationBridge smoke e Windows x86_64 packaged export PASS. Il nuovo smoke include il piano attività contestuale, l'attivazione della doccia e la verifica di 10 minuti simulati con sollievo applicato una sola volta. CPython AAR #150 e Android arm64 APK Godot #192 sono entrambi PASS sullo stesso SHA.
+- CPython Android #150 ha completato la build AAR; Godot #192 ha consumato lo stesso artefatto e completato l'export APK arm64. Runtime su dispositivo fisico ancora da verificare.
 - Queste prove dimostrano prototipo, smoke e packaging. **Non** dimostrano una vertical slice, runtime su telefono fisico, GUI Windows accettata, prestazioni sostenute, termiche, batteria, install/upgrade o recovery a seguito di interruzione reale.
 
 Funzioni player già integrate: Person persistente, presence, bisogni kernel-authoritative, wallet/ledger, Market, WorkTask/payroll idempotente, inventario multi-contenitore, pasti da dispensa, dialogo player→Luca e suggeritore contestuale di attività kernel-backed.
