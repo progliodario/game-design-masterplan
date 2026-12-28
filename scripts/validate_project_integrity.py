@@ -426,6 +426,7 @@ def main() -> None:
         "push validation on main": "  push:\n    branches: [main]",
         "pull-request validation": "  pull_request:",
         "high-risk simulation push filter": 'paths:\n      - "prototype/reference_sim/src/lifesim/**"',
+        "reference test changes trigger full matrix": '      - "prototype/reference_sim/tests/**"\n      - "scripts/tests/**"',
         "manual validation": "  workflow_dispatch:",
         "weekly validation": '  schedule:\n    - cron: "17 4 * * 1"',
         "read-only repository permissions": "permissions:\n  contents: read",

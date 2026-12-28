@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "prototype/reference_sim/src/lifesim/**"
+      - "prototype/reference_sim/tests/**"
+      - "scripts/tests/**"
       - "scripts/save_store_qualification.py"
       - "scripts/tests/test_save_store_qualification.py"
       - "prototype/reference_sim/run_demo.py"
