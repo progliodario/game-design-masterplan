@@ -1187,15 +1187,22 @@ func _run_sidecar_smoke() -> bool:
 	var planner_clock_before: Dictionary = await client.request("read_clock")
 	var planner_player_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	var planner_hygiene_before: int = int(planner_player_before.get("result", {}).get("needs", {}).get("hygiene", 100))
+	var activity_hud: Node = game_scene.get("hud") as Node
+	if activity_hud == null or not activity_hud.is_connected("player_activity_requested", Callable(game_scene, "_start_recommended_player_activity")):
+		_fail("Il segnale del suggerimento attività non è collegato al controller di gioco.")
+		client.queue_free()
+		return false
 	activity_button.emit_signal("pressed")
 	var planner_activity_finished: bool = false
 	for planner_frame in range(1200):
 		await process_frame
-		if str(game_scene.get("_last_completed_player_activity_id")) == "shower":
+		if str(game_scene.get("_last_player_activity_result")) == "completed":
 			planner_activity_finished = true
 			break
 	if not planner_activity_finished:
-		_fail("Il pulsante del piano attività non ha completato la doccia kernel-backed.")
+		var planner_feedback_label: Label = activity_hud.get("_message_label") as Label
+		var planner_feedback_text: String = planner_feedback_label.text if planner_feedback_label != null else "<missing>"
+		_fail("Il pulsante attività non ha completato la doccia: result=%s, feedback=%s, busy=%s." % [str(game_scene.get("_last_player_activity_result")), planner_feedback_text, str(game_scene.get("_world_time_action_in_progress"))])
 		client.queue_free()
 		return false
 	var planner_clock_after: Dictionary = await client.request("read_clock")

@@ -36,6 +36,7 @@ var _last_kernel_clock_text: String = ""
 var _last_activity_plan_bucket: String = ""
 var _activity_plan_request_in_flight: bool = false
 var _last_completed_player_activity_id: String = ""
+var _last_player_activity_result: String = ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -671,22 +672,27 @@ func _refresh_player_activity_plan(force: bool = false) -> bool:
 	return true
 
 func _start_recommended_player_activity() -> void:
+	_last_player_activity_result = "started"
 	if _world_time_action_in_progress or simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		_last_player_activity_result = "busy_or_offline"
 		return
 	_last_completed_player_activity_id = ""
 	var plan_response: Dictionary = await simulation_client.call("request", "read_activity_plan", {"person_id": PLAYER_PERSON_ID})
 	if not bool(plan_response.get("ok", false)):
+		_last_player_activity_result = "plan_unavailable"
 		_show_message("Piano attività non disponibile: riprova tra poco.")
 		return
 	var selected_value: Variant = plan_response.get("result", {}).get("selected")
 	var selected: Dictionary = selected_value if typeof(selected_value) == TYPE_DICTIONARY else {}
 	if selected.is_empty() or not bool(selected.get("available", false)):
+		_last_player_activity_result = "no_available_activity"
 		await _refresh_player_activity_plan(true)
 		_show_message("Nessuna attività è più disponibile: il kernel ha aggiornato il piano.")
 		return
 	var activity_id: String = str(selected.get("activity_id", ""))
 	var duration_minutes: int = int(selected.get("duration_minutes", 0))
 	if activity_id.is_empty() or duration_minutes <= 0:
+		_last_player_activity_result = "invalid_activity"
 		_show_message("Il kernel ha restituito un'attività non valida.")
 		return
 	var arguments: Dictionary = {
@@ -702,13 +708,16 @@ func _start_recommended_player_activity() -> void:
 		arguments["target_person_id"] = target_person_id
 	var receipt: Dictionary = await _dispatch_player_work_command("start_activity", "", arguments)
 	if receipt.is_empty():
+		_last_player_activity_result = "dispatch_rejected"
 		await _refresh_player_activity_plan(true)
 		return
 	if not await _advance_world_time_for_player_action(duration_minutes):
+		_last_player_activity_result = "time_advance_failed"
 		_show_message("Attività interrotta: il tempo o la sincronizzazione non sono stati completati.")
 		return
 	await _refresh_player_activity_plan(true)
 	_last_completed_player_activity_id = activity_id
+	_last_player_activity_result = "completed"
 	var action_names := {"eat": "Pasto", "drink": "Bevanda", "shower": "Doccia", "sleep": "Riposo", "socialize": "Socialità", "rest": "Pausa"}
 	_show_message("%s completato: %d minuti simulati. Bisogni e conseguenze aggiornati dal kernel." % [str(action_names.get(activity_id, "Attività")), duration_minutes])
 
