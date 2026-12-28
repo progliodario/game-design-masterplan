@@ -196,6 +196,8 @@ func _advance_world_time_for_player_action(minutes: int) -> bool:
 	while _world_clock_tick_in_progress and not _closing:
 		await get_tree().process_frame
 	var remaining: int = minutes
+	if minutes > 60:
+		_show_message("Attività in corso: 0 / %d minuti simulati." % minutes)
 	while remaining > 0 and not _closing:
 		var step_minutes: int = mini(60, remaining)
 		var tick: Dictionary = await simulation_client.call("request", "advance_world", {"minutes": step_minutes})
@@ -204,6 +206,8 @@ func _advance_world_time_for_player_action(minutes: int) -> bool:
 			_show_message("Il tempo non è avanzato: " + str(tick.get("error", {}).get("message", "kernel non disponibile")))
 			return false
 		remaining -= step_minutes
+		if minutes > 60:
+			_show_message("Attività in corso: %d / %d minuti simulati." % [minutes - remaining, minutes])
 		await get_tree().process_frame
 	if _closing:
 		_world_time_action_in_progress = false
