@@ -2699,6 +2699,19 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.world.add_person(Person("npc-1","Neighbour",money_cents=500))
         self.bridge=SimulationBridge(self.world)
 
+    def test_ensure_person_registers_home_occupancy_without_mutating_seed(self):
+        from lifesim.kernel import Building, RouteNode
+
+        self.world.add_building(Building("building-player-home", "Player home", "residential", capacity=1))
+        self.world.add_route_node(RouteNode("node-player-home", "Player home", "residential", building_id="building-player-home"))
+        seeded = Person("player-home-seed", "Player", location_id="node-player-home", home_id="building-player-home")
+        self.assertTrue(self.bridge.ensure_person(seeded))
+        self.assertEqual(seeded.home_id, "building-player-home")
+        self.assertEqual(self.world.people["player-home-seed"].home_id, "building-player-home")
+        self.assertIn("player-home-seed", self.world.buildings["building-player-home"].occupants)
+        self.assertFalse(self.bridge.ensure_person(seeded))
+        self.assertEqual(self.world.buildings["building-player-home"].occupants, ["player-home-seed"])
+
     def test_start_activity_command_runs_to_completion_and_retries_idempotently(self):
         before_stress = self.world.people["player-1"].needs["stress"]
         command_id = "player-relax-activity"

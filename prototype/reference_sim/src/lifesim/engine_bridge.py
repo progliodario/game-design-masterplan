@@ -522,13 +522,21 @@ class SimulationBridge:
             }
 
     def ensure_person(self, person: Person) -> bool:
-        """Idempotently add a host-seeded identity without exposing the World."""
+        """Idempotently seed a host identity and register any requested home occupancy."""
         if not isinstance(person, Person):
             raise TypeError("person object required")
         with self.__lock:
-            if person.person_id in self.__world.people:
+            existing = self.__world.people.get(person.person_id)
+            if existing is not None:
+                if person.home_id and existing.home_id is None:
+                    self.__world.assign_home(person.person_id, person.home_id)
                 return False
-            self.__world.add_person(person)
+            seeded = deepcopy(person)
+            home_id = seeded.home_id
+            seeded.home_id = None
+            self.__world.add_person(seeded)
+            if home_id:
+                self.__world.assign_home(seeded.person_id, home_id)
             return True
 
     def read_social_context(
