@@ -1451,7 +1451,8 @@ func get_player_status() -> String:
 func set_player_activity_plan(plan: Dictionary) -> void:
 	if _player_activity_button == null:
 		return
-	var selected: Dictionary = plan.get("selected", {})
+	var selected_value: Variant = plan.get("selected")
+	var selected: Dictionary = selected_value if typeof(selected_value) == TYPE_DICTIONARY else {}
 	if not selected.is_empty() and bool(selected.get("available", false)):
 		var action_id: String = str(selected.get("activity_id", ""))
 		var action_names := {

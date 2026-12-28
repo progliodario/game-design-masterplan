@@ -676,7 +676,8 @@ func _start_recommended_player_activity() -> void:
 	if not bool(plan_response.get("ok", false)):
 		_show_message("Piano attività non disponibile: riprova tra poco.")
 		return
-	var selected: Dictionary = plan_response.get("result", {}).get("selected", {})
+	var selected_value: Variant = plan_response.get("result", {}).get("selected")
+	var selected: Dictionary = selected_value if typeof(selected_value) == TYPE_DICTIONARY else {}
 	if selected.is_empty() or not bool(selected.get("available", false)):
 		await _refresh_player_activity_plan(true)
 		_show_message("Nessuna attività è più disponibile: il kernel ha aggiornato il piano.")
