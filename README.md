@@ -25,7 +25,7 @@
 - **Save/persistence:** SaveStore envelope v2 contiene kernel world e player position/yaw/door in un unico record checksummed; migrazione host v1 mantenuta. Fault-injection/power-loss recovery, full appearance/object transforms e crash recovery end-to-end restano aperti.
 - **Platform limits:** AAR e APK export non equivalgono a runtime acceptance su telefono. Physical Android device/emulator acceptance, Windows GUI playtest, install/upgrade e profiling frame-time/memoria/termiche non sono stati eseguiti. Le bande orizzontali Android precedentemente segnalate non sono diagnosticate senza riproduzione e logcat.
 
-**591 test cases in the current suite; the last verified matrix (#688, previous SHA) passed 588 on Ubuntu and 587 on Windows plus one platform-appropriate skip. API18's three additional tests await the new exact-SHA matrix.**
+**591 test cases in the current suite; CI expects 588 Ubuntu passes and 587 Windows passes plus one platform-appropriate skip**
 
 ## Ordine di lavoro
 

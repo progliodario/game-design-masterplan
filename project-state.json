@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), diversi percorsi di vita, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Il prototipo Godot integra player Person/kernel needs, Market/ledger, WorkTask/payroll, inventario/dispensa, pasti e ora un pannello di dialogo player↔Luca con scelte selezionabili e relazioni direzionali lette dal kernel; UX storage completa, giornata integrata, recovery e slice restano aperti.",
+    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), diversi percorsi di vita, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Godot integra player Person/kernel needs, Market/ledger, WorkTask/payroll, dialogo sociale kernel-backed e API18 inventario multi-contenitore con accesso per edificio. La verifica end-to-end dello storage e una giornata coerente restano gate aperti.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. API revision 18 now adds location-aware multi-container storage discovery and player UI for bag, home pantry, personal cupboard and Market locker, with single/bulk transfers and pantry meals. The kernel enforces current-building access. This batch is published on b780873faef88d20de93c3144f5ce99c71764d42 and exact-SHA validation is running; the previous API17 social-dialogue baseline is verified on fe3ddc77ba57b089742a553b904dd73ef9c6f609. This remains a development prototype, not an integrated vertical slice or release candidate. Physical-device acceptance, recovery qualification and full appearance persistence remain open.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. API18 adds location-aware multi-container storage discovery and player UI for bag, home pantry, personal cupboard and Market locker, with single/bulk transfers and pantry meals. Kernel enforces current-building access. Published through API18 commit b780873faef88d20de93c3144f5ce99c71764d42; the pantry meal withdrawal call was corrected in 1bf2ed855ad501cd51a4d571dc264127faae3ec8. Exact-SHA validation is blocked by stale machine-checkable test summaries (588/523 instead of 591/526); CodeQL passed on 5addf11d49c659b08ec1cbb928d4bacf4fe92002. Godot smoke is still pending. This is a development prototype, not a vertical slice or release candidate.",
     "platforms": [
       "Windows",
       "Android"
@@ -29,7 +29,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 18,
-      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 18 adds read_accessible_storage_containers and location-bound storage read/write: the kernel rejects remote reads/transfers and only exposes permitted containers in the actor's current building. Godot integrates a unified bag/container panel with home pantry, personal cupboard and Market locker, single/bulk transfers, capacity/weight and pantry meals. Exact-SHA validation of commit b780873faef88d20de93c3144f5ce99c71764d42 is in progress; the first reference workflow exposed stale project-state test inventory, which is being corrected.",
+      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 18 adds read_accessible_storage_containers and location-bound storage read/write: the kernel rejects remote reads/transfers and only exposes permitted containers in the actor's current building. Godot integrates a unified bag/container panel with home pantry, personal cupboard and Market locker, single/bulk transfers, capacity/weight and pantry meals. The storage implementation and pantry-call fix are published on 1bf2ed855ad501cd51a4d571dc264127faae3ec8. Reference and Fast CI currently stop in repository integrity validation because the report's machine-checkable breakdown still has a historical 588/523 line; CodeQL succeeded on 5addf11d49c659b08ec1cbb928d4bacf4fe92002. Godot smoke is pending.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -60,11 +60,11 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "Godot production adapter on API revision 18 integrates player Person, presence, kernel needs, wallet/Market, WorkTask/payroll, bag inventory and a unified multi-container inventory panel. The UI discovers pantry/cupboard at home and Market locker at the Market, supports single/bulk deposits and withdrawals, displays capacity/weight and keeps pantry-backed meals; the kernel remains authoritative for building presence, permissions and transfer rules. The social dialogue flow from API17 remains integrated. API18 exact-SHA validation is pending."
+      "production_adapter": "Godot production adapter on API revision 18 integrates player Person, presence, kernel needs, wallet/Market, WorkTask/payroll, bag inventory and a unified multi-container inventory panel. The UI discovers pantry/cupboard at home and Market locker at the Market, supports single/bulk deposits and withdrawals, displays capacity/weight and keeps pantry-backed meals; the kernel remains authoritative for building presence, permissions and transfer rules. The social dialogue flow from API17 remains integrated. API18 exact-SHA validation is pending after documentation inventory correction."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation.",
-    "production_adapter": "Player stable Person, presence, needs, wallet/Market, employment/WorkTask/payroll, personal inventory, kernel-backed social dialogue and API18 multi-container storage are integrated into Godot. Home pantry/cupboard and Market locker are location-scoped; the new unified inventory panel supports single/bulk transfers and meals from pantry. Exact-SHA CI is pending; physical Android device acceptance, Windows GUI playtest, install/upgrade acceptance and profiling remain open."
+    "production_adapter": "Player stable Person, presence, needs, wallet/Market, employment/WorkTask/payroll, personal inventory, kernel-backed social dialogue and API18 multi-container storage are integrated into Godot. Home pantry/cupboard and Market locker are location-scoped; the new unified inventory panel supports single/bulk transfers and meals from pantry. Exact-SHA CI is pending after correcting machine-checkable report counts; physical Android device acceptance, Windows GUI playtest, install/upgrade acceptance and profiling remain open."
   },
   "verified_reference_tests": {
     "total": 591,
@@ -93,7 +93,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 588
     },
-    "note": "Current source inventory: 591 test functions (526 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest verified full matrix #688 passed the previous 588-test inventory on exact SHA fe3ddc77ba57b089742a553b904dd73ef9c6f609 (Ubuntu 588 passed; Windows 587 passed plus one intentional case-insensitive-filesystem skip). Fast #301, CodeQL #734, Godot #168 and CPython Android #124 also passed on that prior checkpoint. API18 adds three storage tests; the exact-SHA matrix and production smoke for b780873faef88d20de93c3144f5ce99c71764d42 are pending. The first matrix attempt failed before test execution because this state inventory was stale; rerun after snapshot correction. Physical Android device acceptance and cross-store crash/power-loss recovery remain open.",
+    "note": "Current source inventory: 591 test functions (526 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest verified full matrix #688 passed the previous 588-test inventory on exact SHA fe3ddc77ba57b089742a553b904dd73ef9c6f609 (Ubuntu 588 passed; Windows 587 passed plus one intentional case-insensitive-filesystem skip). Fast #301, CodeQL #734, Godot #168 and CPython Android #124 also passed on that prior checkpoint. API18 adds three storage tests. On 5addf11d49c659b08ec1cbb928d4bacf4fe92002, CodeQL succeeded but Fast and the full matrix stopped before reference tests because the test report still contained an obsolete 588/523 machine-readable breakdown. This is being corrected; no 591-test matrix or API18 Godot smoke is yet proven. Physical Android device acceptance and cross-store crash/power-loss recovery remain open.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 301,

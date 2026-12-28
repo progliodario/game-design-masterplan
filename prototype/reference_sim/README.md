@@ -21,7 +21,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**591 test cases in the current suite; the last verified matrix (#688, previous SHA) passed 588 on Ubuntu and 587 on Windows plus one intentional case-filesystem skip. The three API18 storage tests await exact-SHA CI.**
+**591 test cases in the current suite; CI expects 588 Ubuntu passes and 587 Windows passes plus one intentional case-filesystem skip on Windows**
 
 Latest matched full-matrix/security baseline: full matrix [#688](https://github.com/progliodario/game-design-masterplan/actions/runs/52188153393) and CodeQL [#734](https://github.com/progliodario/game-design-masterplan/actions/runs/52188153451) both passed on `fe3ddc77ba57b089742a553b904dd73ef9c6f609`. Fast [#301](https://github.com/progliodario/game-design-masterplan/actions/runs/52188153441), Godot [#168](https://github.com/progliodario/game-design-masterplan/actions/runs/52188153373) and Android CPython [#124](https://github.com/progliodario/game-design-masterplan/actions/runs/52188153409) also passed on that exact checkpoint.
 
