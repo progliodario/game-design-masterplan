@@ -2702,13 +2702,13 @@ class SimulationBridgeCommandTests(unittest.TestCase):
     def test_ensure_person_registers_home_occupancy_without_mutating_seed(self):
         from lifesim.kernel import Building, RouteNode
 
-        self.world.add_building(Building("building-player-home", "Player home", "residential", capacity=1))
-        self.world.add_route_node(RouteNode("node-player-home", "Player home", "residential", building_id="building-player-home"))
-        seeded = Person("player-home-seed", "Player", location_id="node-player-home", home_id="building-player-home")
+        self.world.add_building(Building("building-bridge-home-test", "Player home", "residential", capacity=2))
+        self.world.add_route_node(RouteNode("node-bridge-home-test", "Player home", "residential", building_id="building-bridge-home-test"))
+        seeded = Person("player-home-seed", "Player", location_id="node-bridge-home-test", home_id="building-bridge-home-test")
         self.assertTrue(self.bridge.ensure_person(seeded))
-        self.assertEqual(seeded.home_id, "building-player-home")
-        self.assertEqual(self.world.people["player-home-seed"].home_id, "building-player-home")
-        self.assertIn("player-home-seed", self.world.buildings["building-player-home"].occupants)
+        self.assertEqual(seeded.home_id, "building-bridge-home-test")
+        self.assertEqual(self.world.people["player-home-seed"].home_id, "building-bridge-home-test")
+        self.assertIn("player-home-seed", self.world.buildings["building-bridge-home-test"].occupants)
         self.assertFalse(self.bridge.ensure_person(seeded))
         self.assertEqual(self.world.buildings["building-player-home"].occupants, ["player-home-seed"])
 
