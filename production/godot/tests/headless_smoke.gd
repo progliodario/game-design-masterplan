@@ -1178,6 +1178,42 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Impossibile predisporre un bisogno elevato per il test del piano attività.")
 		client.queue_free()
 		return false
+	# Verify that the HUD explains a real kernel precondition instead of presenting a false "all clear".
+	var planner_market_ok: bool = await game_scene.call("sync_player_presence", Vector3(-17.0, 0.25, -8.0))
+	if not planner_market_ok:
+		_fail("Impossibile raggiungere il Market per verificare i blocchi contestuali del piano attività.")
+		client.queue_free()
+		return false
+	var blocked_plan_response: Dictionary = await client.request("read_activity_plan", {"person_id": PLAYER_PERSON_ID})
+	if not bool(blocked_plan_response.get("ok", false)):
+		_fail("Il kernel non ha restituito il piano attività nella posizione Market.")
+		client.queue_free()
+		return false
+	var blocked_plan: Dictionary = blocked_plan_response.get("result", {})
+	var activity_hud_for_blocker: Node = game_scene.get("hud") as Node
+	if activity_hud_for_blocker == null:
+		_fail("HUD non disponibile per mostrare i requisiti dell'attività.")
+		client.queue_free()
+		return false
+	activity_hud_for_blocker.call("set_player_activity_plan", blocked_plan)
+	var blocker_hint: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/StatusPanel/StatusStack/PlayerActivityHint") as Label
+	var shower_candidate_found: bool = false
+	for candidate_value in blocked_plan.get("candidates", []):
+		if typeof(candidate_value) == TYPE_DICTIONARY and str(candidate_value.get("activity_id", "")) == "shower":
+			shower_candidate_found = true
+			if bool(candidate_value.get("available", true)) or str(candidate_value.get("reason", "")) != "not_at_home":
+				_fail("Il kernel non ha segnalato il requisito di posizione per la doccia.")
+				client.queue_free()
+				return false
+	if not shower_candidate_found or blocker_hint == null or not blocker_hint.text.contains("Torna a casa"):
+		_fail("La HUD non spiega il requisito di posizione del piano attività: %s" % str(blocker_hint.text if blocker_hint != null else "<missing>"))
+		client.queue_free()
+		return false
+	var planner_home_return_ok: bool = await game_scene.call("sync_player_presence", Vector3(0.0, 0.25, 0.5))
+	if not planner_home_return_ok:
+		_fail("Impossibile tornare a casa dopo il test dei requisiti contestuali.")
+		client.queue_free()
+		return false
 	await game_scene.call("_refresh_player_activity_plan", true)
 	var activity_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/StatusPanel/StatusStack/PlayerActivityButton") as Button
 	if activity_button == null or activity_button.disabled or not activity_button.text.to_lower().contains("doccia"):

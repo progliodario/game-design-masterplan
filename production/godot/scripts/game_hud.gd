@@ -37,6 +37,7 @@ var _npc_status_label: Label
 var _needs_label: Label
 var _player_status_label: Label
 var _player_activity_button: Button
+var _player_activity_hint_label: Label
 var _pause_overlay: ColorRect
 var _shop_button: Button
 var _shop_panel: PanelContainer
@@ -176,6 +177,16 @@ func _build_interface() -> void:
 	_player_activity_button.pressed.connect(func(): player_activity_requested.emit())
 	status_stack.add_child(_player_activity_button)
 
+	_player_activity_hint_label = Label.new()
+	_player_activity_hint_label.name = "PlayerActivityHint"
+	_player_activity_hint_label.text = "Il kernel aggiorna i suggerimenti in base a bisogni e risorse."
+	_player_activity_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_player_activity_hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_player_activity_hint_label.add_theme_color_override("font_color", Color(0.76, 0.84, 0.88))
+	_player_activity_hint_label.add_theme_font_size_override("font_size", 10)
+	_player_activity_hint_label.custom_minimum_size = Vector2(0.0, 18.0)
+	status_stack.add_child(_player_activity_hint_label)
+
 	var crosshair := Label.new()
 	crosshair.name = "Crosshair"
 	crosshair.text = "·"
@@ -296,7 +307,7 @@ func _layout_interface() -> void:
 	var compact_mobile: bool = _mobile_ui and viewport_size.y < 520.0
 	var usable_width: float = viewport_size.x - _safe_insets.x - _safe_insets.z
 	var panel_width: float = minf(620.0, maxf(220.0, usable_width - 32.0))
-	var panel_height: float = 164.0 if compact_mobile else 200.0
+	var panel_height: float = 182.0 if compact_mobile else 224.0
 	_hud_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_hud_panel.position = Vector2(_safe_insets.x + 16.0, _safe_insets.y + 14.0)
 	_hud_panel.custom_minimum_size = Vector2.ZERO
@@ -310,6 +321,8 @@ func _layout_interface() -> void:
 	_player_status_label.add_theme_font_size_override("font_size", 10 if compact_mobile else 12)
 	_player_activity_button.add_theme_font_size_override("font_size", 10 if compact_mobile else 12)
 	_player_activity_button.custom_minimum_size = Vector2(0.0, 24.0 if compact_mobile else 26.0)
+	_player_activity_hint_label.add_theme_font_size_override("font_size", 9 if compact_mobile else 10)
+	_player_activity_hint_label.custom_minimum_size = Vector2(0.0, 16.0 if compact_mobile else 18.0)
 	_npc_status_label.custom_minimum_size = Vector2(0.0, 22.0 if compact_mobile else 26.0)
 	_needs_label.custom_minimum_size = Vector2(0.0, 20.0 if compact_mobile else 22.0)
 	_player_status_label.custom_minimum_size = Vector2(0.0, 16.0)
@@ -1453,6 +1466,29 @@ func set_player_activity_plan(plan: Dictionary) -> void:
 		return
 	var selected_value: Variant = plan.get("selected")
 	var selected: Dictionary = selected_value if typeof(selected_value) == TYPE_DICTIONARY else {}
+	var blocker_hints: Array[String] = []
+	var blocker_details: Array[String] = []
+	var reason_labels := {
+		"no_owned_food": "Cibo mancante: acquistalo al Market e portalo nello zaino.",
+		"no_owned_drink": "Bevanda mancante: acquistala al Market e portala nello zaino.",
+		"not_at_home": "Torna a casa per doccia o riposo.",
+		"no_colocated_household_member": "Per socializzare, incontra un familiare nello stesso luogo."
+	}
+	var candidates_value: Variant = plan.get("candidates", [])
+	if typeof(candidates_value) == TYPE_ARRAY:
+		for candidate_value in candidates_value:
+			if typeof(candidate_value) != TYPE_DICTIONARY:
+				continue
+			var candidate: Dictionary = candidate_value
+			if bool(candidate.get("available", false)):
+				continue
+			var candidate_reason: String = str(candidate.get("reason", ""))
+			var hint: String = str(reason_labels.get(candidate_reason, ""))
+			if not hint.is_empty() and not blocker_hints.has(hint):
+				blocker_hints.append(hint)
+				blocker_details.append(hint)
+	var status: String = str(plan.get("status", "no_action"))
+	var reason: String = str(plan.get("reason", ""))
 	if not selected.is_empty() and bool(selected.get("available", false)):
 		var action_id: String = str(selected.get("activity_id", ""))
 		var action_names := {
@@ -1464,10 +1500,11 @@ func set_player_activity_plan(plan: Dictionary) -> void:
 		_player_activity_button.text = "Consiglio kernel: %s · %d min" % [action_name, duration]
 		_player_activity_button.tooltip_text = "Attività scelta dal piano autorevole. Premi per avviarla; il kernel rivaluta le condizioni prima dell'esecuzione."
 		_player_activity_button.disabled = false
-		return
-	var status: String = str(plan.get("status", "no_action"))
-	var reason: String = str(plan.get("reason", ""))
-	if status == "blocked":
+	elif not blocker_hints.is_empty():
+		_player_activity_button.text = "Risorsa o luogo necessario"
+		_player_activity_button.tooltip_text = "Il piano del kernel ha rilevato requisiti non soddisfatti."
+		_player_activity_button.disabled = true
+	elif status == "blocked":
 		var blocked_labels := {
 			"activity_in_progress": "Attività già in corso",
 			"journey_in_progress": "Viaggio in corso",
@@ -1475,7 +1512,17 @@ func set_player_activity_plan(plan: Dictionary) -> void:
 			"work_in_progress": "Turno di lavoro in corso"
 		}
 		_player_activity_button.text = str(blocked_labels.get(reason, "Piano attività temporaneamente bloccato"))
+		_player_activity_button.tooltip_text = "Completa o interrompi l'attività corrente prima di avviarne un'altra."
+		_player_activity_button.disabled = true
 	else:
-		_player_activity_button.text = "Nessuna attività necessaria ora"
-	_player_activity_button.tooltip_text = "Il piano del kernel non ha individuato un'attività disponibile. I suggerimenti cambiano con bisogni, inventario e posizione."
-	_player_activity_button.disabled = true
+		_player_activity_button.text = "Nessuna necessità urgente"
+		_player_activity_button.tooltip_text = "Il kernel non ha individuato attività personali necessarie in questo momento."
+		_player_activity_button.disabled = true
+	if _player_activity_hint_label != null:
+		if blocker_hints.is_empty():
+			_player_activity_hint_label.text = "Bisogni, posizione e risorse vengono rivalutati dal kernel."
+			_player_activity_hint_label.tooltip_text = _player_activity_hint_label.text
+		else:
+			var visible_hints: PackedStringArray = PackedStringArray(blocker_hints.slice(0, 2))
+			_player_activity_hint_label.text = "Da sistemare: " + "  ·  ".join(visible_hints)
+			_player_activity_hint_label.tooltip_text = "\n".join(PackedStringArray(blocker_details))
