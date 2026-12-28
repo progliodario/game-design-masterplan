@@ -758,8 +758,10 @@ func _run_sidecar_smoke() -> bool:
 	var work_player_after: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	var work_tasks_after: Array = work_player_after.get("result", {}).get("active_work_tasks", [])
 	var work_task_after: Dictionary = work_tasks_after[0] if not work_tasks_after.is_empty() else {}
-	if _clock_delta_minutes(work_start_time, str(work_clock_after.get("result", ""))) != 15 or int(work_task_after.get("elapsed_minutes", -1)) != 15:
-		_fail("L'avanzamento lavoro UI non consuma 15 minuti o non aggiorna il WorkTask.")
+	var work_clock_delta: int = _clock_delta_minutes(work_start_time, str(work_clock_after.get("result", "")))
+	var work_elapsed_minutes: int = int(work_task_after.get("elapsed_minutes", -1))
+	if work_clock_delta != 15 or work_elapsed_minutes != 15:
+		_fail("L'avanzamento lavoro UI non consuma 15 minuti o non aggiorna il WorkTask (clock=%d, task=%d)." % [work_clock_delta, work_elapsed_minutes])
 		client.queue_free()
 		return false
 	var task_progress_one: Dictionary = await client.request("dispatch_command", {

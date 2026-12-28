@@ -898,26 +898,43 @@ func _start_or_advance_market_work() -> void:
 	var person_response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
 	if not bool(person_response.get("ok", false)):
 		return
-	var person_model: Dictionary = person_response.get("result", {})
-	var tasks: Array = person_model.get("active_work_tasks", [])
+	var tasks: Array = person_response.get("result", {}).get("active_work_tasks", [])
+	var selected_task: Dictionary = {}
+	for task in tasks:
+		if str(task.get("status", "")) == "in_progress":
+			selected_task = task
+			break
+	if selected_task.is_empty():
+		for task in tasks:
+			if str(task.get("status", "")) == "offered":
+				selected_task = task
+				break
+	if selected_task.is_empty():
+		for task in tasks:
+			if str(task.get("status", "")) == "paused":
+				selected_task = task
+				break
 	var receipt: Dictionary = {}
-	if tasks.is_empty():
+	if selected_task.is_empty():
 		var created: Dictionary = await _dispatch_player_work_command("create_work_task", "job-market-clerk", {"planned_minutes": 60})
 		if created.is_empty():
 			return
-		var task: Dictionary = created.get("result", {}).get("task", {})
-		receipt = await _dispatch_player_work_command("start_work_task", str(task.get("task_id", "")))
+		var created_task: Dictionary = created.get("result", {}).get("task", {})
+		receipt = await _dispatch_player_work_command("start_work_task", str(created_task.get("task_id", "")))
 	else:
-		var active_task: Dictionary = tasks[0]
-		if str(active_task.get("status", "")) == "offered":
-			receipt = await _dispatch_player_work_command("start_work_task", str(active_task.get("task_id", "")))
-		elif str(active_task.get("status", "")) == "in_progress":
-			var remaining: int = int(active_task.get("planned_minutes", 60)) - int(active_task.get("elapsed_minutes", 0))
+		var task_id: String = str(selected_task.get("task_id", ""))
+		var status: String = str(selected_task.get("status", ""))
+		if status == "offered":
+			receipt = await _dispatch_player_work_command("start_work_task", task_id)
+		elif status == "paused":
+			receipt = await _dispatch_player_work_command("resume_work_task", task_id)
+		elif status == "in_progress":
+			var remaining: int = int(selected_task.get("planned_minutes", 60)) - int(selected_task.get("elapsed_minutes", 0))
 			if remaining > 0:
 				var work_minutes: int = mini(15, remaining)
 				if not await _advance_world_time_for_player_action(work_minutes):
 					return
-				receipt = await _dispatch_player_work_command("advance_work_task", str(active_task.get("task_id", "")), {"minutes": work_minutes})
+				receipt = await _dispatch_player_work_command("advance_work_task", task_id, {"minutes": work_minutes})
 	if receipt.is_empty():
 		return
 	await refresh_player_status_from_kernel()
