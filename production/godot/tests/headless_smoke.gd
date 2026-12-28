@@ -926,13 +926,13 @@ func _run_sidecar_smoke() -> bool:
 			client.queue_free()
 			return false
 
-		var moved_to_market: bool = await game_scene.call("sync_player_presence", Vector3(-17.0, 0.25, -8.0))
+		var moved_to_market_for_storage: bool = await game_scene.call("sync_player_presence", Vector3(-17.0, 0.25, -8.0))
 		var market_storage: Dictionary = await client.request("read_accessible_storage_containers", {"actor_id": PLAYER_PERSON_ID})
 		var market_ids: Array[String] = []
 		for market_container in market_storage.get("result", {}).get("containers", []):
 			market_ids.append(str(market_container.get("container_id", "")))
 		var remote_home_container: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
-		if not moved_to_market or market_ids != ["container-player-market-locker"] or bool(remote_home_container.get("ok", false)):
+		if not moved_to_market_for_storage or market_ids != ["container-player-market-locker"] or bool(remote_home_container.get("ok", false)):
 			_fail("La lista contenitori non segue il luogo corrente o consente accessi remoti: market=%s remote=%s" % [str(market_ids), str(remote_home_container)])
 			client.queue_free()
 			return false
@@ -1034,6 +1034,18 @@ func _run_sidecar_smoke() -> bool:
 	var advanced: Dictionary = await client.request("advance_world", {"minutes": 5})
 	if not bool(advanced.get("ok", false)) or int(advanced.get("result", {}).get("advanced_minutes", 0)) != 5:
 		_fail("Avanzamento del clock SimulationBridge non riuscito.")
+		client.queue_free()
+		return false
+
+	if not await game_scene.call("_refresh_kernel_clock_display"):
+		_fail("Il clock HUD non riesce a leggere l'ora autorevole dal kernel.")
+		client.queue_free()
+		return false
+	var displayed_clock: Label = game_scene.get("hud").get("_clock_label") as Label
+	var kernel_clock: Dictionary = await client.request("read_clock")
+	var expected_clock: String = str(kernel_clock.get("result", ""))
+	if displayed_clock == null or displayed_clock.text != "ORA DEL MONDO  ·  " + expected_clock.substr(11, 5):
+		_fail("L'HUD non visualizza l'ora del kernel: atteso=%s mostrato=%s." % [expected_clock, str(displayed_clock.text if displayed_clock != null else "<missing>")])
 		client.queue_free()
 		return false
 	var nearby: Dictionary = await client.request("read_nearby", {

@@ -1401,8 +1401,12 @@ func set_paused(value: bool) -> void:
 		_pause_overlay.visible = value
 
 func set_world_clock(value: String) -> void:
-	if _clock_label != null:
-		_clock_label.text = "ORA DEL MONDO  ·  " + value
+	if _clock_label == null:
+		return
+	var display_value: String = value
+	if value.length() >= 16 and value.substr(10, 1) == "T":
+		display_value = value.substr(11, 5)
+	_clock_label.text = "ORA DEL MONDO  ·  " + display_value
 
 func _selected_slot_id() -> String:
 	if _slot_selector == null or _slot_selector.item_count == 0:

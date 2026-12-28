@@ -80,6 +80,7 @@ func _start_android_simulation_host() -> void:
 	if player != null:
 		await sync_player_presence(player.global_position)
 	await refresh_player_status_from_kernel()
+	await _refresh_kernel_clock_display()
 	await npc.call("refresh_kernel_status")
 	_show_message("Kernel CPython Android collegato.")
 	call_deferred("_simulation_clock_loop")
@@ -109,6 +110,7 @@ func _start_simulation_sidecar() -> void:
 	if player != null:
 		await sync_player_presence(player.global_position)
 	await refresh_player_status_from_kernel()
+	await _refresh_kernel_clock_display()
 	_show_message("Simulazione collegata.")
 	if npc != null:
 		await npc.call("refresh_kernel_status")
@@ -159,12 +161,29 @@ func _simulation_clock_loop() -> void:
 					hud.call("set_npc_status", "Kernel offline · riavvio non riuscito")
 				break
 			continue
+		if not await _refresh_kernel_clock_display():
+			_show_message("Orologio del mondo non disponibile dal kernel.")
 		await refresh_player_status_from_kernel()
 		if player != null and is_instance_valid(player):
 			await sync_player_presence(player.global_position)
 		if npc != null and is_instance_valid(npc):
 			await npc.call("refresh_kernel_status")
 
+
+
+func _refresh_kernel_clock_display() -> bool:
+	if simulation_client == null or not is_instance_valid(simulation_client):
+		return false
+	var response: Dictionary = await simulation_client.call("request", "read_clock")
+	if not bool(response.get("ok", false)):
+		return false
+	var clock_text: String = str(response.get("result", ""))
+	if clock_text.length() < 16 or clock_text.substr(10, 1) != "T":
+		return false
+	if hud != null and is_instance_valid(hud):
+		hud.call("set_world_clock", clock_text)
+	set_world_time(clock_text)
+	return true
 
 
 func _restart_simulation_sidecar() -> bool:
