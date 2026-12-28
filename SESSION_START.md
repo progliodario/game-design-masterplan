@@ -24,7 +24,7 @@
 - Ubuntu: 588 superati; Windows: 587 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
 - CI: [run #688](https://github.com/progliodario/game-design-masterplan/actions/runs/52188153393) — success; SHA verificato `fe3ddc77ba57b089742a553b904dd73ef9c6f609`.
-- CodeQL: [run #726](https://github.com/progliodario/game-design-masterplan/actions/runs/52184669013) — success; SHA `31385d13b0e921e9b2af7f25025ca2f0a3c42eac` (analisi completata non significa triage degli alert).
+- CodeQL: [run #734](https://github.com/progliodario/game-design-masterplan/actions/runs/52188153451) — success; SHA `fe3ddc77ba57b089742a553b904dd73ef9c6f609` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
