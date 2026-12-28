@@ -2,7 +2,7 @@
 
 Questa matrice distingue implementazione, prove automatiche, packaging e accettazione reale. I workflow vanno attribuiti sempre allo SHA esatto; nessun export equivale a runtime fisico o performance.
 
-- API19 timed player actions: start_activity, duration, completion-time need relief/product consumption, home precondition for sleep/shower, current_activity sleep/rest hourly recovery, and serialized clock advancement. Godot #180 headless smoke verifies shower +15m, sleep +480m, relax +30m, product consume +20m, work progress +15m, hourly needs and serialized automatic tick. Windows packaged export also passed; Android APK/AAR pending.
+- API19 timed player actions: start_activity, duration, completion-time need relief/product consumption, home precondition for sleep/shower, current_activity sleep/rest hourly recovery, and serialized clock advancement. Godot #192 headless smoke verifies the contextual planner end-to-end: read-only kernel suggestion, HUD button availability, fresh plan re-read at activation, shower start, exactly 10 simulated minutes, hygiene relief once and cleared current_activity. Windows packaged export also passed; Android APK awaits same-SHA CPython AAR #150.
 
 ## 1. Livelli di prova
 
@@ -26,6 +26,7 @@ Questa matrice distingue implementazione, prove automatiche, packaging e accetta
 - Person player, needs, presence, Market/ledger, WorkTask/payroll.
 - Inventario multi-contenitore: lista filtrata per edificio corrente, zaino, dispensa/armadio a casa e locker al Market; deposito/prelievo singolo e bulk, quantità, peso/capacità, pasti da dispensa e rifiuto accesso remoto.
 - Interazione sociale co-locata e outcome letto dal kernel.
+- Piano attività player: `read_activity_plan` viene aggiornato al cambio del quarto d'ora simulato e dopo le azioni; il bottone mostra solo una scelta disponibile e il controller rivaluta il piano prima del dispatch. Verificare anche la conversione dei relief numerici e l'omissione dei campi nullable `product_id`/`target_person_id`.
 - Save/load slot, migrazione coperta e replay idempotente nei percorsi disponibili.
 
 Lo smoke non accetta automaticamente una slice: serve una sessione end-to-end senza debug tools e con esito comprensibile.
@@ -37,7 +38,7 @@ Lo smoke non accetta automaticamente una slice: serve una sessione end-to-end se
 - Godot mostra un pannello selezionabile per Luca; la disponibilità riflette co-location e trust reciproca dal kernel, non logica GDScript.
 - La selezione viene rivalidata con una nuova lettura prima di inviare il comando; ricevute idempotenti e rifiuti di dominio restano distinti dagli errori di trasporto.
 - Lo smoke headless apre il pannello reale, sceglie Saluta, verifica le variazioni direzionali via read model, mostra feedback e chiude/riprende il mondo.
-- API18 storage: 3 test kernel/bridge + 1 host; full matrix #699 verifica 591 test su 10 job, Ubuntu 591 pass e Windows 590 pass + 1 skip intenzionale. API19 aggiunge 2 test kernel/bridge: attività temporizzata con ricevuta detached/retry idempotente e assegnazione home con occupancy; più un test host transport. Inventario 593 verificato da full matrix #709: Ubuntu 593 pass, Windows 592 pass + 1 skip intenzionale.
+- API18 storage: 3 test kernel/bridge + 1 host; API19 aggiunge 2 test kernel/bridge e un test host per attività temporizzate e home occupancy. Inventario 593 verificato da full matrix #712: Ubuntu 593 pass, Windows 592 pass + 1 skip intenzionale. Fast #341 e CodeQL #774 coprono lo SHA Godot successivo senza modifiche al reference kernel.
 - Una scelta invia un comando bridge allowlisted; co-location, permessi, consenso e precondizioni sono verificati dal dominio.
 - Esiti positivi, neutri e rifiuti sono rappresentati; niente punteggi o incrementi relazionali inventati in GDScript.
 - Prima/dopo deriva da read model kernel; ripetere una richiesta non duplica gli effetti.

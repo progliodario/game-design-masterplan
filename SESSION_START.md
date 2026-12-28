@@ -20,11 +20,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **593** (528 kernel, 43 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **593 test** sul commit `f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d`.
+- Ultima suite CI registrata: **593 test** sul commit `3803ccb027f22df7ca7622a7689a1f79f9bb847c`.
 - Ubuntu: 593 superati; Windows: 592 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #710](https://github.com/progliodario/game-design-masterplan/actions/runs/52201676139) — success; SHA verificato `f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d`.
-- CodeQL: [run #762](https://github.com/progliodario/game-design-masterplan/actions/runs/52201676156) — success; SHA `f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d` (analisi completata non significa triage degli alert).
+- CI: [run #712](https://github.com/progliodario/game-design-masterplan/actions/runs/52203110782) — success; SHA verificato `3803ccb027f22df7ca7622a7689a1f79f9bb847c`.
+- CodeQL: [run #774](https://github.com/progliodario/game-design-masterplan/actions/runs/52204530600) — success; SHA `0b0f33367bee8c528e5e98bc68e606311b9832c0` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -47,12 +47,13 @@
 - API revision 18 Godot multi-container inventory: bag, home pantry, private cupboard and Market locker; current-building container discovery, single/bulk transfer controls and kernel-enforced local access. Published on b780873faef88d20de93c3144f5ce99c71764d42; exact-SHA smoke and matrix pending.
 - API18 Godot multi-container inventory: bag, home pantry, private cupboard and Market locker; current-building container discovery, single/bulk transfers, capacity/weight display and kernel-backed pantry meals. Location guards are covered by three new tests; 591-test matrix #697 and Godot #171 Linux headless smoke passed.
 - API19 timed player activities (verified): kernel-owned start_activity command, duration/completion, need relief/product consumption, home identity/occupancy, hourly sleep/rest recovery, serialized world-clock fast-forward, timed shower/sleep/relax/consume/work UI. Full matrix #709 (593 tests) and Godot #180 Linux headless/Windows smoke passed.
+- Godot contextual player activity planner: read-only kernel `read_activity_plan`, HUD suggestion only for an available candidate, fresh plan re-read before activation, `start_activity` dispatch with normalized need-relief integers and omitted nullable product/target IDs. Godot #192 Linux headless smoke verifies contextual shower suggestion, button activation, 10-minute clock advance and one-time hygiene relief; Windows package also passed.
 
 ## Ancora incompleto
 
-- Integrated vertical slice is not complete: a coherent day combining autonomous NPCs, player routine, contextual social choices across the NPC population, work, economy, inventory/storage, relationships, environment, mobility and robust persistence remains to be demonstrated end-to-end.
-- Luca now has player-selected contextual social actions, kernel-evaluated preconditions, refusal outcomes and directional relationship readouts in the new API-17 batch; exact-SHA Godot/reference verification is pending. Generalize the dialogue/choice system to other NPCs, deepen authored conversation and contextual knowledge, and qualify longer-term relationship continuity.
-- API18 now implements the unified multi-container inventory UI and kernel location guards; exact-SHA regression validation is pending. Save/load round-trip without duplication, capacity/permission edge cases and full inventory lifecycle still require qualification.
+- Integrated vertical slice is not complete: connect the kernel-backed contextual activity planner to a coherent playable day combining morning/evening routine, needs, meals/storage, travel, social choices, work/payroll, economy and robust save/load. Add player-facing goals and feedback for unmet needs/resources without creating a punitive grind.
+- Luca has player-selected contextual social actions and directional relationship readouts. Generalize the dialogue/choice system to other NPCs, deepen authored conversation and contextual knowledge, and qualify long-term relationship continuity.
+- API18 multi-container inventory and location guards are integrated. Remaining work: broader product categories, explicit capacity/permission error UX, save/load round-trip without duplication and complete lifecycle qualification.
 - SaveStore envelope v2 checksums kernel world plus player transform/yaw/door and supports legacy host v1 migration. Crash/power-loss fault injection, multi-slot/autosave recovery qualification and full appearance/object-transform persistence remain open.
 - NPC presence/interior transitions and routine continuity beyond starter route nodes remain incomplete.
 - Regional world scope, streaming/LOD, multiple connected neighborhoods, playable transport breadth and the complete 1.0 content contract remain open.
@@ -62,7 +63,7 @@
 
 ## Prossime priorità
 
-1. P1 — Build a coherent playable day around the now-integrated systems: kernel clock/needs, morning routine, meal/storage, travel, social dialogue, Market/work shift, earnings, evening routine and save/load. Add player-facing goals/context and concise feedback without turning needs into punitive grind.
+1. P1 — Build a coherent playable day around the now-integrated systems: kernel clock/needs and contextual activity suggestions, morning/evening routine, meal/storage, travel, social dialogue, Market/work shift, earnings, and save/load. Add clear player-facing goals and feedback for unmet needs/resources without turning needs into punitive grind.
 2. P1 — Generalize kernel-backed social dialogue from Luca to additional NPCs and contextual situations; deepen authored dialogue, memory-aware responses and relationship consequences without duplicating domain rules.
 3. P1 — Expand storage lifecycle UX: multiple products/categories, visible quantities and units, capacity/permission errors, robust round-trip save/load, transfer retry idempotency and no-duplication guarantees.
 4. P2 — Qualify SaveStore envelope v2 with fault injection, last-known-good recovery, multi-slot/autosave, force-stop/restart, legacy migration and retry idempotency; persist remaining appearance/object transforms.

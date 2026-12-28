@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), diversi percorsi di vita, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Godot integra player Person/kernel needs, Market/ledger, WorkTask/payroll, dialogo sociale kernel-backed e API18 inventario multi-contenitore con accesso per edificio. La suite da 591 test e lo smoke Godot Linux per API18 sono superati. API19 aggiunge attività kernel-owned temporizzate e porta il source inventory a 592; la nuova validazione è pending. La giornata end-to-end e la slice restano aperte.",
+    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), diversi percorsi di vita, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Godot integra player Person/kernel needs, Market/ledger, WorkTask/payroll, dialogo sociale kernel-backed, API18 inventario multi-contenitore e API19 attività temporizzate. Il nuovo HUD espone il piano attività read-only del kernel e avvia una scelta contestuale rivalutata al click. Full reference matrix #712 da 593 test, Fast #341, CodeQL #774 e Godot #192 Linux/Windows smoke sono PASS; APK Android aspetta CPython AAR #150. La giornata end-to-end e la slice restano aperte.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. API18 multi-container storage is verified. API19 adds kernel-owned timed player activities: shower 15 minutes, sleep 480 minutes, relax 30 minutes, product consumption 20 minutes and work progress 15 minutes; time fast-forward is serialized against the autonomous one-minute tick, and hourly needs recognize sleep/rest. The player home_id is seeded and exposed in the detached read model. API19 is published on 28118caf4075f33eb93123c6da51bbcb16f733f5 with a follow-up smoke expectation correction on adc8a9d960735c944288527eedae8462430a1aaa. The source suite is now 593 tests (528 kernel, 43 SaveStore, 22 scenarios); the full matrix #709 passed all 593 on exact SHA a404482f657c13054cdd27730835c39ebcf12c0f; Fast #328 and CodeQL #761 passed on the same SHA. Godot #180 passed Linux headless timed-activity smoke and Windows export on gameplay SHA 96abd5f3a9b67b8a7c129dd317362824b960d623; Android APK/AAR is pending. API19 matrix, Godot smoke and Android packaging are pending.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. API18 multi-container storage e API19 kernel-owned timed activities sono integrate. Il nuovo player activity planner legge read_activity_plan dal kernel, aggiorna il suggerimento al cambio del quarto d'ora simulato e dopo le azioni, mostra un pulsante soltanto per una scelta disponibile e rivaluta il piano al click prima di dispatch start_activity. Godot #192 sullo SHA 0b0f33367bee8c528e5e98bc68e606311b9832c0 ha superato Linux headless planner/timed-activity smoke e Windows packaged export. Android APK resta in attesa dell'AAR #150 sullo stesso SHA.",
     "platforms": [
       "Windows",
       "Android"
@@ -29,7 +29,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 18,
-      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 19 adds start_activity command with detached/idempotent receipts, timed completion, product consumption and need relief; hourly needs recognize active sleep/rest. The protagonist is seeded with home_id and exposes it in read_person. API18 multi-container access remains in place. The source suite is 592 tests; the last verified full matrix #699 passed 591 on exact SHA cf943b598222ebc06fc5a022373a013553ec13d4. API19's two new kernel tests passed in matrix #709 (593 tests); Fast #328 and CodeQL #761 passed on the same SHA. Godot #180 Linux headless timed-activity smoke and Windows package passed; Android APK/AAR remains pending. Host player home seeding uses World.assign_home and ensure_building_capacity to preserve occupancy, including legacy restores.",
+      "status": "SimulationBridge API revision 19. Kernel remains authoritative for identity, needs, activities, time, storage, work, social actions and persistence. read_activity_plan is an existing detached, read-only decision trace; Godot presents the selected candidate and dispatches start_activity only after re-reading the plan. No planner rules are duplicated in GDScript. Full reference matrix #712 verified 593 tests; Fast #341 and CodeQL #774 passed on the next gameplay SHA.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -60,11 +60,11 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "Godot API19 uses kernel-owned start_activity for shower, sleep, relax and product consumption, advances world time in <=60-minute chunks, serializes the action fast-forward against the automatic tick, refreshes clock/needs/presence/NPC status, and advances work tasks only after the matching 15 minutes of world time. The kernel remains authoritative for activity preconditions and completion effects. Godot #180 Linux headless API19 timed-activity smoke and Windows export passed. Long actions show minute-progress feedback; host player home occupancy is consistent across legacy restores. Android APK/AAR remains pending."
+      "production_adapter": "Godot API19 exposes kernel-owned timed activities and a contextual activity suggestion button. The button reads a detached kernel plan, shows only an available choice, re-reads on activation and dispatches start_activity with normalized relief integers and nullable optional fields omitted. The kernel applies duration, product consumption and need relief. Godot #192 Linux headless smoke and Windows packaged export passed; Android APK awaits same-SHA CPython AAR #150."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation.",
-    "production_adapter": "Player Person, presence, needs, wallet/Market, employment/WorkTask/payroll, API18 multi-container inventory and kernel-backed social dialogue are integrated into Godot. API19 now models shower, sleep, relax, consumption and work progress as timed kernel-owned activities; the 593-test matrix #709, Fast #328, CodeQL #761 and Godot #180 Linux/Windows smoke are green; Android APK/AAR and physical-device acceptance remain open."
+    "production_adapter": "Player Person, presence, needs, wallet/Market, employment/WorkTask/payroll, API18 multi-container inventory, kernel-backed social dialogue and API19 timed activities are integrated into Godot. A contextual player activity planner now exposes read_activity_plan and executes a fresh kernel-selected action from the HUD. Full matrix #712 (593 tests), Fast #341, CodeQL #774 and Godot #192 Linux/Windows are green; Android APK/AAR and physical-device acceptance remain open."
   },
   "verified_reference_tests": {
     "total": 593,
@@ -85,21 +85,21 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 710,
-      "run_id": 52201676139,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52201676139",
-      "evidence_commit": "f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d",
+      "run_number": 712,
+      "run_id": 52203110782,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52203110782",
+      "evidence_commit": "3803ccb027f22df7ca7622a7689a1f79f9bb847c",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 593
     },
-    "note": "Current source inventory: 593 test functions (528 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #710 passed all 593 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d: Ubuntu 593 passed; Windows 592 passed plus one intentional case-insensitive-filesystem skip. Fast #329 and CodeQL #762 also passed on that exact SHA. API19 timed player activities and home occupancy are verified by the reference suite. Godot #185 on exact SHA f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d passed Linux headless timed-activity smoke (shower 15m, sleep 480m, relax 30m, product consume 20m, work progress 15m) and Windows packaged export. Its Android APK job waits for CPython AAR #143, which was pending at last reconciliation. Physical-device acceptance, SaveStore crash/power-loss recovery and full appearance/object-transform persistence remain open.",
+    "note": "Current source inventory: 593 test functions (528 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #712 passed all 593 across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 3803ccb027f22df7ca7622a7689a1f79f9bb847c (Ubuntu 593; Windows 592 + one intentional case-insensitive-filesystem skip). The reference kernel/source suite has not changed in the following Godot-only batch. Fast #341 and CodeQL #774 passed on exact SHA 0b0f33367bee8c528e5e98bc68e606311b9832c0. Godot #192 on that same SHA passed Linux headless contextual activity planner/timed shower smoke and Windows packaged export. Android APK waits for CPython AAR #150 on that SHA. Physical device acceptance, SaveStore crash/power-loss recovery and full appearance/object-transform persistence remain open.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
-      "run_number": 333,
-      "run_id": 52202776350,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52202776350",
-      "evidence_commit": "51b3b64f13dcdca66d814dbb5e255d9de6174260",
+      "run_number": 341,
+      "run_id": 52204530560,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52204530560",
+      "evidence_commit": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
       "status": "completed",
       "conclusion": "success",
       "matrix": "CPython 3.13 × ubuntu-latest/windows-latest",
@@ -126,12 +126,13 @@
     "Player-selected Luca social dialogue panel (Godot) backed by SimulationBridge API revision 17 read_social_context: kernel computes action availability from co-location and reciprocal trust, returns detached directional relationship dimensions, validates each selected idempotent command and supplies actual before/after values for UI feedback; new kernel/bridge/host tests and Godot acceptance smoke are added, pending exact-SHA validation.",
     "API revision 18 Godot multi-container inventory: bag, home pantry, private cupboard and Market locker; current-building container discovery, single/bulk transfer controls and kernel-enforced local access. Published on b780873faef88d20de93c3144f5ce99c71764d42; exact-SHA smoke and matrix pending.",
     "API18 Godot multi-container inventory: bag, home pantry, private cupboard and Market locker; current-building container discovery, single/bulk transfers, capacity/weight display and kernel-backed pantry meals. Location guards are covered by three new tests; 591-test matrix #697 and Godot #171 Linux headless smoke passed.",
-    "API19 timed player activities (verified): kernel-owned start_activity command, duration/completion, need relief/product consumption, home identity/occupancy, hourly sleep/rest recovery, serialized world-clock fast-forward, timed shower/sleep/relax/consume/work UI. Full matrix #709 (593 tests) and Godot #180 Linux headless/Windows smoke passed."
+    "API19 timed player activities (verified): kernel-owned start_activity command, duration/completion, need relief/product consumption, home identity/occupancy, hourly sleep/rest recovery, serialized world-clock fast-forward, timed shower/sleep/relax/consume/work UI. Full matrix #709 (593 tests) and Godot #180 Linux headless/Windows smoke passed.",
+    "Godot contextual player activity planner: read-only kernel `read_activity_plan`, HUD suggestion only for an available candidate, fresh plan re-read before activation, `start_activity` dispatch with normalized need-relief integers and omitted nullable product/target IDs. Godot #192 Linux headless smoke verifies contextual shower suggestion, button activation, 10-minute clock advance and one-time hygiene relief; Windows package also passed."
   ],
   "not_yet_complete": [
-    "Integrated vertical slice is not complete: a coherent day combining autonomous NPCs, player routine, contextual social choices across the NPC population, work, economy, inventory/storage, relationships, environment, mobility and robust persistence remains to be demonstrated end-to-end.",
-    "Luca now has player-selected contextual social actions, kernel-evaluated preconditions, refusal outcomes and directional relationship readouts in the new API-17 batch; exact-SHA Godot/reference verification is pending. Generalize the dialogue/choice system to other NPCs, deepen authored conversation and contextual knowledge, and qualify longer-term relationship continuity.",
-    "API18 now implements the unified multi-container inventory UI and kernel location guards; exact-SHA regression validation is pending. Save/load round-trip without duplication, capacity/permission edge cases and full inventory lifecycle still require qualification.",
+    "Integrated vertical slice is not complete: connect the kernel-backed contextual activity planner to a coherent playable day combining morning/evening routine, needs, meals/storage, travel, social choices, work/payroll, economy and robust save/load. Add player-facing goals and feedback for unmet needs/resources without creating a punitive grind.",
+    "Luca has player-selected contextual social actions and directional relationship readouts. Generalize the dialogue/choice system to other NPCs, deepen authored conversation and contextual knowledge, and qualify long-term relationship continuity.",
+    "API18 multi-container inventory and location guards are integrated. Remaining work: broader product categories, explicit capacity/permission error UX, save/load round-trip without duplication and complete lifecycle qualification.",
     "SaveStore envelope v2 checksums kernel world plus player transform/yaw/door and supports legacy host v1 migration. Crash/power-loss fault injection, multi-slot/autosave recovery qualification and full appearance/object-transform persistence remain open.",
     "NPC presence/interior transitions and routine continuity beyond starter route nodes remain incomplete.",
     "Regional world scope, streaming/LOD, multiple connected neighborhoods, playable transport breadth and the complete 1.0 content contract remain open.",
@@ -140,7 +141,7 @@
     "Accessibility, localization, full audio/animation coverage, final asset licensing/content pass and release 1.0 qualification remain open."
   ],
   "next_priorities": [
-    "P1 — Build a coherent playable day around the now-integrated systems: kernel clock/needs, morning routine, meal/storage, travel, social dialogue, Market/work shift, earnings, evening routine and save/load. Add player-facing goals/context and concise feedback without turning needs into punitive grind.",
+    "P1 — Build a coherent playable day around the now-integrated systems: kernel clock/needs and contextual activity suggestions, morning/evening routine, meal/storage, travel, social dialogue, Market/work shift, earnings, and save/load. Add clear player-facing goals and feedback for unmet needs/resources without turning needs into punitive grind.",
     "P1 — Generalize kernel-backed social dialogue from Luca to additional NPCs and contextual situations; deepen authored dialogue, memory-aware responses and relationship consequences without duplicating domain rules.",
     "P1 — Expand storage lifecycle UX: multiple products/categories, visible quantities and units, capacity/permission errors, robust round-trip save/load, transfer retry idempotency and no-duplication guarantees.",
     "P2 — Qualify SaveStore envelope v2 with fault injection, last-known-good recovery, multi-slot/autosave, force-stop/restart, legacy migration and retry idempotency; persist remaining appearance/object transforms.",
@@ -256,10 +257,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 762,
-        "run_id": 52201676156,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52201676156",
-        "evidence_commit": "f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d",
+        "run_number": 774,
+        "run_id": 52204530600,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52204530600",
+        "evidence_commit": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -295,11 +296,15 @@
       },
       "latest_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 766,
-        "run_id": 52202776404,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52202776404",
-        "evidence_commit": "51b3b64f13dcdca66d814dbb5e255d9de6174260",
-        "conclusion": "success"
+        "run_number": 774,
+        "run_id": 52204530600,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52204530600",
+        "evidence_commit": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+        "conclusion": "success",
+        "analyses": [
+          "python",
+          "actions"
+        ]
       }
     },
     "verification_policy": "A successful run on the exact current main commit is required before claiming that commit is verified. CodeQL workflow success means analysis/upload completed; it does not by itself establish that the alerts view is empty or findings have been triaged.",
@@ -323,27 +328,27 @@
       ],
       "latest_attempt": {
         "workflow": "Godot production game smoke",
-        "run_number": 163,
-        "run_id": 52172407691,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52172407691",
-        "evidence_commit": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
-        "status": "completed",
-        "conclusion": "success",
+        "run_number": 192,
+        "run_id": 52204530669,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52204530669",
+        "evidence_commit": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+        "status": "in_progress",
         "jobs": [
+          {
+            "name": "Godot 4.8 headless gameplay smoke",
+            "conclusion": "success"
+          },
           {
             "name": "Godot 4.8 Windows x86_64 development export",
             "conclusion": "success"
           },
           {
             "name": "Godot 4.8 Android arm64 debug APK",
-            "conclusion": "success"
-          },
-          {
-            "name": "Godot 4.8 headless gameplay smoke",
-            "conclusion": "success"
+            "conclusion": "in_progress",
+            "note": "waiting for same-commit CPython AAR #150"
           }
         ],
-        "note": "Linux smoke includes pantry single/bulk store and take, three pantry-backed meals, player-originated social greeting/co-location, SaveStore and migration checks. Windows packaged CPython/sidecar lifecycle and Android APK export passed."
+        "note": "Linux headless smoke includes kernel-backed contextual activity planner, shower suggestion/activation, 10-minute world-clock advance and one-time need relief. Windows packaged export/sidecar acceptance passed. Android APK job waits for CPython AAR #150."
       },
       "required_exact_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
       "next_attempt": "Next run on substantial gameplay, persistence, SimulationBridge, Windows packaging or Android export changes."
@@ -385,48 +390,45 @@
       },
       "latest_attempt": {
         "workflow": "Android embedded CPython runtime build",
-        "run_number": 118,
-        "run_id": 52172407782,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52172407782",
-        "evidence_commit": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
-        "status": "completed",
-        "conclusion": "success",
-        "note": "CPython 3.13.18 Android arm64 runtime/plugin AAR built on the exact gameplay SHA and was consumed by Godot #163. No physical device acceptance is implied."
+        "run_number": 150,
+        "run_id": 52204530538,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52204530538",
+        "evidence_commit": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+        "status": "in_progress",
+        "conclusion": null,
+        "note": "Building same-commit CPython 3.13.18 Android arm64 runtime/plugin AAR; Godot #192 Android APK awaits this artifact."
       }
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-27T23:03:00Z",
-    "main_head": "a27f7af7bab7c4779b833802a1b723ea59362922",
+    "checked_at_utc": "2026-12-28T01:46:00Z",
+    "main_head": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "fast_validation_run_id": 52185125069,
-    "fast_validation_run_number": 295,
+    "fast_validation_run_id": 52204530560,
+    "fast_validation_run_number": 341,
     "fast_validation_conclusion": "success",
-    "fast_validation_evidence_sha": "a27f7af7bab7c4779b833802a1b723ea59362922",
-    "full_reference_run_id": 52184669035,
-    "full_reference_run_number": 682,
+    "fast_validation_evidence_sha": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+    "full_reference_run_id": 52203110782,
+    "full_reference_run_number": 712,
     "full_reference_conclusion": "success",
-    "full_reference_test_total": 585,
-    "full_reference_evidence_sha": "31385d13b0e921e9b2af7f25025ca2f0a3c42eac",
-    "codeql_run_id": 52185125120,
-    "codeql_run_number": 728,
+    "full_reference_test_total": 593,
+    "full_reference_evidence_sha": "3803ccb027f22df7ca7622a7689a1f79f9bb847c",
+    "codeql_run_id": 52204530600,
+    "codeql_run_number": 774,
     "codeql_status": "success",
-    "codeql_evidence_sha": "a27f7af7bab7c4779b833802a1b723ea59362922",
-    "full_reference_codeql_run_id": 52184669013,
-    "full_reference_codeql_run_number": 726,
-    "full_reference_codeql_evidence_sha": "31385d13b0e921e9b2af7f25025ca2f0a3c42eac",
-    "godot_run_id": 52184575732,
-    "godot_run_number": 164,
+    "codeql_evidence_sha": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+    "godot_run_id": 52204530669,
+    "godot_run_number": 192,
     "godot_status": "in_progress",
-    "godot_evidence_sha": "a33cbe7b02438ada241b3af4ae751830c7d9c192",
-    "android_runtime_run_id": 52185125032,
-    "android_runtime_run_number": 120,
-    "android_runtime_status": "pending",
-    "android_runtime_evidence_sha": "a27f7af7bab7c4779b833802a1b723ea59362922",
-    "note": "Riconciliazione live dopo il riallineamento documentale: main HEAD a27f7af7bab7c4779b833802a1b723ea59362922, solo branch main, zero PR aperte. Fast #295 e CodeQL #728 PASS sullo SHA esatto a27f7af7bab7c4779b833802a1b723ea59362922. Full reference matrix #682 (585 test, 10 job) e CodeQL #726 PASS sul precedente SHA 31385d13b0e921e9b2af7f25025ca2f0a3c42eac. Godot #164 (Linux gameplay smoke e Windows export già PASS, Android APK ancora in corso) e CPython Android #119 (in corso) sono sul commit precedente a33cbe7b02438ada241b3af4ae751830c7d9c192; il nuovo tentativo runtime #120 è in coda sullo SHA corrente. Nessuna acceptance fisica è implicata."
+    "godot_evidence_sha": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+    "android_runtime_run_id": 52204530538,
+    "android_runtime_run_number": 150,
+    "android_runtime_status": "in_progress",
+    "android_runtime_evidence_sha": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+    "note": "Live reconciliation: only branch main, zero open PRs. Full matrix #712 verified 593 reference tests on parent SHA 3803ccb027f22df7ca7622a7689a1f79f9bb847c; Fast #341 and CodeQL #774 passed on gameplay SHA 0b0f33367bee8c528e5e98bc68e606311b9832c0. Godot #192 Linux headless and Windows package passed; Android APK waits on CPython AAR #150 on the same SHA. No physical acceptance is implied."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -434,9 +436,9 @@
     "local_markdown_links_verified": 139,
     "content_manifest_tests": 13,
     "content_schema_validator_parity": true,
-    "verified_commit": "a27f7af7bab7c4779b833802a1b723ea59362922",
-    "ci_run_id": 52185125069,
-    "note": "Fast targeted validation #295 ha superato i controlli documentali/integrità pertinenti sullo SHA esatto a27f7af7bab7c4779b833802a1b723ea59362922. La matrice reference completa #682 (585 test/10 job) e CodeQL #726 PASS sullo SHA precedente all'ultimo aggiornamento documentale, 31385d13b0e921e9b2af7f25025ca2f0a3c42eac. CodeQL #728 è PASS sullo SHA corrente a27f7af7bab7c4779b833802a1b723ea59362922."
+    "verified_commit": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+    "ci_run_id": 52204530560,
+    "note": "Fast targeted validation #341 passed document/integrity checks on exact SHA 0b0f33367bee8c528e5e98bc68e606311b9832c0. Full matrix #712 verifies the unchanged 593-test reference suite on parent SHA 3803ccb027f22df7ca7622a7689a1f79f9bb847c; CodeQL #774 passed on current gameplay SHA."
   },
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
@@ -514,7 +516,7 @@
     "project_path": "production/godot/",
     "engine": "Godot 4.8-stable Standard/GDScript",
     "decision": "DEC-047 provisional",
-    "implementation_status": "Godot 4.8 3D development prototype. Verified gameplay baseline remains Godot #163/CPython Android #118 on SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7. Current implementation batch adds SimulationBridge API17 read_social_context, detached directional relationship read models, kernel-evaluated social option preconditions, player-selected Luca dialogue UI, validated dispatch, outcome/refusal feedback and relationship before/after readout, plus 3 kernel/bridge tests, one host transport test and Godot headless dialogue acceptance smoke. Current source inventory is 588 tests (523 kernel/bridge, 43 SaveStore, 22 scenarios); the last full matrix #682 verified the earlier 585-test inventory on 31385d13b0e921e9b2af7f25025ca2f0a3c42eac. The new batch awaits exact-SHA CI. Inventory multi-container UX, full daily loop, integrated vertical slice, physical device acceptance, crash/power-loss qualification and full transform/appearance persistence remain open.",
+    "implementation_status": "Godot 4.8 production prototype. API18 multi-container storage, API19 timed kernel-owned activities, social dialogue with Luca and the new contextual activity planner are integrated. The HUD planner reads a detached read_activity_plan, shows an available candidate, re-reads it on activation and dispatches start_activity with normalized relief integers and omitted nullable optional IDs. Godot #192 on exact SHA 0b0f33367bee8c528e5e98bc68e606311b9832c0 passed Linux headless activity-planner smoke and Windows packaged export. Fast #341 and CodeQL #774 passed on the same SHA. Android APK awaits CPython AAR #150. A coherent end-to-end day, generalized NPC dialogue, complete onboarding, vertical slice and physical device acceptance remain open.",
     "features": [
       "Procedural district, plaza, park, residential exterior and playable home interior",
       "Third-person CharacterBody3D movement/camera/collision and keyboard/touch controls",
@@ -527,18 +529,19 @@
       "Personal inventory panel with quantities, carried weight/capacity and context-sensitive pantry deposit controls",
       "Home pantry panel with access-checked contents, stored weight/capacity, single-item and bulk store/take operations",
       "Domestic meal consumption falls back to pantry food when the player has no carried food",
-      "Player-originated kernel social greeting with Luca, co-location enforced and social need consequence verified by smoke"
+      "Player-originated kernel social greeting with Luca, co-location enforced and social need consequence verified by smoke",
+      "Contextual kernel-backed player activity planner in HUD, with fresh plan validation and timed action execution; smoke-tested shower recommendation and completion."
     ],
     "validation": {
-      "last_godot_workflow": 163,
-      "last_godot_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
-      "last_godot_conclusion": "success",
+      "last_godot_workflow": 192,
+      "last_godot_sha": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+      "last_godot_conclusion": "partial_success_android_pending",
       "last_failure": null,
       "fix_in_current_batch": "Godot #163 and CPython Android #118 passed on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux headless smoke covers pantry transfers/meals, kernel-backed player↔Luca greeting/co-location and persistence; Windows packaged export/sidecar lifecycle and Android arm64 APK export passed with the same-SHA CPython AAR. Fast #289 and CodeQL #722 passed on later repository checkpoint fd636ba23972f860120c58436176ca7ae4b5a8b2. The subsequent documentation-only roadmap revision is not gameplay acceptance.",
       "android_apk_job": "success Godot #163 on exact SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; Android arm64 debug APK export passed.",
       "android_cpython_runtime_job": "success CPython Android runtime/AAR #118 on exact SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; same-SHA AAR was consumed by Godot #163 Android APK job.",
       "android_device_acceptance": "open; no physical Android device/emulator acceptance evidence.",
-      "latest_godot_note": "Godot #163 exact SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux headless gameplay/save/load/SimulationBridge smoke, Windows x86_64 packaged development export and Android arm64 debug APK export all passed. Smoke includes pantry bulk round-trip, pantry meals and social greeting/co-location. CPython runtime/AAR #118 passed the same SHA. Device runtime, lifecycle, visual rendering, performance and thermal acceptance are not proven.",
+      "latest_godot_note": "Godot #192 exact SHA 0b0f33367bee8c528e5e98bc68e606311b9832c0: Linux headless smoke includes kernel-backed contextual activity planner and verifies shower suggestion, activation, 10-minute clock advance and one-time hygiene relief; Windows x86_64 packaged export/sidecar passed. Android APK waits for same-SHA CPython AAR #150. No physical device acceptance is implied.",
       "android_runtime_workflow": 118,
       "android_runtime_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
       "android_runtime_conclusion": "success",
@@ -553,19 +556,19 @@
       "godot_evidence_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
       "android_apk_run_id": 52172407691,
       "android_apk_status": "success",
-      "fast_run_id": 52185125069,
-      "fast_run_number": 295,
+      "fast_run_id": 52204530560,
+      "fast_run_number": 341,
       "fast_status": "success",
-      "fast_evidence_sha": "a27f7af7bab7c4779b833802a1b723ea59362922",
-      "codeql_run_id": 52185125120,
-      "codeql_run_number": 728,
+      "fast_evidence_sha": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+      "codeql_run_id": 52204530600,
+      "codeql_run_number": 774,
       "codeql_status": "success",
-      "codeql_evidence_sha": "a27f7af7bab7c4779b833802a1b723ea59362922",
-      "full_reference_run_id": 52184669035,
-      "full_reference_run_number": 682,
+      "codeql_evidence_sha": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+      "full_reference_run_id": 52203110782,
+      "full_reference_run_number": 712,
       "full_reference_status": "success",
-      "full_reference_test_total": 585,
-      "full_reference_evidence_sha": "31385d13b0e921e9b2af7f25025ca2f0a3c42eac",
+      "full_reference_test_total": 593,
+      "full_reference_evidence_sha": "3803ccb027f22df7ca7622a7689a1f79f9bb847c",
       "last_android_runtime_run_id": 52172407782,
       "last_android_runtime_run_number": 118,
       "last_godot_run_id": 52172407691,
@@ -580,14 +583,14 @@
       "latest_repo_verification": "Fast #295 and CodeQL #728 passed exact-SHA on a27f7af7bab7c4779b833802a1b723ea59362922. Full reference matrix #682 (585 tests / 10 jobs) and CodeQL #726 passed on the previous documentation checkpoint 31385d13b0e921e9b2af7f25025ca2f0a3c42eac.",
       "latest_godot_attempt": {
         "workflow": "Godot production game smoke",
-        "run_number": 164,
-        "run_id": 52184575732,
-        "evidence_sha": "a33cbe7b02438ada241b3af4ae751830c7d9c192",
+        "run_number": 192,
+        "run_id": 52204530669,
+        "evidence_sha": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
         "status": "in_progress",
         "jobs": {
           "windows_export": "success",
           "linux_gameplay_smoke": "success",
-          "android_apk_export": "in_progress"
+          "android_apk_export": "waiting_for_same_sha_cpython_AAR_150"
         }
       },
       "latest_android_runtime_attempt": {
