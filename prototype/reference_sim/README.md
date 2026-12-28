@@ -23,9 +23,9 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 **593 test cases in the current suite; CI expects 593 Ubuntu passes and 592 Windows passes plus one intentional case-filesystem skip on Windows**
 
-Latest matched full-matrix/security baseline: full matrix [#717](https://github.com/progliodario/game-design-masterplan/actions/runs/52206993650) and CodeQL [#779](https://github.com/progliodario/game-design-masterplan/actions/runs/52206993652) both passed on exact SHA `63bbec95999eebf1a15fa533e85a864eebbd54a0`. All 593 tests passed across 10 jobs: Ubuntu 593 passed; Windows 592 passed plus one intentional case-insensitive-filesystem skip. Fast #349 and CodeQL #782 passed on gameplay SHA `ca61331ea2c9122e218baf5da60ff26f0a7f73bf`. Godot #196 Linux headless and Windows package passed; CPython AAR #154 passed on the same SHA and Godot Android APK export is completing.
+Latest matched full-matrix/security baseline: full matrix [#720](https://github.com/progliodario/game-design-masterplan/actions/runs/52218863032), Fast [#352](https://github.com/progliodario/game-design-masterplan/actions/runs/52218863017) and CodeQL [#785](https://github.com/progliodario/game-design-masterplan/actions/runs/52218863009) all passed on exact SHA `6483af57ceb1f70a213ee18c764d4080136828d1`. All 593 tests passed across 10 jobs: Ubuntu 593 passed; Windows 592 passed plus one intentional case-insensitive-filesystem skip. Godot #196 and CPython AAR #154 also passed Linux headless, Windows packaged export and Android arm64 APK on gameplay SHA `ca61331ea2c9122e218baf5da60ff26f0a7f73bf`.
 
-**593 test functions in current source inventory (528 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** Full matrix #717 on exact SHA `63bbec95999eebf1a15fa533e85a864eebbd54a0` verifies the complete inventory across all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs. CodeQL completion does not imply zero alerts or completed alert triage.
+**593 test functions in current source inventory (528 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** Full matrix #720 on exact SHA `6483af57ceb1f70a213ee18c764d4080136828d1` verifies the complete inventory across all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs. CodeQL completion does not imply zero alerts or completed alert triage.
 
 ## Run tests
 ```bash
