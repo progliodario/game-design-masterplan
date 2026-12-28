@@ -20,11 +20,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **593** (528 kernel, 43 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **593 test** sul commit `ada82580a57813563279526ac900c2e0bdc1c4d6`.
+- Ultima suite CI registrata: **593 test** sul commit `63bbec95999eebf1a15fa533e85a864eebbd54a0`.
 - Ubuntu: 593 superati; Windows: 592 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #716](https://github.com/progliodario/game-design-masterplan/actions/runs/52205984959) — success; SHA verificato `ada82580a57813563279526ac900c2e0bdc1c4d6`.
-- CodeQL: [run #778](https://github.com/progliodario/game-design-masterplan/actions/runs/52205984965) — success; SHA `ada82580a57813563279526ac900c2e0bdc1c4d6` (analisi completata non significa triage degli alert).
+- CI: [run #717](https://github.com/progliodario/game-design-masterplan/actions/runs/52206993650) — success; SHA verificato `63bbec95999eebf1a15fa533e85a864eebbd54a0`.
+- CodeQL: [run #782](https://github.com/progliodario/game-design-masterplan/actions/runs/52217356665) — success; SHA `ca61331ea2c9122e218baf5da60ff26f0a7f73bf` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -48,6 +48,7 @@
 - API18 Godot multi-container inventory: bag, home pantry, private cupboard and Market locker; current-building container discovery, single/bulk transfers, capacity/weight display and kernel-backed pantry meals. Location guards are covered by three new tests; 591-test matrix #697 and Godot #171 Linux headless smoke passed.
 - API19 timed player activities (verified): kernel-owned start_activity command, duration/completion, need relief/product consumption, home identity/occupancy, hourly sleep/rest recovery, serialized world-clock fast-forward, timed shower/sleep/relax/consume/work UI. Full matrix #709 (593 tests) and Godot #180 Linux headless/Windows smoke passed.
 - Godot contextual player activity planner: read-only kernel `read_activity_plan`, HUD suggestion only for an available candidate, fresh plan re-read before activation, `start_activity` dispatch with normalized need-relief integers and omitted nullable product/target IDs. Godot #192 Linux headless smoke verifies contextual shower suggestion, button activation, 10-minute clock advance and one-time hygiene relief; Windows package also passed.
+- Player activity planner HUD with kernel-derived resource/location blocker explanations; separate compact hint panel preserves the 200 px status panel and is covered by Godot #196 smoke.
 
 ## Ancora incompleto
 
@@ -77,7 +78,7 @@
 1. Leggere questo file, `PROJECT_COMPASS.md`, `AGENTS.md` e `project-state.json`.
 2. Controllare su GitHub repository/branch predefinito/HEAD, branch, PR aperte e ultime CI e CodeQL.
 3. Dopo le verifiche live, seguire `ROADMAP_TO_COMPLETION.md` e iniziare dal primo task non completato.
-4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, backlog, codice e test soltanto per il task scelto.
+4. Aprire `CONTINUATION.md` solo se manca un dettaglio concreto; leggere decisioni, requisiti, specifiche, codice e test soltanto per il task scelto.
 5. DEC-038 elimina gli owner gate interni; se mancano hardware, accesso o prove fisiche, registrare il limite e proseguire con il task indipendente.
 6. Completare un batch di gameplay coerente; verificare con build/smoke e test mirati. Usare la suite reference completa soltanto per gate reference ad alto rischio.
 7. Committare direttamente su main con expected SHA e verificare CI e CodeQL sullo SHA esatto.

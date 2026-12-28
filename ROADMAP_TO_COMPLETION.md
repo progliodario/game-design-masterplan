@@ -18,10 +18,10 @@ Principi vincolanti:
 ## 2. Baseline verificata e limiti attuali
 
 Ultimo checkpoint live riconciliato: 28 dicembre 2026.
-- main HEAD al checkpoint documentale: `ada82580a57813563279526ac900c2e0bdc1c4d6`; unico branch `main`, zero PR aperte.
-- Full reference matrix #716, Fast #345 e CodeQL #778: PASS sullo stesso SHA `ada82580a57813563279526ac900c2e0bdc1c4d6` (593 test/10 job; Ubuntu 593, Windows 592 + uno skip intenzionale per filesystem case-insensitive).
-- Godot #193 e CPython AAR #151: Linux headless, Windows packaged export e Android arm64 APK PASS sullo stesso SHA `89c9a717d84b3566372fe4b8d8c5503fbac162d0`.
-- Il gameplay smoke #192 sullo SHA `0b0f33367bee8c528e5e98bc68e606311b9832c0` include il piano attività contestuale, l'attivazione della doccia e la verifica di 10 minuti simulati con sollievo applicato una sola volta.
+- main HEAD al checkpoint gameplay: `ca61331ea2c9122e218baf5da60ff26f0a7f73bf`; unico branch `main`, zero PR aperte.
+- Full reference matrix #717 (593 test/10 job) e CodeQL #779: PASS sullo stesso SHA `63bbec95999eebf1a15fa533e85a864eebbd54a0` (Ubuntu 593; Windows 592 + uno skip intenzionale per filesystem case-insensitive). Fast #349 e CodeQL #782: PASS sullo SHA `ca61331ea2c9122e218baf5da60ff26f0a7f73bf`.
+- Godot #196 sullo SHA `ca61331ea2c9122e218baf5da60ff26f0a7f73bf`: Linux headless e Windows packaged export PASS; Android arm64 APK è in attesa del CPython AAR #154 sullo stesso SHA.
+- Il gameplay smoke #192 verifica l'attività temporizzata; il nuovo smoke #196 verifica che il piano attività spieghi i requisiti di posizione e che il giocatore possa rientrare a casa prima di avviare la doccia.
 - CPython Android #150 ha completato la build AAR; Godot #192 ha consumato lo stesso artefatto e completato l'export APK arm64. Runtime su dispositivo fisico ancora da verificare.
 - Queste prove dimostrano prototipo, smoke e packaging. **Non** dimostrano una vertical slice, runtime su telefono fisico, GUI Windows accettata, prestazioni sostenute, termiche, batteria, install/upgrade o recovery a seguito di interruzione reale.
 
