@@ -18,8 +18,8 @@
 
 ## Acceptance exact-SHA verificata
 
-- Godot workflow [#171](https://github.com/progliodario/game-design-masterplan/actions/runs/52197483837), gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`: Linux headless gameplay/save-load/SimulationBridge smoke passed, including API18 location-aware storage discovery, home pantry/cupboard transfers, Market remote-access rejection, pantry-backed meals and kernel-clock/HUD synchronization. Windows x86_64 packaged development export and sidecar acceptance passed. Android APK export in the same workflow was still waiting for the matching CPython AAR at last reconciliation.
-- CPython Android runtime/AAR workflow [#127](https://github.com/progliodario/game-design-masterplan/actions/runs/52197483826) was still in progress at last reconciliation; do not infer APK completion.
+- Godot workflow [#171](https://github.com/progliodario/game-design-masterplan/actions/runs/52197483837), gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`: all three jobs passed — Linux headless gameplay/save-load/SimulationBridge smoke (including API18 location-aware storage, pantry meals and kernel-clock/HUD synchronization), Windows x86_64 packaged development export/sidecar acceptance, and Android arm64 debug APK export.
+- CPython Android runtime/AAR workflow [#127](https://github.com/progliodario/game-design-masterplan/actions/runs/52197483826) passed on the same gameplay SHA; the AAR was integrated into the APK export.
 - Full reference matrix [#697](https://github.com/progliodario/game-design-masterplan/actions/runs/52197544816) (591 tests/10 jobs), Fast [#313](https://github.com/progliodario/game-design-masterplan/actions/runs/52197544847) and CodeQL [#746](https://github.com/progliodario/game-design-masterplan/actions/runs/52197544846) passed on exact repository SHA `2a21e66d7c793db8eee61ce507d40676fe90a629`.
 - These workflow results are distinct exact-SHA evidence. None proves physical Android device runtime or performance.
 - APK export is not proof of installation, runtime command bridge, SaveStore lifecycle, save/load, rendering or performance on a physical Android device.

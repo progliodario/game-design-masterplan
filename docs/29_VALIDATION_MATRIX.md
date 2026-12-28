@@ -76,7 +76,7 @@ Godot #171 ha superato Windows x86_64 packaged development export/sidecar accept
 | Visual | Rendering del mondo/ombre/texture/UI senza bande o corruzioni riproducibili |
 | Robustezza | SaveStore, errori storage, sessione prolungata, termiche e batteria |
 
-AAR, APK e runtime/device sono gate distinti. CPython Android #127 e APK Godot #171 erano ancora in esecuzione all'ultima riconciliazione sul gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`; nessuna acceptance fisica viene inferita.
+AAR, APK e runtime/device sono gate distinti. CPython Android #127 e Godot #171 hanno superato AAR e APK arm64 sul gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`; nessuna acceptance fisica viene inferita.
 
 ## 6. Persistenza e recovery
 

@@ -7,7 +7,7 @@ Questa nota è stata aggiornata al checkpoint API18 del 28 dicembre 2026. Verifi
 - Repository: progliodario/game-design-masterplan, branch main-only, direct commits, zero PR aperte al checkpoint.
 - Checkpoint codice gameplay API18: `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`; checkpoint repository verificato: `2a21e66d7c793db8eee61ce507d40676fe90a629`.
 - Full reference matrix #697: 591 test/10 job PASS (Ubuntu 591; Windows 590 + uno skip intenzionale), Fast #313 e CodeQL #746 PASS sul medesimo SHA `2a21e66d7c793db8eee61ce507d40676fe90a629`.
-- Godot #171 sul gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`: Linux headless gameplay/save-load/SimulationBridge smoke PASS, incluso API18 multi-container storage, accesso remoto rifiutato, pasti e clock HUD; Windows x86_64 packaged export/sidecar PASS. Android APK e CPython Android #127 erano ancora in esecuzione all'ultima riconciliazione.
+- Godot #171 sul gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`: tutti e tre i job PASS — Linux headless gameplay/save-load/SimulationBridge smoke, Windows x86_64 packaged export/sidecar e Android arm64 APK. CPython Android #127 ha superato l'AAR/runtime sullo stesso SHA.
 - API18 integra zaino, dispensa e armadio domestici, locker Market, lista contenitori per edificio, trasferimenti singoli/bulk, peso/capacità e pasti kernel-backed. Il pannello sociale player→Luca API17 resta kernel-backed. Non è ancora una vertical slice; acceptance fisica Android/Windows e profiling restano aperti.
 
 ## Direzione aggiornata

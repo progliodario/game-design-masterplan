@@ -16,7 +16,7 @@
 |---|---|---|---|
 | P0-001 | Godot 4.8 project import, build e avvio scene | **VERIFIED per i job coperti** da Godot #163 sullo SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7 | Mantenere smoke dopo cambi scena/controller/bridge. |
 | P0-002 | Windows x86_64 packaged development export + CPython/sidecar lifecycle | **VERIFIED CI** con Godot #163 sullo stesso gameplay SHA | Windows GUI acceptance/install/upgrade su PC reale ancora OPEN. |
-| P0-003 | Android arm64 debug APK e CPython AAR integrato | **VERIFIED packaging CI**: CPython #118 AAR consumato da Godot #163 sullo stesso gameplay SHA | Runtime/lifecycle su emulatore o device, install/upgrade e visual rendering fisico OPEN. |
+| P0-003 | Android arm64 debug APK e CPython AAR integrato | **VERIFIED packaging CI**: CPython #127 e Godot #171 pass sullo stesso gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`; APK ha consumato l'AAR corrispondente | Runtime/lifecycle su emulatore o device, install/upgrade e visual rendering fisico OPEN. |
 | P0-004 | Movimento/camera/touch, casa, interazioni, day-night, Luca, player/save/load, storage multi-container, clock/HUD e social dialogue | **VERIFIED nei percorsi smoke coperti** da Godot #171 sullo SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`: Linux headless e Windows packaged export passati | Android export ancora in attesa AAR; non equivale a GUI/device acceptance né a slice completa. |
 | P0-005 | Integrità repository, reference suite e sicurezza | Full matrix #697 (591 test/10 job), Fast #313 e CodeQL #746 PASS sullo SHA `2a21e66d7c793db8eee61ce507d40676fe90a629` | Mantenere trigger CI anche per modifiche ai test e attribuire ogni prova allo SHA esatto. |
 
