@@ -25,7 +25,7 @@
 - Python: 3.11–3.15.
 - CI: [run #697](https://github.com/progliodario/game-design-masterplan/actions/runs/52197544816) — success; SHA verificato `2a21e66d7c793db8eee61ce507d40676fe90a629`.
 - CodeQL: [run #746](https://github.com/progliodario/game-design-masterplan/actions/runs/52197544846) — success; SHA `2a21e66d7c793db8eee61ce507d40676fe90a629` (analisi completata non significa triage degli alert).
-- Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare run e HEAD live.
+- Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
 
