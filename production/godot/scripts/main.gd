@@ -544,7 +544,10 @@ func sync_player_presence(world_position: Vector3) -> bool:
 	if not bool(response.get("ok", false)):
 		return false
 	var receipt: Dictionary = response.get("result", {})
-	return str(receipt.get("status", "")) == "completed" and bool(receipt.get("success", false))
+	var presence_updated: bool = str(receipt.get("status", "")) == "completed" and bool(receipt.get("success", false))
+	if presence_updated:
+		await refresh_player_status_from_kernel()
+	return presence_updated
 
 
 func _create_player() -> void:
@@ -568,9 +571,10 @@ func _create_hud() -> void:
 	hud.connect("shop_purchase_requested", Callable(self, "_purchase_shop_product"))
 	hud.connect("shop_consume_requested", Callable(self, "_consume_shop_product"))
 	hud.connect("inventory_consume_requested", Callable(self, "_consume_shop_product"))
-	hud.connect("pantry_requested", Callable(self, "_refresh_pantry_panel"))
-	hud.connect("pantry_store_requested", Callable(self, "_store_pantry_product"))
-	hud.connect("pantry_take_requested", Callable(self, "_take_pantry_product"))
+	hud.connect("pantry_requested", Callable(self, "_refresh_accessible_storage_containers"))
+	hud.connect("storage_container_selected", Callable(self, "_select_storage_container"))
+	hud.connect("storage_store_requested", Callable(self, "_store_storage_product"))
+	hud.connect("storage_take_requested", Callable(self, "_take_storage_product"))
 	hud.connect("shop_job_requested", Callable(self, "_accept_market_job"))
 	hud.connect("shop_work_requested", Callable(self, "_start_or_advance_market_work"))
 	hud.connect("shop_work_toggle_requested", Callable(self, "_toggle_market_work"))
@@ -610,7 +614,15 @@ func refresh_player_status_from_kernel() -> bool:
 	var needs: Dictionary = person_model.get("needs", {})
 	if hud != null and is_instance_valid(hud):
 		hud.call("set_shop_available", str(person_model.get("location_id", "")) == "node-market")
-		hud.call("set_pantry_available", str(person_model.get("location_id", "")) == "node-residence-a")
+		var accessible_response: Dictionary = await simulation_client.call(
+			"request", "read_accessible_storage_containers", {"actor_id": PLAYER_PERSON_ID}
+		)
+		var accessible_containers: Array = accessible_response.get("result", {}).get("containers", []) if bool(accessible_response.get("ok", false)) else []
+		var selected_container_id: String = str(hud.call("set_accessible_storage_containers", accessible_containers))
+		hud.call("set_pantry_available", not accessible_containers.is_empty())
+		if not selected_container_id.is_empty():
+			await _select_storage_container(selected_container_id)
+
 	var money_euros: float = float(person_model.get("money_cents", 0)) / 100.0
 	var status: String = "€%.2f  ·  Fame %d  Sete %d  Igiene %d  Energia %d  Stress %d  Sociale %d" % [
 		money_euros,
@@ -634,47 +646,56 @@ func refresh_player_status_from_kernel() -> bool:
 
 func _open_pantry() -> void:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
-		_show_message("La dispensa richiede la connessione alla simulazione.")
+		_show_message("I contenitori richiedono la connessione alla simulazione.")
 		return
-	var person_response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
-	if not bool(person_response.get("ok", false)):
-		_show_message("Impossibile verificare la posizione del protagonista.")
-		return
-	if str(person_response.get("result", {}).get("location_id", "")) != "node-residence-a":
-		_show_message("La dispensa è accessibile soltanto a casa.")
-		return
-	await _refresh_pantry_panel()
 	if hud != null:
 		hud.call("set_pantry_panel_visible", true)
 
-func _refresh_pantry_panel() -> void:
-	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
-		return
-	var response: Dictionary = await simulation_client.call("request", "read_storage_container", {
-		"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"
-	})
-	if not bool(response.get("ok", false)):
-		_show_message("Dispensa non disponibile: " + str(response.get("error", {}).get("message", "errore kernel")))
-		return
-	var pantry: Dictionary = response.get("result", {})
-	if hud != null and is_instance_valid(hud):
-		hud.call("set_pantry_contents", pantry.get("items", []), int(pantry.get("stored_weight_grams", 0)), int(pantry.get("capacity_grams", 50000)))
 
-func _transfer_pantry_product(action: String, product_id: String, quantity: int = 1) -> bool:
-	if quantity <= 0:
-		_show_message("La quantità deve essere maggiore di zero.")
+func _refresh_accessible_storage_containers() -> void:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")) or hud == null:
+		return
+	var response: Dictionary = await simulation_client.call(
+		"request", "read_accessible_storage_containers", {"actor_id": PLAYER_PERSON_ID}
+	)
+	if not bool(response.get("ok", false)):
+		hud.call("set_accessible_storage_containers", [])
+		hud.call("set_pantry_available", false)
+		return
+	var containers: Array = response.get("result", {}).get("containers", [])
+	var selected_id: String = str(hud.call("set_accessible_storage_containers", containers))
+	hud.call("set_pantry_available", not containers.is_empty())
+	if not selected_id.is_empty():
+		await _select_storage_container(selected_id)
+
+
+func _select_storage_container(container_id: String) -> void:
+	if container_id.is_empty() or simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return
+	var response: Dictionary = await simulation_client.call(
+		"request", "read_storage_container",
+		{"actor_id": PLAYER_PERSON_ID, "container_id": container_id}
+	)
+	if not bool(response.get("ok", false)):
+		_show_message("Contenitore non disponibile: " + str(response.get("error", {}).get("message", "errore kernel")))
+		return
+	if hud != null and is_instance_valid(hud):
+		hud.call("set_storage_container_contents", response.get("result", {}))
+
+
+func _transfer_storage_product(action: String, container_id: String, product_id: String, quantity: int = 1) -> bool:
+	if quantity <= 0 or container_id.is_empty() or product_id.is_empty():
+		_show_message("Seleziona un contenitore e una quantità valida.")
 		return false
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
-		return false
-	var person_response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
-	if not bool(person_response.get("ok", false)) or str(person_response.get("result", {}).get("location_id", "")) != "node-residence-a":
-		_show_message("Devi essere a casa per usare la dispensa.")
+		_show_message("La simulazione non è connessa.")
 		return false
 	_shop_command_sequence += 1
 	var response: Dictionary = await simulation_client.call("request", "dispatch_command", {
-		"command_id": "godot-pantry-%s-%d-%d" % [action, Time.get_ticks_usec(), _shop_command_sequence],
-		"actor_id": PLAYER_PERSON_ID, "action": action,
-		"target_id": "container-player-pantry",
+		"command_id": "godot-storage-%s-%s-%d-%d" % [action, container_id, Time.get_ticks_usec(), _shop_command_sequence],
+		"actor_id": PLAYER_PERSON_ID,
+		"action": action,
+		"target_id": container_id,
 		"arguments": {"product_id": product_id, "quantity": quantity}
 	})
 	if not bool(response.get("ok", false)):
@@ -682,18 +703,29 @@ func _transfer_pantry_product(action: String, product_id: String, quantity: int 
 		return false
 	var receipt: Dictionary = response.get("result", {})
 	if str(receipt.get("status", "")) != "completed" or not bool(receipt.get("success", false)):
-		_show_message("Trasferimento rifiutato: " + str(receipt.get("error_message", "controlla quantità e capacità")))
+		_show_message("Trasferimento rifiutato: " + str(receipt.get("error_message", "controlla quantità, permessi e capacità")))
 		return false
 	await refresh_player_status_from_kernel()
-	await _refresh_pantry_panel()
-	_show_message("Dispensa aggiornata: %d %s." % [quantity, "riposti" if action == "store_product" else "prelevati"])
+	await _select_storage_container(container_id)
+	_show_message("%d unità %s." % [quantity, "riposte" if action == "store_product" else "prelevate"])
 	return true
 
+
+func _store_storage_product(container_id: String, product_id: String, quantity: int = 1) -> void:
+	await _transfer_storage_product("store_product", container_id, product_id, quantity)
+
+
+func _take_storage_product(container_id: String, product_id: String, quantity: int = 1) -> void:
+	await _transfer_storage_product("take_product", container_id, product_id, quantity)
+
+
 func _store_pantry_product(product_id: String, quantity: int = 1) -> void:
-	await _transfer_pantry_product("store_product", product_id, quantity)
+	await _store_storage_product("container-player-pantry", product_id, quantity)
+
 
 func _take_pantry_product(product_id: String, quantity: int = 1) -> void:
-	await _transfer_pantry_product("take_product", product_id, quantity)
+	await _take_storage_product("container-player-pantry", product_id, quantity)
+
 
 func _open_shop() -> void:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):

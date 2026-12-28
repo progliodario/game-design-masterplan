@@ -782,37 +782,53 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	var returned_home: bool = await game_scene.call("sync_player_presence", Vector3(0.0, 0.25, 0.5))
 	if returned_home:
-		await game_scene.call("refresh_player_status_from_kernel")
 		var pantry_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/PantryButton") as Button
 		if pantry_button == null or not pantry_button.visible:
-			_fail("La dispensa non compare quando il protagonista rientra a casa.")
+			_fail("Il pulsante contenitori non compare quando il protagonista rientra a casa.")
 			client.queue_free()
 			return false
-		var pantry_hud: Node = game_scene.get("hud") as Node
-		pantry_hud.call("set_pantry_panel_visible", true)
-		var pantry_panel: Control = game_scene.get_node_or_null("GameHUD/HUDRoot/PantryPanel") as Control
+		var storage_hud: Node = game_scene.get("hud") as Node
+		storage_hud.call("set_pantry_panel_visible", true)
+		await game_scene.call("_refresh_accessible_storage_containers")
+		var storage_panel: Control = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel") as Control
+		var storage_selector: OptionButton = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/StorageControls/StorageContainerSelector") as OptionButton
+		if storage_panel == null or not storage_panel.visible or storage_selector == null:
+			_fail("Il pannello unificato zaino/contenitori non è disponibile.")
+			client.queue_free()
+			return false
+		var home_storage_list: Dictionary = await client.request("read_accessible_storage_containers", {"actor_id": PLAYER_PERSON_ID})
+		if not bool(home_storage_list.get("ok", false)):
+			_fail("Il kernel non espone l'elenco dei contenitori accessibili in casa.")
+			client.queue_free()
+			return false
+		var home_container_ids: Array[String] = []
+		for home_container_value in home_storage_list.get("result", {}).get("containers", []):
+			home_container_ids.append(str(home_container_value.get("container_id", "")))
+		if not home_container_ids.has("container-player-pantry") or not home_container_ids.has("container-player-cupboard") or home_container_ids.has("container-player-market-locker"):
+			_fail("L'elenco dei contenitori domestici non rispetta building e permessi: " + str(home_container_ids))
+			client.queue_free()
+			return false
+
+		if not bool(storage_hud.call("set_selected_storage_container", "container-player-pantry")):
+			_fail("La dispensa non compare nel selettore dei contenitori domestici.")
+			client.queue_free()
+			return false
+		await game_scene.call("_select_storage_container", "container-player-pantry")
 		var pantry_store_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventoryScroll/InventoryItems/InventoryItem_product_apple/InventoryStore_product_apple") as Button
 		var pantry_store_all_button: Button = game_scene.find_child("InventoryStoreAll_product_apple", true, false) as Button
-		if pantry_panel == null or not pantry_panel.visible:
-			_fail("Pannello dispensa non visibile dopo l'apertura contestuale.")
-			client.queue_free()
-			return false
 		if pantry_store_button == null or pantry_store_button.disabled or pantry_store_all_button == null or pantry_store_all_button.disabled:
 			_fail("La riga inventario non espone i controlli di deposito singolo e multiplo.")
 			client.queue_free()
 			return false
-		await game_scene.call("_store_pantry_product", "product-apple", 3)
-		var pantry_take_button: Button = game_scene.find_child("PantryTake_product_apple", true, false) as Button
-		if pantry_take_button == null:
-			var pantry_list_debug: Node = game_scene.find_child("PantryItems", true, false)
-			var pantry_children: PackedStringArray = []
-			if pantry_list_debug != null:
-				for pantry_child in pantry_list_debug.get_children():
-					pantry_children.append(str(pantry_child.name))
-			_fail("La UI dispensa non espone il prelievo dell'oggetto depositato. Righe=%s." % [", ".join(pantry_children)])
-			client.queue_free()
-			return false
-		var stored_pantry: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
+
+		pantry_store_all_button.pressed.emit()
+		var stored_pantry: Dictionary = {}
+		for wait_storage in range(120):
+			await process_frame
+			stored_pantry = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
+			var stored_rows: Array = stored_pantry.get("result", {}).get("items", [])
+			if not stored_rows.is_empty() and int(stored_rows[0].get("quantity", 0)) == 3:
+				break
 		var stored_player: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 		var pantry_items: Array = stored_pantry.get("result", {}).get("items", [])
 		var stored_apple_quantity: int = 0
@@ -820,22 +836,85 @@ func _run_sidecar_smoke() -> bool:
 			if str(pantry_item.get("product_id", "")) == "product-apple":
 				stored_apple_quantity = int(pantry_item.get("quantity", 0))
 		if stored_apple_quantity != 3 or int(stored_player.get("result", {}).get("inventory", {}).get("product-apple", -1)) != 0:
-			_fail("Il deposito in dispensa non trasferisce l'oggetto dal player al container kernel.")
+			_fail("Il deposito multiplo dalla UI non trasferisce gli oggetti al contenitore kernel.")
 			client.queue_free()
 			return false
-		var pantry_take_all_button: Button = game_scene.find_child("PantryTakeAll_product_apple", true, false) as Button
+		var pantry_take_all_button: Button = game_scene.find_child("StorageTakeAll_product_apple", true, false) as Button
 		if pantry_take_all_button == null:
-			_fail("La dispensa non espone il prelievo multiplo.")
+			_fail("Il contenitore non espone il prelievo multiplo.")
 			client.queue_free()
 			return false
-		await game_scene.call("_take_pantry_product", "product-apple", 3)
-		var retrieved_pantry: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
-		var retrieved_player: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+		pantry_take_all_button.pressed.emit()
+		var retrieved_pantry: Dictionary = {}
+		var retrieved_player: Dictionary = {}
+		for wait_take in range(120):
+			await process_frame
+			retrieved_pantry = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
+			retrieved_player = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+			if retrieved_pantry.get("result", {}).get("items", []).is_empty() and int(retrieved_player.get("result", {}).get("inventory", {}).get("product-apple", 0)) == 3:
+				break
 		if not retrieved_pantry.get("result", {}).get("items", []).is_empty() or int(retrieved_player.get("result", {}).get("inventory", {}).get("product-apple", 0)) != 3:
-			_fail("Il prelievo multiplo dalla dispensa non ripristina tutti gli esemplari nell'inventario kernel.")
+			_fail("Il prelievo multiplo UI dalla dispensa non ripristina gli esemplari nello zaino.")
 			client.queue_free()
 			return false
-		await game_scene.call("_store_pantry_product", "product-apple", 3)
+
+		if not bool(storage_hud.call("set_selected_storage_container", "container-player-cupboard")):
+			_fail("L'armadio personale non compare tra i contenitori domestici.")
+			client.queue_free()
+			return false
+		await game_scene.call("_select_storage_container", "container-player-cupboard")
+		var bag_store_button: Button = game_scene.find_child("InventoryStore_product_apple", true, false) as Button
+		if bag_store_button == null or bag_store_button.disabled:
+			_fail("Il pulsante dello zaino non si aggiorna quando cambia il contenitore selezionato.")
+			client.queue_free()
+			return false
+		bag_store_button.pressed.emit()
+		var cupboard_contents: Dictionary = {}
+		for wait_cupboard in range(120):
+			await process_frame
+			cupboard_contents = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-cupboard"})
+			if not cupboard_contents.get("result", {}).get("items", []).is_empty():
+				break
+		var cupboard_items: Array = cupboard_contents.get("result", {}).get("items", [])
+		var cupboard_quantity: int = int(cupboard_items[0].get("quantity", 0)) if not cupboard_items.is_empty() else 0
+		if cupboard_quantity != 1:
+			_fail("Il deposito singolo non trasferisce una sola unità al secondo contenitore.")
+			client.queue_free()
+			return false
+		var cupboard_take_button: Button = game_scene.find_child("StorageTake_product_apple", true, false) as Button
+		if cupboard_take_button == null:
+			_fail("Il secondo contenitore non espone il prelievo singolo.")
+			client.queue_free()
+			return false
+		cupboard_take_button.pressed.emit()
+		var bag_after_cupboard: Dictionary = {}
+		for wait_cupboard_take in range(120):
+			await process_frame
+			bag_after_cupboard = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+			if int(bag_after_cupboard.get("result", {}).get("inventory", {}).get("product-apple", 0)) == 3:
+				break
+		if int(bag_after_cupboard.get("result", {}).get("inventory", {}).get("product-apple", 0)) != 3:
+			_fail("Il prelievo dal secondo contenitore non ripristina il peso/quantità dello zaino.")
+			client.queue_free()
+			return false
+
+		if not bool(storage_hud.call("set_selected_storage_container", "container-player-pantry")):
+			_fail("Impossibile riselezionare la dispensa dopo il trasferimento tra contenitori.")
+			client.queue_free()
+			return false
+		await game_scene.call("_select_storage_container", "container-player-pantry")
+		var pantry_store_all_again: Button = game_scene.find_child("InventoryStoreAll_product_apple", true, false) as Button
+		if pantry_store_all_again == null:
+			_fail("Lo zaino non espone di nuovo il deposito multiplo dopo aver cambiato contenitore.")
+			client.queue_free()
+			return false
+		pantry_store_all_again.pressed.emit()
+		var pantry_full_again: Dictionary = {}
+		for wait_full_again in range(120):
+			await process_frame
+			pantry_full_again = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
+			if not pantry_full_again.get("result", {}).get("items", []).is_empty():
+				break
 		var pantry_meal_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 		var pantry_hunger_before: int = int(pantry_meal_before.get("result", {}).get("needs", {}).get("hunger", 0))
 		for meal_index in range(3):
@@ -844,6 +923,22 @@ func _run_sidecar_smoke() -> bool:
 		var pantry_meal_contents: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
 		if int(pantry_meal_after.get("result", {}).get("needs", {}).get("hunger", 100)) != maxi(0, pantry_hunger_before - 36) or int(pantry_meal_after.get("result", {}).get("inventory", {}).get("product-apple", -1)) != 0 or not pantry_meal_contents.get("result", {}).get("items", []).is_empty():
 			_fail("La cucina non preleva e consuma correttamente tutti gli alimenti conservati nella dispensa.")
+			client.queue_free()
+			return false
+
+		var moved_to_market: bool = await game_scene.call("sync_player_presence", Vector3(-17.0, 0.25, -8.0))
+		var market_storage: Dictionary = await client.request("read_accessible_storage_containers", {"actor_id": PLAYER_PERSON_ID})
+		var market_ids: Array[String] = []
+		for market_container in market_storage.get("result", {}).get("containers", []):
+			market_ids.append(str(market_container.get("container_id", "")))
+		var remote_home_container: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
+		if not moved_to_market or market_ids != ["container-player-market-locker"] or bool(remote_home_container.get("ok", false)):
+			_fail("La lista contenitori non segue il luogo corrente o consente accessi remoti: market=%s remote=%s" % [str(market_ids), str(remote_home_container)])
+			client.queue_free()
+			return false
+		returned_home = await game_scene.call("sync_player_presence", Vector3(0.0, 0.25, 0.5))
+		if not returned_home:
+			_fail("Il protagonista non riesce a rientrare alla residenza dopo il test contenitori.")
 			client.queue_free()
 			return false
 	if not returned_home:

@@ -61,6 +61,36 @@ class SimulationHostTests(unittest.TestCase):
         )["available"])
         self.assertIn("read_social_context", self.request("hello")["result"]["methods"])
 
+    def test_accessible_storage_lists_location_bound_personal_containers(self) -> None:
+        home = self.request("read_accessible_storage_containers", {"actor_id": PLAYER_PERSON_ID})
+        self.assertTrue(home["ok"])
+        self.assertEqual(home["result"]["building_id"], "building-residence-a")
+        home_ids = {item["container_id"] for item in home["result"]["containers"]}
+        self.assertEqual(home_ids, {"container-player-pantry", "container-player-cupboard"})
+        self.assertNotIn("container-player-market-locker", home_ids)
+
+        moved = self.request("dispatch_command", {
+            "command_id": "host-storage-move-market",
+            "actor_id": PLAYER_PERSON_ID,
+            "action": "register_presence",
+            "target_id": "node-market",
+            "arguments": {},
+        })
+        self.assertTrue(moved["ok"])
+        self.assertTrue(moved["result"]["success"])
+        market = self.request("read_accessible_storage_containers", {"actor_id": PLAYER_PERSON_ID})
+        self.assertTrue(market["ok"])
+        self.assertEqual(market["result"]["building_id"], "building-market")
+        self.assertEqual(
+            [item["container_id"] for item in market["result"]["containers"]],
+            ["container-player-market-locker"],
+        )
+        remote = self.request("read_storage_container", {
+            "actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry",
+        })
+        self.assertFalse(remote["ok"])
+        self.assertIn("container building", remote["error"]["message"])
+
     def test_player_person_is_seeded_and_survives_kernel_slot_round_trip(self) -> None:
         initial = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
         self.assertTrue(initial["ok"])

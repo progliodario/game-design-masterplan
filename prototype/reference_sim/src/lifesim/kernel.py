@@ -1787,6 +1787,11 @@ class World:
         allowed=(person_id==container.owner_id or container.access_level=="public" or
                  (container.access_level=="restricted" and person_id in container.granted_person_ids))
         if not allowed: raise ValueError("person does not have access to this container")
+    def _check_container_location(self,container,person_id):
+        person=self._person(person_id)
+        node=self.route_nodes.get(person.location_id) if person.location_id is not None else None
+        if node is None or node.building_id != container.building_id:
+            raise ValueError("person must be at the container building")
     def container_weight_grams(self,container_id):
         container=self._container(container_id)
         return sum(q*self.products[pid].weight_grams for pid,q in container.inventory.items())
@@ -1810,6 +1815,7 @@ class World:
     def store_product(self,person_id,container_id,product_id,quantity=1):
         person=self._person(person_id); container=self._container(container_id)
         self._check_container_access(container,person_id)
+        self._check_container_location(container,person_id)
         if product_id not in self.products: raise ValueError("unknown product")
         if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0: raise ValueError("storage quantity must be positive")
         if person.inventory.get(product_id,0)<quantity: raise ValueError("person does not own enough of this product")
@@ -1822,6 +1828,7 @@ class World:
     def take_product(self,person_id,container_id,product_id,quantity=1):
         person=self._person(person_id); container=self._container(container_id)
         self._check_container_access(container,person_id)
+        self._check_container_location(container,person_id)
         if product_id not in self.products: raise ValueError("unknown product")
         if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0: raise ValueError("storage quantity must be positive")
         if container.inventory.get(product_id,0)<quantity: raise ValueError("container does not hold enough of this product")

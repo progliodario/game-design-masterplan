@@ -20,7 +20,7 @@ from lifesim.engine_bridge import SimulationBridge
 
 PROTOCOL_VERSION = 1
 CONTRACT_VERSION = 1
-API_REVISION = 17
+API_REVISION = 18
 PLAYER_PERSON_ID = "player-protagonist"
 MAX_REQUEST_BYTES = 256 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -58,10 +58,18 @@ class BridgeApplication:
             "container-player-pantry", "Dispensa di casa",
             "building-residence-a", PLAYER_PERSON_ID, 50000,
         ))
+        bridge.ensure_storage_container(StorageContainer(
+            "container-player-cupboard", "Armadio personale",
+            "building-residence-a", PLAYER_PERSON_ID, 30000,
+        ))
+        bridge.ensure_storage_container(StorageContainer(
+            "container-player-market-locker", "Armadietto personale Market",
+            "building-market", PLAYER_PERSON_ID, 25000,
+        ))
 
     METHODS = (
         "hello", "read_clock", "advance_world", "read_events", "read_snapshot",
-        "read_person", "read_nearby", "read_social_context", "read_shop_catalog", "read_storage_container", "read_activity_plan", "read_memories",
+        "read_person", "read_nearby", "read_social_context", "read_shop_catalog", "read_storage_container", "read_accessible_storage_containers", "read_activity_plan", "read_memories",
         "dispatch_command", "save_slot", "load_slot", "list_slots",
         "delete_slot", "autosave", "shutdown",
     )
@@ -151,6 +159,8 @@ class BridgeApplication:
             return bridge.read_shop_catalog(params["actor_id"], params["business_id"])
         if method == "read_storage_container":
             return bridge.read_storage_container(params["actor_id"], params["container_id"])
+        if method == "read_accessible_storage_containers":
+            return bridge.read_accessible_storage_containers(params["actor_id"])
         if method == "read_activity_plan":
             return bridge.read_activity_plan(params["person_id"])
         if method == "read_memories":

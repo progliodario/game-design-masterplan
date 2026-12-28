@@ -10,6 +10,9 @@ signal inventory_consume_requested(product_id: String)
 signal pantry_requested
 signal pantry_store_requested(product_id: String, quantity: int)
 signal pantry_take_requested(product_id: String, quantity: int)
+signal storage_container_selected(container_id: String)
+signal storage_store_requested(container_id: String, product_id: String, quantity: int)
+signal storage_take_requested(container_id: String, product_id: String, quantity: int)
 signal shop_job_requested
 signal shop_work_requested
 signal shop_work_progress_requested
@@ -39,6 +42,15 @@ var _inventory_button: Button
 var _inventory_panel: PanelContainer
 var _inventory_summary_label: Label
 var _inventory_list: VBoxContainer
+var _storage_selector: OptionButton
+var _storage_quantity_selector: SpinBox
+var _storage_summary_label: Label
+var _storage_list: VBoxContainer
+var _selected_storage_container_id: String = ""
+var _last_inventory_items: Array = []
+var _last_carried_weight_grams: int = 0
+var _last_carry_capacity_grams: int = 20000
+var _has_inventory_read_model: bool = false
 var _pantry_button: Button
 var _pantry_panel: PanelContainer
 var _pantry_summary_label: Label
@@ -108,7 +120,7 @@ func _build_interface() -> void:
 	if _mobile_ui:
 		_help_label.text = "Trascina a destra per guardarti intorno · Pad a sinistra · Azioni a destra"
 	else:
-		_help_label.text = "WASD: muovi · SHIFT: corri · SPAZIO: salta · E: interagisci · B: Market · I: zaino · P: dispensa · ESC: pausa"
+		_help_label.text = "WASD: muovi · SHIFT: corri · SPAZIO: salta · E: interagisci · B: Market · I: zaino e contenitori · P: contenitori · ESC: pausa"
 	_help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_help_label.add_theme_color_override("font_color", Color(0.76, 0.86, 0.91))
 	_help_label.add_theme_font_size_override("font_size", 12)
@@ -205,7 +217,6 @@ func _build_interface() -> void:
 	_build_social_dialogue_panel(_hud_root)
 	_build_shop_panel(_hud_root)
 	_build_inventory_panel(_hud_root)
-	_build_pantry_panel(_hud_root)
 	if _mobile_ui:
 		_build_touch_controls(_hud_root)
 
@@ -348,6 +359,7 @@ func _layout_interface() -> void:
 			-_controls_bottom_offset - 14.0 - 46.0 - 8.0 - message_height
 		)
 	_layout_social_dialogue_panel(viewport_size)
+	_layout_inventory_storage_panel(viewport_size)
 
 func _safe_area_insets(viewport_size: Vector2) -> Vector4:
 	if not _mobile_ui:
@@ -758,7 +770,7 @@ func _build_shop_panel(root: Control) -> void:
 func _build_inventory_panel(root: Control) -> void:
 	_inventory_button = Button.new()
 	_inventory_button.name = "InventoryButton"
-	_inventory_button.text = "INVENTARIO  [I]"
+	_inventory_button.text = "ZAINO  [I]"
 	_inventory_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_inventory_button.position = Vector2(-190.0, 70.0)
 	_inventory_button.custom_minimum_size = Vector2(172.0, 44.0)
@@ -769,46 +781,142 @@ func _build_inventory_panel(root: Control) -> void:
 	)
 	root.add_child(_inventory_button)
 
+	_pantry_button = Button.new()
+	_pantry_button.name = "PantryButton"
+	_pantry_button.text = "CONTENITORI  [P]"
+	_pantry_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_pantry_button.position = Vector2(-190.0, 122.0)
+	_pantry_button.custom_minimum_size = Vector2(172.0, 44.0)
+	_pantry_button.visible = false
+	_style_button(_pantry_button)
+	_pantry_button.pressed.connect(func() -> void:
+		set_pantry_panel_visible(not _inventory_panel.visible)
+	)
+	root.add_child(_pantry_button)
+
 	_inventory_panel = PanelContainer.new()
 	_inventory_panel.name = "InventoryPanel"
-	_inventory_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_inventory_panel.position = Vector2(-220.0, -150.0)
-	_inventory_panel.custom_minimum_size = Vector2(440.0, 300.0)
+	_inventory_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_inventory_panel.position = Vector2.ZERO
+	_inventory_panel.custom_minimum_size = Vector2(570.0, 610.0)
 	_inventory_panel.visible = false
 	_inventory_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_inventory_panel.z_index = 31
+	_inventory_panel.z_index = 32
 	_inventory_panel.add_theme_stylebox_override(
 		"panel",
-		_make_panel_style(Color(0.018, 0.035, 0.052, 0.98), Color(0.29, 0.72, 0.66, 0.95), 16, 16)
+		_make_panel_style(Color(0.018, 0.035, 0.052, 0.985), Color(0.29, 0.72, 0.66, 0.98), 16, 14)
 	)
 	root.add_child(_inventory_panel)
+
 	var stack := VBoxContainer.new()
 	stack.name = "InventoryStack"
-	stack.add_theme_constant_override("separation", 9)
+	stack.add_theme_constant_override("separation", 7)
 	_inventory_panel.add_child(stack)
+
 	var heading := Label.new()
-	heading.text = "ZAINO  ·  INVENTARIO PERSONALE"
+	heading.name = "StorageHeading"
+	heading.text = "ZAINO  ·  CONTENITORI ACCESSIBILI"
 	heading.add_theme_color_override("font_color", Color(0.72, 0.94, 0.84))
-	heading.add_theme_font_size_override("font_size", 17)
+	heading.add_theme_font_size_override("font_size", 18)
 	stack.add_child(heading)
+
 	_inventory_summary_label = Label.new()
 	_inventory_summary_label.name = "InventorySummary"
 	_inventory_summary_label.text = "In attesa dei dati del kernel."
+	_inventory_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_inventory_summary_label.add_theme_color_override("font_color", Color(0.9, 0.95, 0.97))
 	stack.add_child(_inventory_summary_label)
-	var scroll := ScrollContainer.new()
-	scroll.name = "InventoryScroll"
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(0.0, 150.0)
-	stack.add_child(scroll)
+
+	var storage_controls := HBoxContainer.new()
+	storage_controls.name = "StorageControls"
+	storage_controls.add_theme_constant_override("separation", 8)
+	stack.add_child(storage_controls)
+	var container_label := Label.new()
+	container_label.text = "Deposito"
+	container_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	container_label.add_theme_color_override("font_color", Color(0.86, 0.93, 0.96))
+	storage_controls.add_child(container_label)
+	_storage_selector = OptionButton.new()
+	_storage_selector.name = "StorageContainerSelector"
+	_storage_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_storage_selector.custom_minimum_size = Vector2(0.0, 40.0)
+	_storage_selector.add_theme_font_size_override("font_size", 13)
+	_storage_selector.item_selected.connect(_on_storage_container_option_selected)
+	storage_controls.add_child(_storage_selector)
+	var quantity_label := Label.new()
+	quantity_label.text = "Qtà"
+	quantity_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	quantity_label.add_theme_color_override("font_color", Color(0.86, 0.93, 0.96))
+	storage_controls.add_child(quantity_label)
+	_storage_quantity_selector = SpinBox.new()
+	_storage_quantity_selector.name = "StorageQuantity"
+	_storage_quantity_selector.min_value = 1
+	_storage_quantity_selector.max_value = 99
+	_storage_quantity_selector.step = 1
+	_storage_quantity_selector.value = 1
+	_storage_quantity_selector.custom_minimum_size = Vector2(76.0, 40.0)
+	storage_controls.add_child(_storage_quantity_selector)
+
+	_storage_summary_label = Label.new()
+	_storage_summary_label.name = "StorageSummary"
+	_storage_summary_label.text = "Raggiungi un edificio con un contenitore accessibile."
+	_storage_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_storage_summary_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.62))
+	_storage_summary_label.custom_minimum_size = Vector2(0.0, 34.0)
+	stack.add_child(_storage_summary_label)
+
+	var inventory_heading := Label.new()
+	inventory_heading.text = "ZAINO  ·  OGGETTI TRASPORTATI"
+	inventory_heading.add_theme_color_override("font_color", Color(0.72, 0.94, 0.84))
+	inventory_heading.add_theme_font_size_override("font_size", 13)
+	stack.add_child(inventory_heading)
+	var inventory_scroll := ScrollContainer.new()
+	inventory_scroll.name = "InventoryScroll"
+	inventory_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inventory_scroll.custom_minimum_size = Vector2(0.0, 118.0)
+	inventory_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	stack.add_child(inventory_scroll)
 	_inventory_list = VBoxContainer.new()
 	_inventory_list.name = "InventoryItems"
 	_inventory_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inventory_list.add_theme_constant_override("separation", 5)
-	scroll.add_child(_inventory_list)
-	var close := _menu_button("Chiudi inventario")
+	inventory_scroll.add_child(_inventory_list)
+
+	var storage_heading := Label.new()
+	storage_heading.text = "CONTENITORE SELEZIONATO"
+	storage_heading.add_theme_color_override("font_color", Color(1.0, 0.88, 0.62))
+	storage_heading.add_theme_font_size_override("font_size", 13)
+	stack.add_child(storage_heading)
+	var storage_scroll := ScrollContainer.new()
+	storage_scroll.name = "StorageScroll"
+	storage_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	storage_scroll.custom_minimum_size = Vector2(0.0, 140.0)
+	storage_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	stack.add_child(storage_scroll)
+	_storage_list = VBoxContainer.new()
+	_storage_list.name = "StorageItems"
+	_storage_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_storage_list.add_theme_constant_override("separation", 5)
+	storage_scroll.add_child(_storage_list)
+
+	var close := _menu_button("Chiudi zaino e contenitori")
+	close.custom_minimum_size = Vector2(0.0, 42.0)
 	close.pressed.connect(func() -> void: set_inventory_panel_visible(false))
 	stack.add_child(close)
+
+
+func _layout_inventory_storage_panel(viewport_size: Vector2) -> void:
+	if _inventory_panel == null:
+		return
+	var width: float = minf(610.0, maxf(300.0, viewport_size.x - 24.0))
+	var height: float = minf(680.0, maxf(390.0, viewport_size.y - 28.0))
+	_inventory_panel.custom_minimum_size = Vector2(width, height)
+	_inventory_panel.size = Vector2(width, height)
+	_inventory_panel.position = Vector2(
+		(viewport_size.x - width) * 0.5,
+		(viewport_size.y - height) * 0.5
+	)
+
 
 func set_inventory_panel_visible(value: bool) -> void:
 	if _inventory_panel != null:
@@ -816,24 +924,111 @@ func set_inventory_panel_visible(value: bool) -> void:
 	if value:
 		if _shop_panel != null:
 			_shop_panel.visible = false
-		if _pantry_panel != null:
-			_pantry_panel.visible = false
-	_layout_interface()
-
-func set_pantry_panel_visible(value: bool) -> void:
-	if _pantry_panel != null:
-		_pantry_panel.visible = value
-	if value:
-		if _shop_panel != null:
-			_shop_panel.visible = false
-		if _inventory_panel != null:
-			_inventory_panel.visible = false
+		if _social_dialogue_panel != null:
+			_social_dialogue_panel.visible = false
 		pantry_requested.emit()
 	_layout_interface()
+
+
+func set_pantry_panel_visible(value: bool) -> void:
+	set_inventory_panel_visible(value)
+
+
+func set_accessible_storage_containers(containers: Array) -> String:
+	if _storage_selector == null:
+		return ""
+	var previous_id: String = _selected_storage_container_id
+	_storage_selector.clear()
+	var matching_index: int = -1
+	for container_value in containers:
+		if typeof(container_value) != TYPE_DICTIONARY:
+			continue
+		var container: Dictionary = container_value
+		var container_id: String = str(container.get("container_id", ""))
+		if container_id.is_empty():
+			continue
+		var item_index: int = _storage_selector.item_count
+		_storage_selector.add_item(str(container.get("name", container_id)))
+		_storage_selector.set_item_metadata(item_index, container_id)
+		if container_id == previous_id:
+			matching_index = item_index
+	if _storage_selector.item_count == 0:
+		_selected_storage_container_id = ""
+		_storage_summary_label.text = "Nessun contenitore accessibile nell'edificio in cui ti trovi."
+		for child in _storage_list.get_children():
+			_storage_list.remove_child(child)
+			child.queue_free()
+		set_pantry_available(false)
+		_refresh_cached_inventory_display()
+		return ""
+	if matching_index < 0:
+		matching_index = 0
+	_storage_selector.select(matching_index)
+	_selected_storage_container_id = str(_storage_selector.get_item_metadata(matching_index))
+	set_pantry_available(true)
+	_refresh_cached_inventory_display()
+	return _selected_storage_container_id
+
+
+func set_selected_storage_container(container_id: String) -> bool:
+	if _storage_selector == null:
+		return false
+	for index in range(_storage_selector.item_count):
+		if str(_storage_selector.get_item_metadata(index)) == container_id:
+			_storage_selector.select(index)
+			_selected_storage_container_id = container_id
+			_storage_summary_label.text = "Caricamento contenuto..."
+			_refresh_cached_inventory_display()
+			return true
+	return false
+
+
+func get_selected_storage_container_id() -> String:
+	return _selected_storage_container_id
+
+
+func _on_storage_container_option_selected(index: int) -> void:
+	if _storage_selector == null or index < 0 or index >= _storage_selector.item_count:
+		return
+	_selected_storage_container_id = str(_storage_selector.get_item_metadata(index))
+	_refresh_cached_inventory_display()
+	storage_container_selected.emit(_selected_storage_container_id)
+
+
+func _selected_transfer_quantity(available: int) -> int:
+	if _storage_quantity_selector == null:
+		return 1
+	return clampi(roundi(_storage_quantity_selector.value), 1, maxi(1, available))
+
+
+func _on_storage_store_selected(container_id: String, product_id: String, available: int) -> void:
+	storage_store_requested.emit(container_id, product_id, _selected_transfer_quantity(available))
+
+
+func _on_storage_store_all(container_id: String, product_id: String, quantity: int) -> void:
+	storage_store_requested.emit(container_id, product_id, quantity)
+
+
+func _on_storage_take_selected(container_id: String, product_id: String, available: int) -> void:
+	storage_take_requested.emit(container_id, product_id, _selected_transfer_quantity(available))
+
+
+func _on_storage_take_all(container_id: String, product_id: String, quantity: int) -> void:
+	storage_take_requested.emit(container_id, product_id, quantity)
+
+
+func _refresh_cached_inventory_display() -> void:
+	if _has_inventory_read_model:
+		set_player_inventory(_last_inventory_items, _last_carried_weight_grams, _last_carry_capacity_grams)
+
 
 func set_player_inventory(items: Array, carried_weight_grams: int, capacity_grams: int) -> void:
 	if _inventory_button == null or _inventory_list == null:
 		return
+	_last_inventory_items = items.duplicate(true)
+	_last_carried_weight_grams = carried_weight_grams
+	_last_carry_capacity_grams = capacity_grams
+	_has_inventory_read_model = true
 	_inventory_button.visible = true
 	var touch_inventory := get_node_or_null("HUDRoot/TouchActions/TouchInventory") as Button
 	var touch_visibility_changed := touch_inventory != null and not touch_inventory.visible
@@ -842,7 +1037,7 @@ func set_player_inventory(items: Array, carried_weight_grams: int, capacity_gram
 	var safe_capacity: int = maxi(1, capacity_grams)
 	var weight_text := "%.2f / %.2f kg" % [float(carried_weight_grams) / 1000.0, float(safe_capacity) / 1000.0]
 	var load_percent: int = roundi(100.0 * float(carried_weight_grams) / float(safe_capacity))
-	_inventory_summary_label.text = "Peso trasportato: %s  ·  %d%%" % [weight_text, load_percent]
+	_inventory_summary_label.text = "Peso zaino: %s  ·  %d%%" % [weight_text, load_percent]
 	for child in _inventory_list.get_children():
 		_inventory_list.remove_child(child)
 		child.queue_free()
@@ -858,14 +1053,17 @@ func set_player_inventory(items: Array, carried_weight_grams: int, capacity_gram
 			if typeof(item_value) != TYPE_DICTIONARY:
 				continue
 			var item: Dictionary = item_value
-			var product_id := str(item.get("product_id", ""))
+			var product_id: String = str(item.get("product_id", ""))
 			if product_id.is_empty():
+				continue
+			var quantity: int = int(item.get("quantity", 0))
+			if quantity <= 0:
 				continue
 			var row := HBoxContainer.new()
 			row.name = "InventoryItem_" + product_id.replace("-", "_")
 			_inventory_list.add_child(row)
 			var details := Label.new()
-			details.text = "%s  ×%d" % [str(item.get("name", product_id)), int(item.get("quantity", 0))]
+			details.text = "%s  ×%d" % [str(item.get("name", product_id)), quantity]
 			details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			details.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
 			row.add_child(details)
@@ -876,27 +1074,84 @@ func set_player_inventory(items: Array, carried_weight_grams: int, capacity_gram
 			var store_item := _menu_button("Riponi")
 			store_item.name = "InventoryStore_" + product_id.replace("-", "_")
 			store_item.custom_minimum_size = Vector2(76.0, 36.0)
-			store_item.disabled = _pantry_button == null or not _pantry_button.visible or int(item.get("quantity", 0)) <= 0
-			store_item.pressed.connect(func() -> void: pantry_store_requested.emit(product_id, 1))
-			var store_all_quantity: int = int(item.get("quantity", 0))
-			if store_all_quantity > 1:
+			store_item.disabled = _selected_storage_container_id.is_empty()
+			store_item.pressed.connect(_on_storage_store_selected.bind(_selected_storage_container_id, product_id, quantity))
+			row.add_child(store_item)
+			if quantity > 1:
 				var store_all := _menu_button("Tutti")
 				store_all.name = "InventoryStoreAll_" + product_id.replace("-", "_")
 				store_all.custom_minimum_size = Vector2(62.0, 36.0)
-				store_all.disabled = store_item.disabled
+				store_all.disabled = _selected_storage_container_id.is_empty()
 				store_all.tooltip_text = "Riponi tutti gli esemplari disponibili"
-				store_all.pressed.connect(func() -> void: pantry_store_requested.emit(product_id, store_all_quantity))
+				store_all.pressed.connect(_on_storage_store_all.bind(_selected_storage_container_id, product_id, quantity))
 				row.add_child(store_all)
-			row.add_child(store_item)
 			if str(item.get("category", "")) == "food":
 				var use_item := _menu_button("Usa")
 				use_item.name = "InventoryUse_" + product_id.replace("-", "_")
 				use_item.custom_minimum_size = Vector2(62.0, 36.0)
-				use_item.disabled = int(item.get("quantity", 0)) <= 0
+				use_item.disabled = quantity <= 0
 				use_item.pressed.connect(func() -> void: inventory_consume_requested.emit(product_id))
 				row.add_child(use_item)
 	if touch_visibility_changed:
 		_layout_interface()
+
+
+func set_storage_container_contents(container: Dictionary) -> void:
+	if _storage_list == null or _storage_summary_label == null:
+		return
+	var name: String = str(container.get("name", "Contenitore"))
+	var stored_weight: int = int(container.get("stored_weight_grams", 0))
+	var capacity: int = maxi(1, int(container.get("capacity_grams", 1)))
+	var percent: int = roundi(100.0 * float(stored_weight) / float(capacity))
+	var access_text: String = str(container.get("access_level", "private"))
+	_storage_summary_label.text = "%s  ·  %.2f / %.2f kg  ·  %d%%  ·  accesso %s" % [
+		name, float(stored_weight) / 1000.0, float(capacity) / 1000.0, percent, access_text
+	]
+	for child in _storage_list.get_children():
+		_storage_list.remove_child(child)
+		child.queue_free()
+	var items: Array = container.get("items", [])
+	if items.is_empty():
+		var empty := Label.new()
+		empty.name = "StorageEmpty"
+		empty.text = "Contenitore vuoto. Riponi qui gli oggetti dello zaino."
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty.add_theme_color_override("font_color", Color(0.76, 0.86, 0.91))
+		_storage_list.add_child(empty)
+		return
+	for item_value in items:
+		if typeof(item_value) != TYPE_DICTIONARY:
+			continue
+		var item: Dictionary = item_value
+		var product_id: String = str(item.get("product_id", ""))
+		var quantity: int = int(item.get("quantity", 0))
+		if product_id.is_empty() or quantity <= 0:
+			continue
+		var row := HBoxContainer.new()
+		row.name = "StorageItem_" + product_id.replace("-", "_")
+		_storage_list.add_child(row)
+		var details := Label.new()
+		details.text = "%s  ×%d" % [str(item.get("name", product_id)), quantity]
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
+		row.add_child(details)
+		var weight := Label.new()
+		weight.text = "%d g cad." % int(item.get("weight_grams", 0))
+		weight.add_theme_color_override("font_color", Color(0.72, 0.84, 0.87))
+		row.add_child(weight)
+		var take := _menu_button("Preleva")
+		take.name = "StorageTake_" + product_id.replace("-", "_")
+		take.custom_minimum_size = Vector2(76.0, 36.0)
+		take.pressed.connect(_on_storage_take_selected.bind(_selected_storage_container_id, product_id, quantity))
+		row.add_child(take)
+		if quantity > 1:
+			var take_all := _menu_button("Tutti")
+			take_all.name = "StorageTakeAll_" + product_id.replace("-", "_")
+			take_all.custom_minimum_size = Vector2(62.0, 36.0)
+			take_all.tooltip_text = "Preleva tutti gli esemplari conservati"
+			take_all.pressed.connect(_on_storage_take_all.bind(_selected_storage_container_id, product_id, quantity))
+			row.add_child(take_all)
+
 
 func set_pantry_available(value: bool) -> void:
 	if _pantry_button != null:
@@ -904,94 +1159,16 @@ func set_pantry_available(value: bool) -> void:
 	var touch_pantry := get_node_or_null("HUDRoot/TouchActions/TouchPantry") as Button
 	if touch_pantry != null:
 		touch_pantry.visible = value
-	if not value and _pantry_panel != null:
-		_pantry_panel.visible = false
+
 
 func set_pantry_contents(items: Array, stored_weight_grams: int, capacity_grams: int) -> void:
-	if _pantry_list == null or _pantry_summary_label == null:
-		return
-	_pantry_summary_label.text = "Peso: %.2f / %.2f kg" % [float(stored_weight_grams) / 1000.0, float(maxi(1, capacity_grams)) / 1000.0]
-	for child in _pantry_list.get_children():
-		_pantry_list.remove_child(child)
-		child.queue_free()
-	if items.is_empty():
-		var empty := Label.new()
-		empty.text = "Dispensa vuota. Riponi qui gli oggetti dello zaino."
-		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_pantry_list.add_child(empty)
-		return
-	for item_value in items:
-		if typeof(item_value) != TYPE_DICTIONARY:
-			continue
-		var item: Dictionary = item_value
-		var product_id := str(item.get("product_id", ""))
-		if product_id.is_empty() or int(item.get("quantity", 0)) <= 0:
-			continue
-		var row := HBoxContainer.new()
-		row.name = "PantryItem_" + product_id.replace("-", "_")
-		_pantry_list.add_child(row)
-		var details := Label.new()
-		details.text = "%s  ×%d" % [str(item.get("name", product_id)), int(item.get("quantity", 0))]
-		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		details.add_theme_color_override("font_color", Color(0.94, 0.98, 1.0))
-		row.add_child(details)
-		var take := _menu_button("Prendi")
-		take.name = "PantryTake_" + product_id.replace("-", "_")
-		take.custom_minimum_size = Vector2(76.0, 36.0)
-		take.pressed.connect(func() -> void: pantry_take_requested.emit(product_id, 1))
-		row.add_child(take)
-		var take_all_quantity: int = int(item.get("quantity", 0))
-		if take_all_quantity > 1:
-			var take_all := _menu_button("Tutti")
-			take_all.name = "PantryTakeAll_" + product_id.replace("-", "_")
-			take_all.custom_minimum_size = Vector2(62.0, 36.0)
-			take_all.tooltip_text = "Preleva tutti gli esemplari conservati"
-			take_all.pressed.connect(func() -> void: pantry_take_requested.emit(product_id, take_all_quantity))
-			row.add_child(take_all)
-
-func _build_pantry_panel(root: Control) -> void:
-	_pantry_button = _menu_button("DISPENSA  [P]")
-	_pantry_button.name = "PantryButton"
-	_pantry_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_pantry_button.position = Vector2(-190.0, 122.0)
-	_pantry_button.custom_minimum_size = Vector2(172.0, 44.0)
-	_pantry_button.visible = false
-	_pantry_button.pressed.connect(func() -> void: set_pantry_panel_visible(not _pantry_panel.visible))
-	root.add_child(_pantry_button)
-	_pantry_panel = PanelContainer.new()
-	_pantry_panel.name = "PantryPanel"
-	_pantry_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_pantry_panel.position = Vector2(-225.0, -180.0)
-	_pantry_panel.custom_minimum_size = Vector2(450.0, 360.0)
-	_pantry_panel.visible = false
-	_pantry_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_pantry_panel.z_index = 32
-	_pantry_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.018, 0.035, 0.052, 0.98), Color(0.78, 0.65, 0.38, 0.95), 16, 16))
-	root.add_child(_pantry_panel)
-	var stack := VBoxContainer.new()
-	stack.name = "PantryStack"
-	stack.add_theme_constant_override("separation", 8)
-	_pantry_panel.add_child(stack)
-	var heading := Label.new()
-	heading.text = "DISPENSA DI CASA  ·  DEPOSITO PERSONALE"
-	heading.add_theme_color_override("font_color", Color(1.0, 0.88, 0.62))
-	stack.add_child(heading)
-	_pantry_summary_label = Label.new()
-	_pantry_summary_label.name = "PantrySummary"
-	_pantry_summary_label.text = "In attesa dei dati del kernel."
-	stack.add_child(_pantry_summary_label)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(0.0, 190.0)
-	stack.add_child(scroll)
-	_pantry_list = VBoxContainer.new()
-	_pantry_list.name = "PantryItems"
-	_pantry_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_pantry_list.add_theme_constant_override("separation", 5)
-	scroll.add_child(_pantry_list)
-	var close := _menu_button("Chiudi dispensa")
-	close.pressed.connect(func() -> void: set_pantry_panel_visible(false))
-	stack.add_child(close)
+	set_storage_container_contents({
+		"name": "Contenitore",
+		"access_level": "private",
+		"items": items,
+		"stored_weight_grams": stored_weight_grams,
+		"capacity_grams": capacity_grams,
+	})
 
 func set_shop_available(value: bool) -> void:
 	if _shop_button != null:

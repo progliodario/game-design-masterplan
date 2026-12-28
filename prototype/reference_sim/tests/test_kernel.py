@@ -1021,6 +1021,9 @@ class KernelTests(unittest.TestCase):
 
     def _storage_fixture(self,access="private",capacity=2000,initial=None):
         self.world.add_building(Building("storage-home","Storage Flat","residential",capacity=2))
+        self.world.add_route_node(RouteNode("storage-home-node","Storage Home","residential",building_id="storage-home"))
+        self.world.people["npc-1"].location_id="storage-home-node"
+        self.world.people["npc-2"].location_id="storage-home-node"
         self.world.add_product(Product("storage-book","Book","media","copy",500,{},400))
         self.world.people["npc-1"].inventory["storage-book"]=2
         container=StorageContainer("closet-1","Hall closet","storage-home","npc-1",capacity,
@@ -1035,6 +1038,21 @@ class KernelTests(unittest.TestCase):
         self.world.take_product("npc-1","closet-1","storage-book")
         self.assertEqual(self.world.people["npc-1"].inventory["storage-book"],1)
         self.assertEqual(container.inventory["storage-book"],1)
+    def test_storage_transfer_requires_current_container_building(self):
+        container=self._storage_fixture()
+        self.world.store_product("npc-1","closet-1","storage-book",1)
+        self.world.add_building(Building("other-building","Other Building","residential"))
+        self.world.add_route_node(RouteNode("other-building-node","Other Building","residential",building_id="other-building"))
+        self.world.people["npc-1"].location_id="other-building-node"
+        before_person=dict(self.world.people["npc-1"].inventory)
+        before_container=dict(container.inventory)
+        with self.assertRaisesRegex(ValueError,"person must be at the container building"):
+            self.world.take_product("npc-1","closet-1","storage-book",1)
+        with self.assertRaisesRegex(ValueError,"person must be at the container building"):
+            self.world.store_product("npc-1","closet-1","storage-book",1)
+        self.assertEqual(self.world.people["npc-1"].inventory,before_person)
+        self.assertEqual(container.inventory,before_container)
+
     def test_private_container_denies_other_people(self):
         self._storage_fixture()
         with self.assertRaises(ValueError): self.world.take_product("npc-2","closet-1","storage-book")
@@ -2713,6 +2731,45 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         context["options"][0]["available"] = False
         self.assertEqual(self.world.relationship_value("player-1", "npc-1", "trust"), 68)
         self.assertEqual(len(self.world.events), before_events)
+
+    def test_read_accessible_storage_lists_only_permitted_containers_in_current_building(self):
+        self.world.add_building(Building("storage-home","Home","residential"))
+        self.world.add_building(Building("storage-away","Away","residential"))
+        self.world.add_route_node(RouteNode("home-node","Home","residential",building_id="storage-home"))
+        self.world.add_route_node(RouteNode("away-node","Away","residential",building_id="storage-away"))
+        self.world.people["player-1"].location_id="home-node"
+        self.world.add_product(Product("storage-food","Food","food","piece",100,{},50))
+        self.world.add_storage_container(StorageContainer(
+            "own-home","My cupboard","storage-home","npc-1",500,
+            inventory={"storage-food":2},access_level="private",
+        ))
+        self.world.add_storage_container(StorageContainer(
+            "hidden-home","Private cupboard","storage-home","npc-2",500,
+            inventory={"storage-food":1},access_level="private",
+        ))
+        self.world.add_storage_container(StorageContainer(
+            "own-away","Away locker","storage-away","npc-1",500,
+            inventory={"storage-food":3},access_level="private",
+        ))
+        before_events=len(self.world.events)
+        home=self.bridge.read_accessible_storage_containers("player-1")
+        self.assertEqual(home["building_id"],"storage-home")
+        self.assertEqual([item["container_id"] for item in home["containers"]],["own-home"])
+        self.assertEqual(home["containers"][0]["stored_weight_grams"],200)
+        self.assertEqual(len(self.world.events),before_events)
+        self.world.people["player-1"].location_id="away-node"
+        away=self.bridge.read_accessible_storage_containers("player-1")
+        self.assertEqual([item["container_id"] for item in away["containers"]],["own-away"])
+
+    def test_read_storage_container_rejects_remote_access_even_for_owner(self):
+        self.world.add_building(Building("storage-home","Home","residential"))
+        self.world.add_building(Building("storage-away","Away","residential"))
+        self.world.add_route_node(RouteNode("home-node","Home","residential",building_id="storage-home"))
+        self.world.add_route_node(RouteNode("away-node","Away","residential",building_id="storage-away"))
+        self.world.people["player-1"].location_id="home-node"
+        self.world.add_storage_container(StorageContainer("own-away","Away locker","storage-away","player-1",500))
+        with self.assertRaisesRegex(ValueError,"person must be at the container building"):
+            self.bridge.read_storage_container("player-1","own-away")
 
     def test_read_social_context_disables_in_person_options_without_colocation(self):
         context = self.bridge.read_social_context("player-1", "npc-1", "in_person")

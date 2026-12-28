@@ -602,30 +602,63 @@ class SimulationBridge:
             self.__world.add_storage_container(container)
             return True
 
+    def _storage_container_dto(self, container: StorageContainer) -> dict[str, Any]:
+        items = []
+        weight = 0
+        for product_id, quantity in sorted(container.inventory.items()):
+            if quantity <= 0:
+                continue
+            product = self.__world.products.get(product_id)
+            if product is None:
+                continue
+            weight += product.weight_grams * quantity
+            items.append({
+                "product_id": product_id, "name": product.name,
+                "category": product.category, "unit": product.unit,
+                "quantity": quantity, "weight_grams": product.weight_grams,
+            })
+        return {
+            "container_id": container.container_id, "name": container.name,
+            "building_id": container.building_id, "owner_id": container.owner_id,
+            "access_level": container.access_level, "items": items,
+            "stored_weight_grams": weight, "capacity_grams": container.capacity_grams,
+        }
+
     def read_storage_container(self, actor_id: str, container_id: str) -> dict[str, Any]:
-        """Return an access-checked detached storage view with product weights."""
+        """Return an access- and location-checked detached storage view."""
         self._required_text(actor_id, "actor_id")
         self._required_text(container_id, "container_id")
         with self.__lock:
             container = self.__world._container(container_id)
             self.__world._check_container_access(container, actor_id)
-            items = []
-            weight = 0
-            for product_id, quantity in sorted(container.inventory.items()):
-                if quantity <= 0:
-                    continue
-                product = self.__world.products.get(product_id)
-                if product is None:
-                    continue
-                weight += product.weight_grams * quantity
-                items.append({"product_id": product_id, "name": product.name,
-                              "category": product.category, "unit": product.unit,
-                              "quantity": quantity, "weight_grams": product.weight_grams})
+            self.__world._check_container_location(container, actor_id)
+            return json.loads(json.dumps(
+                self._storage_container_dto(container),
+                ensure_ascii=False, allow_nan=False,
+            ))
+
+    def read_accessible_storage_containers(self, actor_id: str) -> dict[str, Any]:
+        """List only containers in the person's current building that they may use."""
+        self._required_text(actor_id, "actor_id")
+        with self.__lock:
+            person = self.__world._person(actor_id)
+            node = self.__world.route_nodes.get(person.location_id) if person.location_id is not None else None
+            building_id = node.building_id if node is not None else None
+            containers = []
+            if building_id is not None:
+                for container in sorted(self.__world.containers.values(), key=lambda item: item.container_id):
+                    if container.building_id != building_id:
+                        continue
+                    try:
+                        self.__world._check_container_access(container, actor_id)
+                    except ValueError:
+                        continue
+                    containers.append(self._storage_container_dto(container))
             return json.loads(json.dumps({
-                "container_id": container.container_id, "name": container.name,
-                "building_id": container.building_id, "owner_id": container.owner_id,
-                "access_level": container.access_level, "items": items,
-                "stored_weight_grams": weight, "capacity_grams": container.capacity_grams,
+                "actor_id": actor_id,
+                "location_id": person.location_id,
+                "building_id": building_id,
+                "containers": containers,
             }, ensure_ascii=False, allow_nan=False))
 
     def read_shop_catalog(self, actor_id: str, business_id: str) -> dict[str, Any]:
