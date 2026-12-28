@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. API18 multi-container storage is verified. API19 adds kernel-owned timed player activities: shower 15 minutes, sleep 480 minutes, relax 30 minutes, product consumption 20 minutes and work progress 15 minutes; time fast-forward is serialized against the autonomous one-minute tick, and hourly needs recognize sleep/rest. The player home_id is seeded and exposed in the detached read model. API19 is published on 28118caf4075f33eb93123c6da51bbcb16f733f5 with a follow-up smoke expectation correction on adc8a9d960735c944288527eedae8462430a1aaa. The source suite is now 592 tests (527 kernel, 43 SaveStore, 22 scenarios); the latest verified full matrix #699 covered the previous 591 on exact SHA cf943b598222ebc06fc5a022373a013553ec13d4. API19 matrix, Godot smoke and Android packaging are pending.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. API18 multi-container storage is verified. API19 adds kernel-owned timed player activities: shower 15 minutes, sleep 480 minutes, relax 30 minutes, product consumption 20 minutes and work progress 15 minutes; time fast-forward is serialized against the autonomous one-minute tick, and hourly needs recognize sleep/rest. The player home_id is seeded and exposed in the detached read model. API19 is published on 28118caf4075f33eb93123c6da51bbcb16f733f5 with a follow-up smoke expectation correction on adc8a9d960735c944288527eedae8462430a1aaa. The source suite is now 593 tests (528 kernel, 43 SaveStore, 22 scenarios); the latest verified full matrix #699 covered the previous 591 on exact SHA cf943b598222ebc06fc5a022373a013553ec13d4. A first API19 smoke found host-seeded home occupancy missing; SimulationBridge.ensure_person now uses World.assign_home, and the corrected Godot run is pending. API19 matrix, Godot smoke and Android packaging are pending.",
     "platforms": [
       "Windows",
       "Android"
@@ -29,7 +29,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 18,
-      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 19 adds start_activity command with detached/idempotent receipts, timed completion, product consumption and need relief; hourly needs recognize active sleep/rest. The protagonist is seeded with home_id and exposes it in read_person. API18 multi-container access remains in place. The source suite is 592 tests; the last verified full matrix #699 passed 591 on exact SHA cf943b598222ebc06fc5a022373a013553ec13d4. API19 new test and Godot timed activity smoke are pending exact-SHA validation.",
+      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 19 adds start_activity command with detached/idempotent receipts, timed completion, product consumption and need relief; hourly needs recognize active sleep/rest. The protagonist is seeded with home_id and exposes it in read_person. API18 multi-container access remains in place. The source suite is 592 tests; the last verified full matrix #699 passed 591 on exact SHA cf943b598222ebc06fc5a022373a013553ec13d4. API19's two new kernel tests and Godot timed activity smoke are pending exact-SHA validation. Host player home seeding now uses World.assign_home to preserve building occupancy.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -60,16 +60,16 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "Godot API19 uses kernel-owned start_activity for shower, sleep, relax and product consumption, advances world time in <=60-minute chunks, serializes the action fast-forward against the automatic tick, refreshes clock/needs/presence/NPC status, and advances work tasks only after the matching 15 minutes of world time. The kernel remains authoritative for activity preconditions and completion effects. API19 exact-SHA smoke is pending."
+      "production_adapter": "Godot API19 uses kernel-owned start_activity for shower, sleep, relax and product consumption, advances world time in <=60-minute chunks, serializes the action fast-forward against the automatic tick, refreshes clock/needs/presence/NPC status, and advances work tasks only after the matching 15 minutes of world time. The kernel remains authoritative for activity preconditions and completion effects. API19 exact-SHA smoke is pending; long actions show minute-progress feedback and the host player home is assigned with consistent building occupancy."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation.",
-    "production_adapter": "Player Person, presence, needs, wallet/Market, employment/WorkTask/payroll, API18 multi-container inventory and kernel-backed social dialogue are integrated into Godot. API19 now models shower, sleep, relax, consumption and work progress as timed kernel-owned activities; the new 592-test source inventory and exact-SHA gameplay smoke are pending."
+    "production_adapter": "Player Person, presence, needs, wallet/Market, employment/WorkTask/payroll, API18 multi-container inventory and kernel-backed social dialogue are integrated into Godot. API19 now models shower, sleep, relax, consumption and work progress as timed kernel-owned activities; the new 593-test source inventory and exact-SHA gameplay smoke are pending."
   },
   "verified_reference_tests": {
-    "total": 592,
+    "total": 593,
     "modules": {
-      "kernel": 527,
+      "kernel": 528,
       "save-store": 43,
       "scenario": 22
     },
@@ -93,7 +93,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 591
     },
-    "note": "Current source inventory: 592 test functions (527 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest verified full matrix #699 passed the previous 591-test inventory across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA cf943b598222ebc06fc5a022373a013553ec13d4: Ubuntu 591 passed; Windows 590 passed plus one intentional case-insensitive-filesystem skip. Fast #316 and CodeQL #749 also passed on that exact SHA. API19 adds one kernel/bridge regression for timed player activities, detached completion receipts and idempotent retry; the new 592-test inventory has not yet been executed by the full matrix because the first API19 push exposed this stale snapshot count. Godot #174 on 28118caf4075f33eb93123c6da51bbcb16f733f5 and #175 on adc8a9d960735c944288527eedae8462430a1aaa are pending; API19 Godot smoke must validate shower 15m, sleep 480m, relax 30m, consume 20m and work 15m. Godot #171/CPython #127 passed API18 packaging. Physical device acceptance, SaveStore crash/power-loss recovery and full appearance/object-transform persistence remain open.",
+    "note": "Current source inventory: 593 test functions (528 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest verified full matrix #699 passed the previous 591-test inventory across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA cf943b598222ebc06fc5a022373a013553ec13d4: Ubuntu 591 passed; Windows 590 passed plus one intentional case-insensitive-filesystem skip. Fast #316 and CodeQL #749 also passed on that exact SHA. API19 adds two kernel/bridge regressions (timed activity completion/detached idempotent receipts; ensure_person home occupancy registration) and one host transport test; the 593-test source inventory has not yet been executed by the full matrix. Godot #176 exposed missing building occupancy for a host-seeded home_id; SimulationBridge.ensure_person now assigns home via World.assign_home, and Godot #177 is queued to revalidate the corrected API19 activity smoke. API18 Godot #171/CPython #127 passed all packaging jobs. Physical device acceptance, SaveStore crash/power-loss recovery and full appearance/object-transform persistence remain open.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 313,

@@ -21,11 +21,11 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**592 test cases in the current suite; CI expects 591 Ubuntu passes and 590 Windows passes plus one intentional case-filesystem skip on Windows**
+**593 test cases in the current suite; CI expects 591 Ubuntu passes and 590 Windows passes plus one intentional case-filesystem skip on Windows**
 
 Latest matched full-matrix/security baseline: full matrix [#699](https://github.com/progliodario/game-design-masterplan/actions/runs/52198507620), Fast [#316](https://github.com/progliodario/game-design-masterplan/actions/runs/52198507539) and CodeQL [#749](https://github.com/progliodario/game-design-masterplan/actions/runs/52198507626) all passed on exact SHA `cf943b598222ebc06fc5a022373a013553ec13d4`. All 591 then-current tests passed across 10 jobs: Ubuntu 591 passed; Windows 590 passed plus one intentional case-insensitive-filesystem skip. API19 adds one new kernel test, raising the current source inventory to 592 pending a fresh matrix.
 
-**592 test functions in current source inventory (527 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** Full matrix #699 on exact SHA `cf943b598222ebc06fc5a022373a013553ec13d4` verified the previous 591-test inventory across all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs. API19 adds a player-activity command regression; it awaits the next full matrix. CodeQL completion does not imply zero alerts or completed alert triage.
+**593 test functions in current source inventory (528 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** Full matrix #699 on exact SHA `cf943b598222ebc06fc5a022373a013553ec13d4` verified the previous 591-test inventory across all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs. API19 adds timed-activity completion/idempotency and home-occupancy regressions; both await the next full matrix. CodeQL completion does not imply zero alerts or completed alert triage.
 
 ## Run tests
 ```bash
