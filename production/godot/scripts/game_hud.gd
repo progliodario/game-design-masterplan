@@ -307,7 +307,7 @@ func _layout_interface() -> void:
 	var compact_mobile: bool = _mobile_ui and viewport_size.y < 520.0
 	var usable_width: float = viewport_size.x - _safe_insets.x - _safe_insets.z
 	var panel_width: float = minf(620.0, maxf(220.0, usable_width - 32.0))
-	var panel_height: float = 182.0 if compact_mobile else 224.0
+	var panel_height: float = 182.0 if compact_mobile else 220.0
 	_hud_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_hud_panel.position = Vector2(_safe_insets.x + 16.0, _safe_insets.y + 14.0)
 	_hud_panel.custom_minimum_size = Vector2.ZERO
