@@ -93,13 +93,13 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 593
     },
-    "note": "Current source inventory: 593 test functions (528 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #710 passed all 593 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d: Ubuntu 593 passed; Windows 592 passed plus one intentional case-insensitive-filesystem skip. Fast #329 and CodeQL #762 also passed on that exact SHA. API19 timed player activities and home occupancy are verified by the reference suite. Godot #181 on exact SHA f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d passed Linux headless timed-activity smoke (shower 15m, sleep 480m, relax 30m, product consume 20m, work progress 15m) and Windows packaged export. Its Android APK job waits for CPython AAR #139, which was pending at last reconciliation. Physical-device acceptance, SaveStore crash/power-loss recovery and full appearance/object-transform persistence remain open.",
+    "note": "Current source inventory: 593 test functions (528 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #710 passed all 593 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d: Ubuntu 593 passed; Windows 592 passed plus one intentional case-insensitive-filesystem skip. Fast #329 and CodeQL #762 also passed on that exact SHA. API19 timed player activities and home occupancy are verified by the reference suite. Godot #185 on exact SHA f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d passed Linux headless timed-activity smoke (shower 15m, sleep 480m, relax 30m, product consume 20m, work progress 15m) and Windows packaged export. Its Android APK job waits for CPython AAR #143, which was pending at last reconciliation. Physical-device acceptance, SaveStore crash/power-loss recovery and full appearance/object-transform persistence remain open.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
-      "run_number": 329,
-      "run_id": 52201676157,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52201676157",
-      "evidence_commit": "f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d",
+      "run_number": 333,
+      "run_id": 52202776350,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52202776350",
+      "evidence_commit": "51b3b64f13dcdca66d814dbb5e255d9de6174260",
       "status": "completed",
       "conclusion": "success",
       "matrix": "CPython 3.13 × ubuntu-latest/windows-latest",
@@ -295,15 +295,11 @@
       },
       "latest_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 762,
-        "run_id": 52201676156,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52201676156",
-        "evidence_commit": "f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d",
-        "conclusion": "success",
-        "analyses": [
-          "python",
-          "actions"
-        ]
+        "run_number": 766,
+        "run_id": 52202776404,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52202776404",
+        "evidence_commit": "51b3b64f13dcdca66d814dbb5e255d9de6174260",
+        "conclusion": "success"
       }
     },
     "verification_policy": "A successful run on the exact current main commit is required before claiming that commit is verified. CodeQL workflow success means analysis/upload completed; it does not by itself establish that the alerts view is empty or findings have been triaged.",
