@@ -24,7 +24,7 @@
 - Ubuntu: 593 superati; Windows: 592 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
 - CI: [run #712](https://github.com/progliodario/game-design-masterplan/actions/runs/52203110782) — success; SHA verificato `3803ccb027f22df7ca7622a7689a1f79f9bb847c`.
-- CodeQL: [run #774](https://github.com/progliodario/game-design-masterplan/actions/runs/52204530600) — success; SHA `0b0f33367bee8c528e5e98bc68e606311b9832c0` (analisi completata non significa triage degli alert).
+- CodeQL: [run #767](https://github.com/progliodario/game-design-masterplan/actions/runs/52203110775) — success; SHA `3803ccb027f22df7ca7622a7689a1f79f9bb847c` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -115,3 +115,4 @@ cd prototype/reference_sim
 PYTHONPATH=src python -m unittest discover -s tests -v
 python run_demo.py
 ```
+

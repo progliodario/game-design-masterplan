@@ -93,7 +93,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 593
     },
-    "note": "Current source inventory: 593 test functions (528 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #712 passed all 593 across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 3803ccb027f22df7ca7622a7689a1f79f9bb847c (Ubuntu 593; Windows 592 + one intentional case-insensitive-filesystem skip). The reference kernel/source suite has not changed in the following Godot-only batch. Fast #341 and CodeQL #774 passed on exact SHA 0b0f33367bee8c528e5e98bc68e606311b9832c0. Godot #192 on that same SHA passed Linux headless contextual activity planner/timed shower smoke and Windows packaged export. Android APK waits for CPython AAR #150 on that SHA. Physical device acceptance, SaveStore crash/power-loss recovery and full appearance/object-transform persistence remain open.",
+    "note": "Current source inventory: 593 test functions (528 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #712 passed all 593 across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 3803ccb027f22df7ca7622a7689a1f79f9bb847c (Ubuntu 593; Windows 592 + one intentional case-insensitive-filesystem skip). The reference kernel/source suite has not changed in the following Godot-only batch. Fast #341 and CodeQL #774 passed on exact SHA 0b0f33367bee8c528e5e98bc68e606311b9832c0. Full matrix #712 and CodeQL #767 are the matched full-baseline pair on exact SHA 3803ccb027f22df7ca7622a7689a1f79f9bb847c. Godot #192 on that same SHA passed Linux headless contextual activity planner/timed shower smoke and Windows packaged export. Android APK waits for CPython AAR #150 on that SHA. Physical device acceptance, SaveStore crash/power-loss recovery and full appearance/object-transform persistence remain open.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 341,
@@ -257,10 +257,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 774,
-        "run_id": 52204530600,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52204530600",
-        "evidence_commit": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+        "run_number": 767,
+        "run_id": 52203110775,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52203110775",
+        "evidence_commit": "3803ccb027f22df7ca7622a7689a1f79f9bb847c",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -270,10 +270,10 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 728,
-        "run_id": 52185125120,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52185125120",
-        "evidence_commit": "a27f7af7bab7c4779b833802a1b723ea59362922",
+        "run_number": 774,
+        "run_id": 52204530600,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52204530600",
+        "evidence_commit": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
         "status": "completed",
         "conclusion": "success",
         "analyses": [
@@ -296,10 +296,10 @@
       },
       "latest_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 774,
-        "run_id": 52204530600,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52204530600",
-        "evidence_commit": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+        "run_number": 767,
+        "run_id": 52203110775,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52203110775",
+        "evidence_commit": "3803ccb027f22df7ca7622a7689a1f79f9bb847c",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -416,10 +416,10 @@
     "full_reference_conclusion": "success",
     "full_reference_test_total": 593,
     "full_reference_evidence_sha": "3803ccb027f22df7ca7622a7689a1f79f9bb847c",
-    "codeql_run_id": 52204530600,
-    "codeql_run_number": 774,
+    "codeql_run_id": 52203110775,
+    "codeql_run_number": 767,
     "codeql_status": "success",
-    "codeql_evidence_sha": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
+    "codeql_evidence_sha": "3803ccb027f22df7ca7622a7689a1f79f9bb847c",
     "godot_run_id": 52204530669,
     "godot_run_number": 192,
     "godot_status": "in_progress",
@@ -428,7 +428,7 @@
     "android_runtime_run_number": 150,
     "android_runtime_status": "in_progress",
     "android_runtime_evidence_sha": "0b0f33367bee8c528e5e98bc68e606311b9832c0",
-    "note": "Live reconciliation: only branch main, zero open PRs. Full matrix #712 verified 593 reference tests on parent SHA 3803ccb027f22df7ca7622a7689a1f79f9bb847c; Fast #341 and CodeQL #774 passed on gameplay SHA 0b0f33367bee8c528e5e98bc68e606311b9832c0. Godot #192 Linux headless and Windows package passed; Android APK waits on CPython AAR #150 on the same SHA. No physical acceptance is implied."
+    "note": "Live reconciliation: only branch main, zero open PRs. Full matrix #712 verified 593 reference tests on parent SHA 3803ccb027f22df7ca7622a7689a1f79f9bb847c; Fast #341 and CodeQL #767 paired with full matrix #712 on parent SHA 3803ccb027f22df7ca7622a7689a1f79f9bb847c; CodeQL #774 also passed on gameplay SHA 0b0f33367bee8c528e5e98bc68e606311b9832c0. Godot #192 Linux headless and Windows package passed; Android APK waits on CPython AAR #150 on the same SHA. No physical acceptance is implied."
   },
   "repository_integrity": {
     "numbered_documents": 76,
