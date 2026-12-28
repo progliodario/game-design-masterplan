@@ -1196,7 +1196,7 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	activity_hud_for_blocker.call("set_player_activity_plan", blocked_plan)
-	var blocker_hint: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/StatusPanel/StatusStack/PlayerActivityHint") as Label
+	var blocker_hint: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/ActivityHintPanel/PlayerActivityHint") as Label
 	var shower_candidate_found: bool = false
 	for candidate_value in blocked_plan.get("candidates", []):
 		if typeof(candidate_value) == TYPE_DICTIONARY and str(candidate_value.get("activity_id", "")) == "shower":

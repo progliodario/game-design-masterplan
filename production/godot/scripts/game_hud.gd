@@ -38,6 +38,7 @@ var _needs_label: Label
 var _player_status_label: Label
 var _player_activity_button: Button
 var _player_activity_hint_label: Label
+var _player_activity_hint_panel: PanelContainer
 var _pause_overlay: ColorRect
 var _shop_button: Button
 var _shop_panel: PanelContainer
@@ -177,15 +178,24 @@ func _build_interface() -> void:
 	_player_activity_button.pressed.connect(func(): player_activity_requested.emit())
 	status_stack.add_child(_player_activity_button)
 
+	_player_activity_hint_panel = PanelContainer.new()
+	_player_activity_hint_panel.name = "ActivityHintPanel"
+	_player_activity_hint_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_player_activity_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_player_activity_hint_panel.visible = false
+	_player_activity_hint_panel.add_theme_stylebox_override(
+		"panel",
+		_make_panel_style(Color(0.018, 0.035, 0.052, 0.92), Color(0.72, 0.57, 0.31, 0.82), 12, 8)
+	)
+	_hud_root.add_child(_player_activity_hint_panel)
 	_player_activity_hint_label = Label.new()
 	_player_activity_hint_label.name = "PlayerActivityHint"
-	_player_activity_hint_label.text = "Il kernel aggiorna i suggerimenti in base a bisogni e risorse."
+	_player_activity_hint_label.text = ""
 	_player_activity_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_player_activity_hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_player_activity_hint_label.add_theme_color_override("font_color", Color(0.76, 0.84, 0.88))
+	_player_activity_hint_label.add_theme_color_override("font_color", Color(0.94, 0.9, 0.79))
 	_player_activity_hint_label.add_theme_font_size_override("font_size", 10)
-	_player_activity_hint_label.custom_minimum_size = Vector2(0.0, 18.0)
-	status_stack.add_child(_player_activity_hint_label)
+	_player_activity_hint_panel.add_child(_player_activity_hint_label)
 
 	var crosshair := Label.new()
 	crosshair.name = "Crosshair"
@@ -307,7 +317,7 @@ func _layout_interface() -> void:
 	var compact_mobile: bool = _mobile_ui and viewport_size.y < 520.0
 	var usable_width: float = viewport_size.x - _safe_insets.x - _safe_insets.z
 	var panel_width: float = minf(620.0, maxf(220.0, usable_width - 32.0))
-	var panel_height: float = 182.0 if compact_mobile else 220.0
+	var panel_height: float = 164.0 if compact_mobile else 200.0
 	_hud_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_hud_panel.position = Vector2(_safe_insets.x + 16.0, _safe_insets.y + 14.0)
 	_hud_panel.custom_minimum_size = Vector2.ZERO
@@ -322,7 +332,8 @@ func _layout_interface() -> void:
 	_player_activity_button.add_theme_font_size_override("font_size", 10 if compact_mobile else 12)
 	_player_activity_button.custom_minimum_size = Vector2(0.0, 24.0 if compact_mobile else 26.0)
 	_player_activity_hint_label.add_theme_font_size_override("font_size", 9 if compact_mobile else 10)
-	_player_activity_hint_label.custom_minimum_size = Vector2(0.0, 16.0 if compact_mobile else 18.0)
+	_player_activity_hint_panel.position = Vector2(_safe_insets.x + 16.0, _safe_insets.y + 14.0 + panel_height + 6.0)
+	_player_activity_hint_panel.size = Vector2(panel_width, 44.0 if not compact_mobile else 40.0)
 	_npc_status_label.custom_minimum_size = Vector2(0.0, 22.0 if compact_mobile else 26.0)
 	_needs_label.custom_minimum_size = Vector2(0.0, 20.0 if compact_mobile else 22.0)
 	_player_status_label.custom_minimum_size = Vector2(0.0, 16.0)
@@ -1518,10 +1529,11 @@ func set_player_activity_plan(plan: Dictionary) -> void:
 		_player_activity_button.text = "Nessuna necessità urgente"
 		_player_activity_button.tooltip_text = "Il kernel non ha individuato attività personali necessarie in questo momento."
 		_player_activity_button.disabled = true
-	if _player_activity_hint_label != null:
+	if _player_activity_hint_label != null and _player_activity_hint_panel != null:
+		_player_activity_hint_panel.visible = not blocker_hints.is_empty()
 		if blocker_hints.is_empty():
-			_player_activity_hint_label.text = "Bisogni, posizione e risorse vengono rivalutati dal kernel."
-			_player_activity_hint_label.tooltip_text = _player_activity_hint_label.text
+			_player_activity_hint_label.text = ""
+			_player_activity_hint_label.tooltip_text = ""
 		else:
 			var visible_hints: PackedStringArray = PackedStringArray(blocker_hints.slice(0, 2))
 			_player_activity_hint_label.text = "Da sistemare: " + "  ·  ".join(visible_hints)
