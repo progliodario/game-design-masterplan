@@ -1180,24 +1180,21 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	await game_scene.call("_refresh_player_activity_plan", true)
 	var activity_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/StatusPanel/StatusStack/PlayerActivityButton") as Button
-	if activity_button == null or activity_button.disabled or not activity_button.text.contains("Doccia"):
-		_fail("Il piano attività non espone il suggerimento kernel-backed per la doccia: %s" % str(activity_button.text if activity_button != null else "<missing>"))
+	if activity_button == null or activity_button.disabled or not activity_button.text.to_lower().contains("doccia"):
+		_fail("Il piano attività non espone il suggerimento kernel-backed per la doccia: text=%s disabled=%s" % [str(activity_button.text if activity_button != null else "<missing>"), str(activity_button.disabled if activity_button != null else true)])
 		client.queue_free()
 		return false
 	var planner_clock_before: Dictionary = await client.request("read_clock")
 	var planner_player_before: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	var planner_hygiene_before: int = int(planner_player_before.get("result", {}).get("needs", {}).get("hygiene", 100))
 	activity_button.emit_signal("pressed")
-	var planner_activity_started: bool = false
 	var planner_activity_finished: bool = false
 	for planner_frame in range(1200):
 		await process_frame
-		if bool(game_scene.get("_world_time_action_in_progress")):
-			planner_activity_started = true
-		elif planner_activity_started:
+		if str(game_scene.get("_last_completed_player_activity_id")) == "shower":
 			planner_activity_finished = true
 			break
-	if not planner_activity_started or not planner_activity_finished:
+	if not planner_activity_finished:
 		_fail("Il pulsante del piano attività non ha completato la doccia kernel-backed.")
 		client.queue_free()
 		return false

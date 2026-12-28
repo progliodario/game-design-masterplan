@@ -35,6 +35,7 @@ var _world_clock_tick_in_progress: bool = false
 var _last_kernel_clock_text: String = ""
 var _last_activity_plan_bucket: String = ""
 var _activity_plan_request_in_flight: bool = false
+var _last_completed_player_activity_id: String = ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -672,6 +673,7 @@ func _refresh_player_activity_plan(force: bool = false) -> bool:
 func _start_recommended_player_activity() -> void:
 	if _world_time_action_in_progress or simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
 		return
+	_last_completed_player_activity_id = ""
 	var plan_response: Dictionary = await simulation_client.call("request", "read_activity_plan", {"person_id": PLAYER_PERSON_ID})
 	if not bool(plan_response.get("ok", false)):
 		_show_message("Piano attività non disponibile: riprova tra poco.")
@@ -706,6 +708,7 @@ func _start_recommended_player_activity() -> void:
 		_show_message("Attività interrotta: il tempo o la sincronizzazione non sono stati completati.")
 		return
 	await _refresh_player_activity_plan(true)
+	_last_completed_player_activity_id = activity_id
 	var action_names := {"eat": "Pasto", "drink": "Bevanda", "shower": "Doccia", "sleep": "Riposo", "socialize": "Socialità", "rest": "Pausa"}
 	_show_message("%s completato: %d minuti simulati. Bisogni e conseguenze aggiornati dal kernel." % [str(action_names.get(activity_id, "Attività")), duration_minutes])
 
