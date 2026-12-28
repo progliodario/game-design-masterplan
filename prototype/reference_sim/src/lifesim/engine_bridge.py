@@ -521,6 +521,20 @@ class SimulationBridge:
                 "has_more":end<len(entities),
             }
 
+    def ensure_building_capacity(self, building_id: str, minimum_capacity: int) -> int:
+        """Grow host-seeded building capacity without bypassing home assignment rules."""
+        if not isinstance(building_id, str) or not building_id.strip():
+            raise ValueError("building_id must be non-empty text")
+        if isinstance(minimum_capacity, bool) or not isinstance(minimum_capacity, int) or minimum_capacity < 1:
+            raise ValueError("minimum_capacity must be a positive integer")
+        with self.__lock:
+            building = self.__world.buildings.get(building_id)
+            if building is None:
+                raise KeyError(f"unknown building: {building_id}")
+            if minimum_capacity > building.capacity:
+                building.capacity = minimum_capacity
+            return building.capacity
+
     def ensure_person(self, person: Person) -> bool:
         """Idempotently seed a host identity and register any requested home occupancy."""
         if not isinstance(person, Person):

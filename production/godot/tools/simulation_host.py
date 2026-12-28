@@ -38,6 +38,7 @@ class BridgeApplication:
     @staticmethod
     def _ensure_player_person(bridge: SimulationBridge) -> None:
         """Seed the controlled protagonist once; preserve identity on every restore."""
+        bridge.ensure_building_capacity("building-residence-a", 3)
         bridge.ensure_person(Person(
             PLAYER_PERSON_ID,
             "Protagonista",
@@ -85,13 +86,7 @@ class BridgeApplication:
         self._lock = threading.RLock()
         self._store = SaveStore(data_dir)
         self._persistence = SimulationPersistence(self._store)
-        world = build_demo_world()
-        # The protagonist joins the residence shared by Ada and Luca.
-        # Reserve one additional capacity place before assigning home occupancy.
-        world.buildings["building-residence-a"].capacity = max(
-            world.buildings["building-residence-a"].capacity, 3
-        )
-        self._bridge = SimulationBridge(world)
+        self._bridge = SimulationBridge(build_demo_world())
         self._ensure_player_person(self._bridge)
 
     def _authorize(self, request: dict[str, Any]) -> None:
