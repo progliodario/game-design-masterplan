@@ -705,12 +705,12 @@ func _start_recommended_player_activity() -> void:
 		"duration_minutes": duration_minutes,
 		"need_relief": need_relief
 	}
-	var product_id: String = str(selected.get("product_id", ""))
-	var target_person_id: String = str(selected.get("target_person_id", ""))
-	if not product_id.is_empty():
-		arguments["product_id"] = product_id
-	if not target_person_id.is_empty():
-		arguments["target_person_id"] = target_person_id
+	var product_value: Variant = selected.get("product_id")
+	if typeof(product_value) == TYPE_STRING and not str(product_value).is_empty():
+		arguments["product_id"] = str(product_value)
+	var target_person_value: Variant = selected.get("target_person_id")
+	if typeof(target_person_value) == TYPE_STRING and not str(target_person_value).is_empty():
+		arguments["target_person_id"] = str(target_person_value)
 	var receipt: Dictionary = await _dispatch_player_work_command("start_activity", "", arguments)
 	if receipt.is_empty():
 		_last_player_activity_result = "dispatch_rejected"
