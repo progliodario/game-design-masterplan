@@ -1,8 +1,8 @@
 # Engine simulation bridge contract / Contratto del bridge di simulazione
 
-**Current status — 2026-12-27:** Python reference façade and production BridgeApplication are implemented at SimulationBridge contract v1 / API revision 17. A Godot 4.8 client connects to the Windows packaged CPython sidecar and Android plugin-v2 Kotlin/JNI embedded CPython 3.13 runtime. The host now creates/preserves a stable protagonist Person, synchronizes coarse presence, reads authoritative needs/economy, dispatches social and work commands, consumes products, transfers pantry inventory, and saves through kernel-owned SimulationPersistence/SaveStore. Godot workflow #163 and CPython Android workflow #118 passed on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; later repository checks Fast #289 and CodeQL #722 passed on repository SHA fd636ba23972f860120c58436176ca7ae4b5a8b2. Newer documentation-only commits are not implied by those older gameplay results.
+**Current status — 2026-12-28:** Python reference façade and production BridgeApplication are implemented at SimulationBridge contract v1 / API revision 18. Godot integrates location-aware multi-container storage and a kernel-synchronized world clock. Full reference matrix #697 (591 tests), Fast #313 and CodeQL #746 passed on exact repository SHA `2a21e66d7c793db8eee61ce507d40676fe90a629`. Godot #171 on gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852` passed Linux headless gameplay smoke and Windows packaged export; Android APK/CPython AAR packaging remained in progress at last reconciliation.
 
-**Scope:** this document defines the engine-neutral command/read/persistence boundary and its production Godot desktop/Android adapters. A functioning development prototype and packaging smoke exist, but the complete vertical slice, full contextual dialogue/relationship UX, broad multi-container UX, crash/power-loss recovery qualification, physical device acceptance, performance and release 1.0 are still open. AAR/APK export is not physical-device runtime acceptance.
+**Scope:** this document defines the engine-neutral command/read/persistence boundary and its production Godot desktop/Android adapters. API18 multi-container storage and clock/HUD synchronization now work in the headless gameplay smoke. The complete vertical slice, generalized contextual dialogue, expanded storage lifecycle, crash/power-loss recovery qualification, physical device acceptance, performance and release 1.0 remain open. AAR/APK export is not physical-device runtime acceptance.
 ## 1. Purpose and decision boundary / Scopo e perimetro decisionale
 
 The reference kernel already owns the authoritative world clock, entities, domain rules, event history and versioned snapshots. A future 3D host needs a narrow interface that does not make engine objects authoritative or couple simulation rules to a particular engine.
@@ -236,7 +236,7 @@ The Kotlin/JNI bridge currently uses bounded synchronous calls. Whether it needs
 
 The production game contains a Godot 4.8 project, GDScript SimulationBridgeClient, a shared transport-neutral BridgeApplication, a Windows loopback CPython sidecar and an Android plugin-v2 Kotlin/JNI embedded CPython 3.13 path. The Windows host launches the packaged sidecar, validates an authenticated ready-file handshake, serializes requests, supports restart and shuts down the process. Android initializes the embedded runtime through the plugin singleton and uses the same method/contract/API handshake; its transport is in-process, not TCP.
 
-The host advertises bridge contract version 1 and **API revision 17**; the kernel world snapshot schema is v28. The host RPC surface includes hello, clock read/advance, event pages, detached snapshot/person/nearby/social-context/shop/storage/activity/memory reads, validated command dispatch, SaveStore-backed save/load/list/delete/autosave and shutdown. Domain commands are allowlisted and idempotent where retries can occur.
+The host advertises bridge contract version 1 and **API revision 18**; the kernel world snapshot schema is v28. The host RPC surface includes hello, clock read/advance, event pages, detached snapshot/person/nearby/social-context/shop/storage/activity/memory reads, validated command dispatch, SaveStore-backed save/load/list/delete/autosave and shutdown. Domain commands are allowlisted and idempotent where retries can occur.
 
 ### Authoritative protagonist and gameplay state
 
@@ -247,7 +247,7 @@ The kernel owns player needs, energy projection, wallet/ledger, Market stock/pri
 - needs/activity commands through allowlisted adjust_needs and kernel clock advancement;
 - Market product purchase and consumption with authoritative stock/funds/carry checks;
 - job acceptance, WorkTask creation/progression/pause/resume/submission and ledger-backed exactly-once payroll;
-- personal inventory and a home pantry, including access-checked container reads and single/bulk store_product / take_product transfers with quantity/weight/capacity enforcement;
+- personal inventory and location-scoped storage: accessible container discovery, home pantry, personal cupboard and Market locker; single/bulk store_product / take_product transfers with quantity/weight/capacity enforcement and current-building permission checks;
 - meal consumption from carried food, falling back to available pantry stock;
 - contextual player-to-Luca social dispatch with same-location precondition and kernel-owned outcome.
 
@@ -259,11 +259,21 @@ Luca is bound to the kernel person/read model, route graph and active_journey; i
 
 API revision 17 adds a detached read_social_context projection: directional relationship dimensions plus the nine supported social actions with availability, co-location and reciprocal-trust preconditions evaluated by the kernel. Godot now presents selectable Luca dialogue options, sends only the selected allowlisted command, explains kernel refusals and re-reads directional relationships after the outcome. The UI displays before/after changes from the read model; it does not calculate trust thresholds or relationship deltas. This is the first production dialogue-choice path, not yet a general conversation framework for every NPC. Broader NPC coverage, authored branching content and memory/knowledge-aware responses remain OPEN. Explicit intimacy/consent flows remain governed by the kernel's adult/consent checks and are not implied by relationship status.
 
+## 29. Location-aware multi-container storage — API revision 18
+
+The host allowlist exposes `read_accessible_storage_containers(actor_id)`. The kernel resolves the actor's current route node to its building and returns detached DTOs only for containers in that building which the actor may access. Each DTO includes stable container identity/name, building/owner/access metadata, item quantities and unit weights, stored weight and capacity. The projection is read-only and does not expose remote containers.
+
+`read_storage_container`, `store_product` and `take_product` now enforce both access permission and current-building presence in the kernel. A permitted owner cannot remotely inspect, deposit into or withdraw from a container in another building. The host starter world seeds the protagonist's pantry and personal cupboard at home plus a separate personal locker at the Market; entering another building refreshes the UI's accessible container list.
+
+Godot's unified inventory panel exposes the carried bag and a selector for accessible containers, displays carried/stored weight and capacity, and offers single-unit and bulk deposit/withdraw actions. Pantry meals consume stored stock through the authoritative kernel. The UI refreshes the cached bag read model when changing containers so transfer buttons cannot target stale container IDs. This is the first working multi-container loop; more product categories, richer error presentation, full persistence/duplication recovery and broader housing access remain open.
+
+API18 adds three kernel/bridge regressions for current-building transfer guards, accessible-container discovery and remote read rejection, plus one host transport regression. The current reference suite is 591 tests (526 kernel/bridge/domain, 43 SaveStore, 22 scenarios); matrix #697 passed all 591 across 10 jobs on exact SHA `2a21e66d7c793db8eee61ce507d40676fe90a629`. Godot #171 on gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852` passed Linux headless storage, meal and clock/HUD smoke and Windows packaged export. Android export was still pending at last reconciliation.
+
 ### Persistence and qualification
 
 SaveStore envelope v2 stores the kernel world and protagonist presentation transform (position/yaw/door) in a checksummed record; legacy host v1 migration exists. The host uses kernel-owned SimulationPersistence. Fault-injection across write/replace/backup, crash/power-loss recovery qualification, complete multi-slot/autosave lifecycle, and remaining appearance/object-transform persistence remain OPEN.
 
-Godot workflow #163 and CPython Android runtime/AAR workflow #118 passed on gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux headless gameplay/save-load/SimulationBridge smoke, Windows x86_64 packaged development export/sidecar lifecycle and Android arm64 debug APK export with the AAR integrated. Fast #289 and CodeQL #722 passed on later repository checkpoint SHA fd636ba23972f860120c58436176ca7ae4b5a8b2; full reference matrix #676 (585 tests / 10 jobs) and CodeQL #719 passed on predecessor SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65. These old results are not evidence on subsequent documentation commits.
+Godot workflow #171 on gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852` passed Linux headless gameplay/save-load/SimulationBridge smoke (including API18 storage and clock/HUD synchronization) and Windows x86_64 packaged development export/sidecar acceptance. Its Android APK job and CPython Android #127 were still in progress at last reconciliation. Repository matrix #697 (591 tests), Fast #313 and CodeQL #746 passed on exact SHA `2a21e66d7c793db8eee61ce507d40676fe90a629`.
 
 ### Explicitly unverified
 
@@ -271,7 +281,7 @@ Godot workflow #163 and CPython Android runtime/AAR workflow #118 passed on game
 - Windows GUI playtest, install/upgrade and ordinary player-session acceptance;
 - SaveStore crash/power-loss qualification on simulated failure matrix and physical storage lifecycle;
 - frame-time p50/p95/p99 and worst spikes, CPU/GPU, RAM/VRAM, loading/streaming, Android sustained thermals and battery;
-- complete vertical slice, regional map, NPC population continuity beyond starter anchors, full contextual dialogue/relationship UX, broad multi-container UX, full appearance persistence and release 1.0.
+- complete vertical slice, regional map, NPC population continuity beyond starter anchors, full contextual dialogue/relationship UX, expanded storage lifecycle, full appearance persistence and release 1.0.
 
 A previous Android horizontal-banding report remains undiagnosed until it can be reproduced with exact APK SHA, device/GPU/OS, scene/settings and logcat. AAR/APK export is not device runtime acceptance. A headless smoke is not human GUI acceptance. A reference-kernel test is not a packaged-gameplay test.
 

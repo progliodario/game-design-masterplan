@@ -20,11 +20,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **591** (526 kernel, 43 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **588 test** sul commit `fe3ddc77ba57b089742a553b904dd73ef9c6f609`.
-- Ubuntu: 588 superati; Windows: 587 superati, 1 skip intenzionale per filesystem case-insensitive.
+- Ultima suite CI registrata: **591 test** sul commit `2a21e66d7c793db8eee61ce507d40676fe90a629`.
+- Ubuntu: 591 superati; Windows: 590 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #688](https://github.com/progliodario/game-design-masterplan/actions/runs/52188153393) — success; SHA verificato `fe3ddc77ba57b089742a553b904dd73ef9c6f609`.
-- CodeQL: [run #734](https://github.com/progliodario/game-design-masterplan/actions/runs/52188153451) — success; SHA `fe3ddc77ba57b089742a553b904dd73ef9c6f609` (analisi completata non significa triage degli alert).
+- CI: [run #697](https://github.com/progliodario/game-design-masterplan/actions/runs/52197544816) — success; SHA verificato `2a21e66d7c793db8eee61ce507d40676fe90a629`.
+- CodeQL: [run #746](https://github.com/progliodario/game-design-masterplan/actions/runs/52197544846) — success; SHA `2a21e66d7c793db8eee61ce507d40676fe90a629` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -45,6 +45,7 @@
 - Kernel-authoritative player needs, wallet/ledger, Market purchases/consumption, WorkTask/payroll, personal inventory, home pantry single/bulk transfers and pantry-backed meals are integrated into Godot and covered by Godot #163 gameplay smoke on SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; contextual dialogue choices, complete relationship UX and broader multi-container lifecycle remain open.
 - Player-selected Luca social dialogue panel (Godot) backed by SimulationBridge API revision 17 read_social_context: kernel computes action availability from co-location and reciprocal trust, returns detached directional relationship dimensions, validates each selected idempotent command and supplies actual before/after values for UI feedback; new kernel/bridge/host tests and Godot acceptance smoke are added, pending exact-SHA validation.
 - API revision 18 Godot multi-container inventory: bag, home pantry, private cupboard and Market locker; current-building container discovery, single/bulk transfer controls and kernel-enforced local access. Published on b780873faef88d20de93c3144f5ce99c71764d42; exact-SHA smoke and matrix pending.
+- API18 Godot multi-container inventory: bag, home pantry, private cupboard and Market locker; current-building container discovery, single/bulk transfers, capacity/weight display and kernel-backed pantry meals. Location guards are covered by three new tests; 591-test matrix #697 and Godot #171 Linux headless smoke passed.
 
 ## Ancora incompleto
 
@@ -60,9 +61,9 @@
 
 ## Prossime priorità
 
-1. P1 — Validate API18 storage on the exact commit: repair snapshot/integrity failures, run reference tests, verify Godot smoke covers home pantry/cupboard, Market locker, single/bulk round-trips, meals and remote-access rejection; fix any regressions.
-2. P1 — Integrate meals, rest, hygiene, social interaction, work, Market, movement and clock into a coherent, understandable daily loop with onboarding and clear feedback.
-3. P1 — Generalize the kernel-backed social dialogue flow from Luca to additional NPCs and contextual situations; deepen authored dialogue, memory-aware responses and relationship consequences without duplicating domain rules.
+1. P1 — Build a coherent playable day around the now-integrated systems: kernel clock/needs, morning routine, meal/storage, travel, social dialogue, Market/work shift, earnings, evening routine and save/load. Add player-facing goals/context and concise feedback without turning needs into punitive grind.
+2. P1 — Generalize kernel-backed social dialogue from Luca to additional NPCs and contextual situations; deepen authored dialogue, memory-aware responses and relationship consequences without duplicating domain rules.
+3. P1 — Expand storage lifecycle UX: multiple products/categories, visible quantities and units, capacity/permission errors, robust round-trip save/load, transfer retry idempotency and no-duplication guarantees.
 4. P2 — Qualify SaveStore envelope v2 with fault injection, last-known-good recovery, multi-slot/autosave, force-stop/restart, legacy migration and retry idempotency; persist remaining appearance/object transforms.
 5. P3 — Close the integrated vertical slice: autonomous NPCs, meaningful choices, work/economy, environment, at least two playable mobility modes, UI/audio/animation and save/load.
 6. P4 — Expand the slice into a connected region with urban, residential/peripheral and natural/rural areas, streaming/LOD and persistent NPC state.

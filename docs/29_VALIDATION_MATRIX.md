@@ -20,9 +20,9 @@ Questa matrice distingue implementazione, prove automatiche, packaging e accetta
 
 - Import Godot 4.8 su Linux/Windows e avvio scena di produzione.
 - Movimento, camera, collisioni, input tastiera/mouse e touch, interazione/porta.
-- Clock/day-night e routine kernel-backed di un NPC.
+- Clock/day-night e routine kernel-backed di un NPC; il clock HUD legge l'ora dal kernel all'avvio e dopo ogni tick, con daylight/lampioni sincronizzati.
 - Person player, needs, presence, Market/ledger, WorkTask/payroll.
-- Inventario, deposito/prelievo pantry single/bulk, pasti da provviste, errori di capacità/permesso.
+- Inventario multi-contenitore: lista filtrata per edificio corrente, zaino, dispensa/armadio a casa e locker al Market; deposito/prelievo singolo e bulk, quantità, peso/capacità, pasti da dispensa e rifiuto accesso remoto.
 - Interazione sociale co-locata e outcome letto dal kernel.
 - Save/load slot, migrazione coperta e replay idempotente nei percorsi disponibili.
 
@@ -35,7 +35,7 @@ Lo smoke non accetta automaticamente una slice: serve una sessione end-to-end se
 - Godot mostra un pannello selezionabile per Luca; la disponibilità riflette co-location e trust reciproca dal kernel, non logica GDScript.
 - La selezione viene rivalidata con una nuova lettura prima di inviare il comando; ricevute idempotenti e rifiuti di dominio restano distinti dagli errori di trasporto.
 - Lo smoke headless apre il pannello reale, sceglie Saluta, verifica le variazioni direzionali via read model, mostra feedback e chiude/riprende il mondo.
-- Il batch aggiunge 3 test kernel/bridge e un test host/API17; l'inventario attuale è 588 e attende matrice completa exact-SHA.
+- API18 aggiunge 3 test kernel/bridge per presenza/permessi e un test host; full matrix #697 verifica 591 test su 10 job, Ubuntu 591 pass e Windows 590 pass + 1 skip intenzionale.
 - Una scelta invia un comando bridge allowlisted; co-location, permessi, consenso e precondizioni sono verificati dal dominio.
 - Esiti positivi, neutri e rifiuti sono rappresentati; niente punteggi o incrementi relazionali inventati in GDScript.
 - Prima/dopo deriva da read model kernel; ripetere una richiesta non duplica gli effetti.
@@ -62,7 +62,7 @@ Lo smoke non accetta automaticamente una slice: serve una sessione end-to-end se
 | Runtime | Sidecar CPython, handshake, timeout/error path, chiusura e riavvio |
 | Robustezza | Soak, crash/restart, slot/migrazione, nessun blocco critico |
 
-La build CI Windows #163 è un export packaged e lifecycle smoke, non acceptance GUI su PC reale.
+Godot #171 ha superato Windows x86_64 packaged development export/sidecar acceptance sullo SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`; non è acceptance GUI su PC reale.
 
 ## 5. Matrice Android
 
@@ -76,7 +76,7 @@ La build CI Windows #163 è un export packaged e lifecycle smoke, non acceptance
 | Visual | Rendering del mondo/ombre/texture/UI senza bande o corruzioni riproducibili |
 | Robustezza | SaveStore, errori storage, sessione prolungata, termiche e batteria |
 
-AAR, APK e runtime/device sono gate distinti. Godot #163 + CPython #118 attestano l'export/packaging sullo SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; nessuna acceptance fisica viene inferita.
+AAR, APK e runtime/device sono gate distinti. CPython Android #127 e APK Godot #171 erano ancora in esecuzione all'ultima riconciliazione sul gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`; nessuna acceptance fisica viene inferita.
 
 ## 6. Persistenza e recovery
 

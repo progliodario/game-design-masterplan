@@ -2,14 +2,13 @@
 
 ## Punto di ripresa
 
-Questa nota registra la baseline verificata prima del batch documentale del 27 dicembre 2026. All'inizio della prossima sessione riconciliare il vero HEAD live: il commit della revisione qui descritta avrà uno SHA successivo, quindi i run riportati sotto non certificano automaticamente quel nuovo commit.
+Questa nota è stata aggiornata al checkpoint API18 del 28 dicembre 2026. Verificare sempre live HEAD e workflow exact-SHA prima di estendere le dichiarazioni di prova.
 
 - Repository: progliodario/game-design-masterplan, branch main-only, direct commits, zero PR aperte al checkpoint.
-- HEAD prima della revisione documentale: fd636ba23972f860120c58436176ca7ae4b5a8b2.
-- Fast #289 e CodeQL #722 PASS sullo SHA fd636ba23972f860120c58436176ca7ae4b5a8b2.
-- Full reference matrix #676: 585 test/10 job PASS; CodeQL #719 PASS sul precedente SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65.
-- Godot #163 e CPython Android #118 PASS sul gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7: Linux gameplay/save-load/bridge smoke, Windows packaged development export/sidecar lifecycle e Android arm64 AAR/APK export. Nessuna acceptance fisica è implicata.
-- Il prototipo integra player Person/kernel needs/presence, wallet/Market, WorkTask/payroll, inventario/dispensa single/bulk, pasti da dispensa e il nuovo pannello player-selected player→Luca con read_social_context API17 e relazioni direzionali lette dal kernel. Il nuovo smoke e i test estesi sono in attesa di CI exact-SHA; non è una vertical slice.
+- Checkpoint codice gameplay API18: `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`; checkpoint repository verificato: `2a21e66d7c793db8eee61ce507d40676fe90a629`.
+- Full reference matrix #697: 591 test/10 job PASS (Ubuntu 591; Windows 590 + uno skip intenzionale), Fast #313 e CodeQL #746 PASS sul medesimo SHA `2a21e66d7c793db8eee61ce507d40676fe90a629`.
+- Godot #171 sul gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`: Linux headless gameplay/save-load/SimulationBridge smoke PASS, incluso API18 multi-container storage, accesso remoto rifiutato, pasti e clock HUD; Windows x86_64 packaged export/sidecar PASS. Android APK e CPython Android #127 erano ancora in esecuzione all'ultima riconciliazione.
+- API18 integra zaino, dispensa e armadio domestici, locker Market, lista contenitori per edificio, trasferimenti singoli/bulk, peso/capacità e pasti kernel-backed. Il pannello sociale player→Luca API17 resta kernel-backed. Non è ancora una vertical slice; acceptance fisica Android/Windows e profiling restano aperti.
 
 ## Direzione aggiornata
 
@@ -18,9 +17,9 @@ La release 1.0 deve essere regionale, non un singolo quartiere: più quartieri c
 ## Primo task non bloccato
 
 Riprendere dal P1 di produzione:
-1. Completare e verificare il batch API17 del dialogo Luca (pannello selezionabile, read model direzionale, refusal/outcome, smoke), poi generalizzarlo a più NPC.
-2. Inventario/storage: percorsi multi-prodotto e multi-container, quantità, peso/capacità, permessi, error feedback, round-trip e idempotenza.
-3. Giornata coerente: attività domestiche, socialità, spostamento, turno, Market, consumo e clock; feedback/onboarding su desktop e touch.
+1. **Prossimo outcome: una giornata coerente e giocabile** che colleghi routine domestica, pasti/storage, bisogni, viaggio, dialogo sociale, lavoro/Market, reddito, clock/HUD e save/load, con feedback/onboarding chiari.
+2. Generalizzare il dialogo kernel-backed da Luca agli altri NPC, con opzioni contestuali, memorie e conseguenze direzionali.
+3. Ampliare lo storage oltre il primo percorso: più categorie prodotto, feedback errori/permessi/capacità, round-trip save/load e idempotenza/no-duplicazione.
 
 Poi chiudere recovery/fault injection SaveStore envelope v2 e persistenza appearance/oggetti prima di espandere la mappa. La vertical slice resta Gate 3; la regione 1.0 arriva dopo.
 

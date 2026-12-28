@@ -60,13 +60,13 @@ Multiplayer e servizi online persistenti sono DEFERRED; la 1.0 è offline-first/
 - Decisioni tecniche/creative/priorità interne sono delegate con DEC-038; documentare motivazione, alternative, rischi, reversibilità e verifiche in [docs/06_DECISION_LOG.md](docs/06_DECISION_LOG.md).
 - Budget assoluto €0; niente asset, servizi, tool o dipendenze a pagamento.
 
-## 6. Stato reale — evidenze verificate al 27 dicembre 2026
+## 6. Stato reale — evidenze verificate al 28 dicembre 2026
 
 ### Produzione Godot
 
-Esiste un prototipo 3D con distretto/casa e interno, player umanoide, third-person controller/camera/collisioni, controlli tastiera e touch, HUD, clock/day-night, interazioni contestuali e NPC Luca con schedule/route kernel-backed. Il player è una Person persistente del kernel con presence e bisogni; sono integrati wallet/ledger, Market, acquisto/consumo, WorkTask e payroll exactly-once, inventario personale, dispensa con trasferimenti singoli/bulk, pasti che consumano provviste della dispensa e pannello di dialogo player→Luca con scelte selezionabili, precondizioni e relazioni direzionali lette dal kernel (API17).
+Esiste un prototipo 3D con distretto/casa e interno, player umanoide, third-person controller/camera/collisioni, controlli tastiera e touch, HUD, clock/day-night, interazioni contestuali e NPC Luca con schedule/route kernel-backed. Il player è una Person persistente del kernel con presence e bisogni; sono integrati wallet/ledger, Market, acquisto/consumo, WorkTask e payroll exactly-once, inventario multi-contenitore API18 (zaino, dispensa/armadio domestici, locker Market), trasferimenti singoli/bulk, pasti dalla dispensa e pannello dialogo player→Luca kernel-backed. Il clock HUD legge l'ora autorevole dal kernel e sincronizza daylight/lampioni.
 
-La UI sociale ora offre un primo dialogo player-selected con Luca, opzioni valutate dal kernel, feedback di rifiuto e confronto delle relazioni direzionali letto dal kernel; la verifica esatta di questo nuovo batch è in corso. Generalizzazione ad altri NPC, dialoghi ramificati e memoria contestuale restano da realizzare. Inventario e dispensa funzionano nei percorsi attuali, non coprono l'intero ciclo multi-container. La giornata non è ancora una vertical slice end-to-end. SaveStore envelope v2 include kernel world e player position/yaw/door in un record checksummed e migra host v1, ma fault injection, power-loss/crash recovery completo, appearance e tutte le trasformazioni degli oggetti restano da qualificare.
+Il batch API18 è verificato: full matrix #697 (591 test/10 job), Fast #313 e CodeQL #746 passano sullo SHA `2a21e66d7c793db8eee61ce507d40676fe90a629`; Godot #171 ha superato Linux headless smoke (storage, clock/HUD, dialogo e save/load coperti) e Windows packaged export sullo SHA gameplay `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`. Il job Android APK e CPython AAR erano ancora in corso all'ultima riconciliazione. Generalizzazione dialoghi, giornata end-to-end e slice restano da realizzare. SaveStore envelope v2 include kernel world e player position/yaw/door in un record checksummed e migra host v1, ma fault injection, power-loss/crash recovery completo, appearance e tutte le trasformazioni degli oggetti restano da qualificare.
 
 ### Evidenza CI e limiti
 
