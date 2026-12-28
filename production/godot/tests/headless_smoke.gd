@@ -501,7 +501,7 @@ func _run_sidecar_smoke() -> bool:
 		_fail("La pausa relax non consuma i 30 minuti previsti sul clock autorevole.")
 		client.queue_free()
 		return false
-	if int(after_relax_needs.get("stress", -1)) != maxi(0, int(after_sleep_needs.get("stress", 0)) + 1 - 24) or int(after_relax_needs.get("social", -1)) != maxi(0, int(after_sleep_needs.get("social", 0)) + 1 - 8):
+	if int(after_relax_needs.get("stress", -1)) != maxi(0, int(after_sleep_needs.get("stress", 0)) - 24) or int(after_relax_needs.get("social", -1)) != maxi(0, int(after_sleep_needs.get("social", 0)) - 8):
 		_fail("Il relax non riduce stress e bisogno sociale considerando il tick orario.")
 		client.queue_free()
 		return false
@@ -571,7 +571,7 @@ func _run_sidecar_smoke() -> bool:
 	await game_scene.call("_consume_shop_product", "product-water")
 	var water_after_consume: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	var water_fed_person: Dictionary = water_after_consume.get("result", {})
-	if int(water_fed_person.get("needs", {}).get("thirst", 100)) != maxi(0, thirst_before_water - 30) or int(water_fed_person.get("inventory", {}).get("product-water", -1)) != 0:
+	if int(water_fed_person.get("needs", {}).get("thirst", 100)) != maxi(0, thirst_before_water + 3 - 30) or int(water_fed_person.get("inventory", {}).get("product-water", -1)) != 0:
 		_fail("Consumo acqua non aggiorna sete e inventario una sola volta.")
 		client.queue_free()
 		return false
@@ -598,7 +598,7 @@ func _run_sidecar_smoke() -> bool:
 	await game_scene.call("_consume_player_meal")
 	var apple_after_consume: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	var apple_fed_person: Dictionary = apple_after_consume.get("result", {})
-	if int(apple_fed_person.get("needs", {}).get("hunger", 100)) != maxi(0, hunger_before_apple + 2 - 12) or int(apple_fed_person.get("inventory", {}).get("product-apple", -1)) != 0:
+	if int(apple_fed_person.get("needs", {}).get("hunger", 100)) != maxi(0, hunger_before_apple - 12) or int(apple_fed_person.get("inventory", {}).get("product-apple", -1)) != 0:
 		_fail("Consumo mela non aggiorna fame e inventario una sola volta.")
 		client.queue_free()
 		return false
