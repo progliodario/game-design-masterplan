@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), diversi percorsi di vita, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Godot integra player Person/kernel needs, Market/ledger, WorkTask/payroll, dialogo sociale kernel-backed e API18 inventario multi-contenitore con accesso per edificio. La suite da 591 test e lo smoke Godot Linux per API18 sono superati; la giornata end-to-end e la slice restano aperte.",
+    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), diversi percorsi di vita, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Godot integra player Person/kernel needs, Market/ledger, WorkTask/payroll, dialogo sociale kernel-backed e API18 inventario multi-contenitore con accesso per edificio. La suite da 591 test e lo smoke Godot Linux per API18 sono superati. API19 aggiunge attività kernel-owned temporizzate e porta il source inventory a 592; la nuova validazione è pending. La giornata end-to-end e la slice restano aperte.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. API18 integrates location-aware multi-container storage discovery and player UI for bag, home pantry, personal cupboard and Market locker, with single/bulk transfers and pantry meals. Kernel enforces current-building access. The meal-withdrawal call and storage regression fixtures were corrected. Full reference matrix #697 (591 tests), Fast #313 and CodeQL #746 passed on exact repository SHA 2a21e66d7c793db8eee61ce507d40676fe90a629. Godot #171 on gameplay SHA d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852 passed Linux headless gameplay/save-load/SimulationBridge smoke and Windows x86_64 packaged development export/sidecar acceptance; Android APK export #171 and matching CPython Android AAR/runtime #127 both passed. This is a development prototype, not an integrated vertical slice or release candidate. Physical-device acceptance, recovery qualification and full appearance persistence remain open.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. API18 multi-container storage is verified. API19 adds kernel-owned timed player activities: shower 15 minutes, sleep 480 minutes, relax 30 minutes, product consumption 20 minutes and work progress 15 minutes; time fast-forward is serialized against the autonomous one-minute tick, and hourly needs recognize sleep/rest. The player home_id is seeded and exposed in the detached read model. API19 is published on 28118caf4075f33eb93123c6da51bbcb16f733f5 with a follow-up smoke expectation correction on adc8a9d960735c944288527eedae8462430a1aaa. The source suite is now 592 tests (527 kernel, 43 SaveStore, 22 scenarios); the latest verified full matrix #699 covered the previous 591 on exact SHA cf943b598222ebc06fc5a022373a013553ec13d4. API19 matrix, Godot smoke and Android packaging are pending.",
     "platforms": [
       "Windows",
       "Android"
@@ -29,7 +29,7 @@
     "engine_simulation_bridge": {
       "contract_version": 1,
       "api_revision": 18,
-      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 18 adds read_accessible_storage_containers and location-bound storage read/write: the kernel rejects remote reads/transfers and only exposes permitted containers in the actor's current building. Godot integrates a unified bag/container panel with home pantry, personal cupboard and Market locker, single/bulk transfers, capacity/weight and pantry meals. The 591-test full matrix #697, Fast #313 and CodeQL #746 passed on exact SHA 2a21e66d7c793db8eee61ce507d40676fe90a629. Godot #171 on d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852 passed Linux headless gameplay smoke and Windows packaged export; Android APK #171 and CPython AAR/runtime #127 both passed.",
+      "status": "SimulationBridge/Persistence in Python, Windows sidecar and Android embedded CPython runtime. API revision 19 adds start_activity command with detached/idempotent receipts, timed completion, product consumption and need relief; hourly needs recognize active sleep/rest. The protagonist is seeded with home_id and exposes it in read_person. API18 multi-container access remains in place. The source suite is 592 tests; the last verified full matrix #699 passed 591 on exact SHA cf943b598222ebc06fc5a022373a013553ec13d4. API19 new test and Godot timed activity smoke are pending exact-SHA validation.",
       "operations": [
         "authoritative clock read",
         "whole-minute world advancement",
@@ -60,16 +60,16 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "Godot production adapter on API revision 18 integrates player Person, presence, kernel needs, wallet/Market, WorkTask/payroll, bag inventory and unified multi-container inventory panel. The UI discovers pantry/cupboard at home and Market locker at the Market, supports single/bulk deposits and withdrawals, displays capacity/weight and keeps pantry-backed meals; the kernel remains authoritative for building presence, permissions and transfer rules. The social dialogue flow from API17 remains integrated. Godot #171 Linux headless smoke passed the API18 storage and kernel-clock/HUD path; Windows export passed. Android APK #171 and CPython AAR/runtime #127 passed."
+      "production_adapter": "Godot API19 uses kernel-owned start_activity for shower, sleep, relax and product consumption, advances world time in <=60-minute chunks, serializes the action fast-forward against the automatic tick, refreshes clock/needs/presence/NPC status, and advances work tasks only after the matching 15 minutes of world time. The kernel remains authoritative for activity preconditions and completion effects. API19 exact-SHA smoke is pending."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation.",
-    "production_adapter": "Player stable Person, presence, needs, wallet/Market, employment/WorkTask/payroll, personal inventory, kernel-backed social dialogue and API18 multi-container storage are integrated into Godot. Home pantry/cupboard and Market locker are location-scoped; the unified inventory panel supports single/bulk transfers and meals from pantry. The 591-test matrix, Fast and CodeQL are green on 2a21e66d7c793db8eee61ce507d40676fe90a629; Godot Linux smoke and Windows package passed on d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852, and Android APK/AAR packaging passed. Physical Android device acceptance, Windows GUI playtest, install/upgrade acceptance and profiling remain open."
+    "production_adapter": "Player Person, presence, needs, wallet/Market, employment/WorkTask/payroll, API18 multi-container inventory and kernel-backed social dialogue are integrated into Godot. API19 now models shower, sleep, relax, consumption and work progress as timed kernel-owned activities; the new 592-test source inventory and exact-SHA gameplay smoke are pending."
   },
   "verified_reference_tests": {
-    "total": 591,
+    "total": 592,
     "modules": {
-      "kernel": 526,
+      "kernel": 527,
       "save-store": 43,
       "scenario": 22
     },
@@ -93,7 +93,7 @@
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 591
     },
-    "note": "Current source inventory: 591 test functions (526 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #697 passed all 591 tests across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 2a21e66d7c793db8eee61ce507d40676fe90a629: Ubuntu 591 passed; Windows 590 passed plus one intentional case-insensitive-filesystem skip. Fast #313 and CodeQL #746 also passed on that exact SHA. Godot #171 on gameplay SHA d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852 passed all three jobs: Linux headless gameplay/save-load/SimulationBridge smoke (including API18 multi-container storage and kernel clock/HUD synchronization), Windows x86_64 packaged development export/sidecar acceptance, and Android arm64 debug APK export. CPython Android #127 passed the matching AAR/runtime build on the same gameplay SHA. These are CI packaging/smoke results, not physical-device acceptance. SaveStore crash/power-loss recovery and complete appearance/object-transform persistence remain open.",
+    "note": "Current source inventory: 592 test functions (527 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest verified full matrix #699 passed the previous 591-test inventory across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA cf943b598222ebc06fc5a022373a013553ec13d4: Ubuntu 591 passed; Windows 590 passed plus one intentional case-insensitive-filesystem skip. Fast #316 and CodeQL #749 also passed on that exact SHA. API19 adds one kernel/bridge regression for timed player activities, detached completion receipts and idempotent retry; the new 592-test inventory has not yet been executed by the full matrix because the first API19 push exposed this stale snapshot count. Godot #174 on 28118caf4075f33eb93123c6da51bbcb16f733f5 and #175 on adc8a9d960735c944288527eedae8462430a1aaa are pending; API19 Godot smoke must validate shower 15m, sleep 480m, relax 30m, consume 20m and work 15m. Godot #171/CPython #127 passed API18 packaging. Physical device acceptance, SaveStore crash/power-loss recovery and full appearance/object-transform persistence remain open.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 313,
@@ -125,7 +125,8 @@
     "Kernel-authoritative player needs, wallet/ledger, Market purchases/consumption, WorkTask/payroll, personal inventory, home pantry single/bulk transfers and pantry-backed meals are integrated into Godot and covered by Godot #163 gameplay smoke on SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; contextual dialogue choices, complete relationship UX and broader multi-container lifecycle remain open.",
     "Player-selected Luca social dialogue panel (Godot) backed by SimulationBridge API revision 17 read_social_context: kernel computes action availability from co-location and reciprocal trust, returns detached directional relationship dimensions, validates each selected idempotent command and supplies actual before/after values for UI feedback; new kernel/bridge/host tests and Godot acceptance smoke are added, pending exact-SHA validation.",
     "API revision 18 Godot multi-container inventory: bag, home pantry, private cupboard and Market locker; current-building container discovery, single/bulk transfer controls and kernel-enforced local access. Published on b780873faef88d20de93c3144f5ce99c71764d42; exact-SHA smoke and matrix pending.",
-    "API18 Godot multi-container inventory: bag, home pantry, private cupboard and Market locker; current-building container discovery, single/bulk transfers, capacity/weight display and kernel-backed pantry meals. Location guards are covered by three new tests; 591-test matrix #697 and Godot #171 Linux headless smoke passed."
+    "API18 Godot multi-container inventory: bag, home pantry, private cupboard and Market locker; current-building container discovery, single/bulk transfers, capacity/weight display and kernel-backed pantry meals. Location guards are covered by three new tests; 591-test matrix #697 and Godot #171 Linux headless smoke passed.",
+    "API19 timed player activities (implementation pending exact-SHA validation): kernel-owned start_activity command, duration/completion, need relief/product consumption, home identity, hourly sleep/rest recovery, serialized world-clock fast-forward, timed shower/sleep/relax/consume/work UI."
   ],
   "not_yet_complete": [
     "Integrated vertical slice is not complete: a coherent day combining autonomous NPCs, player routine, contextual social choices across the NPC population, work, economy, inventory/storage, relationships, environment, mobility and robust persistence remains to be demonstrated end-to-end.",
@@ -139,7 +140,8 @@
     "Accessibility, localization, full audio/animation coverage, final asset licensing/content pass and release 1.0 qualification remain open."
   ],
   "next_priorities": [
-    "P1 — Build a coherent playable day around the now-integrated systems: kernel clock/needs, morning routine, meal/storage, travel, social dialogue, Market/work shift, earnings, evening routine and save/load. Add player-facing goals/context and concise feedback without turning needs into punitive grind.",
+    "P1 — Validate API19 end-to-end: activity duration/completion, need relief/product consumption, hourly sleep/rest recovery, home/work preconditions, idempotent receipts, clock serialization, HUD updates and no double advancement.",
+    "P1 — Build a coherent playable day around the now-integrated systems: morning routine, meal/storage, needs, travel, social dialogue, Market/work shift, earnings, evening routine and save/load, with player-facing goals/context and concise feedback.",
     "P1 — Generalize kernel-backed social dialogue from Luca to additional NPCs and contextual situations; deepen authored dialogue, memory-aware responses and relationship consequences without duplicating domain rules.",
     "P1 — Expand storage lifecycle UX: multiple products/categories, visible quantities and units, capacity/permission errors, robust round-trip save/load, transfer retry idempotency and no-duplication guarantees.",
     "P2 — Qualify SaveStore envelope v2 with fault injection, last-known-good recovery, multi-slot/autosave, force-stop/restart, legacy migration and retry idempotency; persist remaining appearance/object transforms.",

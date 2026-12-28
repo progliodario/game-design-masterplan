@@ -2,6 +2,8 @@
 
 Questa matrice distingue implementazione, prove automatiche, packaging e accettazione reale. I workflow vanno attribuiti sempre allo SHA esatto; nessun export equivale a runtime fisico o performance.
 
+- API19 timed player actions: start_activity, duration, completion-time need relief/product consumption, home precondition for sleep/shower, current_activity sleep/rest hourly recovery, and serialized clock advancement. Godot smoke must assert shower +15m, sleep +480m, relax +30m, product consume +20m, and work progress +15m; verify hourly needs deltas and no overlapping automatic tick.
+
 ## 1. Livelli di prova
 
 | Livello | Prova | Dimostra | Non dimostra |
@@ -35,7 +37,7 @@ Lo smoke non accetta automaticamente una slice: serve una sessione end-to-end se
 - Godot mostra un pannello selezionabile per Luca; la disponibilità riflette co-location e trust reciproca dal kernel, non logica GDScript.
 - La selezione viene rivalidata con una nuova lettura prima di inviare il comando; ricevute idempotenti e rifiuti di dominio restano distinti dagli errori di trasporto.
 - Lo smoke headless apre il pannello reale, sceglie Saluta, verifica le variazioni direzionali via read model, mostra feedback e chiude/riprende il mondo.
-- API18 aggiunge 3 test kernel/bridge per presenza/permessi e un test host; full matrix #697 verifica 591 test su 10 job, Ubuntu 591 pass e Windows 590 pass + 1 skip intenzionale.
+- API18 storage: 3 test kernel/bridge + 1 host; full matrix #699 verifica 591 test su 10 job, Ubuntu 591 pass e Windows 590 pass + 1 skip intenzionale. API19 aggiunge 1 test kernel/bridge per attività temporizzate, ricevuta detached e retry idempotente; inventario attuale 592, nuova matrice pending.
 - Una scelta invia un comando bridge allowlisted; co-location, permessi, consenso e precondizioni sono verificati dal dominio.
 - Esiti positivi, neutri e rifiuti sono rappresentati; niente punteggi o incrementi relazionali inventati in GDScript.
 - Prima/dopo deriva da read model kernel; ripetere una richiesta non duplica gli effetti.

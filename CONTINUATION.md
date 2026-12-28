@@ -6,9 +6,9 @@ Questa nota è stata aggiornata al checkpoint API18 del 28 dicembre 2026. Verifi
 
 - Repository: progliodario/game-design-masterplan, branch main-only, direct commits, zero PR aperte al checkpoint.
 - Checkpoint codice gameplay API18: `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`; checkpoint repository verificato: `2a21e66d7c793db8eee61ce507d40676fe90a629`.
-- Full reference matrix #697: 591 test/10 job PASS (Ubuntu 591; Windows 590 + uno skip intenzionale), Fast #313 e CodeQL #746 PASS sul medesimo SHA `2a21e66d7c793db8eee61ce507d40676fe90a629`.
+- Full reference matrix #699: 591 test/10 job PASS (Ubuntu 591; Windows 590 + uno skip intenzionale), Fast #316 e CodeQL #749 PASS sul medesimo SHA `cf943b598222ebc06fc5a022373a013553ec13d4`. API19 aggiunge un nuovo test kernel e porta il source inventory a 592; la matrice nuova è pending.
 - Godot #171 sul gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`: tutti e tre i job PASS — Linux headless gameplay/save-load/SimulationBridge smoke, Windows x86_64 packaged export/sidecar e Android arm64 APK. CPython Android #127 ha superato l'AAR/runtime sullo stesso SHA.
-- API18 integra zaino, dispensa e armadio domestici, locker Market, lista contenitori per edificio, trasferimenti singoli/bulk, peso/capacità e pasti kernel-backed. Il pannello sociale player→Luca API17 resta kernel-backed. Non è ancora una vertical slice; acceptance fisica Android/Windows e profiling restano aperti.
+- API18 integra storage multi-contenitore con permessi per edificio; API19 modella attività temporizzate kernel-owned e fa avanzare il clock per doccia, sonno, relax, consumo e lavoro. Il nuovo smoke API19 è pending. Non è ancora una vertical slice; acceptance fisica Android/Windows e profiling restano aperti.
 
 ## Direzione aggiornata
 
@@ -17,9 +17,9 @@ La release 1.0 deve essere regionale, non un singolo quartiere: più quartieri c
 ## Primo task non bloccato
 
 Riprendere dal P1 di produzione:
-1. **Prossimo outcome: una giornata coerente e giocabile** che colleghi routine domestica, pasti/storage, bisogni, viaggio, dialogo sociale, lavoro/Market, reddito, clock/HUD e save/load, con feedback/onboarding chiari.
-2. Generalizzare il dialogo kernel-backed da Luca agli altri NPC, con opzioni contestuali, memorie e conseguenze direzionali.
-3. Ampliare lo storage oltre il primo percorso: più categorie prodotto, feedback errori/permessi/capacità, round-trip save/load e idempotenza/no-duplicazione.
+1. Validare API19 end-to-end: attività temporizzate, durata, completion, bisogno/prodotto, hourly needs, idempotency, home guard e nessuna doppia avanzata clock.
+2. **Prossimo outcome: una giornata coerente e giocabile** che colleghi routine domestica, pasti/storage, bisogni, viaggio, dialogo sociale, lavoro/Market, reddito, clock/HUD e save/load, con feedback/onboarding chiari.
+3. Generalizzare il dialogo kernel-backed da Luca agli altri NPC e ampliare storage a più categorie, feedback errori e persistenza senza duplicazioni.
 
 Poi chiudere recovery/fault injection SaveStore envelope v2 e persistenza appearance/oggetti prima di espandere la mappa. La vertical slice resta Gate 3; la regione 1.0 arriva dopo.
 
