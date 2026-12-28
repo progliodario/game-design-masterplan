@@ -21,11 +21,11 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 ## Test status
 
-**593 test cases in the current suite; CI expects 591 Ubuntu passes and 590 Windows passes plus one intentional case-filesystem skip on Windows**
+**593 test cases in the current suite; CI expects 593 Ubuntu passes and 592 Windows passes plus one intentional case-filesystem skip on Windows**
 
-Latest matched full-matrix/security baseline: full matrix [#699](https://github.com/progliodario/game-design-masterplan/actions/runs/52198507620), Fast [#316](https://github.com/progliodario/game-design-masterplan/actions/runs/52198507539) and CodeQL [#749](https://github.com/progliodario/game-design-masterplan/actions/runs/52198507626) all passed on exact SHA `cf943b598222ebc06fc5a022373a013553ec13d4`. All 591 then-current tests passed across 10 jobs: Ubuntu 591 passed; Windows 590 passed plus one intentional case-insensitive-filesystem skip. API19 adds one new kernel test, raising the current source inventory to 592 pending a fresh matrix.
+Latest matched full-matrix/security baseline: full matrix [#709](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113125), Fast [#328](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113136) and CodeQL [#761](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113138) all passed on exact SHA `a404482f657c13054cdd27730835c39ebcf12c0f`. All 593 tests passed across 10 jobs: Ubuntu 593 passed; Windows 592 passed plus one intentional case-insensitive-filesystem skip.
 
-**593 test functions in current source inventory (528 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** Full matrix #699 on exact SHA `cf943b598222ebc06fc5a022373a013553ec13d4` verified the previous 591-test inventory across all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs. API19 adds timed-activity completion/idempotency and home-occupancy regressions; both await the next full matrix. CodeQL completion does not imply zero alerts or completed alert triage.
+**593 test functions in current source inventory (528 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** Full matrix #709 on exact SHA `a404482f657c13054cdd27730835c39ebcf12c0f` verified the complete API19 inventory across all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs. CodeQL completion does not imply zero alerts or completed alert triage.
 
 ## Run tests
 ```bash

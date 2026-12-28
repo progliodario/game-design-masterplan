@@ -2,7 +2,7 @@
 
 Questa matrice distingue implementazione, prove automatiche, packaging e accettazione reale. I workflow vanno attribuiti sempre allo SHA esatto; nessun export equivale a runtime fisico o performance.
 
-- API19 timed player actions: start_activity, duration, completion-time need relief/product consumption, home precondition for sleep/shower, current_activity sleep/rest hourly recovery, and serialized clock advancement. Godot smoke must assert shower +15m, sleep +480m, relax +30m, product consume +20m, and work progress +15m; verify hourly needs deltas and no overlapping automatic tick.
+- API19 timed player actions: start_activity, duration, completion-time need relief/product consumption, home precondition for sleep/shower, current_activity sleep/rest hourly recovery, and serialized clock advancement. Godot #180 headless smoke verifies shower +15m, sleep +480m, relax +30m, product consume +20m, work progress +15m, hourly needs and serialized automatic tick. Windows packaged export also passed; Android APK/AAR pending.
 
 ## 1. Livelli di prova
 
@@ -37,7 +37,7 @@ Lo smoke non accetta automaticamente una slice: serve una sessione end-to-end se
 - Godot mostra un pannello selezionabile per Luca; la disponibilità riflette co-location e trust reciproca dal kernel, non logica GDScript.
 - La selezione viene rivalidata con una nuova lettura prima di inviare il comando; ricevute idempotenti e rifiuti di dominio restano distinti dagli errori di trasporto.
 - Lo smoke headless apre il pannello reale, sceglie Saluta, verifica le variazioni direzionali via read model, mostra feedback e chiude/riprende il mondo.
-- API18 storage: 3 test kernel/bridge + 1 host; full matrix #699 verifica 591 test su 10 job, Ubuntu 591 pass e Windows 590 pass + 1 skip intenzionale. API19 aggiunge 2 test kernel/bridge: attività temporizzata con ricevuta detached/retry idempotente e assegnazione home con occupancy; più un test host transport. Inventario attuale 593, nuova matrice pending.
+- API18 storage: 3 test kernel/bridge + 1 host; full matrix #699 verifica 591 test su 10 job, Ubuntu 591 pass e Windows 590 pass + 1 skip intenzionale. API19 aggiunge 2 test kernel/bridge: attività temporizzata con ricevuta detached/retry idempotente e assegnazione home con occupancy; più un test host transport. Inventario 593 verificato da full matrix #709: Ubuntu 593 pass, Windows 592 pass + 1 skip intenzionale.
 - Una scelta invia un comando bridge allowlisted; co-location, permessi, consenso e precondizioni sono verificati dal dominio.
 - Esiti positivi, neutri e rifiuti sono rappresentati; niente punteggi o incrementi relazionali inventati in GDScript.
 - Prima/dopo deriva da read model kernel; ripetere una richiesta non duplica gli effetti.

@@ -18,9 +18,9 @@
 
 ## Acceptance exact-SHA verificata
 
-- Godot workflow [#171](https://github.com/progliodario/game-design-masterplan/actions/runs/52197483837), gameplay SHA `d2f050e1c9dde20b0f668fe6efdee0f1a5bc6852`: all three jobs passed — Linux headless gameplay/save-load/SimulationBridge smoke (including API18 location-aware storage, pantry meals and kernel-clock/HUD synchronization), Windows x86_64 packaged development export/sidecar acceptance, and Android arm64 debug APK export.
-- CPython Android runtime/AAR workflow [#127](https://github.com/progliodario/game-design-masterplan/actions/runs/52197483826) passed on the same gameplay SHA; the AAR was integrated into the APK export.
-- Full reference matrix [#699](https://github.com/progliodario/game-design-masterplan/actions/runs/52198507620) (591 tests/10 jobs), Fast [#316](https://github.com/progliodario/game-design-masterplan/actions/runs/52198507539) and CodeQL [#749](https://github.com/progliodario/game-design-masterplan/actions/runs/52198507626) passed on exact repository SHA `cf943b598222ebc06fc5a022373a013553ec13d4`. API19 raises the source inventory to 592; its new bridge test and timed Godot smoke are pending.
+- Godot workflow [#180](https://github.com/progliodario/game-design-masterplan/actions/runs/52200818433), gameplay SHA `96abd5f3a9b67b8a7c129dd317362824b960d623`: Linux headless API19 timed-activity smoke and Windows x86_64 packaged development export/sidecar acceptance passed. Android APK is waiting for matching CPython AAR #138.
+- CPython Android runtime/AAR workflow #138 is still pending; no API19 Android packaging success is claimed.
+- Full reference matrix [#709](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113125) (593 tests/10 jobs), Fast [#328](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113136) and CodeQL [#761](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113138) passed on exact repository SHA `a404482f657c13054cdd27730835c39ebcf12c0f`.
 - These workflow results are distinct exact-SHA evidence. None proves physical Android device runtime or performance.
 - APK export is not proof of installation, runtime command bridge, SaveStore lifecycle, save/load, rendering or performance on a physical Android device.
 
