@@ -259,10 +259,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 782,
-        "run_id": 52217356665,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52217356665",
-        "evidence_commit": "ca61331ea2c9122e218baf5da60ff26f0a7f73bf",
+        "run_number": 779,
+        "run_id": 52206993652,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52206993652",
+        "evidence_commit": "63bbec95999eebf1a15fa533e85a864eebbd54a0",
         "conclusion": "success",
         "analyses": [
           "python",
