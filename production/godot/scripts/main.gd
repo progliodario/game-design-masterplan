@@ -997,7 +997,7 @@ func _consume_player_meal() -> void:
 						selected_product_id = pantry_product_id
 						break
 			if not selected_product_id.is_empty():
-				if await _transfer_pantry_product("take_product", selected_product_id):
+				if await _transfer_storage_product("take_product", "container-player-pantry", selected_product_id, 1):
 					await _consume_shop_product(selected_product_id)
 				return
 		_show_message("Non hai alimenti disponibili. Acquista al Market o riponi cibo nella dispensa.")
