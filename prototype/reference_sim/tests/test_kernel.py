@@ -2741,7 +2741,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.world.people["player-1"].location_id="home-node"
         self.world.add_product(Product("storage-food","Food","food","piece",100,{},50))
         self.world.add_storage_container(StorageContainer(
-            "own-home","My cupboard","storage-home","npc-1",500,
+            "own-home","My cupboard","storage-home","player-1",500,
             inventory={"storage-food":2},access_level="private",
         ))
         self.world.add_storage_container(StorageContainer(
@@ -2749,7 +2749,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
             inventory={"storage-food":1},access_level="private",
         ))
         self.world.add_storage_container(StorageContainer(
-            "own-away","Away locker","storage-away","npc-1",500,
+            "own-away","Away locker","storage-away","player-1",500,
             inventory={"storage-food":3},access_level="private",
         ))
         before_events=len(self.world.events)
