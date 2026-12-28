@@ -117,6 +117,13 @@ class SimulationHostTests(unittest.TestCase):
         self.assertIsNone(after["result"]["current_activity"])
         self.assertEqual(after["result"]["needs"]["stress"], max(0, before_stress - 24))
         self.assertEqual(after["result"]["needs"]["social"], max(0, person["result"]["needs"]["social"] - 8))
+        saved = self.request("save_slot", {"slot_id": "player-activity-home"})
+        self.assertTrue(saved["ok"])
+        loaded = self.request("load_slot", {"slot_id": "player-activity-home"})
+        self.assertTrue(loaded["ok"])
+        restored = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
+        self.assertTrue(restored["ok"])
+        self.assertEqual(restored["result"]["home_id"], "building-residence-a")
 
     def test_player_person_is_seeded_and_survives_kernel_slot_round_trip(self) -> None:
         initial = self.request("read_person", {"person_id": PLAYER_PERSON_ID})

@@ -85,7 +85,13 @@ class BridgeApplication:
         self._lock = threading.RLock()
         self._store = SaveStore(data_dir)
         self._persistence = SimulationPersistence(self._store)
-        self._bridge = SimulationBridge(build_demo_world())
+        world = build_demo_world()
+        # The protagonist joins the residence shared by Ada and Luca.
+        # Reserve one additional capacity place before assigning home occupancy.
+        world.buildings["building-residence-a"].capacity = max(
+            world.buildings["building-residence-a"].capacity, 3
+        )
+        self._bridge = SimulationBridge(world)
         self._ensure_player_person(self._bridge)
 
     def _authorize(self, request: dict[str, Any]) -> None:
