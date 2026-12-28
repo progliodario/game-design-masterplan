@@ -23,7 +23,7 @@ Engine-independent Python reference prototype for validating core simulation rul
 
 **593 test cases in the current suite; CI expects 593 Ubuntu passes and 592 Windows passes plus one intentional case-filesystem skip on Windows**
 
-Latest matched full-matrix/security baseline: full matrix [#709](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113125), Fast [#328](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113136) and CodeQL [#761](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113138) all passed on exact SHA `a404482f657c13054cdd27730835c39ebcf12c0f`. All 593 tests passed across 10 jobs: Ubuntu 593 passed; Windows 592 passed plus one intentional case-insensitive-filesystem skip.
+Latest matched full-matrix/security baseline: full matrix [#710](https://github.com/progliodario/game-design-masterplan/actions/runs/52201676139), Fast [#329](https://github.com/progliodario/game-design-masterplan/actions/runs/52201676157) and CodeQL [#762](https://github.com/progliodario/game-design-masterplan/actions/runs/52201676156) all passed on exact SHA `f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d`. All 593 tests passed across 10 jobs: Ubuntu 593 passed; Windows 592 passed plus one intentional case-insensitive-filesystem skip.
 
 **593 test functions in current source inventory (528 kernel/bridge/domain, 43 SaveStore and 22 scenario tests).** Full matrix #709 on exact SHA `a404482f657c13054cdd27730835c39ebcf12c0f` verified the complete API19 inventory across all 10 CPython 3.11–3.15 × Ubuntu/Windows jobs. CodeQL completion does not imply zero alerts or completed alert triage.
 

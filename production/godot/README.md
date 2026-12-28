@@ -18,9 +18,9 @@
 
 ## Acceptance exact-SHA verificata
 
-- Godot workflow [#180](https://github.com/progliodario/game-design-masterplan/actions/runs/52200818433), gameplay SHA `96abd5f3a9b67b8a7c129dd317362824b960d623`: Linux headless API19 timed-activity smoke and Windows x86_64 packaged development export/sidecar acceptance passed. Android APK is waiting for matching CPython AAR #138.
+- Godot workflow [#181](https://github.com/progliodario/game-design-masterplan/actions/runs/52201676177), exact SHA `f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d`: Linux headless API19 timed-activity smoke and Windows x86_64 packaged development export/sidecar acceptance passed. Android APK is waiting for matching CPython AAR #139.
 - CPython Android runtime/AAR workflow #138 is still pending; no API19 Android packaging success is claimed.
-- Full reference matrix [#709](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113125) (593 tests/10 jobs), Fast [#328](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113136) and CodeQL [#761](https://github.com/progliodario/game-design-masterplan/actions/runs/52201113138) passed on exact repository SHA `a404482f657c13054cdd27730835c39ebcf12c0f`.
+- Full reference matrix [#710](https://github.com/progliodario/game-design-masterplan/actions/runs/52201676139) (593 tests/10 jobs), Fast [#329](https://github.com/progliodario/game-design-masterplan/actions/runs/52201676157) and CodeQL [#762](https://github.com/progliodario/game-design-masterplan/actions/runs/52201676156) passed on exact repository SHA `f5c9ad4711e7843eb3a6d3e8e4fdf3749f344d0d`.
 - These workflow results are distinct exact-SHA evidence. None proves physical Android device runtime or performance.
 - APK export is not proof of installation, runtime command bridge, SaveStore lifecycle, save/load, rendering or performance on a physical Android device.
 
