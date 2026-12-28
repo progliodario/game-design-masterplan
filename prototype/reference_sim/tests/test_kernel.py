@@ -2737,6 +2737,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.world.add_building(Building("storage-away","Away","residential"))
         self.world.add_route_node(RouteNode("home-node","Home","residential",building_id="storage-home"))
         self.world.add_route_node(RouteNode("away-node","Away","residential",building_id="storage-away"))
+        self.world.add_person(Person("npc-3","Other owner",money_cents=0))
         self.world.people["player-1"].location_id="home-node"
         self.world.add_product(Product("storage-food","Food","food","piece",100,{},50))
         self.world.add_storage_container(StorageContainer(
