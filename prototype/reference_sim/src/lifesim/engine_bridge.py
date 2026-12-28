@@ -81,7 +81,7 @@ class SimulationBridge:
     MAX_EVENT_PAGE_SIZE = 4096
     _EVENT_ID = re.compile(r"^evt-(\d+)$")
     _COMMAND_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "register_presence", "adjust_needs", "social_interaction", "share_memory", "share_memory_many", "observe_event", "infer_memory", "contest_memory", "purchase_product", "consume_product", "accept_job", "create_work_task", "start_work_task", "advance_work_task", "pause_work_task", "resume_work_task", "submit_work_task", "complete_work_task", "store_product", "take_product"})
+    SUPPORTED_COMMANDS = frozenset({"interact", "travel", "register_presence", "start_activity", "adjust_needs", "social_interaction", "share_memory", "share_memory_many", "observe_event", "infer_memory", "contest_memory", "purchase_product", "consume_product", "accept_job", "create_work_task", "start_work_task", "advance_work_task", "pause_work_task", "resume_work_task", "submit_work_task", "complete_work_task", "store_product", "take_product"})
 
     def __init__(self, world: World):
         if not isinstance(world, World):
@@ -210,6 +210,29 @@ class SimulationBridge:
             self._required_text(target_id, "target_id")
             self._check_argument_keys(arguments, set())
             return self.__world.register_presence(actor_id, target_id), True
+
+        if action == "start_activity":
+            if target_id is not None:
+                raise ValueError("start_activity does not accept a target_id")
+            self._check_argument_keys(
+                arguments, {"activity_id", "duration_minutes"},
+                {"need_relief", "product_id", "target_person_id"},
+            )
+            activity_id = self._required_text(arguments["activity_id"], "activity_id")
+            duration_minutes = arguments["duration_minutes"]
+            need_relief = arguments.get("need_relief", {})
+            if not isinstance(need_relief, dict) or any(not isinstance(key, str) for key in need_relief):
+                raise ValueError("need_relief must be a JSON object with string keys")
+            product_id = arguments.get("product_id")
+            if product_id is not None:
+                product_id = self._required_text(product_id, "product_id")
+            target_person_id = arguments.get("target_person_id")
+            if target_person_id is not None:
+                target_person_id = self._required_text(target_person_id, "target_person_id")
+            activity = self.__world.start_activity(
+                actor_id, activity_id, duration_minutes, need_relief, product_id, target_person_id
+            )
+            return {"activity": deepcopy(activity)}, True
 
         if action == "adjust_needs":
             if target_id is not None:
@@ -573,6 +596,7 @@ class SimulationBridge:
                 "name": person.name,
                 "money_cents": person.money_cents,
                 "location_id": person.location_id,
+                "home_id": person.home_id,
                 "needs": person.needs,
                 "energy": person.energy,
                 "inventory": person.inventory,

@@ -30,6 +30,8 @@ var _presence_command_sequence: int = 0
 var _player_need_command_sequence: int = 0
 var _shop_command_sequence: int = 0
 var _shop_catalog: Dictionary = {}
+var _world_time_action_in_progress: bool = false
+var _world_clock_tick_in_progress: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -149,9 +151,11 @@ func _simulation_clock_loop() -> void:
 		await get_tree().create_timer(2.0).timeout
 		if _closing:
 			break
-		if get_tree().paused:
+		if get_tree().paused or _world_time_action_in_progress:
 			continue
+		_world_clock_tick_in_progress = true
 		var tick: Dictionary = await simulation_client.call("request", "advance_world", {"minutes": 1})
+		_world_clock_tick_in_progress = false
 		if not bool(tick.get("ok", false)):
 			_show_message("Connessione al kernel interrotta: tentativo di ripristino.")
 			if hud != null:
@@ -184,6 +188,34 @@ func _refresh_kernel_clock_display() -> bool:
 		hud.call("set_world_clock", clock_text)
 	set_world_time(clock_text)
 	return true
+
+func _advance_world_time_for_player_action(minutes: int) -> bool:
+	if minutes <= 0 or simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return false
+	_world_time_action_in_progress = true
+	while _world_clock_tick_in_progress and not _closing:
+		await get_tree().process_frame
+	var remaining: int = minutes
+	while remaining > 0 and not _closing:
+		var step_minutes: int = mini(60, remaining)
+		var tick: Dictionary = await simulation_client.call("request", "advance_world", {"minutes": step_minutes})
+		if not bool(tick.get("ok", false)):
+			_world_time_action_in_progress = false
+			_show_message("Il tempo non è avanzato: " + str(tick.get("error", {}).get("message", "kernel non disponibile")))
+			return false
+		remaining -= step_minutes
+		await get_tree().process_frame
+	if _closing:
+		_world_time_action_in_progress = false
+		return false
+	var clock_ok: bool = await _refresh_kernel_clock_display()
+	var status_ok: bool = await refresh_player_status_from_kernel()
+	if player != null and is_instance_valid(player):
+		await sync_player_presence(player.global_position)
+	if npc != null and is_instance_valid(npc):
+		await npc.call("refresh_kernel_status")
+	_world_time_action_in_progress = false
+	return clock_ok and status_ok
 
 
 func _restart_simulation_sidecar() -> bool:
@@ -818,25 +850,15 @@ func _purchase_shop_product(product_id: String) -> void:
 func _consume_shop_product(product_id: String) -> void:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
 		return
-	_shop_command_sequence += 1
-	var command := {
-		"command_id": "godot-shop-consume-%d-%d" % [Time.get_ticks_usec(), _shop_command_sequence],
-		"actor_id": PLAYER_PERSON_ID,
-		"action": "consume_product",
-		"target_id": product_id,
-		"arguments": {"quantity": 1}
-	}
-	var response: Dictionary = await simulation_client.call("request", "dispatch_command", command)
-	if not bool(response.get("ok", false)):
-		_show_message("Consumo non riuscito: " + str(response.get("error", {}).get("message", "errore kernel")))
+	var activity: Dictionary = await _dispatch_player_work_command("start_activity", "", {
+		"activity_id": "consume", "duration_minutes": 20, "product_id": product_id
+	})
+	if activity.is_empty():
 		return
-	var receipt: Dictionary = response.get("result", {})
-	if str(receipt.get("status", "")) != "completed" or not bool(receipt.get("success", false)):
-		_show_message("Non hai abbastanza prodotti da consumare.")
+	if not await _advance_world_time_for_player_action(20):
 		return
-	await refresh_player_status_from_kernel()
 	await _refresh_shop_panel()
-	_show_message("Prodotto consumato: bisogni e inventario aggiornati dal kernel.")
+	_show_message("Prodotto consumato: 20 minuti trascorsi; bisogni e inventario aggiornati dal kernel.")
 
 func _dispatch_player_work_command(action: String, target_id: String = "", arguments: Dictionary = {}) -> Dictionary:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
@@ -888,7 +910,10 @@ func _start_or_advance_market_work() -> void:
 		elif str(active_task.get("status", "")) == "in_progress":
 			var remaining: int = int(active_task.get("planned_minutes", 60)) - int(active_task.get("elapsed_minutes", 0))
 			if remaining > 0:
-				receipt = await _dispatch_player_work_command("advance_work_task", str(active_task.get("task_id", "")), {"minutes": mini(15, remaining)})
+				var work_minutes: int = mini(15, remaining)
+				if not await _advance_world_time_for_player_action(work_minutes):
+					return
+				receipt = await _dispatch_player_work_command("advance_work_task", str(active_task.get("task_id", "")), {"minutes": work_minutes})
 	if receipt.is_empty():
 		return
 	await refresh_player_status_from_kernel()
@@ -946,38 +971,31 @@ func _refresh_shop_panel() -> void:
 func dispatch_kernel_player_activity(action: String) -> bool:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
 		return false
-	var changes: Dictionary = {}
+	var duration_minutes: int = 0
+	var need_relief: Dictionary = {}
 	var feedback: String = ""
 	match action:
 		"sleep":
-			changes = {"energy": -48, "hunger": 3, "hygiene": 2}
-			feedback = "Riposo registrato dal kernel."
+			duration_minutes = 480
+			need_relief = {"energy": 48}
+			feedback = "Hai riposato per 8 ore; bisogni e orologio sono stati aggiornati dal kernel."
 		"shower":
-			changes = {"hygiene": -52, "energy": 2}
-			feedback = "Doccia registrata dal kernel."
+			duration_minutes = 15
+			need_relief = {"hygiene": 52}
+			feedback = "Doccia completata: 15 minuti trascorsi."
 		"relax":
-			changes = {"stress": -24, "social": -8}
-			feedback = "Relax registrato dal kernel."
+			duration_minutes = 30
+			need_relief = {"stress": 24, "social": 8}
+			feedback = "Pausa completata: 30 minuti trascorsi."
 		_:
 			return false
-
-	_player_need_command_sequence += 1
-	var command: Dictionary = {
-		"command_id": "godot-player-needs-%d-%d" % [Time.get_ticks_usec(), _player_need_command_sequence],
-		"actor_id": PLAYER_PERSON_ID,
-		"action": "adjust_needs",
-		"target_id": null,
-		"arguments": {"changes": changes}
-	}
-	var response: Dictionary = await simulation_client.call("request", "dispatch_command", command)
-	if not bool(response.get("ok", false)):
-		_show_message("Attività non registrata: " + str(response.get("error", {}).get("message", "kernel non disponibile")))
+	var receipt: Dictionary = await _dispatch_player_work_command("start_activity", "", {
+		"activity_id": action, "duration_minutes": duration_minutes, "need_relief": need_relief
+	})
+	if receipt.is_empty():
 		return false
-	var receipt: Dictionary = response.get("result", {})
-	if str(receipt.get("status", "")) != "completed" or not bool(receipt.get("success", false)):
-		_show_message("Il kernel ha rifiutato l'attività.")
+	if not await _advance_world_time_for_player_action(duration_minutes):
 		return false
-	await refresh_player_status_from_kernel()
 	_show_message(feedback)
 	return true
 

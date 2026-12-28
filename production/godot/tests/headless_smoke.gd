@@ -430,6 +430,8 @@ func _run_sidecar_smoke() -> bool:
 	var needs_before: Dictionary = player_model.get("needs", {})
 	var hygiene_before: int = int(needs_before.get("hygiene", 0))
 	var energy_need_before: int = int(needs_before.get("energy", 0))
+	var shower_clock_before: Dictionary = await client.request("read_clock")
+	var shower_start_time: String = str(shower_clock_before.get("result", ""))
 	var shower_ok: bool = await game_scene.call("dispatch_kernel_player_activity", "shower")
 	if not shower_ok:
 		_fail("L'attività doccia non ha prodotto una ricevuta kernel completata.")
@@ -442,18 +444,25 @@ func _run_sidecar_smoke() -> bool:
 		return false
 	var player_after_shower: Dictionary = needs_after_response.get("result", {})
 	var needs_after: Dictionary = player_after_shower.get("needs", {})
+	var shower_clock_after: Dictionary = await client.request("read_clock")
+	if _clock_delta_minutes(shower_start_time, str(shower_clock_after.get("result", ""))) != 15:
+		_fail("La doccia non consuma i 15 minuti previsti sul clock autorevole.")
+		client.queue_free()
+		return false
 	if int(needs_after.get("hygiene", -1)) != maxi(0, hygiene_before - 52):
 		_fail("La doccia non ha aggiornato il bisogno hygiene nel kernel.")
 		client.queue_free()
 		return false
-	if int(needs_after.get("energy", -1)) != mini(100, energy_need_before + 2):
-		_fail("Il costo energetico della doccia non è stato registrato nel kernel.")
+	if int(needs_after.get("energy", -1)) != energy_need_before:
+		_fail("La doccia ha modificato in modo inatteso il bisogno energy.")
 		client.queue_free()
 		return false
 	if int(player_after_shower.get("energy", -1)) != 100 - int(needs_after.get("energy", 0)):
 		_fail("Il read model energia residua non corrisponde al bisogno energy.")
 		client.queue_free()
 		return false
+	var sleep_clock_before: Dictionary = await client.request("read_clock")
+	var sleep_start_time: String = str(sleep_clock_before.get("result", ""))
 	var sleep_ok: bool = await game_scene.call("dispatch_kernel_player_activity", "sleep")
 	if not sleep_ok:
 		_fail("Il riposo non ha prodotto una ricevuta kernel completata.")
@@ -465,10 +474,17 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	var after_sleep_needs: Dictionary = after_sleep_response.get("result", {}).get("needs", {})
-	if int(after_sleep_needs.get("energy", -1)) != maxi(0, int(needs_after.get("energy", 0)) - 48) or int(after_sleep_needs.get("hunger", -1)) != mini(100, int(needs_after.get("hunger", 0)) + 3) or int(after_sleep_needs.get("hygiene", -1)) != mini(100, int(needs_after.get("hygiene", 0)) + 2):
-		_fail("Il riposo non applica correttamente recupero energia e costi di fame/igiene.")
+	var sleep_clock_after: Dictionary = await client.request("read_clock")
+	if _clock_delta_minutes(sleep_start_time, str(sleep_clock_after.get("result", ""))) != 480:
+		_fail("Il riposo non avanza il clock autorevole di otto ore.")
 		client.queue_free()
 		return false
+	if int(after_sleep_needs.get("energy", -1)) >= int(needs_after.get("energy", 0)) or int(after_sleep_needs.get("hunger", -1)) <= int(needs_after.get("hunger", 0)) or int(after_sleep_needs.get("hygiene", -1)) <= int(needs_after.get("hygiene", 0)):
+		_fail("Il riposo non applica recupero energia e costi di fame/igiene durante il tempo trascorso.")
+		client.queue_free()
+		return false
+	var relax_clock_before: Dictionary = await client.request("read_clock")
+	var relax_start_time: String = str(relax_clock_before.get("result", ""))
 	var relax_ok: bool = await game_scene.call("dispatch_kernel_player_activity", "relax")
 	if not relax_ok:
 		_fail("Il relax non ha prodotto una ricevuta kernel completata.")
@@ -480,8 +496,15 @@ func _run_sidecar_smoke() -> bool:
 		client.queue_free()
 		return false
 	var after_relax_needs: Dictionary = after_relax_response.get("result", {}).get("needs", {})
-	if int(after_relax_needs.get("stress", -1)) != maxi(0, int(after_sleep_needs.get("stress", 0)) - 24) or int(after_relax_needs.get("social", -1)) != maxi(0, int(after_sleep_needs.get("social", 0)) - 8):
-		_fail("Il relax non riduce stress e bisogno sociale nel kernel.")
+	var relax_clock_after: Dictionary = await client.request("read_clock")
+	if _clock_delta_minutes(relax_start_time, str(relax_clock_after.get("result", ""))) != 30:
+		_fail("La pausa relax non consuma i 30 minuti previsti sul clock autorevole.")
+		client.queue_free()
+		return false
+	if int(after_relax_needs.get("stress", -1)) != maxi(0, int(after_sleep_needs.get("stress", 0)) + 1 - 24) or int(after_relax_needs.get("social", -1)) != maxi(0, int(after_sleep_needs.get("social", 0)) + 1 - 8):
+		_fail("Il relax non riduce stress e bisogno sociale considerando il tick orario.")
+		client.queue_free()
+		return false
 		client.queue_free()
 		return false
 	var status_ok: bool = await game_scene.call("refresh_player_status_from_kernel")
@@ -575,7 +598,7 @@ func _run_sidecar_smoke() -> bool:
 	await game_scene.call("_consume_player_meal")
 	var apple_after_consume: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	var apple_fed_person: Dictionary = apple_after_consume.get("result", {})
-	if int(apple_fed_person.get("needs", {}).get("hunger", 100)) != maxi(0, hunger_before_apple - 12) or int(apple_fed_person.get("inventory", {}).get("product-apple", -1)) != 0:
+	if int(apple_fed_person.get("needs", {}).get("hunger", 100)) != maxi(0, hunger_before_apple + 2 - 12) or int(apple_fed_person.get("inventory", {}).get("product-apple", -1)) != 0:
 		_fail("Consumo mela non aggiorna fame e inventario una sola volta.")
 		client.queue_free()
 		return false
@@ -921,7 +944,7 @@ func _run_sidecar_smoke() -> bool:
 			await game_scene.call("_consume_player_meal")
 		var pantry_meal_after: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 		var pantry_meal_contents: Dictionary = await client.request("read_storage_container", {"actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry"})
-		if int(pantry_meal_after.get("result", {}).get("needs", {}).get("hunger", 100)) != maxi(0, pantry_hunger_before - 36) or int(pantry_meal_after.get("result", {}).get("inventory", {}).get("product-apple", -1)) != 0 or not pantry_meal_contents.get("result", {}).get("items", []).is_empty():
+		if int(pantry_meal_after.get("result", {}).get("needs", {}).get("hunger", 100)) != maxi(0, pantry_hunger_before + 2 - 36) or int(pantry_meal_after.get("result", {}).get("inventory", {}).get("product-apple", -1)) != 0 or not pantry_meal_contents.get("result", {}).get("items", []).is_empty():
 			_fail("La cucina non preleva e consuma correttamente tutti gli alimenti conservati nella dispensa.")
 			client.queue_free()
 			return false
@@ -1162,6 +1185,15 @@ func _count_named_prefix(root_node: Node, prefix: String, type_name: String) -> 
 			count += 1
 		count += _count_named_prefix(candidate, prefix, type_name)
 	return count
+
+
+
+func _clock_delta_minutes(start_time: String, end_time: String) -> int:
+	if start_time.is_empty() or end_time.is_empty():
+		return -1
+	var start_unix: int = Time.get_unix_time_from_datetime_string(start_time)
+	var end_unix: int = Time.get_unix_time_from_datetime_string(end_time)
+	return int((end_unix - start_unix) / 60)
 
 func _fail(reason: String) -> void:
 	push_error("GAMEPLAY SMOKE FAIL: " + reason)

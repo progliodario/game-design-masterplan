@@ -2699,6 +2699,27 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         self.world.add_person(Person("npc-1","Neighbour",money_cents=500))
         self.bridge=SimulationBridge(self.world)
 
+    def test_start_activity_command_runs_to_completion_and_retries_idempotently(self):
+        before_stress = self.world.people["player-1"].needs["stress"]
+        command_id = "player-relax-activity"
+        first = self.bridge.dispatch_command(
+            command_id, "player-1", "start_activity", None,
+            {"activity_id": "relax", "duration_minutes": 5, "need_relief": {"stress": 10}},
+        )
+        self.assertTrue(first.success)
+        self.assertEqual(self.world.people["player-1"].current_activity["remaining_minutes"], 5)
+        first.result["activity"]["remaining_minutes"] = 0
+        self.world.advance(5)
+        self.assertIsNone(self.world.people["player-1"].current_activity)
+        self.assertEqual(self.world.people["player-1"].needs["stress"], before_stress - 10)
+        replay = self.bridge.dispatch_command(
+            command_id, "player-1", "start_activity", None,
+            {"activity_id": "relax", "duration_minutes": 5, "need_relief": {"stress": 10}},
+        )
+        self.assertTrue(replay.replayed)
+        self.assertIsNone(self.world.people["player-1"].current_activity)
+        self.assertEqual(self.world.people["player-1"].needs["stress"], before_stress - 10)
+
     def test_read_person_returns_compact_detached_host_model(self):
         model=self.bridge.read_person("player-1")
         self.assertEqual(model["person_id"],"player-1")

@@ -91,6 +91,33 @@ class SimulationHostTests(unittest.TestCase):
         self.assertFalse(remote["ok"])
         self.assertIn("container building", remote["error"]["message"])
 
+    def test_player_activity_command_advances_the_authoritative_activity_over_transport(self) -> None:
+        person = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
+        self.assertTrue(person["ok"])
+        self.assertEqual(person["result"]["home_id"], "building-residence-a")
+        before_stress = person["result"]["needs"]["stress"]
+        started = self.request("dispatch_command", {
+            "command_id": "host-player-relax-activity",
+            "actor_id": PLAYER_PERSON_ID,
+            "action": "start_activity",
+            "target_id": None,
+            "arguments": {
+                "activity_id": "relax",
+                "duration_minutes": 30,
+                "need_relief": {"stress": 24, "social": 8},
+            },
+        })
+        self.assertTrue(started["ok"])
+        self.assertTrue(started["result"]["success"])
+        self.assertEqual(started["result"]["result"]["activity"]["remaining_minutes"], 30)
+        advanced = self.request("advance_world", {"minutes": 30})
+        self.assertTrue(advanced["ok"])
+        after = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
+        self.assertTrue(after["ok"])
+        self.assertIsNone(after["result"]["current_activity"])
+        self.assertEqual(after["result"]["needs"]["stress"], max(0, before_stress - 24))
+        self.assertEqual(after["result"]["needs"]["social"], max(0, person["result"]["needs"]["social"] - 8))
+
     def test_player_person_is_seeded_and_survives_kernel_slot_round_trip(self) -> None:
         initial = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
         self.assertTrue(initial["ok"])

@@ -20,7 +20,7 @@ from lifesim.engine_bridge import SimulationBridge
 
 PROTOCOL_VERSION = 1
 CONTRACT_VERSION = 1
-API_REVISION = 18
+API_REVISION = 19
 PLAYER_PERSON_ID = "player-protagonist"
 MAX_REQUEST_BYTES = 256 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -53,6 +53,7 @@ class BridgeApplication:
                 "social": 46,
             },
             location_id="node-residence-a",
+            home_id="building-residence-a",
         ))
         bridge.ensure_storage_container(StorageContainer(
             "container-player-pantry", "Dispensa di casa",

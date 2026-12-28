@@ -2769,7 +2769,7 @@ class World:
     def _hourly_needs_update(self):
         for p in sorted(self.people.values(),key=lambda x:x.person_id):
             delta={"hunger":2,"thirst":3,"hygiene":1,"energy":2,"stress":1,"social":1}
-            activity=next((x.get("activity","") for x in p.schedule if x.get("time")==self.clock.strftime("%H:%M")),"")
+            activity=(p.current_activity.get("activity_id","") if p.current_activity is not None else next((x.get("activity","") for x in p.schedule if x.get("time")==self.clock.strftime("%H:%M")),""))
             if activity in ("sleep","rest"): delta["energy"]=-12; delta["stress"]=-4
             for need,d in delta.items():
                 value=max(0,min(100,p.needs[need]+d))
