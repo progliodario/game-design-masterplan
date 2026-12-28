@@ -757,7 +757,11 @@ func _run_sidecar_smoke() -> bool:
 	var work_clock_after: Dictionary = await client.request("read_clock")
 	var work_player_after: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
 	var work_tasks_after: Array = work_player_after.get("result", {}).get("active_work_tasks", [])
-	var work_task_after: Dictionary = work_tasks_after[0] if not work_tasks_after.is_empty() else {}
+	var work_task_after: Dictionary = {}
+	for work_task in work_tasks_after:
+		if str(work_task.get("task_id", "")) == work_task_id:
+			work_task_after = work_task
+			break
 	var work_clock_delta: int = _clock_delta_minutes(work_start_time, str(work_clock_after.get("result", "")))
 	var work_elapsed_minutes: int = int(work_task_after.get("elapsed_minutes", -1))
 	if work_clock_delta != 15 or work_elapsed_minutes != 15:

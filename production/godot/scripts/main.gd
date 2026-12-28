@@ -932,13 +932,27 @@ func _start_or_advance_market_work() -> void:
 			var remaining: int = int(selected_task.get("planned_minutes", 60)) - int(selected_task.get("elapsed_minutes", 0))
 			if remaining > 0:
 				var work_minutes: int = mini(15, remaining)
-				if not await _advance_world_time_for_player_action(work_minutes):
-					return
-				receipt = await _dispatch_player_work_command("advance_work_task", task_id, {"minutes": work_minutes})
+				receipt = await _dispatch_timed_work_progress(task_id, work_minutes)
 	if receipt.is_empty():
 		return
 	await refresh_player_status_from_kernel()
 	await _refresh_shop_panel()
+
+func _dispatch_timed_work_progress(task_id: String, minutes: int) -> Dictionary:
+	_world_time_action_in_progress = true
+	while _world_clock_tick_in_progress and not _closing:
+		await get_tree().process_frame
+	if _closing:
+		_world_time_action_in_progress = false
+		return {}
+	var receipt: Dictionary = await _dispatch_player_work_command(
+		"advance_work_task", task_id, {"minutes": minutes}
+	)
+	_world_time_action_in_progress = false
+	if not receipt.is_empty():
+		await _refresh_kernel_clock_display()
+	return receipt
+
 
 func _toggle_market_work() -> void:
 	var response: Dictionary = await simulation_client.call("request", "read_person", {"person_id": PLAYER_PERSON_ID})
