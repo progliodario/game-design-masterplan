@@ -695,10 +695,15 @@ func _start_recommended_player_activity() -> void:
 		_last_player_activity_result = "invalid_activity"
 		_show_message("Il kernel ha restituito un'attività non valida.")
 		return
+	var need_relief: Dictionary = {}
+	var relief_value: Variant = selected.get("need_relief", {})
+	if typeof(relief_value) == TYPE_DICTIONARY:
+		for need_name in relief_value:
+			need_relief[str(need_name)] = int(relief_value[need_name])
 	var arguments: Dictionary = {
 		"activity_id": activity_id,
 		"duration_minutes": duration_minutes,
-		"need_relief": selected.get("need_relief", {})
+		"need_relief": need_relief
 	}
 	var product_id: String = str(selected.get("product_id", ""))
 	var target_person_id: String = str(selected.get("target_person_id", ""))
