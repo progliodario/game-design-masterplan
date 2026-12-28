@@ -1459,7 +1459,7 @@ class KernelTests(unittest.TestCase):
         activity=self.world.plan_autonomous_activity("npc-1")
         self.assertEqual(activity["activity_id"],"sleep")
         self.world.advance(120)
-        self.assertEqual(self.world.people["npc-1"].needs["energy"],34)
+        self.assertEqual(self.world.people["npc-1"].needs["energy"],20)
     def test_autonomous_planner_does_not_interrupt_travel(self):
         self.world.people["npc-1"].active_journey={"remaining_minutes":2}
         self.world.people["npc-1"].needs["hunger"]=90
@@ -3606,7 +3606,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
     def test_supported_commands_are_explicit_and_versioned(self):
         self.assertEqual(self.bridge.CONTRACT_VERSION,1)
         self.assertEqual(self.bridge.SUPPORTED_COMMANDS,{
-            "interact","travel","register_presence","adjust_needs","social_interaction","share_memory","share_memory_many","observe_event","infer_memory","contest_memory","purchase_product","consume_product","accept_job","create_work_task","start_work_task","advance_work_task","pause_work_task","resume_work_task","submit_work_task","complete_work_task","store_product","take_product"
+            "interact","travel","register_presence","start_activity","adjust_needs","social_interaction","share_memory","share_memory_many","observe_event","infer_memory","contest_memory","purchase_product","consume_product","accept_job","create_work_task","start_work_task","advance_work_task","pause_work_task","resume_work_task","submit_work_task","complete_work_task","store_product","take_product"
         })
 
     def test_register_presence_updates_location_with_a_persisted_idempotent_receipt(self):
