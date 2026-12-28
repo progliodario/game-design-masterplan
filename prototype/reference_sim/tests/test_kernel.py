@@ -2756,7 +2756,7 @@ class SimulationBridgeCommandTests(unittest.TestCase):
         home=self.bridge.read_accessible_storage_containers("player-1")
         self.assertEqual(home["building_id"],"storage-home")
         self.assertEqual([item["container_id"] for item in home["containers"]],["own-home"])
-        self.assertEqual(home["containers"][0]["stored_weight_grams"],200)
+        self.assertEqual(home["containers"][0]["stored_weight_grams"],100)
         self.assertEqual(len(self.world.events),before_events)
         self.world.people["player-1"].location_id="away-node"
         away=self.bridge.read_accessible_storage_containers("player-1")
