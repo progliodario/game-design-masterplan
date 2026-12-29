@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), percorsi di vita giocabili, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Produzione Godot: player Person/kernel needs, Market/ledger, WorkTask/payroll, inventario multi-contenitore API18, attività temporizzate API19, roster sociale Luca/Ada/Marta, guida giornaliera facoltativa e riepilogo event-backed delle interazioni. Godot #210 sullo SHA 8b7977e ha superato smoke Linux e Windows export; Fast #368 e CodeQL #802 sono PASS sul medesimo SHA. Android AAR #167 e APK #210 restano in corso, senza prova su dispositivo fisico. La giornata end-to-end, il branching narrativo, il recovery completo e la vertical slice restano aperti.",
+    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), percorsi di vita giocabili, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Produzione Godot: player Person/kernel needs, Market/ledger, WorkTask/payroll, inventario multi-contenitore API18, attività temporizzate API19, roster sociale Luca/Ada/Marta, guida giornaliera facoltativa e riepilogo event-backed delle interazioni. Godot #210 sullo SHA 8b7977e ha superato smoke Linux e Windows export; Fast #368 e CodeQL #802 sono PASS sul medesimo SHA. Android AAR #167 e APK #210 sono PASS sullo stesso SHA 8b7977e, senza prova su dispositivo fisico. La giornata end-to-end, il branching narrativo, il recovery completo e la vertical slice restano aperti.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -18,7 +18,7 @@
       "selection_decision": "DEC-047",
       "selection_scope": "Production bootstrap and first Windows/Android gameplay prototype only; not final engine qualification"
     },
-    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. API18 multi-container storage e API19 kernel-owned timed activities sono integrate. La HUD mostra lo spazio libero e spiega in italiano i rifiuti storage senza duplicare i controlli kernel. 'Spunto per oggi' compone indicazioni facoltative da clock, piano attività, bisogni, WorkTask e posizione. Il roster 3D include Luca, Ada e Marta con Person/schedule/location read model dal kernel; il dialogo legge le ultime interazioni reali in presenza del residente e del protagonista, dichiarando che sono registrazioni di partecipazione e non prove di stati mentali. Godot #210 Linux headless e Windows packaged export passano sullo SHA 8b7977e44411b0f90e5bf383b059696401791ab9; Android AAR #167/APK #210 sono ancora in corso. Device acceptance remains open.",
+    "executable_prototype": "Godot 4.8 Standard/GDScript in production/godot. API18 multi-container storage e API19 kernel-owned timed activities sono integrate. La HUD mostra lo spazio libero e spiega in italiano i rifiuti storage senza duplicare i controlli kernel. 'Spunto per oggi' compone indicazioni facoltative da clock, piano attività, bisogni, WorkTask e posizione. Il roster 3D include Luca, Ada e Marta con Person/schedule/location read model dal kernel; il dialogo legge le ultime interazioni reali in presenza del residente e del protagonista, dichiarando che sono registrazioni di partecipazione e non prove di stati mentali. Godot #210 Linux headless, Windows export e Android arm64 APK passano sullo SHA 8b7977e44411b0f90e5bf383b059696401791ab9; Android AAR #167 e APK #210 sono PASS sullo stesso SHA. Device acceptance remains open.",
     "platforms": [
       "Windows",
       "Android"
@@ -64,11 +64,11 @@
       ],
       "kernel_snapshot_schema": 28,
       "engine_selected": true,
-      "production_adapter": "Godot API19 espone attività temporizzate kernel-owned e read_activity_plan read-only; la guida giornaliera usa soltanto dati detached e resta facoltativa. Il roster Luca/Ada/Marta mantiene Person ID e target sociale attivo. Il dialogo mostra esclusivamente eventi social.interaction_resolved in presenza con provenienza participant_event e partecipazione sia del protagonista sia del residente selezionato. Inventario/storage continuano a delegare permessi, quantità, peso e capacità al kernel; la HUD visualizza spazio residuo e traduce i rifiuti in istruzioni italiane. Godot #210 Linux headless e Windows export sono PASS sullo SHA 8b7977e; APK Android in attesa dell'AAR #167."
+      "production_adapter": "Godot API19 espone attività temporizzate kernel-owned e read_activity_plan read-only; la guida giornaliera usa soltanto dati detached e resta facoltativa. Il roster Luca/Ada/Marta mantiene Person ID e target sociale attivo. Il dialogo mostra esclusivamente eventi social.interaction_resolved in presenza con provenienza participant_event e partecipazione sia del protagonista sia del residente selezionato. Inventario/storage continuano a delegare permessi, quantità, peso e capacità al kernel; la HUD visualizza spazio residuo e traduce i rifiuti in istruzioni italiane. Godot #210 Linux headless e Windows export sono PASS sullo SHA 8b7977e; APK Android e AAR #167 PASS sullo stesso SHA 8b7977e."
     },
     "paid_dependencies_authorized": false,
     "paid_dependencies_policy": "No spending or paid dependencies are authorized; do not request approval, use a zero-cost alternative or document the limitation.",
-    "production_adapter": "Player Person, presenza, bisogni, wallet/Market, WorkTask/payroll, API18 inventory/storage, API19 timed activities e social dialogue con Luca/Ada/Marta sono integrati in Godot. Le aggiunte più recenti sono la guida giornaliera facoltativa, il registro event-backed delle interazioni in presenza e la UX storage con capacità residua/errori italiani. Fast #368, CodeQL #802, Godot #210 Linux smoke e Windows export passano sullo SHA 8b7977e44411b0f90e5bf383b059696401791ab9. AAR #167 e APK #210 ancora in corso; nessuna acceptance fisica."
+    "production_adapter": "Player Person, presenza, bisogni, wallet/Market, WorkTask/payroll, API18 inventory/storage, API19 timed activities e social dialogue con Luca/Ada/Marta sono integrati in Godot. Le aggiunte più recenti sono la guida giornaliera facoltativa, il registro event-backed delle interazioni in presenza e la UX storage con capacità residua/errori italiani. Fast #368, CodeQL #802, Godot #210 Linux smoke e Windows export passano sullo SHA 8b7977e44411b0f90e5bf383b059696401791ab9. AAR #167 e APK #210 PASS sullo stesso SHA 8b7977e; nessuna acceptance fisica."
   },
   "verified_reference_tests": {
     "total": 593,
@@ -406,34 +406,39 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-29T01:30:00Z",
-    "main_head": "8b7977e44411b0f90e5bf383b059696401791ab9",
+    "checked_at_utc": "2026-12-29T01:36:36Z",
+    "main_head": "57048c72a3a6f785fa812d6b8b44e063004a2012",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
-    "fast_validation_run_id": 52425258231,
-    "fast_validation_run_number": 368,
-    "fast_validation_conclusion": "success",
-    "fast_validation_evidence_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
+    "fast_validation_run_id": 52426310323,
+    "fast_validation_run_number": 372,
+    "fast_validation_conclusion": "failure",
+    "fast_validation_evidence_sha": "57048c72a3a6f785fa812d6b8b44e063004a2012",
+    "fast_validation_reason": "README baseline marker drift; corrected in this commit.",
+    "codeql_run_id": 52426310289,
+    "codeql_run_number": 806,
+    "codeql_status": "success",
+    "codeql_evidence_sha": "57048c72a3a6f785fa812d6b8b44e063004a2012",
+    "repo_integrity_run_id": 52426310310,
+    "repo_integrity_run_number": 730,
+    "repo_integrity_status": "failure: all ten jobs passed 47 harness tests then failed on README baseline marker drift; no full 593-test matrix completed.",
+    "repo_integrity_evidence_sha": "57048c72a3a6f785fa812d6b8b44e063004a2012",
+    "godot_run_id": 52425258289,
+    "godot_run_number": 210,
+    "godot_status": "success",
+    "godot_evidence_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
+    "android_runtime_run_id": 52425258267,
+    "android_runtime_run_number": 167,
+    "android_runtime_status": "success",
+    "android_runtime_evidence_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
     "full_reference_run_id": 52420125406,
     "full_reference_run_number": 724,
     "full_reference_conclusion": "success",
     "full_reference_test_total": 593,
     "full_reference_evidence_sha": "b7fafbc6660c3156a17c25177a3ea82a082479c3",
-    "codeql_run_id": 52425258368,
-    "codeql_run_number": 802,
-    "codeql_status": "success",
-    "codeql_evidence_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
-    "godot_run_id": 52425258289,
-    "godot_run_number": 210,
-    "godot_status": "in_progress: Linux headless and Windows export pass; Android awaits AAR #167",
-    "godot_evidence_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
-    "android_runtime_run_id": 52425258267,
-    "android_runtime_run_number": 167,
-    "android_runtime_status": "in_progress",
-    "android_runtime_evidence_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
-    "note": "29 Dec 2026 live reconciliation: only branch main, zero open PRs. Fast #368 and CodeQL #802 passed on current exact SHA 8b7977e44411b0f90e5bf383b059696401791ab9. Godot #210 Linux headless gameplay smoke and Windows x86_64 packaged export passed on that SHA; Android arm64 APK #210 waits for same-SHA CPython AAR #167, which remains in progress. Full reference matrix #724 (593 tests/10 jobs) remains PASS on its own exact SHA b7fafbc6660c3156a17c25177a3ea82a082479c3. Earlier daily-guidance batch 14bb838 also passed complete Windows/Android packaging. No physical device or Windows GUI acceptance is implied."
+    "note": "29 Dec 2026 reconciliation: current code gameplay proof Godot #210 (Linux, Windows, Android APK) and CPython AAR #167 PASS on same exact SHA 8b7977e44411b0f90e5bf383b059696401791ab9; Fast #368 and CodeQL #802 also PASS there. HEAD is docs checkpoint 57048c72a3a6f785fa812d6b8b44e063004a2012; CodeQL #806 PASS, but Fast #372 and integrity #730 were stopped by README marker drift (the exact full-matrix CodeQL #793 marker was missing). README is corrected in this commit and these workflows must be rerun. Full reference matrix #724 (593 tests/10 jobs) remains PASS on its own exact SHA b7fafbc6660c3156a17c25177a3ea82a082479c3. No physical device or Windows GUI acceptance is implied."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -521,7 +526,7 @@
     "project_path": "production/godot/",
     "engine": "Godot 4.8-stable Standard/GDScript",
     "decision": "DEC-047 provisional",
-    "implementation_status": "Godot 4.8 production prototype with API18 multi-container storage, API19 kernel-owned timed activities, contextual activity planner, optional daily guidance panel, Luca/Ada/Marta resident roster and target-ID-parametric social dialogue. Dialogues include an event-backed summary of recent in-person interactions with the protagonist and exact resident, without inferring thoughts/understanding. Storage HUD shows remaining capacity and translates canonical kernel rejections to recovery guidance. Godot #210 Linux headless smoke and Windows x86_64 packaged export pass on exact SHA 8b7977e44411b0f90e5bf383b059696401791ab9; Fast #368 and CodeQL #802 pass on the same SHA. Android AAR #167 and APK #210 are pending. Coherent end-to-end day, data-driven roster, branching authored dialogue, full onboarding, SaveStore recovery qualification, integrated vertical slice and physical device acceptance remain open.",
+    "implementation_status": "Godot 4.8 production prototype with API18 multi-container storage, API19 kernel-owned timed activities, contextual activity planner, optional daily guidance panel, Luca/Ada/Marta resident roster and target-ID-parametric social dialogue. Dialogues include an event-backed summary of recent in-person interactions with the protagonist and exact resident, without inferring thoughts/understanding. Storage HUD shows remaining capacity and translates canonical kernel rejections to recovery guidance. Godot #210 Linux headless smoke and Windows x86_64 packaged export pass on exact SHA 8b7977e44411b0f90e5bf383b059696401791ab9; Fast #368 and CodeQL #802 pass on the same SHA. Android AAR #167 and APK #210 pass on that same SHA. Coherent end-to-end day, data-driven roster, branching authored dialogue, full onboarding, SaveStore recovery qualification, integrated vertical slice and physical device acceptance remain open.",
     "features": [
       "Procedural district, plaza, park, residential exterior and playable home interior",
       "Third-person CharacterBody3D movement/camera/collision and keyboard/touch controls",
@@ -544,12 +549,12 @@
     "validation": {
       "last_godot_workflow": 210,
       "last_godot_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
-      "last_godot_conclusion": "in_progress; Linux headless smoke and Windows packaged export passed, Android arm64 APK waits for same-SHA CPython AAR #167",
+      "last_godot_conclusion": "success",
       "last_failure": "Transient GDScript smoke parse failure in intermediate storage commits ca545fc/a930cd6 due to duplicate/stale local test references; corrected in 8b7977e. Exact-SHA Godot #210 Linux and Windows jobs pass.",
       "fix_in_current_batch": "Exact current SHA 8b7977e44411b0f90e5bf383b059696401791ab9: Godot #210 Linux headless imports/parses all production scripts and passes the SimulationBridge/gameplay/save-load/social/storage smoke; the smoke includes optional daily-guidance contexts, social interaction history for Luca/Ada/Marta, six translated storage rejection categories and bag/container remaining-capacity labels. Windows x86_64 parse/import/package export passed. Fast #368 and CodeQL #802 passed on the same SHA. Android AAR #167 is still building and Godot #210 APK job waits for that same-SHA artifact. The intermediate storage smoke local-name parse regression was caught, fixed and re-tested; it is not being reported as a successful run.",
-      "android_apk_job": "in progress: Godot #210 Android arm64 debug APK job is waiting for CPython AAR #167 built on the same SHA; no APK success claimed yet.",
-      "android_cpython_runtime_job": "in progress: Android CPython runtime/AAR #167 is building CPython 3.13 arm64 on exact SHA 8b7977e44411b0f90e5bf383b059696401791ab9.",
-      "android_device_acceptance": "open; Android AAR/APK export is packaging evidence only; no physical Android device/emulator acceptance has been performed.",
+      "android_apk_job": "success: Godot #210 exported the Android arm64 debug APK using same-SHA CPython AAR #167 on exact SHA 8b7977e44411b0f90e5bf383b059696401791ab9.",
+      "android_cpython_runtime_job": "success: CPython 3.13 Android arm64 runtime/AAR #167 built on exact SHA 8b7977e44411b0f90e5bf383b059696401791ab9.",
+      "android_device_acceptance": "open; successful AAR/APK export is packaging evidence only; no physical Android device/emulator acceptance has been performed.",
       "latest_godot_note": "Godot #210 exact SHA 8b7977e44411b0f90e5bf383b059696401791ab9: Linux headless gameplay/save-load/SimulationBridge smoke PASS, including daily guidance, all three resident event-history panels and storage error/capacity assertions; Windows x86_64 packaged export PASS. Android arm64 APK job is pending the same-SHA CPython AAR #167. Physical device acceptance, Windows GUI playtest and profiling remain open.",
       "android_runtime_workflow": 163,
       "android_runtime_sha": "14bb838e4116eb45da1882374ebba47c8a665326",
@@ -561,10 +566,10 @@
       "android_runtime_run_number": 163,
       "godot_run_id": 52425258289,
       "godot_run_number": 210,
-      "godot_status": "in_progress (Linux/Windows passed; Android waiting on AAR #167)",
+      "godot_status": "success",
       "godot_evidence_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
       "android_apk_run_id": 52425258289,
-      "android_apk_status": "in_progress",
+      "android_apk_status": "success",
       "fast_run_id": 52425258231,
       "fast_run_number": 368,
       "fast_status": "success",
@@ -595,12 +600,12 @@
         "run_number": 210,
         "run_id": 52425258289,
         "evidence_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "success",
+        "conclusion": "success",
         "jobs": {
           "linux_gameplay_smoke": "success",
           "windows_export": "success",
-          "android_apk_export": "in_progress_waiting_for_AAR_167"
+          "android_apk_export": "success"
         }
       },
       "latest_android_runtime_attempt": {
@@ -608,9 +613,9 @@
         "run_number": 167,
         "run_id": 52425258267,
         "evidence_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
-        "status": "in_progress",
-        "conclusion": null,
-        "note": "CPython 3.13 Android arm64 runtime/AAR is building; Godot #210 APK waits for this same-SHA artifact."
+        "status": "success",
+        "conclusion": "success",
+        "note": "CPython 3.13 Android arm64 runtime/AAR #167 built successfully on the same SHA as Godot #210 APK."
       },
       "social_dialogue_api_revision": 17,
       "social_dialogue_smoke": "Godot #210 exact-SHA smoke covers player-selected greetings and event-backed in-person interaction history for Luca, Ada and Marta. The summary filters read_memories to social.interaction_resolved events with participant_event provenance, in_person channel, and both protagonist and exact target-resident IDs; it displays action/time/outcome and disclaims mental-state inference. Linux and Windows jobs pass on current SHA 8b7977e44411b0f90e5bf383b059696401791ab9. Android AAR/APK pending; physical-device runtime open.",
@@ -627,9 +632,43 @@
         "run_number": 167,
         "run_id": 52425258267,
         "evidence_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
-        "status": "in_progress",
-        "conclusion": null,
-        "note": "CPython 3.13 Android arm64 runtime/AAR is building; Godot #210 APK waits for this same-SHA artifact."
+        "status": "success",
+        "conclusion": "success",
+        "note": "CPython 3.13 Android arm64 runtime/AAR #167 built successfully on the same SHA as Godot #210 APK."
+      },
+      "android_runtime_latest_status": "success",
+      "last_godot_note": "Godot #210 exact SHA 8b7977e44411b0f90e5bf383b059696401791ab9: Linux headless gameplay/save-load/SimulationBridge smoke, Windows x86_64 package/export and Android arm64 debug APK all PASS; AAR #167 PASS on same SHA. Physical device acceptance, Windows GUI playtest, install/upgrade and profiling remain open.",
+      "android_runtime_status": "success",
+      "android_runtime_latest_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
+      "android_runtime_latest_run_id": 52425258267,
+      "android_runtime_latest_run_number": 167,
+      "android_apk_latest_status": "success",
+      "android_apk_latest_sha": "8b7977e44411b0f90e5bf383b059696401791ab9",
+      "fast_latest_attempt": {
+        "workflow": "Fast targeted validation",
+        "run_number": 372,
+        "run_id": 52426310323,
+        "evidence_sha": "57048c72a3a6f785fa812d6b8b44e063004a2012",
+        "status": "failure",
+        "conclusion": "failure",
+        "reason": "README current executable status was stale relative to the project-state full-matrix/CodeQL baseline markers; corrected in the next commit."
+      },
+      "integrity_latest_attempt": {
+        "workflow": "Repository integrity and reference simulation",
+        "run_number": 730,
+        "run_id": 52426310310,
+        "evidence_sha": "57048c72a3a6f785fa812d6b8b44e063004a2012",
+        "status": "failure",
+        "conclusion": "failure",
+        "reason": "47 harness tests passed, then documentation validation stopped because README current executable status omitted exact full-matrix CodeQL baseline #793; no 593-test matrix was completed."
+      },
+      "codeql_latest_attempt": {
+        "workflow": "CodeQL security analysis",
+        "run_number": 806,
+        "run_id": 52426310289,
+        "evidence_sha": "57048c72a3a6f785fa812d6b8b44e063004a2012",
+        "status": "success",
+        "conclusion": "success"
       }
     },
     "explicit_limitations": [
