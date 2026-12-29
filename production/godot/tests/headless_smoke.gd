@@ -382,9 +382,9 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Un errore storage non riconosciuto è stato esposto come testo tecnico.")
 		client.queue_free()
 		return false
-	var storage_hud: Node = game_scene.get("hud") as Node
-	storage_hud.call("set_player_inventory", [], 1250, 5000)
-	var inventory_summary: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventorySummary") as Label
+	var storage_guidance_hud: Node = game_scene.get("hud") as Node
+	storage_guidance_hud.call("set_player_inventory", [], 1250, 5000)
+	var storage_bag_capacity_label: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventorySummary") as Label
 	if inventory_summary == null or not inventory_summary.text.contains("liberi 3.75 kg"):
 		_fail("Il riepilogo dello zaino non espone correttamente il peso residuo.")
 		client.queue_free()
@@ -393,7 +393,7 @@ func _run_sidecar_smoke() -> bool:
 		"name": "Deposito di prova", "stored_weight_grams": 500, "capacity_grams": 2000,
 		"access_level": "private", "items": []
 	})
-	var storage_summary: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/StorageSummary") as Label
+	var storage_container_capacity_label: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/StorageSummary") as Label
 	if storage_summary == null or not storage_summary.text.contains("liberi 1.50 kg") or not storage_summary.text.contains("privato"):
 		_fail("Il riepilogo del contenitore non espone spazio residuo e permessi in italiano.")
 		client.queue_free()
