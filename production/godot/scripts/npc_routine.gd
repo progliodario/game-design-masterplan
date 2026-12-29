@@ -202,13 +202,13 @@ func refresh_kernel_status() -> bool:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
 		return false
 	var person_response: Dictionary = await _simulation_client.call(
-		"request", "read_person", {"person_id: person_id}
+		"request", "read_person", {"person_id": person_id}
 	)
 	if not bool(person_response.get("ok", false)):
 		return false
 	var person_data: Dictionary = person_response.get("result", {})
 	var activity_response: Dictionary = await _simulation_client.call(
-		"request", "read_activity_plan", {"person_id: person_id}
+		"request", "read_activity_plan", {"person_id": person_id}
 	)
 	if not bool(activity_response.get("ok", false)):
 		return false
@@ -284,7 +284,7 @@ func refresh_kernel_status() -> bool:
 func refresh_kernel_person_state() -> bool:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
 		return false
-	var response: Dictionary = await _simulation_client.call("request", "read_person", {"person_id: person_id})
+	var response: Dictionary = await _simulation_client.call("request", "read_person", {"person_id": person_id})
 	if not bool(response.get("ok", false)):
 		return false
 	if not _kernel_world_loaded:
