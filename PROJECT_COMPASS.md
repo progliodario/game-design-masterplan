@@ -60,28 +60,29 @@ Multiplayer e servizi online persistenti sono DEFERRED; la 1.0 è offline-first/
 - Decisioni tecniche/creative/priorità interne sono delegate con DEC-038; documentare motivazione, alternative, rischi, reversibilità e verifiche in [docs/06_DECISION_LOG.md](docs/06_DECISION_LOG.md).
 - Budget assoluto €0; niente asset, servizi, tool o dipendenze a pagamento.
 
-## 6. Stato reale — evidenze verificate al 28 dicembre 2026
+## 6. Stato reale — evidenze verificate al 29 dicembre 2026
 
 ### Produzione Godot
 
-Esiste un prototipo 3D con distretto/casa e interno, player umanoide, third-person controller/camera/collisioni, controlli tastiera e touch, HUD, clock/day-night e roster NPC Luca/Ada/Marta con identità, schedule, route e stato kernel-backed. Il player è una Person persistente del kernel con presence e bisogni; sono integrati wallet/ledger, Market, acquisto/consumo, WorkTask/payroll exactly-once, inventario multi-contenitore API18, pasti da dispensa e dialogo player-selected con tre residenti. Il controller sociale è parametrico e usa il target ID del residente attivo; il kernel continua a decidere opzioni, co-location, fiducia e variazioni direzionali. API19 modella doccia, sonno, relax, consumo e progressione del lavoro come attività temporizzate kernel-owned. Il pulsante HUD espone `read_activity_plan`, rivaluta il suggerimento al click e lascia al kernel regole ed effetti.
+Esiste un prototipo 3D con distretto/casa e interno, player umanoide, third-person controller/camera/collisioni, controlli tastiera e touch, HUD, clock/day-night e roster NPC Luca/Ada/Marta con identità, schedule, route e stato kernel-backed. Il protagonista è una Person persistente del kernel con presence, bisogni, wallet/ledger, Market, WorkTask/payroll, inventario multi-contenitore e pasti da dispensa. API19 mantiene attività e durata nel kernel; la HUD legge il planner e mostra sia spiegazioni dei prerequisiti sia lo spunto giornaliero facoltativo. Il dialogo target-ID-parametrico funziona per i tre residenti; il riepilogo eventi mostra soltanto interazioni social.interaction_resolved in presenza con provenienza participant_event e partecipazione sia del protagonista sia del residente selezionato. Lo storage mostra peso/capacità residua, accesso localizzato e motivazioni di rifiuto kernel tradotte in istruzioni italiane.
 
-Full matrix #724 (593 test/10 job), Fast #359 e CodeQL #793 sono PASS sullo stesso SHA `b7fafbc6660c3156a17c25177a3ea82a082479c3`. Godot #201 e CPython AAR #158 hanno superato Linux headless, Windows packaged export/sidecar smoke e Android arm64 APK sul gameplay SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`. Lo smoke verifica greeting e relazioni reali con Luca, Ada e Marta. Acceptance fisica e profiling restano aperti. La giornata end-to-end, branching narrativo e vertical slice restano da realizzare. SaveStore envelope v2 include kernel world e player position/yaw/door in un record checksummed e migra host v1, ma fault injection, power-loss/crash recovery completo, appearance e tutte le trasformazioni degli oggetti restano da qualificare.
+Sul commit corrente `8b7977e44411b0f90e5bf383b059696401791ab9`, Godot #210 ha superato Linux headless gameplay/SimulationBridge/save-load smoke e Windows x86-64 packaged export. Lo smoke include la guida giornaliera, Luca/Ada/Marta e lo storico event-backed, sei errori storage e capacità residua. Fast #368 e CodeQL #802 sono PASS sullo stesso SHA. Android CPython AAR #167 e Godot Android APK #210 sono ancora in corso; non sono dichiarati completati. La guida giornaliera era già stata verificata attraverso l'intera matrice Linux/Windows/Android da Godot #206 + AAR #163 sullo SHA `14bb838e4116eb45da1882374ebba47c8a665326`.
 
 ### Evidenza CI e limiti
 
-- Checkpoint live 29 dicembre 2026: `main` HEAD `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`, unico branch `main`, zero PR aperte. Full matrix #724, Fast #359 e CodeQL #793 sono PASS sullo SHA `b7fafbc6660c3156a17c25177a3ea82a082479c3`; Godot #201 e AAR #158 sono PASS su Linux/Windows/Android sul gameplay SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`.
-- Fast #289 e CodeQL #722: PASS sul checkpoint repository precedente alla revisione documentale, SHA fd636ba23972f860120c58436176ca7ae4b5a8b2.
-- Full matrix #676: 585 test/10 job e CodeQL #719: PASS sul precedente SHA df99985db4d8ee2d5373ed409b05fb7885dd0e65.
-- Godot #163 e CPython Android #118: PASS sul gameplay SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7, inclusi Linux smoke, Windows packaged export/sidecar, Android AAR/APK export sullo stesso commit.
-- Non risultano prove fisiche di Android/emulatore o Windows GUI. Install/upgrade, lifecycle su device, frame-time p50/p95/p99, CPU/GPU, RAM/VRAM, termiche/batteria e soak restano OPEN.
-- L'anomalia Android a bande segnalata in precedenza non è diagnosticata: non attribuire cause senza riproduzione e log.
+- Checkpoint live 29 dicembre 2026: `main` HEAD `8b7977e44411b0f90e5bf383b059696401791ab9`, unico branch `main`, zero PR aperte.
+- Fast #368 e CodeQL #802: PASS sullo SHA corrente `8b7977e44411b0f90e5bf383b059696401791ab9`.
+- Godot #210: Linux headless smoke e Windows packaged export PASS sullo SHA corrente; Android arm64 APK attende AAR CPython #167, entrambi sullo stesso SHA.
+- Full reference matrix #724: 593 test/10 job PASS sul proprio SHA esatto `b7fafbc6660c3156a17c25177a3ea82a082479c3`; questa baseline non è stata rieseguita sul nuovo HEAD.
+- Godot #206 + CPython AAR #163: Linux headless, Windows export e Android arm64 APK PASS sullo stesso SHA `14bb838e4116eb45da1882374ebba47c8a665326`, per la guida giornaliera.
+- Le build/export non dimostrano acceptance fisica Android o GUI Windows, install/upgrade, prestazioni sostenute, frame-time p50/p95/p99, memoria, termiche, batteria o crash recovery da interruzione reale.
+- L'anomalia Android a bande resta non diagnosticata: non attribuire cause senza riproduzione, SHA APK, device/GPU/OS e log.
 
 Il prototipo è reale e avviabile nei target di sviluppo verificati, ma non è una vertical slice integrata né una release candidate.
 
 ## 7. Prossimo ordine di lavoro
 
-La sequenza vincolante è in [ROADMAP_TO_COMPLETION.md](ROADMAP_TO_COMPLETION.md); il primo task concreto è in [docs/28_IMPLEMENTATION_BACKLOG.md](docs/28_IMPLEMENTATION_BACKLOG.md). Ordine: (1) UX inventario/storage completa; (2) giornata coerente e feedback/onboarding; (3) generalizzare il dialogo kernel-backed da Luca agli altri NPC; (4) fault injection/recovery SaveStore v2 e persistenza residuale; (5) vertical slice; (6) espansione a regione; (7) profondità dei percorsi di vita; (8) alpha/beta/1.0 regionale.
+La sequenza vincolante è in [ROADMAP_TO_COMPLETION.md](ROADMAP_TO_COMPLETION.md); il primo task concreto è in [docs/28_IMPLEMENTATION_BACKLOG.md](docs/28_IMPLEMENTATION_BACKLOG.md). Ordine: (1) completare il ciclo storage residuo (categorie/unità, quantità, round-trip e idempotenza); (2) giornata coerente e feedback/onboarding; (3) approfondire dialogo multi-residente e branching, mantenendo la semantica nel kernel; (4) fault injection/recovery SaveStore v2 e persistenza residuale; (5) vertical slice; (6) espansione a regione; (7) profondità dei percorsi di vita; (8) alpha/beta/1.0 regionale.
 
 DEC-046 resta attivo: almeno il 70% dell'effort è rivolto al gioco giocabile fino alla slice. Le sessioni non devono ricadere in espansione reference-only, documentazione ripetitiva o polling della CI. Un'esplicita richiesta del proprietario di rivedere roadmap, scope o architettura rende quel riallineamento il deliverable della sessione; poi si torna all'implementazione.
 

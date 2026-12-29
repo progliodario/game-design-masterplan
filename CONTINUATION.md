@@ -1,33 +1,37 @@
 # CONTINUATION — LIFE SIMULATION WORLD
 
-## Punto di ripresa
+## Punto di ripresa — 29 dicembre 2026
 
-Questa nota è aggiornata al checkpoint HUD activity blockers del 28 dicembre 2026. Verificare sempre live HEAD e workflow exact-SHA prima di estendere le dichiarazioni di prova.
+- Repository: `progliodario/game-design-masterplan`; policy main-only, commit diretti su `main`, nessuna PR.
+- HEAD live: `8b7977e44411b0f90e5bf383b059696401791ab9`.
+- Branch: solo `main`; PR aperte: 0.
+- Fast #368 e CodeQL #802: PASS sullo SHA corrente.
+- Godot #210: Linux headless gameplay smoke e Windows x86-64 packaged export PASS sullo SHA corrente.
+- AAR CPython Android #167 è in corso; il job APK arm64 Godot #210 attende l'artefatto dello stesso SHA. Non dichiarare ancora l'export Android del commit corrente come PASS.
+- Full reference matrix #724 (593 test/10 job) PASS sullo SHA separato `b7fafbc6660c3156a17c25177a3ea82a082479c3`; non è stata rilanciata sul current HEAD.
+- La guida giornaliera facoltativa «Spunto per oggi» è verificata completamente in Linux/Windows/Android packaging da Godot #206 + AAR #163 sullo SHA `14bb838e4116eb45da1882374ebba47c8a665326`; lo smoke corrente #210 la re-esegue su Linux.
+- Il roster social include Luca, Ada e Marta; il pannello registra azione/ora/esito solo per eventi in presenza con provenienza participant_event e partecipazione sia del protagonista sia del residente selezionato. Godot #210 Linux smoke passa.
+- Storage UI: kg liberi, accesso localizzato, rifiuti kernel tradotti in istruzioni italiane. Smoke #210 Linux verifica sei casi e il fallback.
 
-- Repository: progliodario/game-design-masterplan, branch main-only, direct commits, zero PR aperte al checkpoint.
-- HEAD `main` al checkpoint documentale: `b7fafbc6660c3156a17c25177a3ea82a082479c3`; un solo branch `main`, zero PR aperte.
-- Full matrix #724 (593 test/10 job), Fast #359 e CodeQL #793: PASS sullo stesso SHA `b7fafbc6660c3156a17c25177a3ea82a082479c3`.
-- Godot #201 e CPython AAR #158: Linux headless, Windows packaged export/sidecar smoke e Android arm64 APK PASS sullo stesso gameplay SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`.
-- Il roster Godot include Luca, Ada e Marta dal kernel. Il controller NPC parametrico instrada le scelte sociali al target attivo e smoke verifica cambiamenti relazionali reali per tutti e tre. API18 storage e API19 attività temporizzate restano integrate.
-- Acceptance fisica Android/Windows e profiling restano aperti. Non è ancora una vertical slice.
+## Stato prodotto
 
-## Direzione aggiornata
+Godot 4.8 è il prototipo di produzione per Windows/Android, single-player offline. Non è ancora una vertical slice. Non confondere export Android con runtime su device, export Windows con GUI acceptance o CI con profiling reale. Restano aperti l'accettazione su device/emulatore Android, Windows GUI, install/upgrade, misure prestazionali/termiche, e diagnosi dell'anomalia grafica Android a bande in mancanza di riproduzione e logcat.
 
-La release 1.0 deve essere regionale, non un singolo quartiere: più quartieri collegati, nucleo urbano, aree residenziali/periferiche e spazio naturale/rurale raggiungibile, percorsi di vita giocabili, società persistente, economia, mobilità in due modalità, conseguenze e persistenza qualificata. Q01–Q40 restano baseline; ogni esclusione viene tracciata. Non fissare km²/population/occupations count prima di profiling. Vedi PROJECT_COMPASS.md, ROADMAP_TO_COMPLETION.md e DEC-053.
+La release 1.0 deve essere una regione coerente con più quartieri collegati, percorsi di vita giocabili, società/economia persistenti, mobilità in due modalità e salvataggi affidabili. Q01–Q40 restano baseline; ogni esclusione va tracciata. Non fissare km²/population/occupations count prima del profiling. Riferimenti: PROJECT_COMPASS.md, ROADMAP_TO_COMPLETION.md e DEC-053.
 
 ## Primo task non bloccato
 
-Riprendere dal P1 di produzione:
-1. **Prossimo outcome: una giornata coerente e giocabile** che colleghi suggerimenti kernel-backed, routine domestica, pasti/storage, bisogni, viaggio, dialogo sociale, lavoro/Market, reddito, clock/HUD e save/load, con obiettivi e feedback leggibili.
-2. Generalizzare il dialogo kernel-backed da Luca agli altri NPC e ampliare storage a più categorie, feedback errori e persistenza senza duplicazioni.
-3. Pianificare acceptance su emulatore/dispositivo Android e Windows, install/upgrade e profiling reale; il packaging multipiattaforma API19 è completato.
+1. **Completare il ciclo storage residuo:** categorie e unità più ampie, quantità selezionabili/chiare, trasferimenti cross-container, save/load round-trip senza duplicazione e retry idempotente. Il kernel resta autorità per quantità, accesso, capacità e conseguenze.
+2. Integrare una giornata leggibile collegando clock, bisogni, guida giornaliera, routine casa, pasti/storage, travel, dialogo sociale, Market/WorkTask/payroll e save/load; obiettivi facoltativi e feedback non punitivi.
+3. Approfondire il dialogo residenti: discovery data-driven e branching authored, distinguendo eventi registrati, conoscenza, inferenza e convinzioni; niente attribuzioni mentali implicite dal solo event history.
+4. Qualificare SaveStore envelope v2 con fault injection, last-known-good recovery, multi-slot/autosave, force-stop/restart, migrazione e idempotenza dopo restore; persistere appearance e trasformazioni oggetti residue.
 
-Poi chiudere recovery/fault injection SaveStore envelope v2 e persistenza appearance/oggetti prima di espandere la mappa. La vertical slice resta Gate 3; la regione 1.0 arriva dopo.
+Poi chiudere la vertical slice ripetibile e soltanto dopo espandere la regione 1.0.
 
 ## Metodo
 
-DEC-038 elimina approvazioni interne; DEC-046 mantiene il gioco reale come priorità (almeno 70% fino alla slice); DEC-044 impone test proporzionati al rischio. Non spendere denaro. Non ampliare Python reference senza blocco gameplay. Dopo un batch Godot eseguire import/build/smoke pertinenti; dopo modifiche kernel/persistenza ad alto rischio eseguire test mirati e matrice completa al gate. Aggiornare stato, backlog e handoff soltanto quando cambiano fatti o priorità; generare SESSION_START con lo script, non scriverlo a mano.
+DEC-038 elimina approvazioni interne; DEC-046 mantiene il gioco reale come priorità (almeno 70% fino alla slice); DEC-044 impone test proporzionati al rischio. Non spendere denaro né introdurre dipendenze a pagamento. Non ampliare Python reference senza blocco gameplay. Dopo un batch Godot eseguire import/build/smoke pertinenti; dopo modifiche kernel/persistenza ad alto rischio eseguire test mirati e matrice completa al gate. Non scrivere prove non eseguite. Aggiornare stato, backlog e handoff quando cambiano fatti o priorità; generare SESSION_START con `python scripts/project_snapshot.py --write`.
 
 ## Nuova sessione e handoff riutilizzabile
 
-Per iniziare una nuova chat leggere SESSION_START.md, PROJECT_COMPASS.md, AGENTS.md e project-state.json, quindi verificare live HEAD e workflow exact-SHA. Il prompt riutilizzabile è NEW_CHAT_PROMPT.md. La repository è la memoria durevole: non ricostruire il progetto da chat history o conversazioni precedenti. Ogni modifica va committata direttamente su main con expected SHA, senza force push.
+Per iniziare una nuova chat leggere SESSION_START.md, PROJECT_COMPASS.md, AGENTS.md e project-state.json, quindi verificare live HEAD e workflow exact-SHA. Il prompt riutilizzabile è NEW_CHAT_PROMPT.md. La repository è la memoria durevole: non ricostruire il progetto da chat history. Ogni modifica va committata direttamente su main con expected SHA, senza force push.

@@ -18,15 +18,17 @@ Principi vincolanti:
 ## 2. Baseline verificata e limiti attuali
 
 Ultimo checkpoint live riconciliato: 29 dicembre 2026.
-- main HEAD al checkpoint documentale: `b7fafbc6660c3156a17c25177a3ea82a082479c3`; unico branch `main`, zero PR aperte.
-- Full matrix #724 (593 test/10 job), Fast #359 e CodeQL #793: PASS sullo stesso SHA `b7fafbc6660c3156a17c25177a3ea82a082479c3`.
-- Godot #201 e CPython AAR #158: Linux headless gameplay/save-load/social smoke, Windows x86_64 packaged export/sidecar smoke e Android arm64 APK PASS sullo stesso gameplay SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`.
-- Lo smoke sociale verifica Luca, Ada e Marta con read model individuali, co-location, greeting player-selected, variazioni relazionali kernel-backed e chiusura/unpause. Acceptance fisica Android/Windows e profiling reale restano aperti.
-- Queste prove dimostrano prototipo, smoke e packaging. **Non** dimostrano una vertical slice, runtime su telefono fisico, GUI Windows accettata, prestazioni sostenute, termiche, batteria, install/upgrade o recovery a seguito di interruzione reale.
+- `main` HEAD: `8b7977e44411b0f90e5bf383b059696401791ab9`; unico branch `main`, zero PR aperte.
+- Fast #368 e CodeQL #802: PASS sullo SHA corrente `8b7977e44411b0f90e5bf383b059696401791ab9`.
+- Godot #210: Linux headless gameplay/save-load/SimulationBridge smoke e Windows x86_64 packaged export PASS sullo stesso SHA. Android arm64 APK #210 è in attesa dell'AAR CPython #167, che sta compilando sullo stesso SHA.
+- Full reference matrix #724: 593 test/10 job PASS sul proprio SHA esatto `b7fafbc6660c3156a17c25177a3ea82a082479c3`; non è stata rieseguita sul nuovo HEAD.
+- Godot #206 e CPython AAR #163 hanno verificato Linux, Windows e Android sullo SHA `14bb838e4116eb45da1882374ebba47c8a665326`; questo copre la nuova guida giornaliera facoltativa.
+- Lo smoke sociale corrente filtra interazioni registrate per partecipazione, presenza e target; lo smoke storage verifica messaggi per sei rifiuti canonici e capacità residua. Android/Windows device acceptance e profiling reale restano aperti.
+- Queste prove dimostrano un prototipo e pacchetti di sviluppo, **non** una vertical slice, runtime su telefono fisico, GUI Windows accettata, prestazioni sostenute, termiche, batteria, install/upgrade o recovery a seguito di interruzione reale.
 
-Funzioni player già integrate: Person persistente, presence, bisogni kernel-authoritative, wallet/ledger, Market, WorkTask/payroll idempotente, inventario multi-contenitore, pasti da dispensa, dialogo player→Luca e suggeritore contestuale di attività kernel-backed.
+Funzioni player già integrate: Person persistente, presence, bisogni kernel-authoritative, wallet/ledger, Market, WorkTask/payroll idempotente, inventario multi-contenitore, pasti da dispensa, dialogo con Luca/Ada/Marta, storia di interazioni event-backed, guida giornaliera e feedback storage localizzato.
 
-Restano aperti: una giornata end-to-end leggibile con obiettivi, routine, travel, socialità, turni, reddito e save/load; generalizzazione del dialogo a più NPC; UX completa per bisogni senza risorse; recovery/fault injection SaveStore v2; persistenza appearance/trasformazioni; espansione di presence/interiors e continuità NPC; vertical slice; mondo regionale; acceptance e profiling su hardware reale. La precedente anomalia grafica Android a bande resta non diagnosticata senza riproduzione, SHA APK, device/GPU/OS e logcat.
+Restano aperti: il ciclo storage completo (categorie/unità, quantità, round-trip/idempotenza), una giornata end-to-end leggibile con routine, travel, socialità, turni, reddito e save/load; branching narrativo; recovery/fault injection SaveStore v2; persistenza appearance/trasformazioni; espansione di presence/interiors e continuità NPC; vertical slice; mondo regionale; acceptance e profiling su hardware reale. La precedente anomalia grafica Android a bande resta non diagnosticata senza riproduzione, SHA APK, device, OS/GPU e logcat.
 
 ## 3. Contratto minimo della release 1.0
 
