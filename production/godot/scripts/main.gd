@@ -985,6 +985,33 @@ func _refresh_accessible_storage_containers() -> void:
 		await _select_storage_container(selected_id)
 
 
+func _storage_transfer_failure_message(action: String, error_message: String) -> String:
+	var error_code: String = error_message.strip_edges().to_lower()
+	match error_code:
+		"storage container capacity would be exceeded":
+			return "Contenitore pieno: preleva qualcosa oppure scegli un altro deposito."
+		"person carry capacity would be exceeded":
+			return "Zaino al limite di peso: riponi alcuni oggetti prima di prelevare."
+		"person does not own enough of this product":
+			return "Nello zaino non c'è la quantità richiesta. Aggiorna l'inventario e riprova."
+		"container does not hold enough of this product":
+			return "Nel contenitore non è disponibile la quantità richiesta. Aggiorna il contenuto e riprova."
+		"person does not have access to this container":
+			return "Non hai i permessi necessari per usare questo contenitore."
+		"person must be at the container building":
+			return "Devi raggiungere l'edificio del contenitore per usarlo."
+		"storage quantity must be positive":
+			return "Seleziona una quantità maggiore di zero."
+		"unknown product":
+			return "Il prodotto non è più disponibile. Aggiorna l'inventario e riprova."
+		"unknown container", "unknown storage container":
+			return "Il contenitore non è più disponibile. Aggiorna l'elenco dei depositi."
+		_:
+			if action == "read_storage_container":
+				return "Non è possibile aprire questo deposito. Controlla posizione e permessi."
+			return "Trasferimento non riuscito. Controlla posizione, permessi, quantità e spazio disponibile, poi riprova."
+
+
 func _select_storage_container(container_id: String) -> void:
 	if container_id.is_empty() or simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
 		return
@@ -993,7 +1020,8 @@ func _select_storage_container(container_id: String) -> void:
 		{"actor_id": PLAYER_PERSON_ID, "container_id": container_id}
 	)
 	if not bool(response.get("ok", false)):
-		_show_message("Contenitore non disponibile: " + str(response.get("error", {}).get("message", "errore kernel")))
+		var read_error: String = str(response.get("error", {}).get("message", ""))
+		_show_message(_storage_transfer_failure_message("read_storage_container", read_error))
 		return
 	if hud != null and is_instance_valid(hud):
 		hud.call("set_storage_container_contents", response.get("result", {}))
@@ -1015,11 +1043,13 @@ func _transfer_storage_product(action: String, container_id: String, product_id:
 		"arguments": {"product_id": product_id, "quantity": quantity}
 	})
 	if not bool(response.get("ok", false)):
-		_show_message("Trasferimento non riuscito: " + str(response.get("error", {}).get("message", "errore kernel")))
+		var command_error: String = str(response.get("error", {}).get("message", ""))
+		_show_message(_storage_transfer_failure_message(action, command_error))
 		return false
 	var receipt: Dictionary = response.get("result", {})
 	if str(receipt.get("status", "")) != "completed" or not bool(receipt.get("success", false)):
-		_show_message("Trasferimento rifiutato: " + str(receipt.get("error_message", "controlla quantità, permessi e capacità")))
+		var receipt_error: String = str(receipt.get("error_message", ""))
+		_show_message(_storage_transfer_failure_message(action, receipt_error))
 		return false
 	await refresh_player_status_from_kernel()
 	await _select_storage_container(container_id)

@@ -357,6 +357,47 @@ func _run_sidecar_smoke() -> bool:
 		return false
 
 	var game_scene: Node = root.get_child(0)
+	var storage_error_cases := [
+		{"action": "store_product", "error": "storage container capacity would be exceeded", "expected": "contenitore pieno"},
+		{"action": "take_product", "error": "person carry capacity would be exceeded", "expected": "zaino al limite"},
+		{"action": "store_product", "error": "person does not own enough of this product", "expected": "quantità richiesta"},
+		{"action": "take_product", "error": "container does not hold enough of this product", "expected": "quantità richiesta"},
+		{"action": "store_product", "error": "person does not have access to this container", "expected": "permessi"},
+		{"action": "take_product", "error": "person must be at the container building", "expected": "edificio"},
+	]
+	for error_case in storage_error_cases:
+		var translated_error: String = str(game_scene.call(
+			"_storage_transfer_failure_message",
+			str(error_case.get("action", "")),
+			str(error_case.get("error", ""))
+		))
+		if not translated_error.to_lower().contains(str(error_case.get("expected", ""))) or translated_error.to_lower().contains("capacity") or translated_error.to_lower().contains("person does not"):
+			_fail("La HUD non traduce correttamente un rifiuto kernel del trasferimento storage: " + translated_error)
+			client.queue_free()
+			return false
+	var unknown_storage_error: String = str(game_scene.call(
+		"_storage_transfer_failure_message", "store_product", "unmapped kernel error"
+	))
+	if not unknown_storage_error.to_lower().contains("controlla posizione") or unknown_storage_error.to_lower().contains("unmapped kernel"):
+		_fail("Un errore storage non riconosciuto è stato esposto come testo tecnico.")
+		client.queue_free()
+		return false
+	var storage_hud: Node = game_scene.get("hud") as Node
+	storage_hud.call("set_player_inventory", [], 1250, 5000)
+	var inventory_summary: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/InventorySummary") as Label
+	if inventory_summary == null or not inventory_summary.text.contains("liberi 3.75 kg"):
+		_fail("Il riepilogo dello zaino non espone correttamente il peso residuo.")
+		client.queue_free()
+		return false
+	storage_hud.call("set_storage_container_contents", {
+		"name": "Deposito di prova", "stored_weight_grams": 500, "capacity_grams": 2000,
+		"access_level": "private", "items": []
+	})
+	var storage_summary: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/StorageSummary") as Label
+	if storage_summary == null or not storage_summary.text.contains("liberi 1.50 kg") or not storage_summary.text.contains("privato"):
+		_fail("Il riepilogo del contenitore non espone spazio residuo e permessi in italiano.")
+		client.queue_free()
+		return false
 	game_scene.set("simulation_client", client)
 	game_scene.call("_set_npc_population_simulation_client")
 	var clock_read_ok: bool = await game_scene.call("_refresh_kernel_clock_display")

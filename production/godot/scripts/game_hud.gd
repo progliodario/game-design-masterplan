@@ -1137,9 +1137,10 @@ func set_player_inventory(items: Array, carried_weight_grams: int, capacity_gram
 	if touch_inventory != null:
 		touch_inventory.visible = true
 	var safe_capacity: int = maxi(1, capacity_grams)
+	var remaining_capacity: int = maxi(0, safe_capacity - carried_weight_grams)
 	var weight_text := "%.2f / %.2f kg" % [float(carried_weight_grams) / 1000.0, float(safe_capacity) / 1000.0]
 	var load_percent: int = roundi(100.0 * float(carried_weight_grams) / float(safe_capacity))
-	_inventory_summary_label.text = "Peso zaino: %s  ·  %d%%" % [weight_text, load_percent]
+	_inventory_summary_label.text = "Peso zaino: %s  ·  liberi %.2f kg  ·  %d%%" % [weight_text, float(remaining_capacity) / 1000.0, load_percent]
 	for child in _inventory_list.get_children():
 		_inventory_list.remove_child(child)
 		child.queue_free()
@@ -1204,10 +1205,21 @@ func set_storage_container_contents(container: Dictionary) -> void:
 	var name: String = str(container.get("name", "Contenitore"))
 	var stored_weight: int = int(container.get("stored_weight_grams", 0))
 	var capacity: int = maxi(1, int(container.get("capacity_grams", 1)))
+	var remaining_capacity: int = maxi(0, capacity - stored_weight)
 	var percent: int = roundi(100.0 * float(stored_weight) / float(capacity))
-	var access_text: String = str(container.get("access_level", "private"))
-	_storage_summary_label.text = "%s  ·  %.2f / %.2f kg  ·  %d%%  ·  accesso %s" % [
-		name, float(stored_weight) / 1000.0, float(capacity) / 1000.0, percent, access_text
+	var access_text: String
+	match str(container.get("access_level", "private")):
+		"public":
+			access_text = "pubblico"
+		"private":
+			access_text = "privato"
+		"restricted":
+			access_text = "limitato"
+		_:
+			access_text = "non specificato"
+	_storage_summary_label.text = "%s  ·  %.2f / %.2f kg  ·  liberi %.2f kg  ·  %d%%  ·  accesso %s" % [
+		name, float(stored_weight) / 1000.0, float(capacity) / 1000.0,
+		float(remaining_capacity) / 1000.0, percent, access_text
 	]
 	for child in _storage_list.get_children():
 		_storage_list.remove_child(child)
