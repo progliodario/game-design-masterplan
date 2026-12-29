@@ -357,20 +357,38 @@ func _run_sidecar_smoke() -> bool:
 		return false
 
 	var game_scene: Node = root.get_child(0)
-	var kernel_npc: Node = game_scene.get_node_or_null("Luca_NPC")
-	if kernel_npc == null:
-		_fail("NPC del distretto non trovato per il test read model.")
-		client.queue_free()
-		return false
 	game_scene.set("simulation_client", client)
 	game_scene.call("_set_npc_population_simulation_client")
-	kernel_npc.call("set_simulation_client", client)
+	await game_scene.call("_refresh_npc_population_state")
+	var kernel_npc: Node = game_scene.get_node_or_null("Luca_NPC")
 	var ada_npc: Node = game_scene.get_node_or_null("Ada_NPC")
 	var marta_npc: Node = game_scene.get_node_or_null("Marta_NPC")
-	if ada_npc == null or marta_npc == null:
-		_fail("Il roster 3D non contiene Ada e Marta del mondo kernel.")
+	if kernel_npc == null or ada_npc == null or marta_npc == null:
+		_fail("Il roster 3D non ha scoperto Luca, Ada e Marta dal read model kernel.")
 		client.queue_free()
 		return false
+	var roster_snapshot: Dictionary = await client.request("read_snapshot")
+	var roster_people: Dictionary = roster_snapshot.get("result", {}).get("people", {})
+	var expected_resident_ids: Array[String] = []
+	for resident_id_value in roster_people.keys():
+		var resident_id: String = str(resident_id_value)
+		if resident_id != PLAYER_PERSON_ID and str(roster_people[resident_id_value].get("location_id", "")) in [ "node-residence-a", "node-residence-b", "node-market", "node-workshop" ]:
+			expected_resident_ids.append(resident_id)
+	expected_resident_ids.sort()
+	var discovered_resident_ids: Array[String] = []
+	for resident_value in game_scene.get("_npc_population"):
+		discovered_resident_ids.append(str(resident_value.get("person_id")))
+	discovered_resident_ids.sort()
+	if discovered_resident_ids != expected_resident_ids:
+		_fail("Il roster Godot non corrisponde alle Person kernel nelle route node visualizzate: expected=%s actual=%s" % [str(expected_resident_ids), str(discovered_resident_ids)])
+		client.queue_free()
+		return false
+	await game_scene.call("_refresh_npc_population_state")
+	if game_scene.get("_npc_population").size() != expected_resident_ids.size():
+		_fail("Il refresh ripetuto del roster crea duplicati o perde residenti.")
+		client.queue_free()
+		return false
+	kernel_npc.call("set_simulation_client", client)
 	if not bool(await ada_npc.call("refresh_kernel_person_state")) or not bool(await marta_npc.call("refresh_kernel_person_state")):
 		_fail("I read model di Ada e Marta non sono stati applicati ai rispettivi NPC 3D.")
 		client.queue_free()

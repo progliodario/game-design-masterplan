@@ -584,6 +584,7 @@ func _spawn_resident_npc(person_id: String, display_name: String, location_id: S
 	resident.name = display_name + "_NPC"
 	resident.set("person_id", person_id)
 	resident.set("display_name", display_name)
+	resident.set_meta("spawn_location_id", location_id)
 	resident.position = _player_route_anchors[location_id] + visual_offset
 	resident.collision_layer = 1
 	resident.collision_mask = 1
@@ -592,16 +593,65 @@ func _spawn_resident_npc(person_id: String, display_name: String, location_id: S
 	_npc_population.append(resident)
 	return resident
 
+func _find_resident_npc(person_id: String) -> Node:
+	for resident in _npc_population:
+		if is_instance_valid(resident) and str(resident.get("person_id")) == person_id:
+			return resident
+	return null
+
 func _set_npc_population_simulation_client() -> void:
 	for resident in _npc_population:
 		if is_instance_valid(resident):
 			resident.call("set_simulation_client", simulation_client)
 
 func _refresh_npc_population_state() -> void:
+	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
+		return
+	var snapshot_response: Dictionary = await simulation_client.call("request", "read_snapshot")
+	if not bool(snapshot_response.get("ok", false)):
+		return
+	var people_value: Variant = snapshot_response.get("result", {}).get("people", {})
+	if typeof(people_value) != TYPE_DICTIONARY:
+		return
+	var people: Dictionary = people_value
+	var resident_ids: Array = people.keys()
+	resident_ids.sort()
+	var residents_per_location: Dictionary = {}
 	for resident in _npc_population:
-		if resident == npc or not is_instance_valid(resident):
+		if not is_instance_valid(resident):
 			continue
-		await resident.call("refresh_kernel_person_state")
+		var spawn_location: String = str(resident.get_meta("spawn_location_id", ""))
+		if spawn_location.is_empty():
+			spawn_location = str(resident.call("get_kernel_location_id"))
+		if not spawn_location.is_empty():
+			residents_per_location[spawn_location] = int(residents_per_location.get(spawn_location, 0)) + 1
+	for person_id_value in resident_ids:
+		var person_id: String = str(person_id_value)
+		if person_id == PLAYER_PERSON_ID:
+			continue
+		var person_value: Variant = people[person_id_value]
+		if typeof(person_value) != TYPE_DICTIONARY:
+			continue
+		var person_data: Dictionary = person_value
+		var location_id: String = str(person_data.get("location_id", ""))
+		if not _player_route_anchors.has(location_id):
+			continue
+		var resident: Node = _find_resident_npc(person_id)
+		if resident == null:
+			var display_name: String = str(person_data.get("name", person_id))
+			var resident_index: int = int(residents_per_location.get(location_id, 0))
+			var visual_offset := Vector3(
+				float((resident_index % 3) - 1) * 1.25,
+				0.0,
+				float((resident_index / 3) + 1) * 1.1
+			)
+			resident = _spawn_resident_npc(person_id, display_name, location_id, visual_offset)
+			if resident.name != display_name + "_NPC":
+				resident.name = display_name + "_" + person_id + "_NPC"
+			resident.call("set_simulation_client", simulation_client)
+			residents_per_location[location_id] = resident_index + 1
+		if resident != npc:
+			await resident.call("refresh_kernel_person_state")
 
 func set_active_social_npc(resident: Node) -> void:
 	if resident != null and is_instance_valid(resident) and _npc_population.has(resident):
