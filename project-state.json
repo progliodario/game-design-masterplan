@@ -403,8 +403,8 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2026-12-29T00:54:36Z",
-    "main_head": "b7fafbc6660c3156a17c25177a3ea82a082479c3",
+    "checked_at_utc": "2026-12-29T00:56:53Z",
+    "main_head": "3220e177c283b350aeea1a1b279bc595802710cc",
     "branches": [
       "main"
     ],
@@ -430,7 +430,7 @@
     "android_runtime_run_number": 158,
     "android_runtime_status": "success",
     "android_runtime_evidence_sha": "9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08",
-    "note": "Live reconciliation: only branch main, zero open PRs. Full matrix #724, Fast #359 and CodeQL #793 passed on exact SHA b7fafbc6660c3156a17c25177a3ea82a082479c3. Godot #201 and CPython AAR #158 passed Linux headless, Windows packaged export/sidecar smoke and Android arm64 APK on exact gameplay SHA 9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08. No physical-device acceptance is implied."
+    "note": "Live reconciliation: only branch main, zero open PRs at the b7fafbc checkpoint. Full matrix #724, Fast #359 and CodeQL #793 passed on exact SHA b7fafbc6660c3156a17c25177a3ea82a082479c3. Godot #201 and CPython AAR #158 passed Linux headless, Windows packaged export/sidecar smoke and Android arm64 APK on exact gameplay SHA 9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08. No physical-device acceptance is implied."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -532,7 +532,8 @@
       "Home pantry panel with access-checked contents, stored weight/capacity, single-item and bulk store/take operations",
       "Domestic meal consumption falls back to pantry food when the player has no carried food",
       "Player-originated kernel social greeting with Luca, co-location enforced and social need consequence verified by smoke",
-      "Contextual kernel-backed player activity planner in HUD, with fresh plan validation and timed action execution; smoke-tested shower recommendation and completion."
+      "Contextual kernel-backed player activity planner in HUD, with fresh plan validation and timed action execution; smoke-tested shower recommendation and completion.",
+      "Three kernel-backed resident NPCs (Luca, Ada, Marta) with per-person schedule/location read models, distinct outfit colors and target-ID-parametric social dialogue; selected actions route to the active resident and verify directional relationship outcomes."
     ],
     "validation": {
       "last_godot_workflow": 201,
@@ -540,16 +541,16 @@
       "last_godot_conclusion": "success",
       "last_failure": null,
       "fix_in_current_batch": "Godot #201 exact SHA 9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08 verifies the generalized NPC controller and player-selected social interactions with Luca, Ada and Marta. Linux headless smoke verifies each resident read model/location, social-context co-location, selected greeting dispatch, relationship deltas and close/unpause, plus existing gameplay/save-load/storage/activity flows. Windows packaged export/sidecar smoke and Android arm64 APK passed; CPython AAR #158 was consumed on the same SHA. Fast #359, full matrix #724 and CodeQL #793 passed on the documentation/state SHA b7fafbc6660c3156a17c25177a3ea82a082479c3.",
-      "android_apk_job": "success Godot #163 on exact SHA 0c392a0e78bcbdd23e2452947acbc1ed5952adb7; Android arm64 debug APK export passed.",
-      "android_cpython_runtime_job": "success CPython Android runtime/AAR #150 on exact SHA 0b0f33367bee8c528e5e98bc68e606311b9832c0; same-SHA AAR was consumed by Godot #192 Android APK job.",
+      "android_apk_job": "success Godot production smoke #201 on exact SHA 9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08; Android arm64 debug APK export passed.",
+      "android_cpython_runtime_job": "success CPython Android runtime/AAR #158 on exact SHA 9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08; same-SHA AAR was consumed by Godot #201 Android APK job.",
       "android_device_acceptance": "open; no physical Android device/emulator acceptance evidence.",
       "latest_godot_note": "Godot #201 exact SHA 9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08 passed Linux headless smoke (Luca/Ada/Marta roster, target-ID social dispatch and relationship deltas, gameplay/save-load/storage/activity flows), Windows x86_64 packaged export/sidecar smoke and Android arm64 APK. CPython AAR #158 was consumed on the same SHA. Physical device acceptance remains open.",
       "android_runtime_workflow": 158,
       "android_runtime_sha": "9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08",
       "android_runtime_conclusion": "success",
       "android_runtime_failure": null,
-      "last_android_runtime_successful_workflow": 118,
-      "last_android_runtime_successful_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
+      "last_android_runtime_successful_workflow": 158,
+      "last_android_runtime_successful_sha": "9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08",
       "android_runtime_run_id": 52418829511,
       "android_runtime_run_number": 158,
       "godot_run_id": 52172407691,
@@ -571,23 +572,23 @@
       "full_reference_status": "success",
       "full_reference_test_total": 593,
       "full_reference_evidence_sha": "b7fafbc6660c3156a17c25177a3ea82a082479c3",
-      "last_android_runtime_run_id": 52172407782,
-      "last_android_runtime_run_number": 118,
-      "last_godot_run_id": 52172407691,
-      "last_godot_run_number": 163,
-      "latest_fast_run_id": 52172407682,
-      "latest_fast_run_number": 283,
-      "latest_codeql_run_id": 52172407741,
-      "latest_codeql_run_number": 716,
-      "latest_exact_sha": "0c392a0e78bcbdd23e2452947acbc1ed5952adb7",
-      "latest_exact_sha_status": "Godot #163, CPython Android #118, Fast #283 and CodeQL #716 all success",
-      "latest_repo_verification_sha": "a27f7af7bab7c4779b833802a1b723ea59362922",
-      "latest_repo_verification": "Fast #295 and CodeQL #728 passed exact-SHA on a27f7af7bab7c4779b833802a1b723ea59362922. Full reference matrix #682 (585 tests / 10 jobs) and CodeQL #726 passed on the previous documentation checkpoint 31385d13b0e921e9b2af7f25025ca2f0a3c42eac.",
+      "last_android_runtime_run_id": 52418829511,
+      "last_android_runtime_run_number": 158,
+      "last_godot_run_id": 52418830485,
+      "last_godot_run_number": 201,
+      "latest_fast_run_id": 52420125433,
+      "latest_fast_run_number": 359,
+      "latest_codeql_run_id": 52420125424,
+      "latest_codeql_run_number": 793,
+      "latest_exact_sha": "9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08",
+      "latest_exact_sha_status": "Godot #201 and CPython Android AAR #158 passed all Linux headless, Windows packaged export/sidecar and Android arm64 APK jobs on this exact gameplay SHA. Fast #359, full matrix #724 and CodeQL #793 passed on exact repository/docs SHA b7fafbc6660c3156a17c25177a3ea82a082479c3.",
+      "latest_repo_verification_sha": "b7fafbc6660c3156a17c25177a3ea82a082479c3",
+      "latest_repo_verification": "Fast #359, CodeQL #793 and full reference matrix #724 (593 tests/10 jobs) all passed on exact SHA b7fafbc6660c3156a17c25177a3ea82a082479c3.",
       "latest_godot_attempt": {
         "workflow": "Godot production game smoke",
-        "run_number": 196,
-        "run_id": 52217356722,
-        "evidence_sha": "ca61331ea2c9122e218baf5da60ff26f0a7f73bf",
+        "run_number": 201,
+        "run_id": 52418830485,
+        "evidence_sha": "9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08",
         "status": "completed",
         "conclusion": "success",
         "jobs": {
@@ -598,32 +599,27 @@
       },
       "latest_android_runtime_attempt": {
         "workflow": "Android embedded CPython runtime build",
-        "run_number": 120,
-        "run_id": 52185125032,
-        "evidence_sha": "a27f7af7bab7c4779b833802a1b723ea59362922",
-        "status": "pending",
-        "previous_attempt": {
-          "run_number": 119,
-          "run_id": 52184575712,
-          "evidence_sha": "a33cbe7b02438ada241b3af4ae751830c7d9c192",
-          "status": "in_progress"
-        }
+        "run_number": 158,
+        "run_id": 52418829511,
+        "evidence_sha": "9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08",
+        "status": "completed",
+        "conclusion": "success"
       },
       "social_dialogue_api_revision": 17,
       "social_dialogue_smoke": "Godot #201 exact-SHA smoke covers player-selected greetings with Luca, Ada and Marta, each NPC's kernel Person/location read model, target-ID routing to the active resident, before/after relationship reads, and close/unpause. Linux, Windows and Android packaging passed; same-SHA CPython AAR #158 was consumed. Physical-device runtime remains open.",
       "reference_test_inventory": {
-        "total": 588,
-        "kernel": 523,
+        "total": 593,
+        "kernel": 528,
         "save_store": 43,
         "scenario": 22,
-        "verified_full_matrix_total": 585,
-        "verified_full_matrix_sha": "31385d13b0e921e9b2af7f25025ca2f0a3c42eac"
+        "verified_full_matrix_total": 593,
+        "verified_full_matrix_sha": "b7fafbc6660c3156a17c25177a3ea82a082479c3"
       }
     },
     "explicit_limitations": [
       "SaveStore envelope v2 combines kernel world and player position/yaw/door in one checksummed record; legacy v1 host migration is implemented, but fault-injection/power-loss and full cross-store crash recovery are not yet qualified.",
       "Personal inventory and the home pantry are integrated, but broader multi-container storage, complete inventory lifecycle and persistence of all appearance/object transforms remain open.",
-      "Social greeting is integrated and smoke-tested; a richer contextual dialogue/choice UI, broader social actions and long-term relationship UX remain open.",
+      "Initial multi-resident social dialogue is verified for Luca, Ada and Marta; data-driven roster discovery, branching dialogue, knowledge/memory-aware responses and deeper relationship consequences remain open.",
       "Integrated vertical slice and release 1.0 content scope are incomplete.",
       "Physical Android device/emulator acceptance, Windows GUI playtest, install/upgrade acceptance and real frame-time/memory/thermal profiling remain open.",
       "Previously reported Android horizontal visual corruption remains undiagnosed; no device/GPU/OS/logcat reproduction is available."
