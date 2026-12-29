@@ -37,6 +37,8 @@ var _world_time_action_in_progress: bool = false
 var _world_clock_tick_in_progress: bool = false
 var _last_kernel_clock_text: String = ""
 var _last_activity_plan_bucket: String = ""
+var _last_activity_plan: Dictionary = {}
+var _last_player_person_model: Dictionary = {}
 var _activity_plan_request_in_flight: bool = false
 var _last_completed_player_activity_id: String = ""
 var _last_player_activity_result: String = ""
@@ -754,10 +756,87 @@ func _refresh_player_activity_plan(force: bool = false) -> bool:
 	_activity_plan_request_in_flight = false
 	if not bool(response.get("ok", false)):
 		return false
-	hud.call("set_player_activity_plan", response.get("result", {}))
+	var plan_value: Variant = response.get("result", {})
+	if typeof(plan_value) != TYPE_DICTIONARY:
+		return false
+	_last_activity_plan = plan_value.duplicate(true)
+	hud.call("set_player_activity_plan", _last_activity_plan)
+	if not _last_player_person_model.is_empty():
+		hud.call("set_day_guidance", _build_day_guidance(_last_player_person_model, _last_activity_plan))
 	if not bucket.is_empty():
 		_last_activity_plan_bucket = bucket
 	return true
+
+func _build_day_guidance(person_model: Dictionary, activity_plan: Dictionary) -> String:
+	var location_id: String = str(person_model.get("location_id", ""))
+	var current_activity_value: Variant = person_model.get("current_activity")
+	var current_activity: Dictionary = current_activity_value if typeof(current_activity_value) == TYPE_DICTIONARY else {}
+	if not current_activity.is_empty():
+		var current_activity_id: String = str(current_activity.get("activity_id", current_activity.get("kind", "attività"))).replace("_", " ")
+		return "Attività in corso: %s. Puoi decidere liberamente cosa fare dopo." % current_activity_id
+
+	var work_task: Dictionary = {}
+	var work_priority: int = 0
+	var work_tasks_value: Variant = person_model.get("active_work_tasks", [])
+	if typeof(work_tasks_value) == TYPE_ARRAY:
+		for task_value in work_tasks_value:
+			if typeof(task_value) != TYPE_DICTIONARY:
+				continue
+			var task: Dictionary = task_value
+			var task_status: String = str(task.get("status", ""))
+			var task_priority: int = 0
+			match task_status:
+				"in_progress":
+					task_priority = 3
+				"paused":
+					task_priority = 2
+				"offered":
+					task_priority = 1
+			if task_priority > work_priority:
+				work_priority = task_priority
+				work_task = task
+	if not work_task.is_empty():
+		var task_status: String = str(work_task.get("status", ""))
+		var remaining_minutes: int = maxi(0, int(work_task.get("planned_minutes", 60)) - int(work_task.get("elapsed_minutes", 0)))
+		if task_status == "in_progress":
+			if location_id == "node-market":
+				return "Turno al Market in corso: continua dal pannello Market. Restano %d minuti; il saldo viene aggiornato dal kernel al completamento." % remaining_minutes
+			return "Hai un turno al Market in corso: puoi raggiungerlo per riprendere il lavoro. Restano %d minuti." % remaining_minutes
+		if location_id == "node-market":
+			return "Il tuo turno è pronto: apri il pannello Market per avviarlo o riprenderlo. Puoi anche dedicarti ad altro."
+		return "Hai un'opportunità di lavoro al Market: raggiungilo per avviare o riprendere il turno, quando ti va."
+
+	var selected_value: Variant = activity_plan.get("selected")
+	var selected: Dictionary = selected_value if typeof(selected_value) == TYPE_DICTIONARY else {}
+	if not selected.is_empty() and bool(selected.get("available", false)):
+		var action_id: String = str(selected.get("activity_id", ""))
+		var action_names := {
+			"eat": "mangiare", "drink": "bere", "shower": "fare la doccia",
+			"sleep": "riposare", "socialize": "incontrare qualcuno", "rest": "fare una pausa"
+		}
+		var action_name: String = str(action_names.get(action_id, "svolgere un'attività"))
+		var duration: int = maxi(0, int(selected.get("duration_minutes", 0)))
+		return "Spunto facoltativo: %s (%d min). Puoi usare il consiglio qui sopra oppure ignorarlo e continuare a esplorare." % [action_name, duration]
+
+	var needs_value: Variant = person_model.get("needs", {})
+	var needs: Dictionary = needs_value if typeof(needs_value) == TYPE_DICTIONARY else {}
+	if int(needs.get("social", 0)) >= 65:
+		return "La socialità merita attenzione: incontra un residente e scegli come conversare. Le risposte dipendono dal rapporto e dalla presenza."
+	var hour: int = -1
+	if _last_kernel_clock_text.length() >= 13 and _last_kernel_clock_text.substr(10, 1) == "T":
+		hour = int(_last_kernel_clock_text.substr(11, 2))
+	if hour >= 20 or (hour >= 0 and hour < 6):
+		if location_id == "node-residence-a":
+			return "È sera: sei a casa. Puoi sistemare le provviste o riposare, senza fretta."
+		return "È sera: puoi rientrare a casa e prepararti al riposo, oppure restare a esplorare."
+	if location_id == "node-residence-a":
+		return "Sei a casa: controlla la dispensa, prepara un pasto o organizza la prossima uscita. La giornata resta tua."
+	if location_id == "node-market":
+		return "Sei al Market: puoi fare acquisti, rifornire lo zaino o valutare un contratto di lavoro."
+	if hour >= 8 and hour < 19:
+		return "Il quartiere è attivo: esplora, incontra i residenti o raggiungi il Market per un lavoro facoltativo."
+	return "Giornata libera: esplora il quartiere, incontra i residenti o torna a casa quando preferisci."
+
 
 func _start_recommended_player_activity() -> void:
 	_last_player_activity_result = "started"
@@ -844,6 +923,7 @@ func refresh_player_status_from_kernel() -> bool:
 	if not bool(response.get("ok", false)):
 		return false
 	var person_model: Dictionary = response.get("result", {})
+	_last_player_person_model = person_model.duplicate(true)
 	var needs: Dictionary = person_model.get("needs", {})
 	if hud != null and is_instance_valid(hud):
 		hud.call("set_shop_available", str(person_model.get("location_id", "")) == "node-market")
@@ -875,6 +955,8 @@ func refresh_player_status_from_kernel() -> bool:
 			int(person_model.get("carry_capacity_grams", 20000))
 		)
 	await _refresh_player_activity_plan(false)
+	if hud != null and is_instance_valid(hud):
+		hud.call("set_day_guidance", _build_day_guidance(_last_player_person_model, _last_activity_plan))
 	return true
 
 

@@ -39,6 +39,9 @@ var _player_status_label: Label
 var _player_activity_button: Button
 var _player_activity_hint_label: Label
 var _player_activity_hint_panel: PanelContainer
+var _day_guidance_panel: PanelContainer
+var _day_guidance_title: Label
+var _day_guidance_label: Label
 var _pause_overlay: ColorRect
 var _shop_button: Button
 var _shop_panel: PanelContainer
@@ -197,6 +200,35 @@ func _build_interface() -> void:
 	_player_activity_hint_label.add_theme_font_size_override("font_size", 10)
 	_player_activity_hint_panel.add_child(_player_activity_hint_label)
 
+	_day_guidance_panel = PanelContainer.new()
+	_day_guidance_panel.name = "DayGuidancePanel"
+	_day_guidance_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_day_guidance_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_day_guidance_panel.visible = false
+	_day_guidance_panel.add_theme_stylebox_override(
+		"panel",
+		_make_panel_style(Color(0.018, 0.035, 0.052, 0.94), Color(0.31, 0.58, 0.62, 0.78), 12, 8)
+	)
+	_hud_root.add_child(_day_guidance_panel)
+	var day_guidance_stack := VBoxContainer.new()
+	day_guidance_stack.name = "DayGuidanceStack"
+	day_guidance_stack.add_theme_constant_override("separation", 2)
+	_day_guidance_panel.add_child(day_guidance_stack)
+	_day_guidance_title = Label.new()
+	_day_guidance_title.name = "DayGuidanceTitle"
+	_day_guidance_title.text = "SPUNTO PER OGGI"
+	_day_guidance_title.add_theme_color_override("font_color", Color(0.63, 0.84, 0.83))
+	_day_guidance_title.add_theme_font_size_override("font_size", 10)
+	day_guidance_stack.add_child(_day_guidance_title)
+	_day_guidance_label = Label.new()
+	_day_guidance_label.name = "DayGuidanceText"
+	_day_guidance_label.text = ""
+	_day_guidance_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_day_guidance_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_day_guidance_label.add_theme_color_override("font_color", Color(0.9, 0.95, 0.94))
+	_day_guidance_label.add_theme_font_size_override("font_size", 10)
+	day_guidance_stack.add_child(_day_guidance_label)
+
 	var crosshair := Label.new()
 	crosshair.name = "Crosshair"
 	crosshair.text = "·"
@@ -334,6 +366,13 @@ func _layout_interface() -> void:
 	_player_activity_hint_label.add_theme_font_size_override("font_size", 9 if compact_mobile else 10)
 	_player_activity_hint_panel.position = Vector2(_safe_insets.x + 16.0, _safe_insets.y + 14.0 + panel_height + 6.0)
 	_player_activity_hint_panel.size = Vector2(panel_width, 44.0 if not compact_mobile else 40.0)
+	_day_guidance_title.add_theme_font_size_override("font_size", 9 if compact_mobile else 10)
+	_day_guidance_label.add_theme_font_size_override("font_size", 9 if compact_mobile else 10)
+	var day_guidance_y: float = _player_activity_hint_panel.position.y
+	if _player_activity_hint_panel.visible:
+		day_guidance_y += _player_activity_hint_panel.size.y + 6.0
+	_day_guidance_panel.position = Vector2(_safe_insets.x + 16.0, day_guidance_y)
+	_day_guidance_panel.size = Vector2(panel_width, 68.0 if compact_mobile else 58.0)
 	_npc_status_label.custom_minimum_size = Vector2(0.0, 22.0 if compact_mobile else 26.0)
 	_needs_label.custom_minimum_size = Vector2(0.0, 20.0 if compact_mobile else 22.0)
 	_player_status_label.custom_minimum_size = Vector2(0.0, 16.0)
@@ -1473,6 +1512,14 @@ func set_player_status(value: String) -> void:
 func get_player_status() -> String:
 	return _player_status_label.text if _player_status_label != null else ""
 
+func set_day_guidance(value: String) -> void:
+	if _day_guidance_label == null or _day_guidance_panel == null:
+		return
+	_day_guidance_label.text = value
+	_day_guidance_panel.visible = not value.is_empty()
+	_layout_interface()
+
+
 func set_player_activity_plan(plan: Dictionary) -> void:
 	if _player_activity_button == null:
 		return
@@ -1539,3 +1586,4 @@ func set_player_activity_plan(plan: Dictionary) -> void:
 			var visible_hints: PackedStringArray = PackedStringArray(blocker_hints.slice(0, 2))
 			_player_activity_hint_label.text = "Da sistemare: " + "  ·  ".join(visible_hints)
 			_player_activity_hint_label.tooltip_text = "\n".join(PackedStringArray(blocker_details))
+	_layout_interface()

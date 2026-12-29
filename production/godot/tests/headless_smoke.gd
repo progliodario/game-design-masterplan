@@ -359,7 +359,51 @@ func _run_sidecar_smoke() -> bool:
 	var game_scene: Node = root.get_child(0)
 	game_scene.set("simulation_client", client)
 	game_scene.call("_set_npc_population_simulation_client")
+	var clock_read_ok: bool = await game_scene.call("_refresh_kernel_clock_display")
+	if not clock_read_ok:
+		_fail("La guida della giornata non può usare l'orologio kernel.")
+		client.queue_free()
+		return false
 	await game_scene.call("_refresh_npc_population_state")
+	var player_status_ok: bool = await game_scene.call("refresh_player_status_from_kernel")
+	var day_guidance_panel: Control = game_scene.get_node_or_null("GameHUD/HUDRoot/DayGuidancePanel") as Control
+	var day_guidance_label: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/DayGuidancePanel/DayGuidanceStack/DayGuidanceText") as Label
+	if not player_status_ok or day_guidance_panel == null or not day_guidance_panel.visible or day_guidance_label == null or day_guidance_label.text.is_empty():
+		_fail("La HUD non mostra uno spunto giornaliero derivato dai read model kernel.")
+		client.queue_free()
+		return false
+	var activity_guidance: String = str(game_scene.call("_build_day_guidance", {
+		"location_id": "node-residence-a", "needs": {}, "active_work_tasks": []
+	}, {"selected": {"available": true, "activity_id": "shower", "duration_minutes": 15}}))
+	if not activity_guidance.to_lower().contains("doccia") or not activity_guidance.to_lower().contains("facoltativo"):
+		_fail("La guida giornaliera non presenta l'attività disponibile come suggerimento facoltativo.")
+		client.queue_free()
+		return false
+	var work_guidance: String = str(game_scene.call("_build_day_guidance", {
+		"location_id": "node-residence-a", "needs": {},
+		"active_work_tasks": [{"status": "in_progress", "planned_minutes": 60, "elapsed_minutes": 15}]
+	}, {}))
+	if not work_guidance.to_lower().contains("market") or not work_guidance.to_lower().contains("turno"):
+		_fail("La guida giornaliera non aiuta a riprendere un turno di lavoro esistente.")
+		client.queue_free()
+		return false
+	var social_guidance: String = str(game_scene.call("_build_day_guidance", {
+		"location_id": "node-market", "needs": {"social": 70}, "active_work_tasks": []
+	}, {}))
+	if not social_guidance.to_lower().contains("socialità") or not social_guidance.to_lower().contains("residente"):
+		_fail("La guida giornaliera non offre uno spunto contestuale per la socialità.")
+		client.queue_free()
+		return false
+	var previous_guidance_clock: String = str(game_scene.get("_last_kernel_clock_text"))
+	game_scene.set("_last_kernel_clock_text", "2026-05-04T22:00:00+00:00")
+	var evening_guidance: String = str(game_scene.call("_build_day_guidance", {
+		"location_id": "node-market", "needs": {}, "active_work_tasks": []
+	}, {}))
+	game_scene.set("_last_kernel_clock_text", previous_guidance_clock)
+	if not evening_guidance.to_lower().contains("sera") or not evening_guidance.to_lower().contains("casa"):
+		_fail("La guida giornaliera non riconosce il contesto serale.")
+		client.queue_free()
+		return false
 	var kernel_npc: Node = game_scene.get_node_or_null("Luca_NPC")
 	var ada_npc: Node = game_scene.get_node_or_null("Ada_NPC")
 	var marta_npc: Node = game_scene.get_node_or_null("Marta_NPC")
