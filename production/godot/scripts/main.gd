@@ -32,6 +32,8 @@ var _player_route_anchors: Dictionary = {}
 var _presence_command_sequence: int = 0
 var _player_need_command_sequence: int = 0
 var _shop_command_sequence: int = 0
+var _pending_storage_transfer: Dictionary = {}
+var _storage_transfer_in_flight: bool = false
 var _shop_catalog: Dictionary = {}
 var _world_time_action_in_progress: bool = false
 var _world_clock_tick_in_progress: bool = false
@@ -1027,6 +1029,47 @@ func _select_storage_container(container_id: String) -> void:
 		hud.call("set_storage_container_contents", response.get("result", {}))
 
 
+func _storage_transfer_fingerprint(action: String, container_id: String, product_id: String, quantity: int) -> String:
+	return JSON.stringify([action, container_id, product_id, quantity])
+
+
+func _prepare_storage_transfer_command(action: String, container_id: String, product_id: String, quantity: int) -> Dictionary:
+	var fingerprint: String = _storage_transfer_fingerprint(action, container_id, product_id, quantity)
+	if not _pending_storage_transfer.is_empty():
+		if str(_pending_storage_transfer.get("fingerprint", "")) != fingerprint:
+			return {}
+		var existing_command: Variant = _pending_storage_transfer.get("command", {})
+		if typeof(existing_command) != TYPE_DICTIONARY:
+			return {}
+		var existing_command_dictionary: Dictionary = existing_command
+		return existing_command_dictionary.duplicate(true)
+	_shop_command_sequence += 1
+	var command := {
+		"command_id": "godot-storage-%s-%s-%d-%d" % [action, container_id, Time.get_ticks_usec(), _shop_command_sequence],
+		"actor_id": PLAYER_PERSON_ID,
+		"action": action,
+		"target_id": container_id,
+		"arguments": {"product_id": product_id, "quantity": quantity}
+	}
+	_pending_storage_transfer = {
+		"fingerprint": fingerprint,
+		"command": command.duplicate(true)
+	}
+	return command
+
+
+func _clear_pending_storage_transfer(command_id: String) -> void:
+	if _pending_storage_transfer.is_empty():
+		return
+	var pending_command: Variant = _pending_storage_transfer.get("command", {})
+	if typeof(pending_command) == TYPE_DICTIONARY and str(pending_command.get("command_id", "")) == command_id:
+		_pending_storage_transfer.clear()
+
+
+func _storage_transfer_outcome_unconfirmed() -> void:
+	_show_message("Esito del trasferimento non confermato. Riprova la stessa operazione con lo stesso contenitore, prodotto e quantità: il comando verrà riconosciuto senza duplicare il movimento.")
+
+
 func _transfer_storage_product(action: String, container_id: String, product_id: String, quantity: int = 1) -> bool:
 	if quantity <= 0 or container_id.is_empty() or product_id.is_empty():
 		_show_message("Seleziona un contenitore e una quantità valida.")
@@ -1034,23 +1077,44 @@ func _transfer_storage_product(action: String, container_id: String, product_id:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
 		_show_message("La simulazione non è connessa.")
 		return false
-	_shop_command_sequence += 1
-	var response: Dictionary = await simulation_client.call("request", "dispatch_command", {
-		"command_id": "godot-storage-%s-%s-%d-%d" % [action, container_id, Time.get_ticks_usec(), _shop_command_sequence],
-		"actor_id": PLAYER_PERSON_ID,
-		"action": action,
-		"target_id": container_id,
-		"arguments": {"product_id": product_id, "quantity": quantity}
-	})
-	if not bool(response.get("ok", false)):
-		var command_error: String = str(response.get("error", {}).get("message", ""))
-		_show_message(_storage_transfer_failure_message(action, command_error))
+	if _storage_transfer_in_flight:
+		_show_message("Un trasferimento è già in verifica. Attendi il risultato prima di avviare un'altra operazione.")
 		return false
-	var receipt: Dictionary = response.get("result", {})
-	if str(receipt.get("status", "")) != "completed" or not bool(receipt.get("success", false)):
+	var command: Dictionary = _prepare_storage_transfer_command(action, container_id, product_id, quantity)
+	if command.is_empty():
+		_storage_transfer_outcome_unconfirmed()
+		return false
+	var command_id: String = str(command.get("command_id", ""))
+	if command_id.is_empty():
+		_storage_transfer_outcome_unconfirmed()
+		return false
+	_storage_transfer_in_flight = true
+	var response: Dictionary = await simulation_client.call("request", "dispatch_command", command)
+	_storage_transfer_in_flight = false
+	if not bool(response.get("ok", false)):
+		_storage_transfer_outcome_unconfirmed()
+		return false
+	var receipt_value: Variant = response.get("result", {})
+	if typeof(receipt_value) != TYPE_DICTIONARY:
+		_storage_transfer_outcome_unconfirmed()
+		return false
+	var receipt: Dictionary = receipt_value
+	if str(receipt.get("command_id", "")) != command_id:
+		_storage_transfer_outcome_unconfirmed()
+		return false
+	var receipt_status: String = str(receipt.get("status", ""))
+	if receipt_status != "completed" and receipt_status != "rejected":
+		_storage_transfer_outcome_unconfirmed()
+		return false
+	if receipt_status == "rejected":
+		_clear_pending_storage_transfer(command_id)
 		var receipt_error: String = str(receipt.get("error_message", ""))
 		_show_message(_storage_transfer_failure_message(action, receipt_error))
 		return false
+	if not bool(receipt.get("success", false)):
+		_storage_transfer_outcome_unconfirmed()
+		return false
+	_clear_pending_storage_transfer(command_id)
 	await refresh_player_status_from_kernel()
 	await _select_storage_container(container_id)
 	_show_message("%d unità %s." % [quantity, "riposte" if action == "store_product" else "prelevate"])

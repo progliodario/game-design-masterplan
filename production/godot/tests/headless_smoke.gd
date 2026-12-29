@@ -398,7 +398,57 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Il riepilogo del contenitore non espone spazio residuo e permessi in italiano.")
 		client.queue_free()
 		return false
-	game_scene.set("simulation_client", client)
+	var previous_storage_client: Node = game_scene.get("simulation_client") as Node
+	var fake_storage_transport: Node = preload("res://tests/fake_storage_transport.gd").new() as Node
+	game_scene.add_child(fake_storage_transport)
+	game_scene.set("simulation_client", fake_storage_transport)
+	var first_storage_retry: bool = await game_scene.call(
+		"_transfer_storage_product", "store_product", "container-player-pantry", "product-apples", 2
+	)
+	var first_storage_attempts: Array = fake_storage_transport.get("dispatch_attempts")
+	if first_storage_retry or first_storage_attempts.size() != 1:
+		_fail("Il primo trasferimento storage non ha conservato correttamente un esito di trasporto incerto.")
+		client.queue_free()
+		return false
+	var first_storage_command_id: String = str(first_storage_attempts[0].get("command_id", ""))
+	var different_storage_retry: bool = await game_scene.call(
+		"_transfer_storage_product", "take_product", "container-player-pantry", "product-apples", 1
+	)
+	var attempts_after_blocked_operation: Array = fake_storage_transport.get("dispatch_attempts")
+	if different_storage_retry or attempts_after_blocked_operation.size() != 1:
+		_fail("Un secondo trasferimento diverso è stato consentito mentre il primo ha un esito incerto.")
+		client.queue_free()
+		return false
+	var second_storage_retry: bool = await game_scene.call(
+		"_transfer_storage_product", "store_product", "container-player-pantry", "product-apples", 2
+	)
+	var second_storage_attempts: Array = fake_storage_transport.get("dispatch_attempts")
+	if second_storage_retry or second_storage_attempts.size() != 2 or str(second_storage_attempts[1].get("command_id", "")) != first_storage_command_id:
+		_fail("Il retry storage dopo una risposta persa ha cambiato command_id e potrebbe duplicare il trasferimento.")
+		client.queue_free()
+		return false
+	if str(second_storage_attempts[1].get("action", "")) != "store_product" or str(second_storage_attempts[1].get("target_id", "")) != "container-player-pantry" or str(second_storage_attempts[1].get("arguments", {}).get("product_id", "")) != "product-apples" or int(second_storage_attempts[1].get("arguments", {}).get("quantity", 0)) != 2:
+		_fail("Il retry ha alterato il payload originale del trasferimento pendente.")
+		client.queue_free()
+		return false
+	var third_storage_retry: bool = await game_scene.call(
+		"_transfer_storage_product", "store_product", "container-player-pantry", "product-apples", 2
+	)
+	var third_storage_attempts: Array = fake_storage_transport.get("dispatch_attempts")
+	if third_storage_retry or third_storage_attempts.size() != 3 or str(third_storage_attempts[2].get("command_id", "")) != first_storage_command_id:
+		_fail("Il receipt di rifiuto non è stato associato al command_id pendente.")
+		client.queue_free()
+		return false
+	var post_receipt_retry: bool = await game_scene.call(
+		"_transfer_storage_product", "store_product", "container-player-pantry", "product-apples", 2
+	)
+	var final_storage_attempts: Array = fake_storage_transport.get("dispatch_attempts")
+	if post_receipt_retry or final_storage_attempts.size() != 4 or str(final_storage_attempts[3].get("command_id", "")) == first_storage_command_id:
+		_fail("Dopo un receipt definitivo, il trasferimento successivo non ha ricevuto un nuovo command_id.")
+		client.queue_free()
+		return false
+	game_scene.set("simulation_client", previous_storage_client)
+	fake_storage_transport.queue_free()
 	game_scene.call("_set_npc_population_simulation_client")
 	var clock_read_ok: bool = await game_scene.call("_refresh_kernel_clock_display")
 	if not clock_read_ok:
