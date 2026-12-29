@@ -10,7 +10,7 @@
     "language": "Italian primary; keep important documentation bilingual or aligned in Italian and English"
   },
   "current_status": {
-    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), diversi percorsi di vita, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Godot integra player Person/kernel needs, Market/ledger, WorkTask/payroll, dialogo sociale kernel-backed con Luca/Ada/Marta, API18 inventario multi-contenitore e API19 attività temporizzate. La HUD spiega i requisiti di luogo/risorse del piano attività senza duplicare regole kernel. Full matrix #720, Fast #352 e CodeQL #785 (593 test/10 job) PASS sullo stesso SHA 6483af57. Godot #196 e CPython AAR #154 hanno superato Linux, Windows e Android APK sullo stesso gameplay SHA ca61331. Il roster multi-NPC iniziale è ora verificato da Godot #201; la giornata end-to-end, il branching narrativo e la slice restano aperti.",
+    "design": "Visione approvata Q01–Q40: simulatore di vita 3D open world moderno. La release 1.0 deve essere una regione coerente con più quartieri collegati (core urbano, residenziale/periferico e area naturale/rurale raggiungibile), diversi percorsi di vita, società persistente, economia quotidiana, mobilità realmente giocabile, conseguenze e salvataggi affidabili. La vertical slice in un quartiere è un gate intermedio, non il prodotto. Godot integra player Person/kernel needs, Market/ledger, WorkTask/payroll, dialogo sociale kernel-backed con Luca/Ada/Marta, API18 inventario multi-contenitore e API19 attività temporizzate. La HUD spiega i requisiti di luogo/risorse del piano attività senza duplicare regole kernel. Full matrix #720 e CodeQL #779 (593 test/10 job) PASS sullo stesso SHA 6483af57; Fast #357 e CodeQL #791 PASS sul gameplay SHA 9ebc2a1. Godot #201 ha superato Linux headless e Windows packaged export sullo SHA 9ebc2a1; Android APK attende AAR #158 sullo stesso SHA. Il roster multi-NPC iniziale è ora verificato da Godot #201; la giornata end-to-end, il branching narrativo e la slice restano aperti.",
     "engine": {
       "status": "APPROVED",
       "leading_candidate": "Godot 4.8-stable (standard/GDScript)",
@@ -261,10 +261,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 791,
-        "run_id": 52418829499,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52418829499",
-        "evidence_commit": "9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08",
+        "run_number": 779,
+        "run_id": 52206993652,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52206993652",
+        "evidence_commit": "6483af57ceb1f70a213ee18c764d4080136828d1",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -286,11 +286,10 @@
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 728,
-        "run_id": 52185125120,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52185125120",
-        "evidence_commit": "a27f7af7bab7c4779b833802a1b723ea59362922",
-        "status": "completed",
+        "run_number": 791,
+        "run_id": 52418829499,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52418829499",
+        "evidence_commit": "9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -299,10 +298,10 @@
       },
       "latest_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 791,
-        "run_id": 52418829499,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52418829499",
-        "evidence_commit": "9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08",
+        "run_number": 779,
+        "run_id": 52206993652,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52206993652",
+        "evidence_commit": "6483af57ceb1f70a213ee18c764d4080136828d1",
         "conclusion": "success",
         "analyses": [
           "python",
