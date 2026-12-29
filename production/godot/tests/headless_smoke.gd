@@ -478,12 +478,15 @@ func _run_sidecar_smoke() -> bool:
 		_fail("La chiusura del dialogo con Ada non ripristina il gameplay.")
 		client.queue_free()
 		return false
-	var marta_anchor: Vector3 = Vector3(-21.0, 0.0, 22.0)
-	if marta_npc.global_position.distance_to(marta_anchor + Vector3(-1.25, 0.0, -0.45)) > 0.2:
-		_fail("Marta non segue la posizione kernel della propria residenza nel distretto 3D.")
+	var marta_location_id: String = str(marta_model.get("result", {}).get("location_id", ""))
+	if marta_location_id.is_empty() or str(marta_npc.call("get_kernel_location_id")) != marta_location_id:
+		_fail("Il personaggio 3D di Marta non riflette la posizione corrente del read model kernel.")
 		client.queue_free()
 		return false
-	player_actor.global_position = Vector3(-21.0, 0.25, 22.0)
+	var route_anchors: Dictionary = game_scene.get("_player_route_anchors")
+	var marta_anchor_value: Variant = route_anchors.get(marta_location_id, marta_npc.global_position)
+	var marta_anchor: Vector3 = marta_anchor_value
+	player_actor.global_position = marta_anchor + Vector3(0.0, 0.25, 0.0)
 	if not bool(await game_scene.call("sync_player_presence", player_actor.global_position)):
 		_fail("Impossibile raggiungere il nodo di residenza di Marta per il dialogo contestuale.")
 		client.queue_free()
