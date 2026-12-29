@@ -460,8 +460,9 @@ func _run_sidecar_smoke() -> bool:
 	var reciprocal_before: int = int(initial_social_context.get("target_to_actor", {}).get("familiarity", 0))
 	var dialogue_opened: bool = await kernel_npc.call("open_social_dialogue", player_actor)
 	var social_panel: Control = game_scene.get_node_or_null("GameHUD/HUDRoot/SocialDialoguePanel") as Control
+	var social_history_label: Label = game_scene.get_node_or_null("GameHUD/HUDRoot/SocialDialoguePanel/SocialDialogueStack/SocialHistory") as Label
 	var greet_button: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/SocialDialoguePanel/SocialDialogueStack/SocialOptionsScroll/SocialOptions/SocialAction_greet") as Button
-	if not dialogue_opened or social_panel == null or not social_panel.visible or greet_button == null or greet_button.disabled or not paused:
+	if not dialogue_opened or social_panel == null or not social_panel.visible or social_history_label == null or social_history_label.text.is_empty() or greet_button == null or greet_button.disabled or not paused:
 		_fail("Il pannello conversazione non espone una scelta saluto valida o non sospende il gameplay.")
 		client.queue_free()
 		return false
@@ -477,6 +478,10 @@ func _run_sidecar_smoke() -> bool:
 			break
 	if not social_outcome.text.contains("Luca ha accolto"):
 		_fail("Il comando sociale non ha prodotto un esito visibile entro il timeout dello smoke: " + social_outcome.text)
+		client.queue_free()
+		return false
+	if not social_history_label.text.contains("Saluto") or not social_history_label.text.contains("esito positivo"):
+		_fail("Il pannello sociale non mostra l’interazione registrata con il residente Luca.")
 		client.queue_free()
 		return false
 	var dialogue_context_after: Dictionary = await client.request("read_social_context", {
@@ -528,6 +533,10 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Il comando sociale selezionato non è stato instradato verso Ada: " + social_outcome.text)
 		client.queue_free()
 		return false
+	if not social_history_label.text.contains("Saluto") or not social_history_label.text.contains("esito positivo"):
+		_fail("Il pannello sociale non mostra l’interazione registrata con la residente Ada.")
+		client.queue_free()
+		return false
 	var ada_social_after: Dictionary = await client.request("read_social_context", {
 		"actor_id": PLAYER_PERSON_ID, "target_id": "resident-ada", "channel": "in_person"
 	})
@@ -573,6 +582,10 @@ func _run_sidecar_smoke() -> bool:
 			break
 	if not social_outcome.text.contains("Marta ha accolto"):
 		_fail("Il comando sociale selezionato non è stato instradato verso Marta: " + social_outcome.text)
+		client.queue_free()
+		return false
+	if not social_history_label.text.contains("Saluto") or not social_history_label.text.contains("esito positivo"):
+		_fail("Il pannello sociale non mostra l’interazione registrata con la residente Marta.")
 		client.queue_free()
 		return false
 	var marta_social_after: Dictionary = await client.request("read_social_context", {

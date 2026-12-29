@@ -319,6 +319,57 @@ func set_offline_status() -> void:
 		hud.call("set_needs_status", "Bisogni di %s: kernel offline" % display_name)
 
 
+func _read_social_history_summary() -> String:
+	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
+		return "Registro non disponibile: la conversazione resta comunque utilizzabile."
+	var response: Dictionary = await _simulation_client.call(
+		"request", "read_memories", {"person_id": person_id, "limit": 128}
+	)
+	if not bool(response.get("ok", false)):
+		return "Registro non disponibile: la conversazione resta comunque utilizzabile."
+	var result_value: Variant = response.get("result", {})
+	var result: Dictionary = result_value if typeof(result_value) == TYPE_DICTIONARY else {}
+	var records_value: Variant = result.get("records", [])
+	var records: Array = records_value if typeof(records_value) == TYPE_ARRAY else []
+	var interactions: PackedStringArray = PackedStringArray()
+	var action_labels := {
+		"greet": "Saluto", "small_talk": "Conversazione", "compliment": "Complimento",
+		"offer_help": "Aiuto offerto", "argue": "Discussione", "apologize": "Scuse",
+		"ask_favor": "Richiesta di favore", "invite": "Invito", "decline": "Rifiuto"
+	}
+	for record_index in range(records.size() - 1, -1, -1):
+		var record_value: Variant = records[record_index]
+		if typeof(record_value) != TYPE_DICTIONARY:
+			continue
+		var record: Dictionary = record_value
+		if str(record.get("kind", "")) != "social.interaction_resolved":
+			continue
+		if str(record.get("provenance", "")) != "participant_event":
+			continue
+		var participants_value: Variant = record.get("participants", [])
+		var participants: Array = participants_value if typeof(participants_value) == TYPE_ARRAY else []
+		if not participants.has(PLAYER_PERSON_ID) or not participants.has(person_id):
+			continue
+		var payload_value: Variant = record.get("payload", {})
+		var payload: Dictionary = payload_value if typeof(payload_value) == TYPE_DICTIONARY else {}
+		if str(payload.get("channel", "")) != "in_person":
+			continue
+		var action_id: String = str(payload.get("action_id", ""))
+		var action_label: String = str(action_labels.get(action_id, "Interazione"))
+		var event_time: String = str(record.get("timestamp", ""))
+		if event_time.length() >= 16:
+			event_time = event_time.substr(11, 5)
+		else:
+			event_time = "orario n/d"
+		var outcome: String = "esito positivo" if bool(payload.get("accepted", false)) else "esito negativo"
+		interactions.append("%s · %s · %s" % [action_label, event_time, outcome])
+		if interactions.size() >= 2:
+			break
+	if interactions.is_empty():
+		return "Nessuna interazione in presenza con te risulta registrata."
+	return "Ultimi eventi con te: " + " · ".join(interactions) + ". Registro di partecipazione, non prova di pensieri o comprensione."
+
+
 func open_social_dialogue(actor: Node) -> bool:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
 		_show_social_feedback("%s non è raggiungibile: simulazione non connessa." % display_name)
@@ -347,9 +398,10 @@ func open_social_dialogue(actor: Node) -> bool:
 	if hud == null or not hud.has_method("open_social_dialogue"):
 		_show_social_feedback("Pannello conversazione non disponibile.")
 		return false
+	var history_summary: String = await _read_social_history_summary()
 	if scene.has_method("set_active_social_npc"):
 		scene.call("set_active_social_npc", self)
-	hud.call("open_social_dialogue", context)
+	hud.call("open_social_dialogue", context, history_summary)
 	return true
 
 
@@ -441,6 +493,8 @@ func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 	if bool(after_context_response.get("ok", false)):
 		var after_context: Dictionary = after_context_response.get("result", {})
 		if hud != null:
+			var history_summary: String = await _read_social_history_summary()
+			hud.call("set_social_memory_summary", history_summary)
 			hud.call("update_social_dialogue", after_context, feedback, previous_context)
 	else:
 		if hud != null:

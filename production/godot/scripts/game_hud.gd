@@ -74,6 +74,7 @@ var _shop_work_submit_button: Button
 var _social_dialogue_panel: PanelContainer
 var _social_dialogue_heading: Label
 var _social_relationship_label: Label
+var _social_history_label: Label
 var _social_options: VBoxContainer
 var _social_outcome_label: Label
 var _social_action_buttons: Array[Button] = []
@@ -576,11 +577,27 @@ func _build_social_dialogue_panel(root: Control) -> void:
 	_social_relationship_label.custom_minimum_size = Vector2(0.0, 54.0)
 	stack.add_child(_social_relationship_label)
 
+	var social_history_title := Label.new()
+	social_history_title.name = "SocialHistoryTitle"
+	social_history_title.text = "INTERAZIONI REGISTRATE"
+	social_history_title.add_theme_color_override("font_color", Color(0.63, 0.84, 0.83))
+	social_history_title.add_theme_font_size_override("font_size", 10)
+	stack.add_child(social_history_title)
+	_social_history_label = Label.new()
+	_social_history_label.name = "SocialHistory"
+	_social_history_label.text = "Nessuna interazione in presenza con te risulta registrata."
+	_social_history_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_social_history_label.custom_minimum_size = Vector2(0.0, 44.0)
+	_social_history_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_social_history_label.add_theme_color_override("font_color", Color(0.76, 0.88, 0.87))
+	_social_history_label.add_theme_font_size_override("font_size", 10)
+	stack.add_child(_social_history_label)
+
 	var options_scroll := ScrollContainer.new()
 	options_scroll.name = "SocialOptionsScroll"
 	options_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	options_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	options_scroll.custom_minimum_size = Vector2(0.0, 270.0)
+	options_scroll.custom_minimum_size = Vector2(0.0, 220.0)
 	stack.add_child(options_scroll)
 
 	_social_options = VBoxContainer.new()
@@ -619,7 +636,8 @@ func _layout_social_dialogue_panel(viewport_size: Vector2) -> void:
 	)
 
 
-func open_social_dialogue(context: Dictionary) -> void:
+func open_social_dialogue(context: Dictionary, history_summary: String = "") -> void:
+	set_social_memory_summary(history_summary)
 	set_shop_panel_visible(false)
 	set_inventory_panel_visible(false)
 	set_pantry_panel_visible(false)
@@ -629,6 +647,12 @@ func open_social_dialogue(context: Dictionary) -> void:
 	_render_social_dialogue(context, "Scegli come vuoi interagire.", {})
 	_layout_social_dialogue_panel(get_viewport().get_visible_rect().size)
 	social_dialogue_opened.emit()
+
+
+func set_social_memory_summary(value: String) -> void:
+	if _social_history_label == null:
+		return
+	_social_history_label.text = value if not value.is_empty() else "Nessuna interazione in presenza con te risulta registrata."
 
 
 func update_social_dialogue(context: Dictionary, feedback: String, previous_context: Dictionary = {}) -> void:
