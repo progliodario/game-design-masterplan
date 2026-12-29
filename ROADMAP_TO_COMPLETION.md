@@ -17,12 +17,12 @@ Principi vincolanti:
 
 ## 2. Baseline verificata e limiti attuali
 
-Ultimo checkpoint live riconciliato: 28 dicembre 2026.
-- main HEAD al checkpoint documentale: `6483af57ceb1f70a213ee18c764d4080136828d1`; unico branch `main`, zero PR aperte.
-- Full reference matrix #720 (593 test/10 job), Fast #352 e CodeQL #785: PASS sullo stesso SHA `6483af57ceb1f70a213ee18c764d4080136828d1` (Ubuntu 593; Windows 592 + uno skip intenzionale per filesystem case-insensitive).
-- Godot #196 e CPython AAR #154: Linux headless, Windows packaged export e Android arm64 APK PASS sullo stesso gameplay SHA `ca61331ea2c9122e218baf5da60ff26f0a7f73bf`.
-- Il gameplay smoke #192 verifica l'attività temporizzata; il nuovo smoke #196 verifica che il piano attività spieghi i requisiti di posizione e che il giocatore possa rientrare a casa prima di avviare la doccia.
-- CPython Android #150 ha completato la build AAR; Godot #192 ha consumato lo stesso artefatto e completato l'export APK arm64. Runtime su dispositivo fisico ancora da verificare.
+Ultimo checkpoint live riconciliato: 29 dicembre 2026.
+- main HEAD: `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`; unico branch `main`, zero PR aperte.
+- Fast #357 e CodeQL #791: PASS sullo stesso SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`.
+- Godot #201 sullo stesso SHA: Linux headless gameplay/save-load/social smoke e Windows x86_64 packaged export/sidecar smoke PASS; Android arm64 APK attende CPython AAR #158 sullo stesso SHA.
+- Lo smoke sociale verifica Luca, Ada e Marta con read model individuali, co-location, greeting player-selected, variazioni relazionali kernel-backed e chiusura/unpause.
+- Full reference matrix #720 (593 test/10 job) resta l'ultima baseline reference, PASS sullo SHA `6483af57ceb1f70a213ee18c764d4080136828d1`. Acceptance fisica Android/Windows e profiling reale restano aperti.
 - Queste prove dimostrano prototipo, smoke e packaging. **Non** dimostrano una vertical slice, runtime su telefono fisico, GUI Windows accettata, prestazioni sostenute, termiche, batteria, install/upgrade o recovery a seguito di interruzione reale.
 
 Funzioni player già integrate: Person persistente, presence, bisogni kernel-authoritative, wallet/ledger, Market, WorkTask/payroll idempotente, inventario multi-contenitore, pasti da dispensa, dialogo player→Luca e suggeritore contestuale di attività kernel-backed.

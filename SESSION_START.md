@@ -24,7 +24,7 @@
 - Ubuntu: 593 superati; Windows: 592 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
 - CI: [run #720](https://github.com/progliodario/game-design-masterplan/actions/runs/52218863032) — success; SHA verificato `6483af57ceb1f70a213ee18c764d4080136828d1`.
-- CodeQL: [run #785](https://github.com/progliodario/game-design-masterplan/actions/runs/52218863009) — success; SHA `6483af57ceb1f70a213ee18c764d4080136828d1` (analisi completata non significa triage degli alert).
+- CodeQL: [run #791](https://github.com/progliodario/game-design-masterplan/actions/runs/52418829499) — success; SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -49,11 +49,12 @@
 - API19 timed player activities (verified): kernel-owned start_activity command, duration/completion, need relief/product consumption, home identity/occupancy, hourly sleep/rest recovery, serialized world-clock fast-forward, timed shower/sleep/relax/consume/work UI. Full matrix #709 (593 tests) and Godot #180 Linux headless/Windows smoke passed.
 - Godot contextual player activity planner: read-only kernel `read_activity_plan`, HUD suggestion only for an available candidate, fresh plan re-read before activation, `start_activity` dispatch with normalized need-relief integers and omitted nullable product/target IDs. Godot #192 Linux headless smoke verifies contextual shower suggestion, button activation, 10-minute clock advance and one-time hygiene relief; Windows package also passed.
 - Player activity planner HUD with kernel-derived resource/location blocker explanations; separate compact hint panel preserves the 200 px status panel and is covered by Godot #196 smoke.
+- Godot multi-resident social roster (Luca, Ada, Marta) bound to existing kernel Person IDs: per-resident schedule/route/read models, distinct outfit colors, target-ID-parametric social context and idempotent selected-action dispatch to the active NPC; Godot #201 smoke verifies player-selected greetings and kernel relationship deltas for all three.
 
 ## Ancora incompleto
 
 - Integrated vertical slice is not complete: connect the kernel-backed contextual activity planner to a coherent playable day combining morning/evening routine, needs, meals/storage, travel, social choices, work/payroll, economy and robust save/load. Add player-facing goals and feedback for unmet needs/resources without creating a punitive grind.
-- Luca has player-selected contextual social actions and directional relationship readouts. Generalize the dialogue/choice system to other NPCs, deepen authored conversation and contextual knowledge, and qualify long-term relationship continuity.
+- Initial multi-resident dialogue is now implemented and verified for Luca, Ada and Marta. Remaining: data-driven discovery of arbitrary residents, branching authored dialogue, contextual knowledge/memory-aware responses and deeper relationship/social consequences.
 - API18 multi-container inventory and location guards are integrated. Remaining work: broader product categories, explicit capacity/permission error UX, save/load round-trip without duplication and complete lifecycle qualification.
 - SaveStore envelope v2 checksums kernel world plus player transform/yaw/door and supports legacy host v1 migration. Crash/power-loss fault injection, multi-slot/autosave recovery qualification and full appearance/object-transform persistence remain open.
 - NPC presence/interior transitions and routine continuity beyond starter route nodes remain incomplete.
@@ -65,7 +66,7 @@
 ## Prossime priorità
 
 1. P1 — Build a coherent playable day around the now-integrated systems: kernel clock/needs and contextual activity suggestions, morning/evening routine, meal/storage, travel, social dialogue, Market/work shift, earnings, and save/load. Add clear player-facing goals and feedback for unmet needs/resources without turning needs into punitive grind.
-2. P1 — Generalize kernel-backed social dialogue from Luca to additional NPCs and contextual situations; deepen authored dialogue, memory-aware responses and relationship consequences without duplicating domain rules.
+2. P1 — Deepen the multi-resident social system: data-driven roster discovery, branching authored dialogue, contextual knowledge/memory-aware responses and richer relationship consequences, keeping every precondition and effect kernel-owned.
 3. P1 — Expand storage lifecycle UX: multiple products/categories, visible quantities and units, capacity/permission errors, robust round-trip save/load, transfer retry idempotency and no-duplication guarantees.
 4. P2 — Qualify SaveStore envelope v2 with fault injection, last-known-good recovery, multi-slot/autosave, force-stop/restart, legacy migration and retry idempotency; persist remaining appearance/object transforms.
 5. P3 — Close the integrated vertical slice: autonomous NPCs, meaningful choices, work/economy, environment, at least two playable mobility modes, UI/audio/animation and save/load.

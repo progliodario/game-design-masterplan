@@ -5,10 +5,11 @@
 Questa nota è aggiornata al checkpoint HUD activity blockers del 28 dicembre 2026. Verificare sempre live HEAD e workflow exact-SHA prima di estendere le dichiarazioni di prova.
 
 - Repository: progliodario/game-design-masterplan, branch main-only, direct commits, zero PR aperte al checkpoint.
-- HEAD `main`: `6483af57ceb1f70a213ee18c764d4080136828d1`; un solo branch `main`, zero PR aperte.
-- Full reference matrix #720 (593 test/10 job), Fast #352 e CodeQL #785: PASS sullo stesso SHA `6483af57ceb1f70a213ee18c764d4080136828d1`.
-- Godot #196 e CPython AAR #154: Linux headless gameplay smoke, Windows x86_64 packaged export e Android arm64 APK PASS sullo stesso gameplay SHA `ca61331ea2c9122e218baf5da60ff26f0a7f73bf`.
-- API18 storage multi-contenitore e API19 attività temporizzate kernel-owned sono integrate. La HUD spiega requisiti bloccanti del piano attività in un riquadro separato, senza ingrandire il pannello principale; Godot #196 verifica il requisito `not_at_home` e il ritorno a casa. Acceptance fisica Android/Windows e profiling restano aperti. Non è ancora una vertical slice.
+- HEAD `main`: `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`; un solo branch `main`, zero PR aperte.
+- Fast #357 e CodeQL #791: PASS sullo stesso SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`.
+- Godot #201 sullo stesso SHA: Linux headless e Windows packaged export/sidecar smoke PASS; Android arm64 APK attende AAR CPython #158 sullo stesso SHA.
+- Il roster Godot ora include Luca, Ada e Marta dal kernel. Un controller NPC parametrico legge il Person e la posizione di ciascuno; il dialogo selezionato viene instradato al target attivo e smoke verifica i cambiamenti relazionali reali per tutti e tre. API18 storage e API19 attività temporizzate restano integrate.
+- Full reference matrix #720 (593 test/10 job) resta l'ultima baseline reference sullo SHA `6483af57ceb1f70a213ee18c764d4080136828d1`. Acceptance fisica Android/Windows e profiling restano aperti. Non è ancora una vertical slice.
 
 ## Direzione aggiornata
 
