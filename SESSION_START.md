@@ -73,6 +73,7 @@
 6. P4 — Expand the slice into a connected region with urban, residential/peripheral and natural/rural areas, streaming/LOD and persistent NPC state.
 7. P5 — Deepen selected careers, education, relationships/family/care, housing/economy, business, transport and systemic consequences; broaden remaining roles data-first.
 8. P6 — Map Q01–Q40 to 1.0 INCLUDED/DEFERRED/REJECTED, then complete Windows/Android device acceptance, profiling, accessibility, localization, audio, licensing and release qualification.
+
 ## Ripresa rapida
 
 1. Leggere questo file, `PROJECT_COMPASS.md`, `AGENTS.md` e `project-state.json`.
