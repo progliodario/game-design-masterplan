@@ -41,7 +41,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for script in game_hud.gd main.gd player_controller.gd npc_routine.gd simulation_bridge_client.gd; do
+          for script in npc_routine.gd player_controller.gd simulation_bridge_client.gd game_hud.gd main.gd; do
             echo "Checking res://scripts/$script"
             "$GODOT_BIN" --headless --path production/godot --check-only --script "res://scripts/$script"
           done
@@ -269,11 +269,11 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $scripts = @(
+            "res://scripts/npc_routine.gd",
+            "res://scripts/player_controller.gd",
+            "res://scripts/simulation_bridge_client.gd",
             "res://scripts/game_hud.gd",
             "res://scripts/main.gd",
-            "res://scripts/player_controller.gd",
-            "res://scripts/npc_routine.gd",
-            "res://scripts/simulation_bridge_client.gd",
             "res://tests/headless_smoke.gd"
           )
           foreach ($script in $scripts) {
