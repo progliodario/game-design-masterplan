@@ -18,10 +18,8 @@
 
 ## Acceptance exact-SHA verificata
 
-- Godot workflow [#201](https://github.com/progliodario/game-design-masterplan/actions/runs/52418830485), exact gameplay SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`: Linux headless gameplay/save-load/social smoke (Luca/Ada/Marta) and Windows x86_64 packaged export/sidecar smoke passed. Android APK export is waiting for same-SHA CPython AAR #158.
-- CPython Android runtime/AAR [#158](https://github.com/progliodario/game-design-masterplan/actions/runs/52418829511) is in progress on the same SHA; no Android APK pass is claimed yet. Physical-device runtime acceptance remains open.
-- Fast [#357](https://github.com/progliodario/game-design-masterplan/actions/runs/52418829728) and CodeQL [#791](https://github.com/progliodario/game-design-masterplan/actions/runs/52418829499) passed on exact SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`.
-- Full reference matrix [#720](https://github.com/progliodario/game-design-masterplan/actions/runs/52218863032) remains the latest full-matrix baseline: 593 tests/10 jobs on exact SHA `6483af57ceb1f70a213ee18c764d4080136828d1`.
+- Godot workflow [#201](https://github.com/progliodario/game-design-masterplan/actions/runs/52418830485) and CPython Android runtime/AAR [#158](https://github.com/progliodario/game-design-masterplan/actions/runs/52418829511) both passed on exact gameplay SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`: Linux headless gameplay/save-load/social smoke (Luca/Ada/Marta), Windows x86_64 packaged export/sidecar smoke and Android arm64 APK export. Physical-device runtime acceptance remains open.
+- Full reference matrix [#724](https://github.com/progliodario/game-design-masterplan/actions/runs/52420125406), Fast [#359](https://github.com/progliodario/game-design-masterplan/actions/runs/52420125433) and CodeQL [#793](https://github.com/progliodario/game-design-masterplan/actions/runs/52420125424) all passed on exact documentation/state SHA `b7fafbc6660c3156a17c25177a3ea82a082479c3` (593 tests/10 jobs).
 - CI packaging/smoke results do not prove physical Android device runtime or performance.
 - APK export is not proof of installation, runtime command bridge, SaveStore lifecycle, save/load, rendering or performance on a physical Android device.
 

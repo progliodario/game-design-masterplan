@@ -3,7 +3,7 @@
 Questa matrice distingue implementazione, prove automatiche, packaging e accettazione reale. I workflow vanno attribuiti sempre allo SHA esatto; nessun export equivale a runtime fisico o performance.
 
 - API19 timed player actions: start_activity, duration, completion-time need relief/product consumption, home precondition for sleep/shower, current_activity sleep/rest hourly recovery, and serialized clock advancement. Godot #192 verifies the timed shower flow. Godot #196 on exact SHA `ca61331ea2c9122e218baf5da60ff26f0a7f73bf` verifies the `not_at_home` blocker explanation and return-home availability.
-- Multi-resident social smoke: Godot #201 exact SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08` passes Linux headless and Windows packaged export/sidecar smoke. It instantiates Luca/Ada/Marta from their kernel Person IDs, checks detached read models and kernel locations, opens each player's dialogue context, dispatches the selected greeting to the active target, verifies directional familiarity deltas, and confirms close/unpause. Android APK waits for CPython AAR #158 on the same SHA; physical-device acceptance remains open.
+- Multi-resident social smoke: Godot #201 exact SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08` passes Linux headless and Windows packaged export/sidecar smoke. It instantiates Luca/Ada/Marta from their kernel Person IDs, checks detached read models and kernel locations, opens each player's dialogue context, dispatches the selected greeting to the active target, verifies directional familiarity deltas, and confirms close/unpause. Android arm64 APK and same-SHA AAR #158 also passed; physical-device acceptance remains open.
 
 ## 1. Livelli di prova
 

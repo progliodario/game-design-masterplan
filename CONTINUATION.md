@@ -5,11 +5,11 @@
 Questa nota è aggiornata al checkpoint HUD activity blockers del 28 dicembre 2026. Verificare sempre live HEAD e workflow exact-SHA prima di estendere le dichiarazioni di prova.
 
 - Repository: progliodario/game-design-masterplan, branch main-only, direct commits, zero PR aperte al checkpoint.
-- HEAD `main`: `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`; un solo branch `main`, zero PR aperte.
-- Fast #357 e CodeQL #791: PASS sullo stesso SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`.
-- Godot #201 sullo stesso SHA: Linux headless e Windows packaged export/sidecar smoke PASS; Android arm64 APK attende AAR CPython #158 sullo stesso SHA.
-- Il roster Godot ora include Luca, Ada e Marta dal kernel. Un controller NPC parametrico legge il Person e la posizione di ciascuno; il dialogo selezionato viene instradato al target attivo e smoke verifica i cambiamenti relazionali reali per tutti e tre. API18 storage e API19 attività temporizzate restano integrate.
-- Full reference matrix #720 (593 test/10 job) resta l'ultima baseline reference sullo SHA `6483af57ceb1f70a213ee18c764d4080136828d1`. Acceptance fisica Android/Windows e profiling restano aperti. Non è ancora una vertical slice.
+- HEAD `main` al checkpoint documentale: `b7fafbc6660c3156a17c25177a3ea82a082479c3`; un solo branch `main`, zero PR aperte.
+- Full matrix #724 (593 test/10 job), Fast #359 e CodeQL #793: PASS sullo stesso SHA `b7fafbc6660c3156a17c25177a3ea82a082479c3`.
+- Godot #201 e CPython AAR #158: Linux headless, Windows packaged export/sidecar smoke e Android arm64 APK PASS sullo stesso gameplay SHA `9ebc2a1d9288b9bb09d87a54ddfa583ce9131c08`.
+- Il roster Godot include Luca, Ada e Marta dal kernel. Il controller NPC parametrico instrada le scelte sociali al target attivo e smoke verifica cambiamenti relazionali reali per tutti e tre. API18 storage e API19 attività temporizzate restano integrate.
+- Acceptance fisica Android/Windows e profiling restano aperti. Non è ancora una vertical slice.
 
 ## Direzione aggiornata
 
