@@ -1,6 +1,8 @@
 extends CharacterBody3D
 
 const PLAYER_PERSON_ID: String = "player-protagonist"
+var person_id: String = "resident-luca"
+var display_name: String = "Luca"
 const WALK_SPEED: float = 1.65
 const ARRIVAL_DISTANCE: float = 0.42
 var _simulation_client: Node
@@ -22,8 +24,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_build_body()
 
-func configure_route_anchors(anchors: Dictionary) -> void:
-	_route_anchors = anchors.duplicate(true)
+func configure_route_anchors(anchors: Dictionary, visual_offset: Vector3 = Vector3.ZERO) -> void:
+	_route_anchors.clear()
+	for key in anchors:
+		var anchor: Vector3 = anchors[key]
+		_route_anchors[str(key)] = anchor + visual_offset
 
 func set_simulation_client(client: Node) -> void:
 	if _simulation_client != client:
@@ -45,12 +50,12 @@ func _refresh_kernel_world_model() -> bool:
 	var people: Variant = snapshot.get("people", {})
 	if typeof(nodes) != TYPE_DICTIONARY or typeof(edges) != TYPE_DICTIONARY or typeof(people) != TYPE_DICTIONARY:
 		return false
-	var luca: Variant = people.get("resident-luca", {})
-	if typeof(luca) != TYPE_DICTIONARY:
+	var person: Variant = people.get(person_id, {})
+	if typeof(person) != TYPE_DICTIONARY:
 		return false
 	_route_nodes = nodes.duplicate(true)
 	_route_edges = edges.duplicate(true)
-	var schedule: Variant = luca.get("schedule", [])
+	var schedule: Variant = person.get("schedule", [])
 	_kernel_schedule = schedule.duplicate(true) if typeof(schedule) == TYPE_ARRAY else []
 	_kernel_world_loaded = not _route_nodes.is_empty()
 	return _kernel_world_loaded
@@ -197,20 +202,20 @@ func refresh_kernel_status() -> bool:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
 		return false
 	var person_response: Dictionary = await _simulation_client.call(
-		"request", "read_person", {"person_id": "resident-luca"}
+		"request", "read_person", {"person_id: person_id}
 	)
 	if not bool(person_response.get("ok", false)):
 		return false
 	var person_data: Dictionary = person_response.get("result", {})
 	var activity_response: Dictionary = await _simulation_client.call(
-		"request", "read_activity_plan", {"person_id": "resident-luca"}
+		"request", "read_activity_plan", {"person_id: person_id}
 	)
 	if not bool(activity_response.get("ok", false)):
 		return false
 	var nearby_response: Dictionary = await _simulation_client.call(
 		"request", "read_nearby",
 		{
-			"actor_id": "resident-luca",
+			"actor_id": person_id,
 			"location_id": str(person_data.get("location_id", "node-residence-a")),
 			"limit": 8
 		}
@@ -252,11 +257,11 @@ func refresh_kernel_status() -> bool:
 			if needs_parts.size() >= 4:
 				break
 			needs_parts.append("%s %s" % [str(need_key).replace("_", " "), str(needs_value[need_key])])
-	var needs_message: String = "Bisogni di Luca: " + (" · ".join(needs_parts) if not needs_parts.is_empty() else "dati non disponibili")
+	var needs_message: String = "Bisogni di %s: " % display_name + (" · ".join(needs_parts) if not needs_parts.is_empty() else "dati non disponibili")
 	var nearby_entities: Array = nearby_response.get("result", {}).get("entities", [])
 	var schedule_summary: String = _next_schedule_summary(clock_text)
 	var message: String = "%s · attività: %s · %s · vicini: %d" % [
-		str(person_data.get("name", "Luca")),
+		str(person_data.get("name", display_name)),
 		activity_text,
 		schedule_summary,
 		nearby_entities.size()
@@ -276,6 +281,32 @@ func refresh_kernel_status() -> bool:
 	return true
 
 
+func refresh_kernel_person_state() -> bool:
+	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
+		return false
+	var response: Dictionary = await _simulation_client.call("request", "read_person", {"person_id: person_id})
+	if not bool(response.get("ok", false)):
+		return false
+	if not _kernel_world_loaded:
+		var world_model_loaded: bool = await _refresh_kernel_world_model()
+		if not world_model_loaded:
+			return false
+	var person_data: Dictionary = response.get("result", {})
+	apply_kernel_person_state(person_data)
+	var activity_value: Variant = person_data.get("current_activity")
+	var activity_text := "libero"
+	if typeof(activity_value) == TYPE_DICTIONARY:
+		activity_text = str(activity_value.get("activity_id", activity_value.get("kind", "attività")))
+	elif activity_value != null:
+		activity_text = str(activity_value)
+	if _activity_label != null:
+		if not _active_journey.is_empty():
+			_activity_label.text = "In viaggio verso " + str(_active_journey.get("destination_id", "destinazione"))
+		else:
+			_activity_label.text = activity_text
+	return true
+
+
 func set_offline_status() -> void:
 	_active_journey.clear()
 	_journey_path.clear()
@@ -285,12 +316,12 @@ func set_offline_status() -> void:
 	var scene: Node = _get_gameplay_scene()
 	var hud: Node = scene.get_node_or_null("GameHUD") if scene != null else null
 	if hud != null:
-		hud.call("set_needs_status", "Bisogni di Luca: kernel offline")
+		hud.call("set_needs_status", "Bisogni di %s: kernel offline" % display_name)
 
 
 func open_social_dialogue(actor: Node) -> bool:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
-		_show_social_feedback("Luca non è raggiungibile: simulazione non connessa.")
+		_show_social_feedback("%s non è raggiungibile: simulazione non connessa." % display_name)
 		return false
 	if not actor is Node3D:
 		_show_social_feedback("Interazione non valida.")
@@ -305,7 +336,7 @@ func open_social_dialogue(actor: Node) -> bool:
 		return false
 	var context_response: Dictionary = await _simulation_client.call(
 		"request", "read_social_context",
-		{"actor_id": PLAYER_PERSON_ID, "target_id": "resident-luca", "channel": "in_person"}
+		{"actor_id": PLAYER_PERSON_ID, "target_id": person_id, "channel": "in_person"}
 	)
 	if not bool(context_response.get("ok", false)):
 		_show_social_feedback("Contesto sociale non disponibile: " + str(context_response.get("error", {}).get("message", "errore kernel")))
@@ -316,6 +347,8 @@ func open_social_dialogue(actor: Node) -> bool:
 	if hud == null or not hud.has_method("open_social_dialogue"):
 		_show_social_feedback("Pannello conversazione non disponibile.")
 		return false
+	if scene.has_method("set_active_social_npc"):
+		scene.call("set_active_social_npc", self)
 	hud.call("open_social_dialogue", context)
 	return true
 
@@ -343,7 +376,7 @@ func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 
 	var context_response: Dictionary = await _simulation_client.call(
 		"request", "read_social_context",
-		{"actor_id": PLAYER_PERSON_ID, "target_id": "resident-luca", "channel": "in_person"}
+		{"actor_id": PLAYER_PERSON_ID, "target_id": person_id, "channel": "in_person"}
 	)
 	if not bool(context_response.get("ok", false)):
 		if hud != null:
@@ -359,18 +392,18 @@ func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 	if selected_option.is_empty() or not bool(selected_option.get("available", false)):
 		var unavailable_message := "Questa scelta ora non è disponibile."
 		if str(selected_option.get("reason", "")) == "trust_required":
-			unavailable_message = "Luca non è ancora abbastanza in confidenza per questa richiesta."
+			unavailable_message = "%s non è ancora abbastanza in confidenza per questa richiesta." % display_name
 		if hud != null:
 			hud.call("update_social_dialogue", current_context, unavailable_message, previous_context)
 		return false
 
 	_social_command_sequence += 1
-	var command_id: String = "godot-player-luca-social-%d-%d" % [Time.get_ticks_usec(), _social_command_sequence]
+	var command_id: String = "godot-player-%s-social-%d-%d" % [person_id, Time.get_ticks_usec(), _social_command_sequence]
 	var command: Dictionary = {
 		"command_id": command_id,
 		"actor_id": PLAYER_PERSON_ID,
 		"action": "social_interaction",
-		"target_id": "resident-luca",
+		"target_id": person_id,
 		"arguments": {"action_id": action_id, "channel": "in_person"}
 	}
 	var response: Dictionary = await _simulation_client.call("request", "dispatch_command", command)
@@ -388,21 +421,22 @@ func dispatch_social_interaction(action_id: String, actor: Node) -> bool:
 	var outcome: Dictionary = receipt.get("result", {})
 	var feedback: String
 	if accepted:
-		feedback = "Luca ha accolto la tua iniziativa."
+		feedback = "%s ha accolto la tua iniziativa." % display_name
 	elif completed and str(outcome.get("reason", "")) == "trust_required":
-		feedback = "Luca non se la sente: fiducia attuale %d/100, necessaria %d/100." % [
+		feedback = "%s non se la sente: fiducia attuale %d/100, necessaria %d/100." % [
+			display_name,
 			int(outcome.get("target_trust_before", selected_option.get("current_target_trust", 0))),
 			int(outcome.get("required_trust", selected_option.get("required_trust", 0)))
 		]
 	elif completed:
-		feedback = "Luca non ha accettato questa interazione."
+		feedback = "%s non ha accettato questa interazione." % display_name
 	else:
 		feedback = "La simulazione non ha completato la richiesta."
 
 	await refresh_kernel_status()
 	var after_context_response: Dictionary = await _simulation_client.call(
 		"request", "read_social_context",
-		{"actor_id": PLAYER_PERSON_ID, "target_id": "resident-luca", "channel": "in_person"}
+		{"actor_id": PLAYER_PERSON_ID, "target_id": person_id, "channel": "in_person"}
 	)
 	if bool(after_context_response.get("ok", false)):
 		var after_context: Dictionary = after_context_response.get("result", {})
@@ -489,7 +523,12 @@ func _build_humanoid() -> void:
 	model.name = "Humanoid"
 	add_child(model)
 	var skin := _npc_material(Color(0.72, 0.49, 0.36))
-	var shirt := _npc_material(Color(0.19, 0.39, 0.31))
+	var shirt_color: Color = Color(0.19, 0.39, 0.31)
+	if person_id == "resident-ada":
+		shirt_color = Color(0.39, 0.25, 0.48)
+	elif person_id == "resident-marta":
+		shirt_color = Color(0.22, 0.36, 0.53)
+	var shirt := _npc_material(shirt_color)
 	var trousers := _npc_material(Color(0.16, 0.20, 0.27))
 	var shoes := _npc_material(Color(0.055, 0.065, 0.075), 0.92)
 	var hair := _npc_material(Color(0.10, 0.065, 0.045), 0.94)
@@ -546,7 +585,7 @@ func _build_body() -> void:
 
 	_nameplate = Label3D.new()
 	_nameplate.name = "Nameplate"
-	_nameplate.text = "Luca"
+	_nameplate.text = display_name
 	_nameplate.position = Vector3(0.0, 2.45, 0.0)
 	_nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_nameplate.font_size = 42
@@ -596,11 +635,11 @@ func _physics_process(delta: float) -> void:
 	_update_npc_animation()
 
 func get_interaction_label() -> String:
-	return "Parla con Luca"
+	return "Parla con %s" % display_name
 
 func interact(actor: Node) -> String:
 	if _simulation_client == null or not bool(_simulation_client.call("is_connected_to_sidecar")):
-		return "Luca è qui, ma la simulazione sociale non è connessa."
+		return "%s è qui, ma la simulazione sociale non è connessa." % display_name
 	call_deferred("open_social_dialogue", actor)
-	return "Hai iniziato a parlare con Luca. Scegli come rispondere."
+	return "Hai iniziato a parlare con %s. Scegli come rispondere." % display_name
 

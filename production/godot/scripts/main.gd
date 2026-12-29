@@ -12,6 +12,8 @@ const PLAYER_PERSON_ID: String = "player-protagonist"
 const MAX_PRESENCE_ANCHOR_DISTANCE: float = 26.0
 var player: CharacterBody3D
 var npc: CharacterBody3D
+var _npc_population: Array[Node] = []
+var _active_social_npc: Node
 var door: StaticBody3D
 var hud: Node
 var simulation_client: Node
@@ -80,15 +82,18 @@ func _start_android_simulation_host() -> void:
 		var failure_message: String = str(connection.get("error", {}).get("message", "plugin Android non disponibile"))
 		hud.call("set_npc_status", "Kernel offline · " + failure_message)
 		hud.call("set_needs_status", "Bisogni: simulazione non collegata")
-		npc.call("set_offline_status")
+		for resident in _npc_population:
+			if is_instance_valid(resident):
+				resident.call("set_offline_status")
 		_show_message("Modalità offline: " + failure_message)
 		return
-	npc.call("set_simulation_client", simulation_client)
+	_set_npc_population_simulation_client()
 	if player != null:
 		await sync_player_presence(player.global_position)
 	await refresh_player_status_from_kernel()
 	await _refresh_kernel_clock_display()
 	await npc.call("refresh_kernel_status")
+	await _refresh_npc_population_state()
 	_show_message("Kernel CPython Android collegato.")
 	call_deferred("_simulation_clock_loop")
 	print("ANDROID IN-PROCESS SIMULATIONBRIDGE CONNECTED")
@@ -106,14 +111,14 @@ func _start_simulation_sidecar() -> void:
 		_show_message("Simulazione offline: " + failure_message)
 		if hud != null:
 			hud.call("set_npc_status", "Kernel offline · " + failure_message)
-		if npc != null:
-			npc.call("set_offline_status")
+		for resident in _npc_population:
+			if is_instance_valid(resident):
+				resident.call("set_offline_status")
 		push_error("PACKAGED SIMULATION SIDECAR START FAILED: " + failure_message)
 		if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") == "1":
 			get_tree().quit(1)
 		return
-	if npc != null:
-		npc.call("set_simulation_client", simulation_client)
+	_set_npc_population_simulation_client()
 	if player != null:
 		await sync_player_presence(player.global_position)
 	await refresh_player_status_from_kernel()
@@ -122,6 +127,7 @@ func _start_simulation_sidecar() -> void:
 	_show_message("Simulazione collegata.")
 	if npc != null:
 		await npc.call("refresh_kernel_status")
+	await _refresh_npc_population_state()
 	if OS.get_environment("LIFE_SIM_SIDECAR_AUTOSTART") != "1":
 		call_deferred("_simulation_clock_loop")
 	print("PACKAGED SIMULATION SIDECAR CONNECTED: pid=%d" % int(connection.get("result", {}).get("pid", -1)))
@@ -178,6 +184,7 @@ func _simulation_clock_loop() -> void:
 			await sync_player_presence(player.global_position)
 		if npc != null and is_instance_valid(npc):
 			await npc.call("refresh_kernel_status")
+		await _refresh_npc_population_state()
 
 
 
@@ -226,6 +233,7 @@ func _advance_world_time_for_player_action(minutes: int) -> bool:
 		await sync_player_presence(player.global_position)
 	if npc != null and is_instance_valid(npc):
 		await npc.call("refresh_kernel_status")
+	await _refresh_npc_population_state()
 	_world_time_action_in_progress = false
 	return clock_ok and status_ok
 
@@ -248,9 +256,9 @@ func _restart_simulation_sidecar() -> bool:
 		else:
 			restarted = await simulation_client.call("start_packaged_sidecar")
 		if bool(restarted.get("ok", false)):
-			if npc != null:
-				npc.call("set_simulation_client", simulation_client)
-				await npc.call("refresh_kernel_status")
+			_set_npc_population_simulation_client()
+			await npc.call("refresh_kernel_status")
+			await _refresh_npc_population_state()
 			_show_message("Simulazione ripristinata.")
 			if hud != null:
 				hud.call("set_npc_status", "Kernel riconnesso · simulazione ripresa")
@@ -561,19 +569,43 @@ func _create_door() -> void:
 	add_child(door)
 
 func _create_npc() -> void:
-	npc = NPC_SCRIPT.new() as CharacterBody3D
-	npc.name = "Luca_NPC"
-	npc.position = Vector3(0.0, 0.0, -1.8)
-	npc.collision_layer = 1
-	npc.collision_mask = 1
-	add_child(npc)
 	_player_route_anchors = {
 		"node-residence-a": Vector3(0.0, 0.0, -1.8),
 		"node-residence-b": Vector3(-21.0, 0.0, 22.0),
 		"node-market": Vector3(-17.0, 0.0, -8.0),
 		"node-workshop": Vector3(22.0, 0.0, -13.0)
 	}
-	npc.call("configure_route_anchors", _player_route_anchors)
+	npc = _spawn_resident_npc("resident-luca", "Luca", "node-residence-a", Vector3.ZERO)
+	_spawn_resident_npc("resident-ada", "Ada", "node-residence-a", Vector3(1.35, 0.0, 0.55))
+	_spawn_resident_npc("resident-marta", "Marta", "node-residence-b", Vector3(-1.25, 0.0, -0.45))
+
+func _spawn_resident_npc(person_id: String, display_name: String, location_id: String, visual_offset: Vector3) -> CharacterBody3D:
+	var resident := NPC_SCRIPT.new() as CharacterBody3D
+	resident.name = display_name + "_NPC"
+	resident.set("person_id", person_id)
+	resident.set("display_name", display_name)
+	resident.position = _player_route_anchors[location_id] + visual_offset
+	resident.collision_layer = 1
+	resident.collision_mask = 1
+	resident.call("configure_route_anchors", _player_route_anchors, visual_offset)
+	add_child(resident)
+	_npc_population.append(resident)
+	return resident
+
+func _set_npc_population_simulation_client() -> void:
+	for resident in _npc_population:
+		if is_instance_valid(resident):
+			resident.call("set_simulation_client", simulation_client)
+
+func _refresh_npc_population_state() -> void:
+	for resident in _npc_population:
+		if resident == npc or not is_instance_valid(resident):
+			continue
+		await resident.call("refresh_kernel_person_state")
+
+func set_active_social_npc(resident: Node) -> void:
+	if resident != null and is_instance_valid(resident) and _npc_population.has(resident):
+		_active_social_npc = resident
 
 func sync_player_presence(world_position: Vector3) -> bool:
 	if simulation_client == null or not bool(simulation_client.call("is_connected_to_sidecar")):
@@ -728,9 +760,10 @@ func _start_recommended_player_activity() -> void:
 
 
 func _dispatch_luca_social_action(action_id: String) -> void:
-	if npc == null or not is_instance_valid(npc):
+	var target: Node = _active_social_npc if _active_social_npc != null and is_instance_valid(_active_social_npc) else npc
+	if target == null or not is_instance_valid(target):
 		return
-	await npc.call("dispatch_social_interaction", action_id, player)
+	await target.call("dispatch_social_interaction", action_id, player)
 
 
 func _pause_for_social_dialogue() -> void:
@@ -740,6 +773,7 @@ func _pause_for_social_dialogue() -> void:
 
 
 func _close_social_dialogue() -> void:
+	_active_social_npc = null
 	get_tree().paused = false
 	if not OS.has_feature("android") and not OS.has_feature("ios"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -1344,9 +1378,9 @@ func load_game(slot_id: String = "slot-1") -> bool:
 					return false
 			_apply_presentation_state(state)
 			_remove_legacy_host_save(slot_id)
-			if npc != null:
-				npc.call("set_simulation_client", simulation_client)
-				await npc.call("refresh_kernel_status")
+			_set_npc_population_simulation_client()
+			await npc.call("refresh_kernel_status")
+			await _refresh_npc_population_state()
 			await refresh_player_status_from_kernel()
 			return true
 		if str(response.get("error", {}).get("code", "")) != "not_found":
@@ -1497,9 +1531,10 @@ func _load_kernel_slot(slot_id: String = "slot-1") -> bool:
 	if not _apply_presentation_state(presentation_state):
 		_show_message("Il record kernel non contiene uno stato di presentazione compatibile.")
 		return false
+	_set_npc_population_simulation_client()
 	if npc != null:
-		npc.call("set_simulation_client", simulation_client)
 		await npc.call("refresh_kernel_status")
+	await _refresh_npc_population_state()
 	await refresh_player_status_from_kernel()
 	var recovery: String = str(response.get("result", {}).get("recovery", ""))
 	if recovery == "backup":

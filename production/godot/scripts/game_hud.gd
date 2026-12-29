@@ -143,7 +143,7 @@ func _build_interface() -> void:
 
 	_npc_status_label = Label.new()
 	_npc_status_label.name = "NPCStatus"
-	_npc_status_label.text = "Luca · kernel non collegato"
+	_npc_status_label.text = "Residenti · kernel non collegato"
 	_npc_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_npc_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_npc_status_label.add_theme_color_override("font_color", Color(0.91, 0.96, 1.0))
@@ -152,7 +152,7 @@ func _build_interface() -> void:
 
 	_needs_label = Label.new()
 	_needs_label.name = "NeedsStatus"
-	_needs_label.text = "Bisogni di Luca: in attesa del kernel"
+	_needs_label.text = "Bisogni del residente selezionato: in attesa del kernel"
 	_needs_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_needs_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_needs_label.add_theme_color_override("font_color", Color(0.76, 0.91, 0.82))
@@ -608,7 +608,8 @@ func is_social_dialogue_open() -> bool:
 
 func set_social_dialogue_pending(action_id: String) -> void:
 	if _social_outcome_label != null:
-		_social_outcome_label.text = "Luca sta rispondendo..."
+		var target: Dictionary = _social_dialogue_context.get("target", {})
+		_social_outcome_label.text = str(target.get("name", "La persona")) + " sta rispondendo..."
 	for button in _social_action_buttons:
 		button.disabled = true
 
@@ -661,7 +662,7 @@ func _render_social_dialogue(context: Dictionary, feedback: String, previous_con
 		"offer_help": ["Offri aiuto", "Proponi una mano concreta."],
 		"argue": ["Esprimi un dissenso", "Un confronto può creare tensione."],
 		"apologize": ["Chiedi scusa", "Riconosci un possibile torto."],
-		"ask_favor": ["Chiedi un favore", "Chiedi a Luca un aiuto concreto."],
+		"ask_favor": ["Chiedi un favore", "Chiedi un aiuto concreto."],
 		"invite": ["Invita a fare qualcosa", "Proponi un'attività insieme."]
 	}
 	for option_value in context.get("options", []):

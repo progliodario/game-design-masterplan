@@ -362,8 +362,25 @@ func _run_sidecar_smoke() -> bool:
 		_fail("NPC del distretto non trovato per il test read model.")
 		client.queue_free()
 		return false
-	kernel_npc.call("set_simulation_client", client)
 	game_scene.set("simulation_client", client)
+	game_scene.call("_set_npc_population_simulation_client")
+	kernel_npc.call("set_simulation_client", client)
+	var ada_npc: Node = game_scene.get_node_or_null("Ada_NPC")
+	var marta_npc: Node = game_scene.get_node_or_null("Marta_NPC")
+	if ada_npc == null or marta_npc == null:
+		_fail("Il roster 3D non contiene Ada e Marta del mondo kernel.")
+		client.queue_free()
+		return false
+	if not bool(await ada_npc.call("refresh_kernel_person_state")) or not bool(await marta_npc.call("refresh_kernel_person_state")):
+		_fail("I read model di Ada e Marta non sono stati applicati ai rispettivi NPC 3D.")
+		client.queue_free()
+		return false
+	var ada_model: Dictionary = await client.request("read_person", {"person_id": "resident-ada"})
+	var marta_model: Dictionary = await client.request("read_person", {"person_id": "resident-marta"})
+	if not bool(ada_model.get("ok", false)) or not bool(marta_model.get("ok", false)) or str(ada_model.get("result", {}).get("name", "")) != "Ada" or str(marta_model.get("result", {}).get("name", "")) != "Marta":
+		_fail("Le identità dei residenti 3D non corrispondono ai read model persistenti.")
+		client.queue_free()
+		return false
 	var player_actor: Node3D = game_scene.get("player") as Node3D
 	if player_actor == null:
 		_fail("Attore del protagonista non disponibile per il test sociale.")
@@ -425,6 +442,89 @@ func _run_sidecar_smoke() -> bool:
 	close_dialogue.pressed.emit()
 	if social_panel.visible or paused:
 		_fail("La chiusura del dialogo non ripristina il gameplay.")
+		client.queue_free()
+		return false
+	var ada_social_before: Dictionary = await client.request("read_social_context", {
+		"actor_id": PLAYER_PERSON_ID, "target_id": "resident-ada", "channel": "in_person"
+	})
+	if not bool(ada_social_before.get("ok", false)) or not bool(ada_social_before.get("result", {}).get("co_located", false)):
+		_fail("Il kernel non riconosce Ada e protagonista nello stesso luogo.")
+		client.queue_free()
+		return false
+	var ada_opened: bool = await ada_npc.call("open_social_dialogue", player_actor)
+	var ada_greet: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/SocialDialoguePanel/SocialDialogueStack/SocialOptionsScroll/SocialOptions/SocialAction_greet") as Button
+	if not ada_opened or ada_greet == null or ada_greet.disabled:
+		_fail("Il dialogo contestuale con Ada non espone un saluto selezionabile.")
+		client.queue_free()
+		return false
+	ada_greet.pressed.emit()
+	for ada_frame in range(120):
+		await process_frame
+		if social_outcome.text.contains("Ada ha accolto"):
+			break
+	if not social_outcome.text.contains("Ada ha accolto"):
+		_fail("Il comando sociale selezionato non è stato instradato verso Ada: " + social_outcome.text)
+		client.queue_free()
+		return false
+	var ada_social_after: Dictionary = await client.request("read_social_context", {
+		"actor_id": PLAYER_PERSON_ID, "target_id": "resident-ada", "channel": "in_person"
+	})
+	if not bool(ada_social_after.get("ok", false)) or int(ada_social_after.get("result", {}).get("actor_to_target", {}).get("familiarity", -1)) != int(ada_social_before.get("result", {}).get("actor_to_target", {}).get("familiarity", 0)) + 2:
+		_fail("La relazione con Ada non riflette l'esito kernel della scelta del giocatore.")
+		client.queue_free()
+		return false
+	close_dialogue.pressed.emit()
+	if social_panel.visible or paused:
+		_fail("La chiusura del dialogo con Ada non ripristina il gameplay.")
+		client.queue_free()
+		return false
+	var marta_anchor: Vector3 = Vector3(-21.0, 0.0, 22.0)
+	if marta_npc.global_position.distance_to(marta_anchor + Vector3(-1.25, 0.0, -0.45)) > 0.2:
+		_fail("Marta non segue la posizione kernel della propria residenza nel distretto 3D.")
+		client.queue_free()
+		return false
+	player_actor.global_position = Vector3(-21.0, 0.25, 22.0)
+	if not bool(await game_scene.call("sync_player_presence", player_actor.global_position)):
+		_fail("Impossibile raggiungere il nodo di residenza di Marta per il dialogo contestuale.")
+		client.queue_free()
+		return false
+	var marta_social_before: Dictionary = await client.request("read_social_context", {
+		"actor_id": PLAYER_PERSON_ID, "target_id": "resident-marta", "channel": "in_person"
+	})
+	if not bool(marta_social_before.get("ok", false)) or not bool(marta_social_before.get("result", {}).get("co_located", false)):
+		_fail("Il kernel non riconosce Marta e protagonista nello stesso luogo.")
+		client.queue_free()
+		return false
+	var marta_opened: bool = await marta_npc.call("open_social_dialogue", player_actor)
+	var marta_greet: Button = game_scene.get_node_or_null("GameHUD/HUDRoot/SocialDialoguePanel/SocialDialogueStack/SocialOptionsScroll/SocialOptions/SocialAction_greet") as Button
+	if not marta_opened or marta_greet == null or marta_greet.disabled:
+		_fail("Il dialogo contestuale con Marta non espone un saluto selezionabile.")
+		client.queue_free()
+		return false
+	marta_greet.pressed.emit()
+	for marta_frame in range(120):
+		await process_frame
+		if social_outcome.text.contains("Marta ha accolto"):
+			break
+	if not social_outcome.text.contains("Marta ha accolto"):
+		_fail("Il comando sociale selezionato non è stato instradato verso Marta: " + social_outcome.text)
+		client.queue_free()
+		return false
+	var marta_social_after: Dictionary = await client.request("read_social_context", {
+		"actor_id": PLAYER_PERSON_ID, "target_id": "resident-marta", "channel": "in_person"
+	})
+	if not bool(marta_social_after.get("ok", false)) or int(marta_social_after.get("result", {}).get("actor_to_target", {}).get("familiarity", -1)) != int(marta_social_before.get("result", {}).get("actor_to_target", {}).get("familiarity", 0)) + 2:
+		_fail("La relazione con Marta non riflette l'esito kernel della scelta del giocatore.")
+		client.queue_free()
+		return false
+	close_dialogue.pressed.emit()
+	if social_panel.visible or paused:
+		_fail("La chiusura del dialogo con Marta non ripristina il gameplay.")
+		client.queue_free()
+		return false
+	player_actor.global_position = Vector3(0.0, 0.25, 0.5)
+	if not bool(await game_scene.call("sync_player_presence", player_actor.global_position)):
+		_fail("Impossibile ripristinare la presenza del protagonista a casa dopo il test sociale.")
 		client.queue_free()
 		return false
 	var needs_before: Dictionary = player_model.get("needs", {})
@@ -1277,7 +1377,7 @@ func _run_sidecar_smoke() -> bool:
 	client.disconnect_from_sidecar()
 	client.queue_free()
 	await process_frame
-	print("SIMULATION SIDECAR SMOKE PASS: player-authored Luca social interaction, player Person bootstrap and multi-slot identity round-trip, NPC read models, clock and graceful shutdown.")
+	print("SIMULATION SIDECAR SMOKE PASS: player-authored Luca, Ada and Marta social interactions, three persistent resident read models, player Person bootstrap and multi-slot identity round-trip, NPC read models, clock and graceful shutdown.")
 	return true
 
 func _count_named_prefix(root_node: Node, prefix: String, type_name: String) -> int:
