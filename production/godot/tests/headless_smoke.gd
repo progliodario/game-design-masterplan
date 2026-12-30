@@ -398,7 +398,7 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Il riepilogo del contenitore non espone spazio residuo e permessi in italiano.")
 		client.queue_free()
 		return false
-	var previous_storage_client: Node = game_scene.get("simulation_client") as Node
+	var previous_storage_client: Node = client
 	var fake_storage_transport: Node = preload("res://tests/fake_storage_transport.gd").new() as Node
 	game_scene.add_child(fake_storage_transport)
 	game_scene.set("simulation_client", fake_storage_transport)
