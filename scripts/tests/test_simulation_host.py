@@ -219,6 +219,27 @@ class SimulationHostTests(unittest.TestCase):
         self.assertEqual(stocked["result"]["items"][0]["quantity"], 2)
         self.assertEqual(stocked["result"]["stored_weight_grams"], 1000)
 
+        # A committed world snapshot must retain the command receipt. Replaying
+        # the same transfer after restore must not move the same units twice.
+        saved = self.request("save_slot", {"slot_id": "pantry-idempotency"})
+        self.assertTrue(saved["ok"])
+        loaded = self.request("load_slot", {"slot_id": "pantry-idempotency"})
+        self.assertTrue(loaded["ok"])
+        restored_replay = self.request("dispatch_command", {
+            "command_id": "pantry-water-store", "actor_id": PLAYER_PERSON_ID,
+            "action": "store_product", "target_id": "container-player-pantry",
+            "arguments": {"product_id": "product-water", "quantity": 2},
+        })
+        self.assertTrue(restored_replay["ok"])
+        self.assertTrue(restored_replay["result"]["replayed"])
+        restored_player = self.request("read_person", {"person_id": PLAYER_PERSON_ID})
+        restored_pantry = self.request("read_storage_container", {
+            "actor_id": PLAYER_PERSON_ID, "container_id": "container-player-pantry",
+        })
+        self.assertEqual(restored_player["result"]["inventory"]["product-water"], 1)
+        self.assertEqual(restored_pantry["result"]["items"][0]["quantity"], 2)
+        self.assertEqual(restored_pantry["result"]["stored_weight_grams"], 1000)
+
         taken = self.request("dispatch_command", {
             "command_id": "pantry-water-take", "actor_id": PLAYER_PERSON_ID,
             "action": "take_product", "target_id": "container-player-pantry",
