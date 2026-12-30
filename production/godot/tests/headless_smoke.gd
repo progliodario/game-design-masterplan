@@ -398,6 +398,19 @@ func _run_sidecar_smoke() -> bool:
 		_fail("Il riepilogo del contenitore non espone spazio residuo e permessi in italiano.")
 		client.queue_free()
 		return false
+	var storage_quantity_control: SpinBox = game_scene.get_node_or_null("GameHUD/HUDRoot/InventoryPanel/InventoryStack/StorageControls/StorageQuantity") as SpinBox
+	if storage_quantity_control == null:
+		_fail("Il selettore Qtà per i trasferimenti storage non è disponibile nella HUD.")
+		client.queue_free()
+		return false
+	storage_quantity_control.value = 4
+	var clamped_storage_quantity: int = int(game_scene.get("hud").call("_selected_transfer_quantity", 2))
+	storage_quantity_control.value = 1
+	var single_storage_quantity: int = int(game_scene.get("hud").call("_selected_transfer_quantity", 2))
+	if clamped_storage_quantity != 2 or single_storage_quantity != 1:
+		_fail("La quantità storage selezionata non viene limitata agli esemplari disponibili.")
+		client.queue_free()
+		return false
 	var previous_storage_client: Node = client
 	var fake_storage_transport: Node = preload("res://tests/fake_storage_transport.gd").new() as Node
 	game_scene.add_child(fake_storage_transport)
