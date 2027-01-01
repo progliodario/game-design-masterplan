@@ -1180,6 +1180,90 @@ func _run_sidecar_smoke() -> bool:
 			client.queue_free()
 			return false
 
+		var storage_retry_id := "smoke-storage-save-retry"
+		var storage_retry_payload := {
+			"command_id": storage_retry_id,
+			"actor_id": PLAYER_PERSON_ID,
+			"action": "store_product",
+			"target_id": "container-player-pantry",
+			"arguments": {"product_id": "product-apple", "quantity": 1}
+		}
+		var storage_retry_first: Dictionary = await client.request("dispatch_command", storage_retry_payload)
+		if not bool(storage_retry_first.get("ok", false)) or not bool(storage_retry_first.get("result", {}).get("success", false)):
+			_fail("Il primo trasferimento con ricevuta storage non è stato accettato dal kernel: " + str(storage_retry_first))
+			client.queue_free()
+			return false
+		var storage_retry_save_ok: bool = await game_scene.call("save_game", "slot-4")
+		if not storage_retry_save_ok:
+			_fail("Il salvataggio dello stato storage con ricevuta idempotente non è riuscito.")
+			client.queue_free()
+			return false
+		var storage_retry_mutation: Dictionary = await client.request("dispatch_command", {
+			"command_id": "smoke-storage-save-retry-mutation",
+			"actor_id": PLAYER_PERSON_ID,
+			"action": "take_product",
+			"target_id": "container-player-pantry",
+			"arguments": {"product_id": "product-apple", "quantity": 1}
+		})
+		if not bool(storage_retry_mutation.get("ok", false)) or not bool(storage_retry_mutation.get("result", {}).get("success", false)):
+			_fail("La mutazione di controllo prima del ripristino storage non è riuscita: " + str(storage_retry_mutation))
+			client.queue_free()
+			return false
+		var storage_retry_load_ok: bool = await game_scene.call("load_game", "slot-4")
+		if not storage_retry_load_ok:
+			_fail("Il ripristino dello slot con ricevuta storage non è riuscito.")
+			client.queue_free()
+			return false
+		var storage_retry_restored_person: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+		var storage_retry_restored_container: Dictionary = await client.request("read_storage_container", {
+			"actor_id": PLAYER_PERSON_ID,
+			"container_id": "container-player-pantry"
+		})
+		var storage_retry_restored_bag_quantity: int = int(storage_retry_restored_person.get("result", {}).get("inventory", {}).get("product-apple", 0))
+		var storage_retry_restored_rows: Array = storage_retry_restored_container.get("result", {}).get("items", [])
+		var storage_retry_restored_pantry_quantity: int = int(storage_retry_restored_rows[0].get("quantity", 0)) if not storage_retry_restored_rows.is_empty() else 0
+		if storage_retry_restored_bag_quantity != 2 or storage_retry_restored_pantry_quantity != 1:
+			_fail("Save/load non ha ripristinato zaino e dispensa come un unico stato: bag=%d pantry=%d" % [storage_retry_restored_bag_quantity, storage_retry_restored_pantry_quantity])
+			client.queue_free()
+			return false
+		var storage_retry_duplicate: Dictionary = await client.request("dispatch_command", storage_retry_payload)
+		if not bool(storage_retry_duplicate.get("ok", false)) or not bool(storage_retry_duplicate.get("result", {}).get("success", false)):
+			_fail("Il retry della ricevuta storage ripristinata non è stato accettato: " + str(storage_retry_duplicate))
+			client.queue_free()
+			return false
+		var storage_retry_after_person: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+		var storage_retry_after_container: Dictionary = await client.request("read_storage_container", {
+			"actor_id": PLAYER_PERSON_ID,
+			"container_id": "container-player-pantry"
+		})
+		var storage_retry_after_bag_quantity: int = int(storage_retry_after_person.get("result", {}).get("inventory", {}).get("product-apple", 0))
+		var storage_retry_after_rows: Array = storage_retry_after_container.get("result", {}).get("items", [])
+		var storage_retry_after_pantry_quantity: int = int(storage_retry_after_rows[0].get("quantity", 0)) if not storage_retry_after_rows.is_empty() else 0
+		if storage_retry_after_bag_quantity != 2 or storage_retry_after_pantry_quantity != 1:
+			_fail("Il retry dopo restore ha duplicato il trasferimento storage: bag=%d pantry=%d" % [storage_retry_after_bag_quantity, storage_retry_after_pantry_quantity])
+			client.queue_free()
+			return false
+		var storage_retry_reseed: Dictionary = await client.request("dispatch_command", {
+			"command_id": "smoke-storage-save-retry-reset",
+			"actor_id": PLAYER_PERSON_ID,
+			"action": "take_product",
+			"target_id": "container-player-pantry",
+			"arguments": {"product_id": "product-apple", "quantity": 1}
+		})
+		if not bool(storage_retry_reseed.get("ok", false)) or not bool(storage_retry_reseed.get("result", {}).get("success", false)):
+			_fail("Il trasferimento di ripristino finale dopo il test idempotente non è riuscito.")
+			client.queue_free()
+			return false
+		var storage_retry_reseeded_person: Dictionary = await client.request("read_person", {"person_id": PLAYER_PERSON_ID})
+		var storage_retry_reseeded_container: Dictionary = await client.request("read_storage_container", {
+			"actor_id": PLAYER_PERSON_ID,
+			"container_id": "container-player-pantry"
+		})
+		if int(storage_retry_reseeded_person.get("result", {}).get("inventory", {}).get("product-apple", 0)) != 3 or not storage_retry_reseeded_container.get("result", {}).get("items", []).is_empty():
+			_fail("Il ripristino del test idempotente non ha restituito i tre frutti allo zaino.")
+			client.queue_free()
+			return false
+
 		if not bool(storage_hud.call("set_selected_storage_container", "container-player-cupboard")):
 			_fail("L'armadio personale non compare tra i contenitori domestici.")
 			client.queue_free()
