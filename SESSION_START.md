@@ -20,11 +20,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **593** (528 kernel, 43 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **593 test** sul commit `b7fafbc6660c3156a17c25177a3ea82a082479c3`.
+- Ultima suite CI registrata: **593 test** sul commit `285c10ef971ee0b0d9a49053e7dafdfa08ed8c66`.
 - Ubuntu: 593 superati; Windows: 592 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #724](https://github.com/progliodario/game-design-masterplan/actions/runs/52420125406) — success; SHA verificato `b7fafbc6660c3156a17c25177a3ea82a082479c3`.
-- CodeQL: [run #793](https://github.com/progliodario/game-design-masterplan/actions/runs/52420125424) — success; SHA `b7fafbc6660c3156a17c25177a3ea82a082479c3` (analisi completata non significa triage degli alert).
+- CI: [run #736](https://github.com/progliodario/game-design-masterplan/actions/runs/53175877153) — success; SHA verificato `285c10ef971ee0b0d9a49053e7dafdfa08ed8c66`.
+- CodeQL: [run #815](https://github.com/progliodario/game-design-masterplan/actions/runs/53175877204) — success; SHA `285c10ef971ee0b0d9a49053e7dafdfa08ed8c66` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento

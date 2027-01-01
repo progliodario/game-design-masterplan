@@ -89,15 +89,15 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 724,
-      "run_id": 52420125406,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52420125406",
-      "evidence_commit": "b7fafbc6660c3156a17c25177a3ea82a082479c3",
+      "run_number": 736,
+      "run_id": 53175877153,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/53175877153",
+      "evidence_commit": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 593
     },
-    "note": "Current source inventory: 593 test functions (528 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The canonical paired CI/CodeQL baseline is Repository integrity and reference simulation #724 plus CodeQL #793, both PASS on exact SHA b7fafbc6660c3156a17c25177a3ea82a082479c3 (10 successful jobs; Ubuntu 593, Windows 592 + one intentional case-insensitive-filesystem skip). A newer reference-only matrix #733 also passed 593 tests/10 jobs on 099a741dbd82c8de94545ac4973b7ccf82fc2c64, but its same-SHA CodeQL run #811 was cancelled; it is recorded separately and does not replace the paired baseline. Current HEAD b810f87ac8e50b16da908ce3f3741c1ee4d0206c is covered by Fast #378, Godot #213 and CodeQL #812.",
+    "note": "Current source inventory: 593 test functions (528 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The latest paired full CI/CodeQL baseline is Repository integrity and reference simulation #736 plus CodeQL #815, both PASS on exact SHA 285c10ef971ee0b0d9a49053e7dafdfa08ed8c66 (10 successful jobs; Ubuntu 593, Windows 592 + one intentional case-insensitive-filesystem skip). The same commit also passes Fast #381. The previous reference-only matrix #733 on 099a741dbd82c8de94545ac4973b7ccf82fc2c64 passed 593 tests, but its same-SHA CodeQL #811 was cancelled; #736/#815 supersede that unpaired evidence. The production-game Godot #213 and CPython AAR #170 remain verified on exact game-code SHA b810f87ac8e50b16da908ce3f3741c1ee4d0206c.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 359,
@@ -218,20 +218,20 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 724,
-        "run_id": 52420125406,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52420125406",
-        "evidence_commit": "b7fafbc6660c3156a17c25177a3ea82a082479c3",
+        "run_number": 736,
+        "run_id": 53175877153,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/53175877153",
+        "evidence_commit": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
         "test_total": 593
       },
       "latest_attempt": {
         "workflow": "Fast targeted validation",
-        "run_number": 378,
-        "run_id": 52845425209,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52845425209",
-        "evidence_commit": "b810f87ac8e50b16da908ce3f3741c1ee4d0206c",
+        "run_number": 381,
+        "run_id": 53175877159,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/53175877159",
+        "evidence_commit": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
         "status": "completed",
         "conclusion": "success",
         "matrix": "CPython 3.13 × ubuntu-latest/windows-latest"
@@ -260,10 +260,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 793,
-        "run_id": 52420125424,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52420125424",
-        "evidence_commit": "b7fafbc6660c3156a17c25177a3ea82a082479c3",
+        "run_number": 815,
+        "run_id": 53175877204,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/53175877204",
+        "evidence_commit": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -273,10 +273,10 @@
       "checkout_action": "v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1",
       "latest_attempt": {
         "workflow": "CodeQL security analysis",
-        "run_number": 812,
-        "run_id": 52845425234,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52845425234",
-        "evidence_commit": "b810f87ac8e50b16da908ce3f3741c1ee4d0206c",
+        "run_number": 815,
+        "run_id": 53175877204,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/53175877204",
+        "evidence_commit": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -285,10 +285,10 @@
       },
       "latest_completed_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 812,
-        "run_id": 52845425234,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52845425234",
-        "evidence_commit": "b810f87ac8e50b16da908ce3f3741c1ee4d0206c",
+        "run_number": 815,
+        "run_id": 53175877204,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/53175877204",
+        "evidence_commit": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
         "conclusion": "success",
         "analyses": [
           "python",
@@ -402,21 +402,21 @@
     }
   },
   "last_live_reconciliation": {
-    "checked_at_utc": "2027-01-01T17:43:51.527Z",
-    "main_head": "b810f87ac8e50b16da908ce3f3741c1ee4d0206c",
+    "checked_at_utc": "2027-01-01T17:52:44.309Z",
+    "main_head": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
     "branches": [
       "main"
     ],
     "open_pull_requests": 0,
     "open_issues": 0,
-    "fast_validation_run_id": 52845425209,
-    "fast_validation_run_number": 378,
+    "fast_validation_run_id": 53175877159,
+    "fast_validation_run_number": 381,
     "fast_validation_conclusion": "success",
-    "fast_validation_evidence_sha": "b810f87ac8e50b16da908ce3f3741c1ee4d0206c",
-    "codeql_run_id": 52845425234,
-    "codeql_run_number": 812,
+    "fast_validation_evidence_sha": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
+    "codeql_run_id": 53175877204,
+    "codeql_run_number": 815,
     "codeql_status": "success",
-    "codeql_evidence_sha": "b810f87ac8e50b16da908ce3f3741c1ee4d0206c",
+    "codeql_evidence_sha": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
     "godot_run_id": 52845425334,
     "godot_run_number": 213,
     "godot_status": "success",
@@ -430,12 +430,12 @@
     "android_runtime_run_number": 170,
     "android_runtime_status": "success",
     "android_runtime_evidence_sha": "b810f87ac8e50b16da908ce3f3741c1ee4d0206c",
-    "full_reference_run_id": 52845284369,
-    "full_reference_run_number": 733,
+    "full_reference_run_id": 53175877153,
+    "full_reference_run_number": 736,
     "full_reference_conclusion": "success",
     "full_reference_test_total": 593,
-    "full_reference_evidence_sha": "099a741dbd82c8de94545ac4973b7ccf82fc2c64",
-    "note": "Live reconciliation 1 January 2027: HEAD b810f87ac8e50b16da908ce3f3741c1ee4d0206c, only main, no open PRs/issues. Godot #213 Linux gameplay/save/load/SimulationBridge smoke, Windows x86_64 development export and Android arm64 APK PASS; Android CPython AAR #170 PASS; Fast #378 and CodeQL #812 PASS, all on the same exact current SHA. Full 593-test reference matrix #733 PASS on prior exact SHA 099a741dbd82c8de94545ac4973b7ccf82fc2c64, not current HEAD. No device, Windows GUI, install/upgrade or physical performance acceptance is implied."
+    "full_reference_evidence_sha": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
+    "note": "Live repository HEAD 285c10ef971ee0b0d9a49053e7dafdfa08ed8c66: Fast #381, full 593-test/10-job matrix #736, and CodeQL #815 PASS on this exact SHA. Production-game Godot #213 and CPython AAR #170 remain verified on exact game-code SHA b810f87ac8e50b16da908ce3f3741c1ee4d0206c: Linux headless gameplay/save/load smoke, Windows x86_64 export, Android arm64 APK and AAR pass. The documentation-only commits after that game-code SHA did not modify game code; no physical Android acceptance or Windows GUI playtest is implied."
   },
   "repository_integrity": {
     "numbered_documents": 76,
@@ -443,9 +443,9 @@
     "local_markdown_links_verified": 139,
     "content_manifest_tests": 13,
     "content_schema_validator_parity": true,
-    "verified_commit": "099a741dbd82c8de94545ac4973b7ccf82fc2c64",
-    "ci_run_id": 52845284369,
-    "note": "Full reference matrix #733 (593 tests/10 jobs) PASS on exact SHA 099a741dbd82c8de94545ac4973b7ccf82fc2c64. Current HEAD b810f87ac8e50b16da908ce3f3741c1ee4d0206c is covered by Fast #378, Godot #213 production smoke/export and CodeQL #812; the full reference matrix was not re-run on the current SHA."
+    "verified_commit": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
+    "ci_run_id": 53175877153,
+    "note": "Full reference matrix #736 (593 tests/10 jobs), CodeQL #815, and Fast #381 all PASS on exact repository HEAD 285c10ef971ee0b0d9a49053e7dafdfa08ed8c66. Production gameplay smoke/export and Android AAR are on prior unchanged game-code SHA b810f87ac8e50b16da908ce3f3741c1ee4d0206c."
   },
   "completion_roadmap": {
     "document": "ROADMAP_TO_COMPLETION.md",
@@ -590,8 +590,8 @@
       "latest_codeql_run_number": 812,
       "latest_exact_sha": "b810f87ac8e50b16da908ce3f3741c1ee4d0206c",
       "latest_exact_sha_status": "Fast #378, CodeQL #812, Godot #213 (Linux/Windows/Android export) and Android AAR #170 all PASS on exact SHA b810f87ac8e50b16da908ce3f3741c1ee4d0206c. Full 593-test matrix evidence is #733 on prior SHA 099a741dbd82c8de94545ac4973b7ccf82fc2c64, not current HEAD.",
-      "latest_repo_verification_sha": "b810f87ac8e50b16da908ce3f3741c1ee4d0206c",
-      "latest_repo_verification": "Fast #378, CodeQL #812 and Godot #213 plus AAR #170 passed on exact SHA b810f87ac8e50b16da908ce3f3741c1ee4d0206c. Full reference matrix #733 (593 tests/10 jobs) passed on separate exact SHA 099a741dbd82c8de94545ac4973b7ccf82fc2c64.",
+      "latest_repo_verification_sha": "285c10ef971ee0b0d9a49053e7dafdfa08ed8c66",
+      "latest_repo_verification": "Full reference matrix #736 (593 tests/10 jobs), Fast #381 and CodeQL #815 pass on exact repository documentation HEAD 285c10ef971ee0b0d9a49053e7dafdfa08ed8c66. Godot #213 and Android AAR #170 production build/exports pass on unchanged game-code SHA b810f87ac8e50b16da908ce3f3741c1ee4d0206c.",
       "latest_godot_attempt": {
         "workflow": "Godot production game smoke",
         "run_number": 213,
