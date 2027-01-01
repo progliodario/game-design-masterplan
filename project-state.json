@@ -89,15 +89,15 @@
     "python": "3.11–3.15",
     "latest_verified_run": {
       "workflow": "Repository integrity and reference simulation",
-      "run_number": 733,
-      "run_id": 52845284369,
-      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52845284369",
-      "evidence_commit": "099a741dbd82c8de94545ac4973b7ccf82fc2c64",
+      "run_number": 724,
+      "run_id": 52420125406,
+      "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52420125406",
+      "evidence_commit": "b7fafbc6660c3156a17c25177a3ea82a082479c3",
       "conclusion": "success",
       "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
       "test_total": 593
     },
-    "note": "Current source inventory: 593 test functions (528 kernel/bridge/domain, 43 SaveStore, 22 scenarios). Full matrix #733 passed all 593 across 10 CPython 3.11–3.15 × Ubuntu/Windows jobs on exact SHA 099a741dbd82c8de94545ac4973b7ccf82fc2c64 (Ubuntu 593; Windows 592 + one intentional case-insensitive-filesystem skip). This full matrix is a recent baseline but is not on current HEAD b810f87ac8e50b16da908ce3f3741c1ee4d0206c; the current SHA is covered by Fast #378, Godot #213 (Linux/Windows/Android export) and CodeQL #812.",
+    "note": "Current source inventory: 593 test functions (528 kernel/bridge/domain, 43 SaveStore, 22 scenarios). The canonical paired CI/CodeQL baseline is Repository integrity and reference simulation #724 plus CodeQL #793, both PASS on exact SHA b7fafbc6660c3156a17c25177a3ea82a082479c3 (10 successful jobs; Ubuntu 593, Windows 592 + one intentional case-insensitive-filesystem skip). A newer reference-only matrix #733 also passed 593 tests/10 jobs on 099a741dbd82c8de94545ac4973b7ccf82fc2c64, but its same-SHA CodeQL run #811 was cancelled; it is recorded separately and does not replace the paired baseline. Current HEAD b810f87ac8e50b16da908ce3f3741c1ee4d0206c is covered by Fast #378, Godot #213 and CodeQL #812.",
     "latest_targeted_run": {
       "workflow": "Fast targeted validation",
       "run_number": 359,
@@ -218,10 +218,10 @@
       "concurrency": "cancel superseded runs for the same workflow/ref",
       "last_verified_run": {
         "workflow": "Repository integrity and reference simulation",
-        "run_number": 733,
-        "run_id": 52845284369,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52845284369",
-        "evidence_commit": "099a741dbd82c8de94545ac4973b7ccf82fc2c64",
+        "run_number": 724,
+        "run_id": 52420125406,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52420125406",
+        "evidence_commit": "b7fafbc6660c3156a17c25177a3ea82a082479c3",
         "conclusion": "success",
         "matrix": "CPython 3.11–3.15 × ubuntu-latest/windows-latest (10 successful jobs)",
         "test_total": 593
@@ -260,10 +260,10 @@
       "checkout_action_major": "v7",
       "last_verified_run": {
         "workflow": "CodeQL security analysis",
-        "run_number": 812,
-        "run_id": 52845425234,
-        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52845425234",
-        "evidence_commit": "b810f87ac8e50b16da908ce3f3741c1ee4d0206c",
+        "run_number": 793,
+        "run_id": 52420125424,
+        "url": "https://github.com/progliodario/game-design-masterplan/actions/runs/52420125424",
+        "evidence_commit": "b7fafbc6660c3156a17c25177a3ea82a082479c3",
         "conclusion": "success",
         "analyses": [
           "python",

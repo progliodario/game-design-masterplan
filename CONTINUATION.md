@@ -7,7 +7,7 @@
 - Godot #213: Linux headless gameplay/SimulationBridge/save-load smoke, Windows x86_64 development export e Android arm64 debug APK PASS sullo SHA corrente.
 - CPython AAR #170: PASS sullo stesso SHA `b810f87ac8e50b16da908ce3f3741c1ee4d0206c`.
 - Fast #378 e CodeQL #812: PASS sullo stesso SHA `b810f87ac8e50b16da908ce3f3741c1ee4d0206c`.
-- Full reference matrix #733: 593 test/10 job PASS sullo SHA precedente `099a741dbd82c8de94545ac4973b7ccf82fc2c64`; non è una prova sul current HEAD.
+- Baseline congiunta full CI #724 + CodeQL #793: 593 test/10 job PASS sullo SHA `b7fafbc6660c3156a17c25177a3ea82a082479c3`. Matrice reference più recente #733: 593 test/10 job PASS su `099a741dbd82c8de94545ac4973b7ccf82fc2c64`, ma CodeQL #811 sullo stesso SHA è stato cancellato; #733 resta una prova CI separata.
 - «Spunto per oggi» e dialogo/history event-backed Luca/Ada/Marta sono inclusi nello smoke di produzione #213; le regole restano nel kernel.
 - Storage: selettore quantità e limiti coperti dallo smoke #213; la regressione host per retry dello stesso trasferimento dopo save/restore passa nella matrice #733 sullo SHA precedente. Restano categorie/unità più ampie e qualifica end-to-end nel gioco.
 - Nessuna acceptance fisica Android/emulatore, Windows GUI, install/upgrade o misura prestazionale/termica/batteria è implicata da export/headless CI.

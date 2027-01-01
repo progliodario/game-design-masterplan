@@ -21,7 +21,8 @@ Ultimo checkpoint live riconciliato: 1 gennaio 2027.
 - `main` HEAD: `b810f87ac8e50b16da908ce3f3741c1ee4d0206c`; unico branch `main`, zero PR e issue aperte.
 - Fast #378 e CodeQL #812: PASS sullo SHA corrente `b810f87ac8e50b16da908ce3f3741c1ee4d0206c`.
 - Godot #213: Linux headless gameplay/save-load/SimulationBridge smoke, Windows x86_64 development export e Android arm64 debug APK PASS sullo stesso SHA; CPython AAR #170 PASS sullo stesso SHA.
-- Full reference matrix #733: 593 test/10 job PASS sullo SHA esatto `099a741dbd82c8de94545ac4973b7ccf82fc2c64`; non è stata rieseguita sul current HEAD.
+- Baseline congiunta full CI #724 + CodeQL #793: 593 test/10 job PASS sullo stesso SHA `b7fafbc6660c3156a17c25177a3ea82a082479c3`.
+- Matrice reference più recente #733: 593 test/10 job PASS sullo SHA `099a741dbd82c8de94545ac4973b7ccf82fc2c64`; CodeQL #811 sullo stesso SHA è stato cancellato e non costituisce una coppia congiunta.
 - Godot #206 e CPython AAR #163 hanno verificato Linux, Windows e Android sullo SHA `14bb838e4116eb45da1882374ebba47c8a665326`; la guida giornaliera è inoltre re-esercitata negli smoke successivi.
 - Lo smoke sociale corrente filtra interazioni registrate per partecipazione, presenza e target; lo smoke storage verifica messaggi per sei rifiuti canonici e capacità residua. Android/Windows device acceptance e profiling reale restano aperti.
 - Queste prove dimostrano un prototipo e pacchetti di sviluppo, **non** una vertical slice, runtime su telefono fisico, GUI Windows accettata, prestazioni sostenute, termiche, batteria, install/upgrade o recovery a seguito di interruzione reale.
