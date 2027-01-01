@@ -60,20 +60,20 @@ Multiplayer e servizi online persistenti sono DEFERRED; la 1.0 è offline-first/
 - Decisioni tecniche/creative/priorità interne sono delegate con DEC-038; documentare motivazione, alternative, rischi, reversibilità e verifiche in [docs/06_DECISION_LOG.md](docs/06_DECISION_LOG.md).
 - Budget assoluto €0; niente asset, servizi, tool o dipendenze a pagamento.
 
-## 6. Stato reale — evidenze verificate al 29 dicembre 2026
+## 6. Stato reale — evidenze verificate al 1 gennaio 2027
 
 ### Produzione Godot
 
 Esiste un prototipo 3D con distretto/casa e interno, player umanoide, third-person controller/camera/collisioni, controlli tastiera e touch, HUD, clock/day-night e roster NPC Luca/Ada/Marta con identità, schedule, route e stato kernel-backed. Il protagonista è una Person persistente del kernel con presence, bisogni, wallet/ledger, Market, WorkTask/payroll, inventario multi-contenitore e pasti da dispensa. API19 mantiene attività e durata nel kernel; la HUD legge il planner e mostra sia spiegazioni dei prerequisiti sia lo spunto giornaliero facoltativo. Il dialogo target-ID-parametrico funziona per i tre residenti; il riepilogo eventi mostra soltanto interazioni social.interaction_resolved in presenza con provenienza participant_event e partecipazione sia del protagonista sia del residente selezionato. Lo storage mostra peso/capacità residua, accesso localizzato e motivazioni di rifiuto kernel tradotte in istruzioni italiane.
 
-Sul commit corrente `8b7977e44411b0f90e5bf383b059696401791ab9`, Godot #210 ha superato Linux headless gameplay/SimulationBridge/save-load smoke e Windows x86-64 packaged export. Lo smoke include la guida giornaliera, Luca/Ada/Marta e lo storico event-backed, sei errori storage e capacità residua. Fast #368 e CodeQL #802 sono PASS sullo stesso SHA. Android CPython AAR #167 e Godot Android APK #210 sono ancora in corso; non sono dichiarati completati. La guida giornaliera era già stata verificata attraverso l'intera matrice Linux/Windows/Android da Godot #206 + AAR #163 sullo SHA `14bb838e4116eb45da1882374ebba47c8a665326`.
+Sul commit corrente `b810f87ac8e50b16da908ce3f3741c1ee4d0206c`, Godot #213 ha superato Linux headless gameplay/SimulationBridge/save-load smoke, Windows x86-64 development export e Android arm64 debug APK. Android CPython AAR #170, Fast #378 e CodeQL #812 sono PASS sullo stesso SHA. Il nuovo smoke include il controllo dei limiti del selettore quantità; la regressione host del retry dopo save/restore è inclusa nella matrice reference #733 sullo SHA precedente `099a741dbd82c8de94545ac4973b7ccf82fc2c64`. La matrice reference completa (593 test/10 job) #733 è PASS su quello SHA precedente, non sul current HEAD. La guida giornaliera era già stata verificata attraverso la matrice Linux/Windows/Android da Godot #206 + AAR #163 sullo SHA `14bb838e4116eb45da1882374ebba47c8a665326`.
 
 ### Evidenza CI e limiti
 
-- Checkpoint live 29 dicembre 2026: `main` HEAD `8b7977e44411b0f90e5bf383b059696401791ab9`, unico branch `main`, zero PR aperte.
-- Fast #368 e CodeQL #802: PASS sullo SHA corrente `8b7977e44411b0f90e5bf383b059696401791ab9`.
-- Godot #210: Linux headless smoke e Windows packaged export PASS sullo SHA corrente; Android arm64 APK attende AAR CPython #167, entrambi sullo stesso SHA.
-- Full reference matrix #724: 593 test/10 job PASS sul proprio SHA esatto `b7fafbc6660c3156a17c25177a3ea82a082479c3`; questa baseline non è stata rieseguita sul nuovo HEAD.
+- Checkpoint live 1 gennaio 2027: `main` HEAD `b810f87ac8e50b16da908ce3f3741c1ee4d0206c`, unico branch `main`, zero PR e issue aperte.
+- Fast #378, CodeQL #812 e Android CPython AAR #170: PASS sullo SHA corrente `b810f87ac8e50b16da908ce3f3741c1ee4d0206c`.
+- Godot #213: Linux headless smoke, Windows x86_64 development export e Android arm64 debug APK PASS sullo stesso SHA.
+- Full reference matrix #733: 593 test/10 job PASS sullo SHA esatto `099a741dbd82c8de94545ac4973b7ccf82fc2c64`; è una baseline recente ma non è stata rieseguita sul nuovo HEAD.
 - Godot #206 + CPython AAR #163: Linux headless, Windows export e Android arm64 APK PASS sullo stesso SHA `14bb838e4116eb45da1882374ebba47c8a665326`, per la guida giornaliera.
 - Le build/export non dimostrano acceptance fisica Android o GUI Windows, install/upgrade, prestazioni sostenute, frame-time p50/p95/p99, memoria, termiche, batteria o crash recovery da interruzione reale.
 - L'anomalia Android a bande resta non diagnosticata: non attribuire cause senza riproduzione, SHA APK, device/GPU/OS e log.

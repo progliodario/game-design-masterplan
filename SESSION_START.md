@@ -20,11 +20,11 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **593** (528 kernel, 43 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **593 test** sul commit `b7fafbc6660c3156a17c25177a3ea82a082479c3`.
+- Ultima suite CI registrata: **593 test** sul commit `099a741dbd82c8de94545ac4973b7ccf82fc2c64`.
 - Ubuntu: 593 superati; Windows: 592 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
-- CI: [run #724](https://github.com/progliodario/game-design-masterplan/actions/runs/52420125406) — success; SHA verificato `b7fafbc6660c3156a17c25177a3ea82a082479c3`.
-- CodeQL: [run #793](https://github.com/progliodario/game-design-masterplan/actions/runs/52420125424) — success; SHA `b7fafbc6660c3156a17c25177a3ea82a082479c3` (analisi completata non significa triage degli alert).
+- CI: [run #733](https://github.com/progliodario/game-design-masterplan/actions/runs/52845284369) — success; SHA verificato `099a741dbd82c8de94545ac4973b7ccf82fc2c64`.
+- CodeQL: [run #812](https://github.com/progliodario/game-design-masterplan/actions/runs/52845425234) — success; SHA `b810f87ac8e50b16da908ce3f3741c1ee4d0206c` (analisi completata non significa triage degli alert).
 - Queste sono le ultime baseline registrate, non una prova sul HEAD live odierno. Per dichiarare verificato il commit corrente, confrontare lo SHA del run con l'HEAD live.
 
 ## Sistemi implementati — solo orientamento
@@ -55,7 +55,7 @@
 
 - Integrated vertical slice is not complete: connect the kernel-backed contextual activity planner to a coherent playable day combining morning/evening routine, needs, meals/storage, travel, social choices, work/payroll, economy and robust save/load. Add player-facing goals and feedback for unmet needs/resources without creating a punitive grind.
 - Initial multi-resident dialogue and a bounded event-participation history are implemented and smoke-tested for Luca, Ada and Marta. Remaining: data-driven discovery of arbitrary residents, branching authored dialogue, knowledge/inference-aware responses and deeper relationship/social consequences.
-- API18 multi-container inventory and location guards are integrated. Remaining work: broader product categories/units, explicit quantity affordances, round-trip save/load without duplication, retry idempotency and complete lifecycle qualification; basic capacity/error UX is now smoke-tested.
+- API18 multi-container inventory and location guards are integrated. The shared quantity selector has a Godot #213 bounds regression; host tests cover retry idempotency after save/restore in full matrix #733 on prior SHA 099a741. Remaining: broader product categories/units, production-game cross-container/save-load round-trip acceptance, lifecycle qualification and no-duplication proof on current production SHA.
 - SaveStore envelope v2 checksums kernel world plus player transform/yaw/door and supports legacy host v1 migration. Crash/power-loss fault injection, multi-slot/autosave recovery qualification and full appearance/object-transform persistence remain open.
 - NPC presence/interior transitions and routine continuity beyond starter route nodes remain incomplete.
 - Regional world scope, streaming/LOD, multiple connected neighborhoods, playable transport breadth and the complete 1.0 content contract remain open.
@@ -65,7 +65,7 @@
 
 ## Prossime priorità
 
-1. P1 — Complete storage/inventory lifecycle UX: broaden product categories and units, clear quantity selection, cross-container movement, load/save round-trip, idempotent retry and no duplication; preserve kernel authority for every check and effect.
+1. P1 — Complete storage/inventory lifecycle: broaden product categories and units, verify quantity selection and cross-container movement in production, qualify save/load round-trip without duplication and retry idempotency. Godot #213 covers selector bounds; reference matrix #733 covers retry-after-restore on SHA 099a741. Keep kernel authority for every check and effect.
 2. P1 — Integrate the existing daily guidance, needs, meals/storage, travel, social dialogue, Market/work shifts/payroll, clock and save/load into a coherent playable day with clear optional goals and non-punitive feedback.
 3. P1 — Deepen resident dialogue with data-driven roster discovery, authored branching and contextual responses; use event-backed history carefully and keep inference/knowledge semantics in the kernel.
 4. P2 — Qualify SaveStore envelope v2 with fault injection, last-known-good recovery, multi-slot/autosave, force-stop/restart, legacy migration and retry idempotency; persist remaining appearance/object transforms.

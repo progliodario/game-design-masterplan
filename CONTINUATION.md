@@ -1,17 +1,16 @@
 # CONTINUATION — LIFE SIMULATION WORLD
 
-## Punto di ripresa — 29 dicembre 2026
+## Punto di ripresa — 1 gennaio 2027
 
 - Repository: `progliodario/game-design-masterplan`; policy main-only, commit diretti su `main`, nessuna PR.
-- HEAD live: `8b7977e44411b0f90e5bf383b059696401791ab9`.
-- Branch: solo `main`; PR aperte: 0.
-- Fast #368 e CodeQL #802: PASS sullo SHA corrente.
-- Godot #210: Linux headless gameplay smoke e Windows x86-64 packaged export PASS sullo SHA corrente.
-- AAR CPython Android #167 è in corso; il job APK arm64 Godot #210 attende l'artefatto dello stesso SHA. Non dichiarare ancora l'export Android del commit corrente come PASS.
-- Full reference matrix #724 (593 test/10 job) PASS sullo SHA separato `b7fafbc6660c3156a17c25177a3ea82a082479c3`; non è stata rilanciata sul current HEAD.
-- La guida giornaliera facoltativa «Spunto per oggi» è verificata completamente in Linux/Windows/Android packaging da Godot #206 + AAR #163 sullo SHA `14bb838e4116eb45da1882374ebba47c8a665326`; lo smoke corrente #210 la re-esegue su Linux.
-- Il roster social include Luca, Ada e Marta; il pannello registra azione/ora/esito solo per eventi in presenza con provenienza participant_event e partecipazione sia del protagonista sia del residente selezionato. Godot #210 Linux smoke passa.
-- Storage UI: kg liberi, accesso localizzato, rifiuti kernel tradotti in istruzioni italiane. Smoke #210 Linux verifica sei casi e il fallback.
+- HEAD live: `b810f87ac8e50b16da908ce3f3741c1ee4d0206c`; unico branch `main`; PR aperte: 0; issue aperte: 0.
+- Godot #213: Linux headless gameplay/SimulationBridge/save-load smoke, Windows x86_64 development export e Android arm64 debug APK PASS sullo SHA corrente.
+- CPython AAR #170: PASS sullo stesso SHA `b810f87ac8e50b16da908ce3f3741c1ee4d0206c`.
+- Fast #378 e CodeQL #812: PASS sullo stesso SHA `b810f87ac8e50b16da908ce3f3741c1ee4d0206c`.
+- Full reference matrix #733: 593 test/10 job PASS sullo SHA precedente `099a741dbd82c8de94545ac4973b7ccf82fc2c64`; non è una prova sul current HEAD.
+- «Spunto per oggi» e dialogo/history event-backed Luca/Ada/Marta sono inclusi nello smoke di produzione #213; le regole restano nel kernel.
+- Storage: selettore quantità e limiti coperti dallo smoke #213; la regressione host per retry dello stesso trasferimento dopo save/restore passa nella matrice #733 sullo SHA precedente. Restano categorie/unità più ampie e qualifica end-to-end nel gioco.
+- Nessuna acceptance fisica Android/emulatore, Windows GUI, install/upgrade o misura prestazionale/termica/batteria è implicata da export/headless CI.
 
 ## Stato prodotto
 
