@@ -1193,7 +1193,7 @@ func _run_sidecar_smoke() -> bool:
 			_fail("Il primo trasferimento con ricevuta storage non è stato accettato dal kernel: " + str(storage_retry_first))
 			client.queue_free()
 			return false
-		var storage_retry_save_ok: bool = await game_scene.call("save_game", "slot-4")
+		var storage_retry_save_ok: bool = await game_scene.call("save_game", "slot-3")
 		if not storage_retry_save_ok:
 			_fail("Il salvataggio dello stato storage con ricevuta idempotente non è riuscito.")
 			client.queue_free()
@@ -1209,7 +1209,7 @@ func _run_sidecar_smoke() -> bool:
 			_fail("La mutazione di controllo prima del ripristino storage non è riuscita: " + str(storage_retry_mutation))
 			client.queue_free()
 			return false
-		var storage_retry_load_ok: bool = await game_scene.call("load_game", "slot-4")
+		var storage_retry_load_ok: bool = await game_scene.call("load_game", "slot-3")
 		if not storage_retry_load_ok:
 			_fail("Il ripristino dello slot con ricevuta storage non è riuscito.")
 			client.queue_free()
