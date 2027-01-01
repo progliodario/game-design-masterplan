@@ -20,7 +20,7 @@
 ## Ultima baseline tecnica verificata
 
 - Inventario suite attuale: **593** (528 kernel, 43 SaveStore, 22 scenari).
-- Ultima suite CI registrata: **593 test** sul commit `099a741dbd82c8de94545ac4973b7ccf82fc2c64`.
+- Ultima suite CI registrata: **593 test** sul commit `b7fafbc6660c3156a17c25177a3ea82a082479c3`.
 - Ubuntu: 593 superati; Windows: 592 superati, 1 skip intenzionale per filesystem case-insensitive.
 - Python: 3.11–3.15.
 - CI: [run #724](https://github.com/progliodario/game-design-masterplan/actions/runs/52420125406) — success; SHA verificato `b7fafbc6660c3156a17c25177a3ea82a082479c3`.
